@@ -2,7 +2,7 @@
 
 // XAVERT PWA: a page that is unavailable offline must not silently become
 // the home page. Keep assets fresh while preserving previously visited pages.
-const CACHE_NAME = "xavert-shell-20261122-v2";
+const CACHE_NAME = "xavert-shell-20261128-v3";
 const CACHE_PREFIX = "xavert-shell-";
 const OFFLINE_URL = "/offline.html";
 const CORE_ASSETS = [
@@ -51,10 +51,10 @@ function mayCache(response) {
   return Boolean(response && response.ok && response.type === "basic" && !response.redirected);
 }
 
-async function networkFirst(request, event, fallbackNavigation = false) {
+async function networkFirst(request, event, fallbackNavigation = false, forceRevalidate = false) {
   const cache = await caches.open(CACHE_NAME);
   try {
-    const response = await fetch(request);
+    const response = await fetch(request, forceRevalidate ? { cache: "no-cache" } : undefined);
     if (mayCache(response)) {
       const save = cache.put(request, response.clone()).catch(() => {});
       event.waitUntil(save);
@@ -80,9 +80,12 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  const mutable = /\.(?:css|js)$/.test(url.pathname) || url.pathname === "/site.webmanifest";
+  // SVG assets are brand-critical: use the network when online, with an offline fallback.
+  // Revalidation avoids indefinitely showing the old XAVERT logo from the PWA cache.
+  const svgAsset = /\.svg$/i.test(url.pathname);
+  const mutable = /\.(?:css|js)$/i.test(url.pathname) || svgAsset || url.pathname === "/site.webmanifest";
   if (mutable) {
-    event.respondWith(networkFirst(request, event));
+    event.respondWith(networkFirst(request, event, false, svgAsset));
     return;
   }
 
