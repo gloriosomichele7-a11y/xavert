@@ -27,6 +27,40 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function clearInlineMessage() { el.message.textContent = ""; el.message.classList.remove("message-success", "message-error", "message-info"); }
   function notify(text, type = "info") { if (typeof window.showMessage === "function") { window.showMessage(text, type); return; } clearInlineMessage(); el.message.textContent = text; el.message.classList.add(`message-${type}`); }
+  // Show a recovery link only for images that Image Toolkit can actually accept.
+  // Its 25 MB upload limit is intentionally unchanged.
+  function showImageToolkitRecovery(file, errorText, action, dimensions = null) {
+    const imageToolkitLimit = 25 * 1024 * 1024;
+    if (!file || file.size <= 0 || file.size > imageToolkitLimit) return;
+
+    const name = String(file.name || "").toLowerCase();
+    const type = String(file.type || "").toLowerCase();
+    const supportedName = /\.(png|jpe?g|webp|avif|gif|bmp|heic|heif)$/.test(name);
+    const supportedType = /^image\/(?:png|jpe?g|webp|avif|gif|bmp|x-ms-bmp|heic|heif|heic-sequence|heif-sequence)$/.test(type);
+    if (!supportedName && !supportedType) return;
+
+    // Image Toolkit itself has canvas safety limits; don't offer an unusable fix.
+    if (dimensions && (dimensions.width > 16384 || dimensions.height > 16384 ||
+        dimensions.width * dimensions.height > 100_000_000)) return;
+
+    const tool = action === "compress" ? "compress" : "resize";
+    const link = document.createElement("a");
+    link.href = `image-toolkit.html?tool=${tool}`;
+    link.textContent = tool === "compress"
+      ? "Compress with Image Toolkit"
+      : "Resize with Image Toolkit";
+    link.style.display = "inline-block";
+    link.style.marginInlineStart = "0.5rem";
+    link.style.fontWeight = "700";
+    link.style.textDecoration = "underline";
+
+    // Some tools use a global toast; keep a persistent, clickable inline error.
+    clearInlineMessage();
+    el.message.textContent = errorText;
+    el.message.classList.add("message-error");
+    el.message.append(" ", link);
+  }
+
   function success(text) { if (typeof window.showActionSuccess === "function") window.showActionSuccess(text); else notify(text, "success"); }
   function utf8Size(text) { return new TextEncoder().encode(String(text || "")).byteLength; }
   function formatBytes(bytes) { if (!bytes) return "0 B"; const u = ["B", "KB", "MB"]; const p = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), 2); const v = bytes / 1024 ** p; return `${v >= 10 || p === 0 ? v.toFixed(0) : v.toFixed(1)} ${u[p]}`; }
@@ -99,7 +133,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function loadFile(file, label = "Image") {
     if (!supportedImage(file)) { notify("Choose a PNG, JPEG, WebP or GIF image.", "error"); return; }
-    const lim = limits(); if (file.size > lim.bytes) { notify(`This device is limited to image files up to ${formatBytes(lim.bytes)}.`, "error"); return; }
+    const lim = limits();
+    if (file.size > lim.bytes) {
+      const errorText = `This device is limited to image files up to ${formatBytes(lim.bytes)}.`;
+      notify(errorText, "error");
+      showImageToolkitRecovery(file, errorText, "compress");
+      return;
+    }
     stopCamera(true); releaseUrl(); state.objectUrl = URL.createObjectURL(file); state.imageReady = false; state.imageName = file.name || "clipboard-image";
     el.scanImageBtn.disabled = true; el.previewShell.hidden = false; el.previewImage.src = state.objectUrl;
     try {
@@ -108,7 +148,16 @@ document.addEventListener("DOMContentLoaded", () => {
       if (px > lim.pixels) throw new Error(`This image has ${px.toLocaleString("en-US")} pixels; the safe limit is ${lim.pixels.toLocaleString("en-US")}.`);
       state.imageWidth = w; state.imageHeight = h; state.imageReady = true; el.scanImageBtn.disabled = false;
       el.fileMeta.textContent = `${state.imageName} · ${w} × ${h} · ${formatBytes(file.size)} · ${label}`; clearOverlay(el.imageOverlay); invalidateResult(); await scanImage();
-    } catch (e) { console.error(e); state.imageReady = false; el.scanImageBtn.disabled = true; notify(e instanceof Error ? e.message : "The image could not be loaded.", "error"); }
+    } catch (e) {
+      console.error(e);
+      state.imageReady = false;
+      el.scanImageBtn.disabled = true;
+      const errorText = e instanceof Error ? e.message : "The image could not be loaded.";
+      notify(errorText, "error");
+      if (errorText.includes("pixels; the safe limit is")) {
+        showImageToolkitRecovery(file, errorText, "resize");
+      }
+    }
   }
 
   async function scanImage() {

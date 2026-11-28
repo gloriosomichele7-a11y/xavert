@@ -93,6 +93,38 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  // Show a recovery link only for images that Image Toolkit can actually accept.
+  // Its 25 MB upload limit is intentionally unchanged.
+  function showImageToolkitRecovery(file, errorText, action, dimensions = null) {
+    const imageToolkitLimit = 25 * 1024 * 1024;
+    if (!file || file.size <= 0 || file.size > imageToolkitLimit) return;
+
+    const name = String(file.name || "").toLowerCase();
+    const type = String(file.type || "").toLowerCase();
+    const supportedName = /\.(png|jpe?g|webp|avif|gif|bmp|heic|heif)$/.test(name);
+    const supportedType = /^image\/(?:png|jpe?g|webp|avif|gif|bmp|x-ms-bmp|heic|heif|heic-sequence|heif-sequence)$/.test(type);
+    if (!supportedName && !supportedType) return;
+
+    // Image Toolkit itself has canvas safety limits; don't offer an unusable fix.
+    if (dimensions && (dimensions.width > 16384 || dimensions.height > 16384 ||
+        dimensions.width * dimensions.height > 100_000_000)) return;
+
+    const tool = action === "compress" ? "compress" : "resize";
+    const link = document.createElement("a");
+    link.href = `image-toolkit.html?tool=${tool}`;
+    link.textContent = tool === "compress"
+      ? "Compress with Image Toolkit"
+      : "Resize with Image Toolkit";
+    link.style.display = "inline-block";
+    link.style.marginInlineStart = "0.5rem";
+    link.style.fontWeight = "700";
+    link.style.textDecoration = "underline";
+
+    // Some tools use a global toast; keep a persistent, clickable inline error.
+    setInlineMessage(errorText, "error");
+    elements.message.append(" ", link);
+  }
+
   function notify(text, type = "info") {
     setInlineMessage(text, type);
 
@@ -318,10 +350,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (pixels > pixelLimit) {
-      notify(
-        `This image is ${Math.round(pixels / 1_000_000)} MP. The safe limit for this device is ${getPixelLimitLabel()}. Resize the image first and try again.`,
-        "error",
-      );
+      const errorText = `This image is ${Math.round(pixels / 1_000_000)} MP. The safe limit for this device is ${getPixelLimitLabel()}. Resize the image first and try again.`;
+      notify(errorText, "error");
+      showImageToolkitRecovery(file, errorText, "resize", dimensions);
       elements.imageInput.value = "";
       return;
     }

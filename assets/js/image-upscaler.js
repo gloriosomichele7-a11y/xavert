@@ -127,6 +127,38 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  // Show a recovery link only for images that Image Toolkit can actually accept.
+  // Its 25 MB upload limit is intentionally unchanged.
+  function showImageToolkitRecovery(file, errorText, action, dimensions = null) {
+    const imageToolkitLimit = 25 * 1024 * 1024;
+    if (!file || file.size <= 0 || file.size > imageToolkitLimit) return;
+
+    const name = String(file.name || "").toLowerCase();
+    const type = String(file.type || "").toLowerCase();
+    const supportedName = /\.(png|jpe?g|webp|avif|gif|bmp|heic|heif)$/.test(name);
+    const supportedType = /^image\/(?:png|jpe?g|webp|avif|gif|bmp|x-ms-bmp|heic|heif|heic-sequence|heif-sequence)$/.test(type);
+    if (!supportedName && !supportedType) return;
+
+    // Image Toolkit itself has canvas safety limits; don't offer an unusable fix.
+    if (dimensions && (dimensions.width > 16384 || dimensions.height > 16384 ||
+        dimensions.width * dimensions.height > 100_000_000)) return;
+
+    const tool = action === "compress" ? "compress" : "resize";
+    const link = document.createElement("a");
+    link.href = `image-toolkit.html?tool=${tool}`;
+    link.textContent = tool === "compress"
+      ? "Compress with Image Toolkit"
+      : "Resize with Image Toolkit";
+    link.style.display = "inline-block";
+    link.style.marginInlineStart = "0.5rem";
+    link.style.fontWeight = "700";
+    link.style.textDecoration = "underline";
+
+    // Some tools use a global toast; keep a persistent, clickable inline error.
+    setInlineMessage(errorText, "error");
+    elements.message.append(" ", link);
+  }
+
   function notify(text, type = "info") {
     if (typeof window.showMessage === "function") {
       window.showMessage(text, type);
@@ -583,10 +615,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const maxFileSize = getMaxFileSize();
 
     if (file.size > maxFileSize) {
-      notify(
-        `This device is limited to source files up to ${formatBytes(maxFileSize)} for safer AI processing.`,
-        "error",
-      );
+      const errorText = `This device is limited to source files up to ${formatBytes(maxFileSize)} for safer AI processing.`;
+      notify(errorText, "error");
+      showImageToolkitRecovery(file, errorText, "compress");
       return;
     }
 
@@ -610,10 +641,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (width * height > 12_000_000) {
         URL.revokeObjectURL(decoded.url);
-        notify(
-          "The source image exceeds the 12 megapixel input ceiling. Use a smaller source to reduce browser memory risk.",
-          "error",
-        );
+        const errorText = "The source image exceeds the 12 megapixel input ceiling. Use a smaller source to reduce browser memory risk.";
+        notify(errorText, "error");
+        showImageToolkitRecovery(file, errorText, "resize", { width, height });
         return;
       }
 

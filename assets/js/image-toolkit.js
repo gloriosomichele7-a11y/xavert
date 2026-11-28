@@ -438,7 +438,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (file.size > MAX_IMAGE_FILE_SIZE) {
-      return "The image must be smaller than 25 MB.";
+      return "This image exceeds the 25 MB upload limit. Reduce its file size before uploading.";
     }
 
     return "";
