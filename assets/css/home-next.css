@@ -1493,7 +1493,7 @@ svg {
 
 .footer-contact-email {
   margin-top: 5px;
-  color: var(--x-ink);
+  color: #111827;
   font-size: 13px;
   font-weight: 780;
   text-decoration: none;
@@ -1502,7 +1502,7 @@ svg {
 
 .footer-contact-email:hover,
 .footer-contact-email:focus-visible {
-  color: var(--x-red-dark);
+  color: #111827;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
