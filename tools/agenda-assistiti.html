@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#111827" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="description" content="Riorganizza agende PDF di più operatori, verifica assistiti condivisi ed esporta un archivio Excel con accessi e controlli." />
+  <title>XAVERT | Agenda & Assistiti Toolkit</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="../assets/css/global.css" />
+  <link rel="stylesheet" href="../assets/css/agenda-assistiti.css" />
+  <script src="../assets/js/vendor/xlsx.full.min.js" defer></script>
+  <script type="module" src="../assets/js/agenda-assistiti.js"></script>
+</head>
+<body>
+  <div class="agenda-shell">
+    <header class="agenda-header"><a class="agenda-brand" href="../index.html"><img src="../favicon.svg" alt="" width="37" height="37" /><strong>XAVERT</strong></a><a class="agenda-back" href="../index.html#services">Tutti gli strumenti <span aria-hidden="true">↗</span></a></header>
+    <main>
+      <section class="agenda-hero" aria-labelledby="page-title">
+        <p class="agenda-eyebrow">XAVERT WORK · ELABORAZIONE LOCALE</p>
+        <h1 id="page-title">Ogni assistito.<br /><em>Una sola volta.</em></h1>
+        <p>Unisci agende PDF di più operatori, individua gli assistiti condivisi, controlla i casi dubbi e crea un Excel chiaro, senza perdere il dettaglio degli accessi.</p>
+        <div class="agenda-chips"><span>PDF multipli</span><span>Identità da verificare</span><span>Operatori condivisi</span><span>Excel in 6 fogli</span></div>
+      </section>
+
+      <section class="agenda-workspace" aria-labelledby="import-title">
+        <div class="agenda-section-head"><div><span class="agenda-overline">01 / IMPORTA</span><h2 id="import-title">Carica le agende degli operatori</h2><p>Supporta PDF con testo selezionabile nel formato «Agenda per Operatore» dell'esempio ASL. I PDF-scansione richiedono OCR e non vengono interpretati automaticamente.</p></div><span class="agenda-local"><span aria-hidden="true">●</span> Solo nel browser</span></div>
+        <div id="drop-zone" class="agenda-drop" tabindex="0" role="button" aria-label="Seleziona o trascina PDF dell'agenda">
+          <span class="agenda-upload-icon" aria-hidden="true">↑</span><strong>Trascina qui uno o più PDF</strong><span>Oppure scegli i documenti dal tuo dispositivo</span>
+          <button type="button" id="choose-files" class="agenda-btn agenda-primary">Seleziona PDF</button>
+          <input id="pdf-files" type="file" accept=".pdf,application/pdf" multiple hidden />
+          <small>Massimo 12 PDF, 35 MB per file e 60 pagine per PDF.</small>
+        </div>
+        <p class="agenda-status" id="status" role="status" aria-live="polite">Nessun file caricato. L'elaborazione avviene soltanto sul dispositivo.</p>
+        <div class="agenda-import-tools"><label class="agenda-action-link" for="session-file">Riprendi una sessione JSON</label><input id="session-file" type="file" accept=".json,application/json" hidden /><button class="agenda-action-link" id="save-json" type="button" disabled>Salva sessione JSON</button><button class="agenda-action-link is-destructive" id="reset" type="button" disabled>Svuota tutto</button></div>
+        <section id="source-block" hidden aria-labelledby="sources-title"><div class="agenda-divider"></div><h3 id="sources-title" class="agenda-subheading">File importati <small>Correggi il nome dell'operatore, se necessario.</small></h3><div id="source-list" class="agenda-source-list"></div></section>
+      </section>
+
+      <section class="agenda-stats" aria-label="Indicatori dell'archivio">
+        <div class="agenda-stat"><span>OPERATORI</span><strong id="stat-operators">0</strong><small>Distinti</small></div>
+        <div class="agenda-stat"><span>ASSISTITI</span><strong id="stat-patients">0</strong><small>Identità provvisorie</small></div>
+        <div class="agenda-stat"><span>ABBINAMENTI</span><strong id="stat-links">0</strong><small>Operatore / assistito</small></div>
+        <div class="agenda-stat"><span>ACCESSI UNICI</span><strong id="stat-visits">0</strong><small>Visite in agenda</small></div>
+        <div class="agenda-stat agenda-stat-warn"><span>DA CONTROLLARE</span><strong id="stat-issues">0</strong><small>Identità e segnalazioni</small></div>
+      </section>
+
+      <section class="agenda-workspace" id="review-panel" hidden aria-labelledby="review-title">
+        <div class="agenda-section-head"><div><span class="agenda-overline">02 / CONTROLLA</span><h2 id="review-title">Verifica prima di consolidare</h2><p>Senza identificativo univoco non è possibile certificare che due nominativi siano la stessa persona. Indirizzi o recapiti cambiati generano una verifica, non una cancellazione automatica.</p></div><span class="agenda-count" id="review-count">0</span></div>
+        <div class="agenda-review-list" id="review-list"></div>
+        <div class="agenda-section-head agenda-subsection"><div><h3>Abbina due grafie diverse dello stesso assistito</h3><p>Usa questa funzione soltanto dopo aver accertato personalmente che si tratta della stessa persona.</p></div></div>
+        <div class="agenda-merge-controls"><label>Primo nominativo<select id="manual-a"></select></label><label>Secondo nominativo<select id="manual-b"></select></label><button id="manual-merge" type="button" class="agenda-btn agenda-dark">Conferma abbinamento</button></div>
+        <div class="agenda-aliases" id="alias-list"></div>
+        <div id="suggestions-block" hidden><h3 class="agenda-subheading">Possibili grafie alternative <small>Non vengono unite automaticamente.</small></h3><div id="suggestions-list" class="agenda-suggestions"></div></div>
+      </section>
+
+      <section class="agenda-workspace" id="extraction-panel" hidden aria-labelledby="extraction-title">
+        <div class="agenda-section-head"><div><span class="agenda-overline">CONTROLLO QUALITÀ</span><h2 id="extraction-title">Segnalazioni dei documenti</h2><p>Accessi sovrapposti vengono contati una sola volta; i problemi di lettura devono essere controllati sul PDF originale.</p></div></div><div id="extraction-list" class="agenda-quality-list"></div>
+      </section>
+
+      <section class="agenda-workspace" aria-labelledby="results-title">
+        <div class="agenda-section-head"><div><span class="agenda-overline">03 / ESPORTA</span><h2 id="results-title">Archivio assistiti</h2><p>Ogni operatore ha il proprio elenco; nell'anagrafica generale l'assistito viene contato una sola volta, salvo separazioni esplicite.</p></div><button id="export-xlsx" class="agenda-btn agenda-primary" type="button" disabled>Scarica Excel completo ↓</button></div>
+        <div id="empty" class="agenda-empty"><span aria-hidden="true">▤</span><strong>Il tuo archivio comparirà qui.</strong><p>Carica un'agenda PDF per ottenere l'elenco assistiti, gli abbinamenti e tutte le visite.</p></div>
+        <div id="results" hidden>
+          <div class="agenda-toolbar"><div class="agenda-tabs" role="tablist" aria-label="Tipologia elenco"><button id="tab-operator" type="button" role="tab" aria-selected="true">Per operatore</button><button id="tab-patients" type="button" role="tab" aria-selected="false">Assistiti unici</button><button id="tab-visits" type="button" role="tab" aria-selected="false">Tutti gli accessi</button></div><div class="agenda-filters"><label>Operatore<select id="operator-filter"><option value="">Tutti gli operatori</option></select></label><label>Cerca<input id="search" type="search" placeholder="Nominativo o operatore" autocomplete="off" /></label></div></div>
+          <div class="agenda-table-wrap"><table class="agenda-table"><thead id="table-head"></thead><tbody id="table-body"></tbody></table></div><p class="agenda-table-foot" id="table-count">0 righe</p>
+        </div>
+      </section>
+
+      <div class="agenda-bottom-grid"><section class="agenda-info"><span class="agenda-overline">EXCEL COMPLETO</span><h2>Sei fogli, dati tracciabili.</h2><p><strong>Operatore-Assistiti</strong>, <strong>Assistiti unici</strong>, <strong>Accessi</strong>, <strong>Verifiche</strong>, <strong>Duplicati</strong> e <strong>Riepilogo</strong>. L'Excel include i riferimenti ai PDF di origine.</p></section><section class="agenda-info"><span class="agenda-overline">PRIVACY</span><h2>Non carichiamo le agende su server.</h2><p>L'elaborazione avviene nella memoria del browser, senza salvataggio automatico. I file Excel e i backup JSON contengono dati personali e potenzialmente sanitari: conservali e condividili soltanto tramite canali autorizzati.</p></section></div>
+      <p class="agenda-disclaimer">Strumento per elaborazioni organizzative e verifiche umane. Non sostituisce un gestionale sanitario autorizzato né garantisce l'identità di persone senza dati univoci. Prima dell'uso su dati reali, verifica autorizzazioni, ambiente e obblighi di protezione dei dati. Non usare dati reali su dispositivi condivisi o non autorizzati.</p>
+    </main>
+    <footer class="agenda-footer"><span>XAVERT / AGENDA TOOLKIT</span><a href="../privacy-policy.html">Privacy Policy</a><a href="../terms-of-use.html">Terms of Use</a></footer>
+  </div>
+</body>
+</html>
