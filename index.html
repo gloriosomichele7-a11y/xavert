@@ -92,7 +92,7 @@
         <a class="skip-link" href="#main-content" data-i18n="skipToMain">Skip to main content</a>
 
         <header class="site-header" id="top">
-          <a class="brand" href="/" aria-label="XAVERT home">
+          <a class="brand" href="/" aria-label="XAVERT home" data-i18n-aria-label="homeAria">
             <img src="favicon.svg" alt="" width="34" height="34" />
             <span>XAVERT</span>
           </a>
@@ -104,6 +104,10 @@
           </nav>
 
           <div class="header-actions">
+            <button type="button" class="home-theme" id="homeTheme" aria-label="Dark theme" aria-pressed="false" title="Dark theme">
+              <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13.35A9 9 0 0 1 10.65 3.1a9 9 0 1 0 10.25 10.25Z"/></svg>
+              <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42M6.35 17.65l-1.42 1.42"/></svg>
+            </button>
             <a class="header-cta" href="#services" data-i18n="exploreTools">Explore tools</a>
           </div>
         </header>
@@ -138,7 +142,7 @@
                 aria-autocomplete="list"
                 data-i18n-placeholder="searchPlaceholder"
               />
-              <span class="search-shortcut" aria-hidden="true"><kbd>/</kbd></span>
+              <span class="search-shortcut" aria-hidden="true"><kbd>Ctrl K</kbd></span>
               <div
                 id="searchResults"
                 class="search-results"
@@ -152,7 +156,7 @@
             <div class="trust-row" aria-label="XAVERT advantages" data-i18n-aria-label="advantagesAria">
               <span data-i18n="trustTools">58 focused tools</span>
               <span aria-hidden="true">·</span>
-              <span data-i18n="trustPrivacy">Private in your browser</span>
+              <span data-i18n="trustPrivacy">Browser processing where supported</span>
               <span aria-hidden="true">·</span>
               <span data-i18n="trustSignup">No sign-up</span>
             </div>
@@ -179,6 +183,24 @@
               <b aria-hidden="true">→</b>
             </a>
             <div class="console-note"><span></span><span data-i18n="consoleNote">Your files stay on your device whenever the tool allows it.</span></div>
+          </div>
+        </section>
+
+        <section class="quick-start" aria-labelledby="quick-start-title">
+          <div class="quick-start-head">
+            <div>
+              <span class="section-kicker" data-i18n="quickKicker">Start with a common task</span>
+              <h2 id="quick-start-title" data-i18n="quickTitle">Useful from the first click.</h2>
+            </div>
+            <p data-i18n="quickText">Six practical starting points for documents, images, data, development and AI-assisted work.</p>
+          </div>
+          <div class="quick-start-grid">
+            <a href="tools/pdf-toolkit.html" class="quick-link" data-accent="documents"><span>PDF</span><strong data-i18n="quickPdf">Prepare a PDF</strong><small data-i18n="quickPdfText">Merge, compress, convert or OCR</small><b aria-hidden="true">↗</b></a>
+            <a href="tools/image-toolkit.html" class="quick-link" data-accent="images"><span>IMG</span><strong data-i18n="quickImage">Improve an image</strong><small data-i18n="quickImageText">Resize, crop, compress or convert</small><b aria-hidden="true">↗</b></a>
+            <a href="tools/data-converter.html" class="quick-link" data-accent="data"><span>DATA</span><strong data-i18n="quickData">Convert structured data</strong><small data-i18n="quickDataText">CSV, XLSX, JSON and XML</small><b aria-hidden="true">↗</b></a>
+            <a href="tools/json-toolkit.html" class="quick-link" data-accent="developer"><span>{ }</span><strong data-i18n="quickJson">Work with JSON</strong><small data-i18n="quickJsonText">Format, validate and compare</small><b aria-hidden="true">↗</b></a>
+            <a href="tools/qr-generator.html" class="quick-link" data-accent="utilities"><span>QR</span><strong data-i18n="quickQr">Create a QR code</strong><small data-i18n="quickQrText">Links, Wi-Fi, contacts and more</small><b aria-hidden="true">↗</b></a>
+            <a href="tools/ai-brief-builder.html" class="quick-link" data-accent="ai"><span>AI</span><strong data-i18n="quickAi">Prepare an AI brief</strong><small data-i18n="quickAiText">Clarify goals, facts and constraints</small><b aria-hidden="true">↗</b></a>
           </div>
         </section>
 
@@ -216,63 +238,46 @@
         <section class="xsmart-section" id="xavert-smart-start" aria-labelledby="xsmart-title">
           <div class="xsmart-top">
             <span class="section-kicker">SMART START</span>
-            <h2 id="xsmart-title">Start with your file or text.</h2>
-            <p>Find a suitable XAVERT tool without guessing which one to open.</p>
+            <h2 id="xsmart-title" data-i18n="smartTitle">Start with your file or text.</h2>
+            <p data-i18n="smartText">Find a suitable XAVERT tool without guessing which one to open.</p>
           </div>
           <div class="xsmart-layout">
             <div>
-              <input id="xsmart-file" type="file" hidden aria-label="Choose a file for tool suggestions" />
+              <input id="xsmart-file" type="file" hidden aria-label="Choose a file for tool suggestions" data-i18n-aria-label="smartFileAria" />
               <button type="button" class="xsmart-drop" id="xsmart-drop" aria-describedby="xsmart-file-note">
                 <span class="xsmart-drop-icon" aria-hidden="true">&#8593;</span>
-                <strong>Drop a file or choose one</strong>
-                <span id="xsmart-file-note">PDF, DOCX, XLSX, CSV, images, code and more</span>
+                <strong data-i18n="smartDrop">Drop a file or choose one</strong>
+                <span id="xsmart-file-note" data-i18n="smartFormats">PDF, DOCX, XLSX, CSV, images, code and more</span>
               </button>
             </div>
             <div class="xsmart-paste">
-              <label for="xsmart-text">Or paste text to identify it</label>
-              <textarea id="xsmart-text" rows="3" maxlength="20000" placeholder="Paste JSON, XML, SQL, code or plain text..."></textarea>
-              <button type="button" id="xsmart-analyze" class="xsmart-analyze">Find matching tools</button>
+              <label for="xsmart-text" data-i18n="smartPaste">Or paste text to identify it</label>
+              <textarea id="xsmart-text" rows="3" maxlength="20000" placeholder="Paste JSON, XML, SQL, code or plain text..." data-i18n-placeholder="smartPlaceholder"></textarea>
+              <button type="button" id="xsmart-analyze" class="xsmart-analyze" data-i18n="smartFind">Find matching tools</button>
             </div>
           </div>
-          <p id="xsmart-status" class="xsmart-status" role="status" aria-live="polite">File types and pasted text are examined locally. Nothing is uploaded.</p>
+          <p id="xsmart-status" class="xsmart-status" role="status" aria-live="polite" data-i18n="smartStatus">File types and pasted text are examined locally. Nothing is uploaded.</p>
           <div id="xsmart-result" class="xsmart-results" hidden></div>
         </section>
 
         <section class="xsmart-saved-section" id="xavert-my-tools" aria-labelledby="xsmart-saved-title" hidden>
           <div class="xsmart-saved-header">
             <span class="section-kicker">MY XAVERT</span>
-            <h2 id="xsmart-saved-title">Your quick access.</h2>
-            <p class="xsmart-muted">Favorites and recently opened tools are stored only in this browser.</p>
+            <h2 id="xsmart-saved-title" data-i18n="savedTitle">Your quick access.</h2>
+            <p class="xsmart-muted" data-i18n="savedText">Favorites and recently opened tools are stored only in this browser.</p>
           </div>
           <div class="xsmart-saved-columns">
             <div id="xsmart-fav-area" class="xsmart-area" hidden>
-              <h3>Favorites</h3>
+              <h3 data-i18n="savedFav">Favorites</h3>
               <div id="xsmart-favorites" class="xsmart-saved-list"></div>
             </div>
             <div id="xsmart-recent-area" class="xsmart-area" hidden>
-              <h3>Recently used <button type="button" id="xsmart-clear-recent" class="xsmart-clear">Clear history</button></h3>
+              <h3><span data-i18n="savedRecent">Recently used</span> <button type="button" id="xsmart-clear-recent" class="xsmart-clear" data-i18n="savedClear">Clear history</button></h3>
               <div id="xsmart-recents" class="xsmart-saved-list"></div>
             </div>
           </div>
         </section>
 
-        <section class="quick-start" aria-labelledby="quick-start-title">
-          <div class="quick-start-head">
-            <div>
-              <span class="section-kicker">Start with a common task</span>
-              <h2 id="quick-start-title">Useful from the first click.</h2>
-            </div>
-            <p>Six practical starting points for documents, images, data, development and AI-assisted work.</p>
-          </div>
-          <div class="quick-start-grid">
-            <a href="tools/pdf-toolkit.html" class="quick-link" data-accent="documents"><span>PDF</span><strong>Prepare a PDF</strong><small>Merge, compress, convert or OCR</small><b aria-hidden="true">↗</b></a>
-            <a href="tools/image-toolkit.html" class="quick-link" data-accent="images"><span>IMG</span><strong>Improve an image</strong><small>Resize, crop, compress or convert</small><b aria-hidden="true">↗</b></a>
-            <a href="tools/data-converter.html" class="quick-link" data-accent="data"><span>DATA</span><strong>Convert structured data</strong><small>CSV, XLSX, JSON and XML</small><b aria-hidden="true">↗</b></a>
-            <a href="tools/json-toolkit.html" class="quick-link" data-accent="developer"><span>{ }</span><strong>Work with JSON</strong><small>Format, validate and compare</small><b aria-hidden="true">↗</b></a>
-            <a href="tools/qr-generator.html" class="quick-link" data-accent="utilities"><span>QR</span><strong>Create a QR code</strong><small>Links, Wi-Fi, contacts and more</small><b aria-hidden="true">↗</b></a>
-            <a href="tools/ai-brief-builder.html" class="quick-link" data-accent="ai"><span>AI</span><strong>Prepare an AI brief</strong><small>Clarify goals, facts and constraints</small><b aria-hidden="true">↗</b></a>
-          </div>
-        </section>
 
         <section class="install-card">
           <div>
@@ -298,18 +303,18 @@
           <div class="directory-head">
             <div>
               <span class="services-kicker" data-i18n="directoryLabel">The complete toolkit</span>
-              <h2>Everything, clearly organized.</h2>
-              <p>Browse by category or press <kbd>/</kbd> to search by tool, format or task.</p>
+              <h2 data-i18n="directoryTitle">Everything, clearly organized.</h2>
+              <p data-i18n="directoryHelp">Browse by category or press / to search by tool, format or task.</p>
             </div>
-            <div class="directory-stat" aria-label="58 browser tools"><strong>58</strong><span>browser tools</span></div>
+            <div class="directory-stat" aria-label="58 browser tools" data-i18n-aria-label="directoryAria"><strong>58</strong><span data-i18n="directoryCount">browser tools</span></div>
           </div>
-          <div class="category-filters" role="toolbar" aria-label="Filter tools by category">
-            <button type="button" class="filter-chip is-active" data-category-filter="all" aria-pressed="true">All tools</button>
-            <button type="button" class="filter-chip" data-category-filter="developer" aria-pressed="false">Developer</button>
-            <button type="button" class="filter-chip" data-category-filter="documents" aria-pressed="false">Documents</button>
-            <button type="button" class="filter-chip" data-category-filter="images" aria-pressed="false">Images</button>
-            <button type="button" class="filter-chip" data-category-filter="utilities" aria-pressed="false">Utilities</button>
-            <button type="button" class="filter-chip" data-category-filter="data" aria-pressed="false">Data</button>
+          <div class="category-filters" role="toolbar" aria-label="Filter tools by category" data-i18n-aria-label="filterAria">
+            <button type="button" class="filter-chip is-active" data-category-filter="all" aria-pressed="true" data-i18n="filterAll">All tools</button>
+            <button type="button" class="filter-chip" data-category-filter="developer" aria-pressed="false" data-i18n="filterDev">Developer</button>
+            <button type="button" class="filter-chip" data-category-filter="documents" aria-pressed="false" data-i18n="filterDoc">Documents</button>
+            <button type="button" class="filter-chip" data-category-filter="images" aria-pressed="false" data-i18n="filterImg">Images</button>
+            <button type="button" class="filter-chip" data-category-filter="utilities" aria-pressed="false" data-i18n="filterUtil">Utilities</button>
+            <button type="button" class="filter-chip" data-category-filter="data" aria-pressed="false" data-i18n="filterData">Data</button>
             <button type="button" class="filter-chip" data-category-filter="ai" aria-pressed="false">AI</button>
           </div>
           <div class="tool-category" data-category="developer">
@@ -322,8 +327,8 @@
             <div class="grid">
               <a href="tools/json-toolkit.html" class="card-link">
                 <div class="card">
-                  <h3>JSON Toolkit Pro</h3>
-                  <p>
+                  <h3 lang="en">JSON Toolkit Pro</h3>
+                  <p lang="en">
                     Format, validate, minify, escape, unescape and compare JSON data
                     directly in your browser.
                   </p>
@@ -332,9 +337,9 @@
 
               <a href="tools/xml-json-converter.html" class="card-link">
                 <div class="card">
-                  <h3>XML ↔ JSON Converter</h3>
+                  <h3 lang="en">XML ↔ JSON Converter</h3>
 
-                  <p>
+                  <p lang="en">
                     Convert XML to JSON and JSON to XML instantly with validation
                     and browser-side processing.
                   </p>
@@ -343,8 +348,8 @@
 
               <a href="tools/xml-formatter-validator.html" class="card-link">
                 <div class="card">
-                  <h3>XML Formatter & Validator</h3>
-                  <p>
+                  <h3 lang="en">XML Formatter & Validator</h3>
+                  <p lang="en">
                     Format, minify and validate XML code directly in your browser
                     with clear error detection.
                   </p>
@@ -353,9 +358,9 @@
 
               <a href="tools/yaml-json-converter.html" class="card-link">
                 <div class="card">
-                  <h3>YAML ↔ JSON Converter</h3>
+                  <h3 lang="en">YAML ↔ JSON Converter</h3>
 
-                  <p>
+                  <p lang="en">
                     Convert YAML and JSON in both directions with validation,
                     formatting and browser-side processing.
                   </p>
@@ -364,9 +369,9 @@
 
               <a href="tools/markdown-editor.html" class="card-link">
                 <div class="card">
-                  <h3>Markdown Editor</h3>
+                  <h3 lang="en">Markdown Editor</h3>
 
-                  <p>
+                  <p lang="en">
                     Create Markdown content with live preview, HTML conversion and
                     export options.
                   </p>
@@ -375,9 +380,9 @@
 
               <a href="tools/jwt-decoder.html" class="card-link">
                 <div class="card">
-                  <h3>JWT Decoder</h3>
+                  <h3 lang="en">JWT Decoder</h3>
 
-                  <p>
+                  <p lang="en">
                     Decode, inspect and validate JSON Web Tokens directly in your
                     browser.
                   </p>
@@ -385,9 +390,9 @@
               </a>
               <a href="tools/jwt-generator.html" class="card-link">
                 <div class="card">
-                  <h3>JWT Generator</h3>
+                  <h3 lang="en">JWT Generator</h3>
 
-                  <p>
+                  <p lang="en">
                     Create secure JSON Web Tokens with custom headers, payloads and
                     secrets directly in your browser.
                   </p>
@@ -395,9 +400,9 @@
               </a>
               <a href="tools/meta-tag-generator.html" class="card-link">
                 <div class="card">
-                  <h3>Meta Tag Generator</h3>
+                  <h3 lang="en">Meta Tag Generator</h3>
 
-                  <p>
+                  <p lang="en">
                     Generate clean SEO metadata, canonical tags and social sharing
                     snippets for web pages.
                   </p>
@@ -406,9 +411,9 @@
 
               <a href="tools/open-graph-generator.html" class="card-link">
                 <div class="card">
-                  <h3>Open Graph Generator</h3>
+                  <h3 lang="en">Open Graph Generator</h3>
 
-                  <p>
+                  <p lang="en">
                     Build Open Graph and Twitter Card tags with a clear preview for
                     social platforms.
                   </p>
@@ -417,8 +422,8 @@
 
               <a href="tools/markup-generator.html" class="card-link">
                 <div class="card">
-                  <h3>Markup Generator</h3>
-                  <p>
+                  <h3 lang="en">Markup Generator</h3>
+                  <p lang="en">
                     Build structured JSON-LD for articles, products, businesses,
                     FAQs, events and other common Schema.org types.
                   </p>
@@ -427,9 +432,9 @@
 
               <a href="tools/robots-generator.html" class="card-link">
                 <div class="card">
-                  <h3>Robots.txt Generator</h3>
+                  <h3 lang="en">Robots.txt Generator</h3>
 
-                  <p>
+                  <p lang="en">
                     Control crawler access with simple robots.txt rules for search
                     engines and site indexing.
                   </p>
@@ -438,9 +443,9 @@
 
               <a href="tools/sitemap-generator.html" class="card-link">
                 <div class="card">
-                  <h3>Sitemap Generator</h3>
+                  <h3 lang="en">Sitemap Generator</h3>
 
-                  <p>
+                  <p lang="en">
                     Prepare XML sitemaps with URL lists, priority settings and
                     update frequency options.
                   </p>
@@ -449,9 +454,9 @@
 
               <a href="tools/lorem-ipsum-generator.html" class="card-link">
                 <div class="card">
-                  <h3>Lorem Ipsum Generator</h3>
+                  <h3 lang="en">Lorem Ipsum Generator</h3>
 
-                  <p>
+                  <p lang="en">
                     Create placeholder copy for layouts, mockups, landing pages and
                     interface prototypes.
                   </p>
@@ -460,9 +465,9 @@
 
               <a href="tools/css-minifier.html" class="card-link">
                 <div class="card">
-                  <h3>CSS Minifier & Beautifier</h3>
+                  <h3 lang="en">CSS Minifier & Beautifier</h3>
 
-                  <p>
+                  <p lang="en">
                     Clean, compress and reformat CSS code for lighter files and
                     better readability.
                   </p>
@@ -471,9 +476,9 @@
 
               <a href="tools/html-minifier.html" class="card-link">
                 <div class="card">
-                  <h3>HTML Minifier</h3>
+                  <h3 lang="en">HTML Minifier</h3>
 
-                  <p>
+                  <p lang="en">
                     Optimize HTML markup by reducing whitespace or improving code
                     structure.
                   </p>
@@ -485,8 +490,8 @@
                 class="card-link"
               >
                 <div class="card">
-                  <h3>JavaScript Formatter &amp; Minifier</h3>
-                  <p>
+                  <h3 lang="en">JavaScript Formatter &amp; Minifier</h3>
+                  <p lang="en">
                     Format, validate and minify JavaScript with configurable
                     compression and browser-based processing.
                   </p>
@@ -495,9 +500,9 @@
 
               <a href="tools/sql-formatter.html" class="card-link">
                 <div class="card">
-                  <h3>SQL Formatter</h3>
+                  <h3 lang="en">SQL Formatter</h3>
 
-                  <p>
+                  <p lang="en">
                     Turn dense SQL queries into cleaner, easier-to-read statements
                     for debugging and review.
                   </p>
@@ -506,9 +511,9 @@
 
               <a href="tools/sql-minifier.html" class="card-link">
                 <div class="card">
-                  <h3>SQL Minifier</h3>
+                  <h3 lang="en">SQL Minifier</h3>
 
-                  <p>
+                  <p lang="en">
                     Minify SQL queries by removing comments, extra spaces and
                     unnecessary line breaks directly in your browser.
                   </p>
@@ -517,9 +522,9 @@
 
               <a href="tools/cron-expression-generator.html" class="card-link">
                 <div class="card">
-                  <h3>Cron Expression Generator</h3>
+                  <h3 lang="en">Cron Expression Generator</h3>
 
-                  <p>
+                  <p lang="en">
                     Build cron schedules, preview timing rules and copy expressions
                     for server automation.
                   </p>
@@ -528,8 +533,8 @@
 
               <a href="tools/htaccess-generator.html" class="card-link">
                 <div class="card">
-                  <h3>HTACCESS Generator</h3>
-                  <p>
+                  <h3 lang="en">HTACCESS Generator</h3>
+                  <p lang="en">
                     Generate ready-to-use .htaccess rules for redirects, HTTPS,
                     caching and website security.
                   </p>
@@ -538,9 +543,9 @@
 
               <a href="tools/env-generator.html" class="card-link">
                 <div class="card">
-                  <h3>.ENV Generator</h3>
+                  <h3 lang="en">.ENV Generator</h3>
 
-                  <p>
+                  <p lang="en">
                     Create structured environment configuration files for
                     applications, APIs and databases.
                   </p>
@@ -549,8 +554,8 @@
 
               <a href="tools/regex-tester.html" class="card-link">
                 <div class="card">
-                  <h3>Regex Tester</h3>
-                  <p>
+                  <h3 lang="en">Regex Tester</h3>
+                  <p lang="en">
                     Test regular expressions with live matching, highlighting and
                     pattern validation.
                   </p>
@@ -559,8 +564,8 @@
 
               <a href="tools/base64-toolkit.html" class="card-link">
                 <div class="card">
-                  <h3>Base64 Toolkit</h3>
-                  <p>
+                  <h3 lang="en">Base64 Toolkit</h3>
+                  <p lang="en">
                     Encode and decode Base64 text instantly with UTF-8 support and
                     local processing.
                   </p>
@@ -569,8 +574,8 @@
 
               <a href="tools/html-entity-encoder-decoder.html" class="card-link">
                 <div class="card">
-                  <h3>HTML Entity Encoder / Decoder</h3>
-                  <p>
+                  <h3 lang="en">HTML Entity Encoder / Decoder</h3>
+                  <p lang="en">
                     Encode and decode HTML entities for safe web content, symbols
                     and special characters.
                   </p>
@@ -579,8 +584,8 @@
 
               <a href="tools/uuid-generator.html" class="card-link">
                 <div class="card">
-                  <h3>UUID Generator</h3>
-                  <p>
+                  <h3 lang="en">UUID Generator</h3>
+                  <p lang="en">
                     Generate UUID v4 and UUID v7 identifiers for applications, APIs
                     and software development.
                   </p>
@@ -589,8 +594,8 @@
 
               <a href="tools/file-hash-checker.html" class="card-link">
                 <div class="card">
-                  <h3>File Hash Checker</h3>
-                  <p>
+                  <h3 lang="en">File Hash Checker</h3>
+                  <p lang="en">
                     Calculate and verify SHA-256, SHA-384 and SHA-512 hashes to
                     check file integrity directly in your browser.
                   </p>
@@ -599,8 +604,8 @@
 
               <a href="tools/hash-generator.html" class="card-link">
                 <div class="card">
-                  <h3>Hash Generator</h3>
-                  <p>
+                  <h3 lang="en">Hash Generator</h3>
+                  <p lang="en">
                     Generate MD5, SHA-1, SHA-256, SHA-384 and SHA-512 hashes from
                     text directly in your browser.
                   </p>
@@ -609,8 +614,8 @@
 
               <a href="tools/diff-checker.html" class="card-link">
                 <div class="card">
-                  <h3>Text Diff Checker</h3>
-                  <p>
+                  <h3 lang="en">Text Diff Checker</h3>
+                  <p lang="en">
                     Compare two texts and instantly identify line-by-line
                     differences directly in your browser.
                   </p>
@@ -619,8 +624,8 @@
 
               <a href="tools/url-toolkit.html" class="card-link">
                 <div class="card">
-                  <h3>URL Toolkit</h3>
-                  <p>
+                  <h3 lang="en">URL Toolkit</h3>
+                  <p lang="en">
                     Encode, decode, inspect and build URLs, query strings and UTM
                     parameters with browser-based tools.
                   </p>
@@ -629,9 +634,9 @@
 
               <a href="tools/http-header-analyzer.html" class="card-link">
                 <div class="card">
-                  <h3>HTTP Header Analyzer</h3>
+                  <h3 lang="en">HTTP Header Analyzer</h3>
 
-                  <p>
+                  <p lang="en">
                     Analyze HTTP response headers, security policies, caching rules
                     and server information directly in your browser.
                   </p>
@@ -640,9 +645,9 @@
 
               <a href="tools/user-agent-parser.html" class="card-link">
                 <div class="card">
-                  <h3>User-Agent Parser</h3>
+                  <h3 lang="en">User-Agent Parser</h3>
 
-                  <p>
+                  <p lang="en">
                     Analyze User-Agent strings to detect browser, operating system,
                     rendering engine, device type and bots directly in your browser.
                   </p>
@@ -661,8 +666,8 @@
             <div class="grid grid-3">
               <a href="tools/pdf-toolkit.html" class="card-link">
                 <div class="card">
-                  <h3>PDF Toolkit</h3>
-                  <p>
+                  <h3 lang="en">PDF Toolkit</h3>
+                  <p lang="en">
                     OCR, compare, crop, redact, convert, compress, merge and split
                     PDF documents with private browser-based tools.
                   </p>
@@ -671,8 +676,8 @@
 
               <a href="tools/word-toolkit.html" class="card-link">
                 <div class="card">
-                  <h3>Word Toolkit</h3>
-                  <p>
+                  <h3 lang="en">Word Toolkit</h3>
+                  <p lang="en">
                     Preview, inspect and convert DOCX documents to text, HTML and
                     Markdown directly in your browser.
                   </p>
@@ -681,8 +686,8 @@
 
               <a href="tools/agenda-assistiti.html" class="card-link">
                 <div class="card">
-                  <h3>Agenda &amp; Assistiti Toolkit <small>(Beta)</small></h3>
-                  <p>
+                  <h3 lang="en">Agenda &amp; Assistiti Toolkit <small>(Beta)</small></h3>
+                  <p lang="en">
                     Organize operators and assisted people from supported text-based PDF
                     agendas, review possible duplicates and export structured Excel reports.
                   </p>
@@ -701,8 +706,8 @@
             <div class="grid">
               <a href="tools/image-toolkit.html" class="card-link">
                 <div class="card">
-                  <h3>Image Toolkit</h3>
-                  <p>
+                  <h3 lang="en">Image Toolkit</h3>
+                  <p lang="en">
                     Resize, crop, compress and convert images including HEIC/HEIF,
                     PNG, JPEG, WebP, AVIF, GIF and BMP in your browser.
                   </p>
@@ -711,8 +716,8 @@
 
               <a href="tools/color-toolkit.html" class="card-link">
                 <div class="card">
-                  <h3>Color Toolkit</h3>
-                  <p>
+                  <h3 lang="en">Color Toolkit</h3>
+                  <p lang="en">
                     Convert color formats, create palettes and check accessibility
                     with professional color tools.
                   </p>
@@ -721,8 +726,8 @@
 
               <a href="tools/background-remover.html" class="card-link">
                 <div class="card">
-                  <h3>Background Remover</h3>
-                  <p>
+                  <h3 lang="en">Background Remover</h3>
+                  <p lang="en">
                     Remove image backgrounds automatically with browser-based AI and
                     export transparent or custom-background images.
                   </p>
@@ -731,8 +736,8 @@
 
               <a href="tools/image-to-text-ocr.html" class="card-link">
                 <div class="card">
-                  <h3>Image to Text OCR</h3>
-                  <p>
+                  <h3 lang="en">Image to Text OCR</h3>
+                  <p lang="en">
                     Extract editable text from images with multilingual OCR,
                     preprocessing and confidence analysis in your browser.
                   </p>
@@ -741,8 +746,8 @@
 
               <a href="tools/image-metadata-exif-cleaner.html" class="card-link">
                 <div class="card">
-                  <h3>Image Metadata &amp; EXIF Cleaner</h3>
-                  <p>
+                  <h3 lang="en">Image Metadata &amp; EXIF Cleaner</h3>
+                  <p lang="en">
                     Inspect EXIF, GPS and other image metadata, then create a
                     privacy-clean copy of supported images in your browser.
                   </p>
@@ -751,8 +756,8 @@
 
               <a href="tools/svg-toolkit.html" class="card-link">
                 <div class="card">
-                  <h3>SVG Toolkit</h3>
-                  <p>
+                  <h3 lang="en">SVG Toolkit</h3>
+                  <p lang="en">
                     Inspect, sanitize, optimize and convert SVG graphics with safe
                     browser-based processing and PNG export.
                   </p>
@@ -761,8 +766,8 @@
 
               <a href="tools/favicon-generator.html" class="card-link">
                 <div class="card">
-                  <h3>Favicon Generator</h3>
-                  <p>
+                  <h3 lang="en">Favicon Generator</h3>
+                  <p lang="en">
                     Create favicon ICO and PNG files, Apple touch icons, PWA icons
                     and ready-to-use manifest assets from one image.
                   </p>
@@ -771,8 +776,8 @@
 
               <a href="tools/image-upscaler.html" class="card-link">
                 <div class="card">
-                  <h3>AI Image Upscaler</h3>
-                  <p>
+                  <h3 lang="en">AI Image Upscaler</h3>
+                  <p lang="en">
                     Upscale JPG, PNG and WebP images by 2×, 3× or 4× with
                     browser-based ESRGAN super resolution.
                   </p>
@@ -781,9 +786,9 @@
 
               <a href="tools/color-palette-extractor.html" class="card-link">
                 <div class="card">
-                  <h3>Color Palette Extractor</h3>
+                  <h3 lang="en">Color Palette Extractor</h3>
 
-                  <p>
+                  <p lang="en">
                     Extract dominant colors from images and generate reusable
                     palettes for branding, design and web projects.
                   </p>
@@ -802,8 +807,8 @@
             <div class="grid" id="utility-tools-grid">
               <a href="tools/qr-generator.html" class="card-link">
                 <div class="card">
-                  <h3>QR Code Generator</h3>
-                  <p>
+                  <h3 lang="en">QR Code Generator</h3>
+                  <p lang="en">
                     Create QR codes for websites, Wi-Fi, contacts, events, email,
                     SMS and more with instant browser-based generation.
                   </p>
@@ -812,8 +817,8 @@
 
               <a href="tools/qr-code-scanner-reader.html" class="card-link">
                 <div class="card">
-                  <h3>QR Code Scanner &amp; Reader</h3>
-                  <p>
+                  <h3 lang="en">QR Code Scanner &amp; Reader</h3>
+                  <p lang="en">
                     Scan and decode QR codes from images, clipboard content or a
                     device camera directly in your browser.
                   </p>
@@ -822,9 +827,9 @@
 
               <a href="tools/barcode-generator.html" class="card-link">
                 <div class="card">
-                  <h3>Barcode Generator</h3>
+                  <h3 lang="en">Barcode Generator</h3>
 
-                  <p>
+                  <p lang="en">
                     Create professional barcodes for products, inventory, logistics
                     and retail directly in your browser.
                   </p>
@@ -833,8 +838,8 @@
 
               <a href="tools/date-time-toolkit.html" class="card-link">
                 <div class="card">
-                  <h3>Date & Time Toolkit</h3>
-                  <p>
+                  <h3 lang="en">Date & Time Toolkit</h3>
+                  <p lang="en">
                     Calculate dates, ages, countdowns, timestamps and time
                     differences with accurate browser-based tools.
                   </p>
@@ -843,8 +848,8 @@
 
               <a href="tools/unix-timestamp-converter.html" class="card-link">
                 <div class="card">
-                  <h3>Unix Timestamp Converter</h3>
-                  <p>
+                  <h3 lang="en">Unix Timestamp Converter</h3>
+                  <p lang="en">
                     Convert Unix timestamps to readable dates and convert dates back
                     to Unix time in seconds or milliseconds.
                   </p>
@@ -853,8 +858,8 @@
 
               <a href="tools/unit-converter.html" class="card-link">
                 <div class="card">
-                  <h3>Unit Converter</h3>
-                  <p>
+                  <h3 lang="en">Unit Converter</h3>
+                  <p lang="en">
                     Convert length, weight, temperature, volume, area and many other
                     units with instant calculations.
                   </p>
@@ -863,8 +868,8 @@
 
               <a href="tools/password-toolkit.html" class="card-link">
                 <div class="card">
-                  <h3>Password Toolkit</h3>
-                  <p>
+                  <h3 lang="en">Password Toolkit</h3>
+                  <p lang="en">
                     Generate strong passwords, secure passphrases and cryptographic
                     hashes to improve account security.
                   </p>
@@ -873,8 +878,8 @@
 
               <a href="tools/text-toolkit.html" class="card-link">
                 <div class="card">
-                  <h3>Text Toolkit</h3>
-                  <p>
+                  <h3 lang="en">Text Toolkit</h3>
+                  <p lang="en">
                     Edit, format, clean, convert and analyze text with fast
                     browser-based utilities for everyday work.
                   </p>
@@ -883,8 +888,8 @@
 
               <a href="tools/word-character-counter.html" class="card-link">
                 <div class="card">
-                  <h3>Word & Character Counter</h3>
-                  <p>
+                  <h3 lang="en">Word & Character Counter</h3>
+                  <p lang="en">
                     Count words, characters, sentences, paragraphs, lines and
                     reading time directly in your browser.
                   </p>
@@ -893,8 +898,8 @@
 
               <a href="tools/case-converter.html" class="card-link">
                 <div class="card">
-                  <h3>Case Converter</h3>
-                  <p>
+                  <h3 lang="en">Case Converter</h3>
+                  <p lang="en">
                     Convert text to uppercase, lowercase, title case, camelCase,
                     snake_case, kebab-case and other common formats.
                   </p>
@@ -913,8 +918,8 @@
             <div class="grid grid-3">
               <a href="tools/data-converter.html" class="card-link">
                 <div class="card">
-                  <h3>Data Converter</h3>
-                  <p>
+                  <h3 lang="en">Data Converter</h3>
+                  <p lang="en">
                     Convert CSV, XLSX, JSON and XML files quickly with secure
                     browser-based processing and no uploads.
                   </p>
@@ -923,8 +928,8 @@
 
               <a href="tools/spreadsheet-toolkit.html" class="card-link">
                 <div class="card">
-                  <h3>Spreadsheet Toolkit</h3>
-                  <p>
+                  <h3 lang="en">Spreadsheet Toolkit</h3>
+                  <p lang="en">
                     Open, edit, clean, merge and export XLSX, XLS, ODS and CSV
                     spreadsheet data directly in your browser.
                   </p>
@@ -933,9 +938,9 @@
 
               <a href="tools/csv-viewer-editor.html" class="card-link">
                 <div class="card">
-                  <h3>CSV Viewer & Editor</h3>
+                  <h3 lang="en">CSV Viewer & Editor</h3>
 
-                  <p>
+                  <p lang="en">
                     Open, view, search and edit CSV data directly in your browser
                     with export options.
                   </p>
@@ -953,14 +958,14 @@
             <div class="grid grid-2">
               <a href="tools/ai-brief-builder.html" class="card-link">
                 <div class="card">
-                  <h3>AI Task Brief Builder</h3>
-                  <p>Turn a goal, verified material and constraints into a structured, reusable AI instruction.</p>
+                  <h3 lang="en">AI Task Brief Builder</h3>
+                  <p lang="en">Turn a goal, verified material and constraints into a structured, reusable AI instruction.</p>
                 </div>
               </a>
               <a href="tools/ai-response-reviewer.html" class="card-link">
                 <div class="card">
-                  <h3>AI Response Reviewer</h3>
-                  <p>Highlight claims, figures, sources and uncertainty that deserve human verification.</p>
+                  <h3 lang="en">AI Response Reviewer</h3>
+                  <p lang="en">Highlight claims, figures, sources and uncertainty that deserve human verification.</p>
                 </div>
               </a>
             </div>
@@ -972,7 +977,7 @@
           <div class="footer-inner">
             <div class="footer-brand-block">
               <img src="favicon.svg" alt="" width="34" height="34" />
-              <div><strong>XAVERT</strong><span>Tools, workflows and human-guided AI.</span></div>
+              <div><strong>XAVERT</strong><span data-i18n="footerText">Tools, workflows and human-guided AI.</span></div>
             </div>
             <div class="footer-contact">
               <div class="footer-contact-icon" aria-hidden="true">

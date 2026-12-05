@@ -732,7 +732,9 @@
           tool.title = tool.cardElement?.querySelector("h3")?.textContent.trim() || tool.title;
           tool.description = tool.cardElement?.querySelector("p")?.textContent.replace(/\s+/g, " ").trim() || tool.description;
           tool.category = tool.categoryElement?.querySelector(".category-title")?.textContent.trim() || tool.category;
-          tool.searchable = normalizeSearch(`${tool.title} ${tool.description} ${tool.category} ${tool.keywords}`);
+          const quick = Array.from(document.querySelectorAll(".quick-link")).find(link => link.getAttribute("href") === tool.href);
+          const quickCopy = quick?.textContent || "";
+          tool.searchable = normalizeSearch(`${tool.title} ${tool.description} ${tool.category} ${tool.keywords} ${quickCopy}`);
         });
       }
 
