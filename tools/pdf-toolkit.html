@@ -21,6 +21,7 @@
     <link rel="stylesheet" href="../assets/css/components.css" />
     <link rel="stylesheet" href="../assets/css/responsive.css" />
 
+    <link rel="stylesheet" href="../assets/css/pdf-compose.css" />
     <style>
       .pdf-tool-panel[hidden],
       .signature-method-area[hidden] {
@@ -251,6 +252,7 @@
     <script src="../assets/js/global.js" defer></script>
     <script src="../assets/js/utils.js" defer></script>
     <script src="../assets/js/related-tools.js" defer></script>
+    <script src="../assets/js/pdf-compose.js" defer></script>
     <script src="../assets/js/pdf-toolkit.js" defer></script>
     <meta property="og:type" content="website" />
     <meta property="og:title" content="XAVERT | PDF Toolkit" />
@@ -335,6 +337,7 @@
                 <option value="ocr">PDF OCR &amp; Text Extraction</option>
                 <option value="compare">Compare PDFs</option>
                 <option value="redact">Redact PDF</option>
+                <option value="compose">Compose PDF</option>
                 <option value="crop">Crop PDF</option>
               </select>
             </div>
@@ -789,6 +792,76 @@
               <button id="clearRedactBtn" class="btn btn-secondary" type="button" data-clear-action>Clear All</button>
             </div>
             <div id="redactMessage" class="message" role="status" aria-live="polite" aria-atomic="true"></div>
+          </div>
+        </section>
+
+        <section id="composeTool" class="tool-card pdf-tool-panel" aria-labelledby="compose-title" hidden>
+          <header class="tool-card-header">
+            <h2 id="compose-title" class="tool-card-title">Compose PDF</h2>
+            <p class="tool-card-description">Arrange PDF pages and images on printable sheets. Files stay on this device.</p>
+          </header>
+          <div class="tool-card-body">
+            <p class="pdf-note">Up to 48 MiB and 80 items. Large embedded images may be missing from the preview. Check the exported PDF before printing.</p>
+            <fieldset id="composeControls" aria-label="Composition" disabled>
+              <label class="pdf-drop-zone" for="composeFiles" role="button" data-drop-target="composeFiles" tabindex="0">Choose or drop PDFs, JPGs and PNGs</label>
+              <input id="composeFiles" type="file" accept="application/pdf,image/jpeg,image/png" multiple hidden />
+              <div class="cp-row">
+                <label>Paper<select id="cpFormat"><option>A4</option><option>A3</option><option>A5</option><option>Letter</option><option>Legal</option><option>Custom</option></select></label>
+                <label>Width (mm)<input type="number" id="cpWidth" value="210" /></label>
+                <label>Height (mm)<input type="number" id="cpHeight" value="297" /></label>
+                <button id="cpSwap" class="btn btn-secondary">Swap sides</button>
+              </div>
+              <div class="cp-row">
+                <label>Items per sheet<input type="number" id="cpCount" min="1" max="16" value="4" /></label>
+                <button id="cpArrange" class="btn btn-secondary">Auto-layout all</button>
+                <label>Sheet<select id="cpSheet"></select></label>
+                <button id="cpAdd" class="btn btn-secondary">Add sheet</button>
+                <button id="cpDelete" class="btn btn-secondary">Delete empty sheet</button>
+              </div>
+              <p class="pdf-note">Drag to move or edit X and Y in millimetres. Auto-layout replaces manual positions and sizes across all sheets.</p>
+              <div class="cp-work">
+                <div class="cp-board"><canvas id="cpCanvas" role="img" aria-label="Sheet preview" aria-describedby="cpSummary"></canvas></div>
+                <fieldset id="cpEditor" aria-label="Selected item properties">
+                  <label>Selected item<select id="cpItem"></select></label>
+                  <div class="cp-row">
+                    <label>Move to sheet<select id="cpMove"></select></label>
+                    <label>Angle (degrees)<input type="number" id="cpAngle" /></label>
+                  </div>
+                  <div class="cp-row">
+                    <label>X (mm)<input type="number" id="cpX" /></label>
+                    <label>Y (mm)<input type="number" id="cpY" /></label>
+                    <label>Width (mm)<input type="number" id="cpW" /></label>
+                    <label>Height (mm)<input type="number" id="cpH" /></label>
+                  </div>
+                  <label><input id="cpLock" type="checkbox" checked /> Lock proportions</label>
+                  <div class="cp-row">
+                    <label>Align to sheet<select id="cpAlign"><option>Centre</option><option>Left</option><option>Right</option><option>Top</option><option>Bottom</option><option>Horizontal centre</option><option>Vertical centre</option></select></label>
+                    <button class="btn btn-secondary" id="cpApply">Align</button>
+                  </div>
+                  <strong>Crop source (%)</strong>
+                  <div class="cp-row">
+                    <label>Left<input id="cpL" type="number" /></label>
+                    <label>Right<input id="cpR" type="number" /></label>
+                    <label>Top<input id="cpT" type="number" /></label>
+                    <label>Bottom<input id="cpB" type="number" /></label>
+                  </div>
+                  <div class="cp-row">
+                    <button class="btn btn-secondary" id="cpTrim">Trim white</button>
+                    <button class="btn btn-secondary" id="cpReset">Reset crop</button>
+                    <button class="btn btn-secondary" id="cpCopy">Duplicate</button>
+                    <button class="btn btn-secondary" id="cpRemove">Remove</button>
+                  </div>
+                </fieldset>
+              </div>
+              <p class="pdf-note">Cropping is not secure redaction. Hidden source content may be recovered. Sheet edges clip overflow. PDF annotations and forms are excluded.</p>
+              <div class="button-grid pdf-actions">
+                <button class="btn" id="cpExport" data-primary-action>Export PDF</button>
+                <button class="btn btn-secondary" id="cpClear">Clear all</button>
+              </div>
+            </fieldset>
+            <button type="button" class="btn btn-secondary" id="cpCancel" hidden>Cancel operation</button>
+            <p class="pdf-note" id="cpSummary"></p>
+            <p class="pdf-file-count" id="cpStatus" role="status"></p>
           </div>
         </section>
 

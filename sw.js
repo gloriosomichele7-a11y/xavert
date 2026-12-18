@@ -2,7 +2,7 @@
 
 // XAVERT PWA: a page that is unavailable offline must not silently become
 // the home page. Keep assets fresh while preserving previously visited pages.
-const CACHE_NAME = "xavert-shell-20261128-v3";
+const CACHE_NAME = "xavert-shell-20261219-v4";
 const CACHE_PREFIX = "xavert-shell-";
 const OFFLINE_URL = "/offline.html";
 const CORE_ASSETS = [
@@ -22,6 +22,7 @@ const CORE_ASSETS = [
   "/assets/js/home-i18n.js",
   "/assets/js/index.js",
   "/assets/js/global.js",
+  "/assets/js/pdf-compose-worker.js",
   "/assets/js/hub-i18n.js",
   "/assets/js/pwa-install.js",
   "/assets/images/pwa-icon-192.png",
@@ -73,7 +74,7 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
+  if (!/^https?:$/.test(url.protocol) || url.origin !== self.location.origin) return;
 
   if (request.mode === "navigate") {
     event.respondWith(networkFirst(request, event, true));
@@ -83,7 +84,7 @@ self.addEventListener("fetch", (event) => {
   // SVG assets are brand-critical: use the network when online, with an offline fallback.
   // Revalidation avoids indefinitely showing the old XAVERT logo from the PWA cache.
   const svgAsset = /\.svg$/i.test(url.pathname);
-  const mutable = /\.(?:css|js)$/i.test(url.pathname) || svgAsset || url.pathname === "/site.webmanifest";
+  const mutable = /\.(?:css|m?js)$/i.test(url.pathname) || svgAsset || url.pathname === "/site.webmanifest";
   if (mutable) {
     event.respondWith(networkFirst(request, event, false, svgAsset));
     return;

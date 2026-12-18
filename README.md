@@ -386,6 +386,46 @@ Tool-specific code should remain understandable without depending on hidden assu
 
 ---
 
+# Compose PDF
+
+Serve the repository over HTTP and open [PDF Toolkit](tools/pdf-toolkit.html?tool=compose) with the Compose PDF action. For local development run `python -m http.server 8000 --bind 127.0.0.1` from the repository root and visit `http://127.0.0.1:8000/tools/pdf-toolkit.html?tool=compose`. Use a server that serves JavaScript modules and workers with the correct MIME types.
+
+1. Choose A3, A4, A5, Letter, Legal or custom dimensions (20 to 1200 mm per side). Swap sides for landscape. One paper size applies to the whole document.
+2. Select 1 to 16 items per sheet and drop PDF, JPG or PNG files. Each PDF page becomes an item. Later batches start on new sheets or use an empty last sheet. Auto-layout all rebuilds the sheets in import order and replaces manual placement while preserving crop, rotation and aspect ratio.
+3. Drag an item or select it by name. X and Y measure the top-left corner before rotation from the top left of the sheet. Rotation is clockwise about the centre. Set width and height in mm, unlock proportions for independent scaling, align to the sheet, duplicate, or move items between sheets. Changing paper size keeps existing positions. Content outside the sheet is clipped.
+4. Enter crop margins as percentages of the original source or use Trim white. The automatic estimate uses a reduced preview and may miss pale details. Check the preview and adjust or reset. **Cropping is not secure redaction.** Original material outside the visible rectangle can be recovered. The crop follows the source axes and keeps the remaining content in place after rotation.
+5. Export downloads `composition.pdf`. The item outline is only a selection aid. Blank sheets are included. Print at actual size for physical measurements. Clear all releases references to the imported files. Reloading discards the session. Cancel operation, switch tools or leave the page to stop processing. A native image decode or encode may finish before cancellation takes effect. Cancelled imports leave the previous composition intact and cancelled exports do not initiate a download.
+
+## Processing and limits
+
+Compose uses the bundled PDF.js and pdf-lib, browser image decoding, canvas and a local export worker. No document is uploaded. PDF pages are embedded as forms to retain text and vector graphics where possible. An incompatible page can fall back to its preview bitmap (up to 1100 px on the longest side). The export status reports this count. Interactive forms, annotations and links are excluded. JPEG and PNG images are re-encoded at decoded dimensions with orientation applied. The panel reads the home theme preference and otherwise follows the system colour scheme.
+
+- Up to 80 items and 80 sheets, 48 MiB of source files and a separate 48 MiB budget for encoded image assets. Duplicates reuse their source.
+- Image inputs are limited to 12 MP each, 8192 px per side and 24 MP combined. Preview allocation reserves up to 650,000 pixels per new page from a 24 MP budget, so a single import can contain at most 36 pages. Extreme aspect ratios above 100 to 1 are rejected.
+- PDF.js limits individual decoded images to 12 MP. Oversized embedded images may be absent from the preview. Check complex documents before printing. Password-protected PDFs, animated PNGs and PDFs without a standard header and trailer are unsupported. Import is transactional per batch.
+- PDF loading/rendering has a 45-second cancellation timer per file. The export worker has a 60-second timeout. These limits reduce memory pressure but cannot guarantee a fixed browser memory ceiling for complex compressed PDFs.
+
+## Privacy, offline use and accessibility
+
+Compose reads files into memory. The export worker receives local objects and returns a transferable PDF buffer. It uses the bundled library and does not send files, names or thumbnails to an endpoint. PDF scripting and XFA are disabled. The compositor imports page graphics and omits page actions. Do not rely on composition as a PDF sanitizer. The separate scanned-page OCR option in the Toolkit can load external code and language assets. Compose never invokes OCR.
+
+After the PWA is active, visit the toolkit online before working offline. The service worker preloads the export worker and revalidates JS and MJS modules online. The cache is for same-origin HTTP(S) GETs. Local blob URLs and document bytes are excluded. Offline rendering can still require fonts or character maps that have not yet been cached.
+
+The item list and numeric controls offer a keyboard alternative to dragging. The sheet summary describes the preview, operation updates use a live status and the paper remains white in both themes. For Safari and iOS, verify import, gestures, memory pressure and the download sheet on a device before release. A fallback image decoder is available when ImageBitmap is unavailable.
+
+## Automated checks
+
+From the repository root with Node.js 22 or newer, run:
+
+```sh
+node --test tests/compose.test.cjs
+node tests/compose-browser.cjs
+```
+
+The browser runner starts a loopback server and a temporary headless Edge profile on Windows. Set the CHROME environment variable to a Chromium executable on other systems. Fixtures are generated in memory. The suite exercises all 17 previous actions, using existing text extraction for OCR and an uploaded signature image for Sign. It checks mixed imports, invalid files, rollback, cancellation, worker errors, PDF text, dimensions, rendered geometry, crop, pagination, both themes, labels, synthetic touch input and a 375 px viewport. The test server restricts external connections with a test-only content security policy, checks request methods and query strings, and simulates loss of network for export. These checks do not replace a full accessibility audit, native Safari testing or a security review of every supported PDF feature.
+
+---
+
 # Project Goals
 
 The objective of XAVERT is not to build the largest collection of browser tools.

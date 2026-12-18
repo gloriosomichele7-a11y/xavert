@@ -23,6 +23,7 @@ async function initPdfToolkit() {
     ocr: document.getElementById("ocrTool"),
     compare: document.getElementById("compareTool"),
     redact: document.getElementById("redactTool"),
+    compose: document.getElementById("composeTool"),
     crop: document.getElementById("cropTool"),
   };
 
@@ -2105,6 +2106,13 @@ async function initPdfToolkit() {
 
   updateSignatureMethod();
   switchTool();
+  try {
+    if (!window.PdfCompose) throw new Error("Missing Compose PDF module.");
+    window.PdfCompose.init(pdfjsLib, downloadBlob);
+  } catch {
+    document.getElementById("cpStatus").textContent =
+      "Compose PDF could not start. Reload the page or try a current browser.";
+  }
 }
 
 if (document.readyState === "loading") {

@@ -1,0 +1,242 @@
+<!doctype html><meta charset="utf-8"><title>Compose integration tests</title>
+<iframe width="1240" height="900"></iframe>
+<script>
+if (location.hostname!=="127.0.0.1") throw Error("Run the local test server.");
+const frame=document.querySelector("iframe");
+const log=[];
+const assert=(ok,msg)=>{if(!ok) throw Error(msg); log.push(msg);};
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function wait(condition,label) {
+  for(let n=0;n<400;n++) { if(condition()) return; await sleep(40); }
+  throw Error("Timeout: "+label);
+}
+async function test() {
+  localStorage.setItem("xavert-home-theme-v1","dark");
+  await navigator.serviceWorker.register("/sw.js");
+  await navigator.serviceWorker.ready;
+  await wait(()=>navigator.serviceWorker.controller,"PWA activation");
+  frame.src="/tools/pdf-toolkit.html?tool=compose";
+  await new Promise(resolve=>frame.onload=resolve);
+  const win=frame.contentWindow, doc=win.document, $=id=>doc.getElementById(id);
+  const change=(id,value)=>{ $(id).value=value; $(id).dispatchEvent(new win.Event("change")); };
+  await wait(()=>!$("composeControls").disabled,"init");
+  assert(!$("composeTool").hidden && $("composeTool").classList.contains("cp-dark"),"dark deep link");
+  const violations=[];
+  doc.addEventListener("securitypolicyviolation",e=>violations.push(e.blockedURI));
+  assert([...doc.querySelectorAll("#composeTool input, #composeTool select")].every(i=>i.labels.length)
+    && $("cpStatus").getAttribute("role")==="status","accessible labels and status");
+  assert(win.getComputedStyle($("composeTool")).colorScheme==="dark","dark CSS");
+  const panels=[...doc.querySelectorAll(".pdf-tool-panel")];
+  assert(panels.length===18,"18 panels");
+  for(const panel of panels) {
+    change("toolSelector",panel.id.slice(0,-4));
+    assert(!panel.hidden && panels.filter(p=>!p.hidden).length===1,panel.id);
+  }
+  const {PDFDocument,degrees,rgb}=win.PDFLib;
+  const pdf=await PDFDocument.create();
+  for (const angle of [0,90]) {
+    const p=pdf.addPage(win.Array.of(300,400));
+    p.setCropBox(10,30,260,350);
+    p.setRotation(degrees(angle));
+    p.drawRectangle({x:40,y:70,width:120,height:160,color:rgb(1,0,0)});
+    p.drawText("Vector",{x:45,y:260});
+  }
+  pdf.addJavaScript("test","globalThis.composeActionRan = true;");
+  const file=new win.File([await pdf.save()],"test.pdf",{type:"application/pdf"});
+  const upload=(id,...files)=>{
+    const transfer=new win.DataTransfer();
+    files.forEach(f=>transfer.items.add(f));
+    $(id).files=transfer.files;
+    $(id).dispatchEvent(new win.Event("change"));
+  };
+  let output;
+  const create=win.URL.createObjectURL.bind(win.URL);
+  win.URL.createObjectURL=b=>{if(["application/pdf","application/zip"].includes(b.type)) output=b; return create(b);};
+  win.HTMLAnchorElement.prototype.click=()=>{};
+  async function download(id) {
+    output=null;
+    $(id).click();
+    await wait(()=>output || (id==="cpExport" && !$("composeControls").disabled),id);
+    if (!output) throw Error($("cpStatus").textContent);
+    return PDFDocument.load(await output.arrayBuffer());
+  }
+  change("toolSelector","merge");
+  upload("mergeFiles",file,file);
+  assert((await download("mergeBtn")).getPageCount()===4,"merge");
+  change("toolSelector","rotate");
+  upload("rotateFile",file);
+  change("rotateAngle","90");
+  assert((await download("rotateBtn")).getPage(0).getRotation().angle===90,"rotate");
+  for (const [tool,field,value,count] of [
+    ["extract","extractPages","2",1],["delete","deletePages","1",1],
+    ["reorder","reorderPages","2,1",2],["watermark","watermarkText","DRAFT",2],
+    ["numbers","numbersStart",4,2],["crop","cropTop",20,2],["compress","compressLevel","low",2]
+  ]) {
+    change("toolSelector",tool);
+    upload(tool+"File",file);
+    change(field,value);
+    const edited=await download(tool+"Btn");
+    assert(edited.getPageCount()===count,tool+" export");
+    if (tool==="crop") assert(edited.getPage(0).getCropBox().height===380,"crop dimensions");
+    if (["extract","delete","reorder"].includes(tool)) assert(edited.getPage(0).getRotation().angle===90,tool+" order");
+  }
+  for(const [tool,input,btn] of [["split","splitFile","splitBtn"],["png","pngFile","pdfToPngBtn"],["pdfjpg","pdfJpgFile","pdfToJpgBtn"]]){
+    change("toolSelector",tool);
+    upload(input,file);
+    output=null;
+    $(btn).click();
+    await wait(()=>output,tool);
+    assert(Object.keys((await win.JSZip.loadAsync(output)).files).length===2,tool+" ZIP");
+  }
+  change("toolSelector","ocr");
+  upload("ocrPdfFile",file);
+  $("ocrBtn").click();
+  await wait(()=>$("ocrOutput").value.includes("Vector"),"text extraction");
+  assert($("ocrMode").value==="text","embedded text");
+  change("toolSelector","compare");
+  upload("compareFirstFile",file);
+  upload("compareSecondFile",file);
+  $("compareBtn").click();
+  await wait(()=>$("compareOutput").value.includes("identical"),"compare");
+  assert($("compareOutput").value.includes("Page 2"),"compare both pages");
+  const c=doc.createElement("canvas");
+  c.width=100; c.height=120;
+  c.getContext("2d").fillRect(20,30,60,60);
+  const make=type=>new Promise(resolve=>c.toBlob(blob=>resolve(new win.File([blob],"pic."+type.split("/")[1],{type})),type));
+  change("toolSelector","images");
+  upload("imageFiles",await make("image/png"),await make("image/jpeg"));
+  assert((await download("imagesToPdfBtn")).getPageCount()===2,"images export");
+  change("toolSelector","sign");
+  change("signMethod","upload");
+  upload("signPdfFile",file);
+  upload("signatureImageFile",await make("image/png"));
+  await wait(()=>!$("signOverlay").hidden,"signature placement");
+  assert((await download("signBtn")).getPageCount()===2,"sign export");
+  change("toolSelector","redact");
+  upload("redactFile",file);
+  $("previewRedactBtn").click();
+  await wait(()=>!$("redactPreviewWrap").hidden,"redact preview");
+  const redaction=$("redactCanvas"), rect=redaction.getBoundingClientRect();
+  redaction.setPointerCapture=()=>{};
+  for(const [type,position] of [["pointerdown",0.15],["pointermove",0.65],["pointerup",0.65]]) {
+    redaction.dispatchEvent(new win.PointerEvent(type,{pointerId:8,clientX:rect.left+position*rect.width,
+      clientY:rect.top+position*rect.height}));
+  }
+  assert((await download("redactBtn")).getPageCount()===2,"redact export");
+  change("toolSelector","compose");
+  const idle=()=>wait(()=>!$("composeControls").disabled,"import");
+  change("cpCount",2);
+  upload("composeFiles",file,await make("image/png"),await make("image/jpeg"));
+  await idle();
+  assert($("cpItem").length===4,"import "+$("cpStatus").textContent);
+  change("cpL",5); change("cpAngle",25);
+  const result=await download("cpExport");
+  assert(result.getPageCount()===2 && Math.abs(result.getPage(0).getWidth()-210*72/25.4)<0.001,"A4 sheets");
+  assert(!win.composeActionRan && !result.catalog.has(win.PDFLib.PDFName.of("Names")),"no document scripts copied or executed");
+  const task=win.pdfjsLib.getDocument({data:await output.arrayBuffer()}); const rendered=await task.promise;
+  const page=await rendered.getPage(1);
+  assert((await page.getTextContent()).items.filter(i=>i.str==="Vector").length===2,"vector text");
+  const preview=$("cpCanvas"), ctx=preview.getContext("2d");
+  c.width=preview.width; c.height=preview.height;
+  await page.render({canvasContext:c.getContext("2d"),viewport:page.getViewport({scale:c.height/page.view[3]})}).promise;
+  const pixels=canvas=>canvas.getContext("2d").getImageData(0,0,c.width,c.height).data;
+  const a=pixels(preview), b=pixels(c);
+  let red=0,diff=0;
+  for(let p=0;p<a.length;p+=4) {
+    const test=d=>d[p]>240 && d[p+1]<30;
+    if(test(a)) red++;
+    if(test(a)!==test(b)) diff++;
+  }
+  assert(red>10000 && diff/red<0.03,"rotated CropBox preview vs PDF "+diff+"/"+red);
+  await task.destroy();
+  change("cpItem",2); $("cpTrim").click();
+  assert(+$("cpL").value>15,"white trim");
+  $("cpCopy").click(); change("cpCount",1); $("cpArrange").click();
+  assert($("cpSheet").length===5,"duplicate and paginate");
+  upload("composeFiles",new win.File(["bad"],"bad.pdf"));
+  await idle();
+  assert($("cpItem").length===5 && $("cpStatus").textContent.includes("Invalid"),"invalid file rollback");
+  upload("composeFiles",file);
+  $("cpCancel").click();
+  await idle();
+  assert($("cpItem").length===5 && $("cpStatus").textContent.includes("cancelled"),"cancel import");
+  upload("composeFiles",file);
+  change("toolSelector","merge");
+  await idle();
+  change("toolSelector","compose");
+  assert($("cpItem").length===5 && $("cpStatus").textContent.includes("cancelled"),"switch cancels import");
+  upload("composeFiles",new win.File([await file.slice(0,200).arrayBuffer()],"broken.pdf"));
+  await idle();
+  assert($("cpItem").length===5 && $("cpStatus").textContent.includes("truncated"),"truncated PDF");
+  const malformed=new win.File(["%PDF-1.7\ninvalid object\nstartxref\n1\n%%EOF"],"invalid.pdf");
+  upload("composeFiles",await make("image/png"),malformed);
+  await idle();
+  assert($("cpItem").length===5 && $("cpStatus").textContent.length>0,"malformed PDF batch rollback");
+  const Worker=win.Worker;
+  let terminated=false;
+  win.Worker=class extends Worker {
+    postMessage() { $("cpCancel").click(); }
+    terminate(){terminated=true; super.terminate();}
+  };
+  output=null;
+  $("cpExport").click();
+  await idle();
+  win.Worker=Worker;
+  assert(terminated && !output && $("cpStatus").textContent.includes("cancelled"),"terminate export worker");
+  win.Worker=class extends Worker {postMessage(){this.onerror();}};
+  $("cpExport").click();
+  await idle();
+  win.Worker=Worker;
+  assert(!output && $("cpStatus").textContent.includes("worker failed"),"worker error recovery");
+  $("cpClear").click();
+  const blank=await PDFDocument.create();
+  blank.addPage();
+  upload("composeFiles",new win.File([await blank.save()],"blank.pdf",{type:"application/pdf"}));
+  await idle();
+  assert((await download("cpExport")).getPageCount()===1 && $("cpStatus").textContent.endsWith("1."),"blank page fallback");
+  change("cpWidth",150); change("cpHeight",150); $("cpArrange").click();
+  const box=preview.getBoundingClientRect();
+  const start=+$("cpX").value;
+  const capture=preview.setPointerCapture;
+  preview.setPointerCapture=()=>{}; // Synthetic pointers have no native capture.
+  for (const [type,offset] of [["pointerdown",0],["pointermove",0.1],["lostpointercapture",0.1]]) {
+    preview.dispatchEvent(new win.PointerEvent(type,{isPrimary:true,pointerType:"touch",pointerId:5,
+      clientX:box.left+box.width*(0.5+offset),clientY:box.top+box.height/2}));
+  }
+  preview.setPointerCapture=capture;
+  assert(Math.abs(+$("cpX").value-start-15)<0.1,"touch drag in mm");
+  change("cpWidth",148.25); change("cpHeight",205.5);
+  $("cpLock").checked=false;
+  change("cpW",62.5); change("cpH",31.25);
+  change("cpAngle",90); change("cpAlign","Right"); $("cpApply").click();
+  assert(Math.abs(+$("cpX").value+62.5/2+31.25/2-148.25)<0.001,"independent resize and rotated alignment");
+  const custom=(await download("cpExport")).getPage(0);
+  assert(Math.abs(custom.getWidth()*25.4/72-148.25)<0.0001 && Math.abs(custom.getHeight()*25.4/72-205.5)<0.0001,"custom mm");
+  const original=win.createImageBitmap;
+  win.createImageBitmap=undefined;
+  upload("composeFiles",await make("image/png"));
+  await idle();
+  assert($("cpItem").length===2,"image decoder fallback");
+  win.createImageBitmap=original;
+  frame.width=375;
+  await sleep(150);
+  assert($("composeTool").scrollWidth<376 && preview.getBoundingClientRect().width>100,"mobile layout");
+  assert(!violations.length && win.performance.getEntriesByType("resource").every(r=>new URL(r.name).origin===location.origin || r.name.startsWith("data:")),"local resources only "+violations);
+  const cache=await caches.open((await caches.keys()).find(k=>k.startsWith("xavert-shell-")));
+  const urls=(await cache.keys()).map(r=>r.url);
+  assert(urls.some(u=>u.endsWith("/pdf-compose-worker.js")) && urls.every(u=>u.startsWith(location.origin+"/") && !u.includes("test.pdf")),"PWA static cache");
+  localStorage.setItem("xavert-home-theme-v1","light");
+  const light=document.createElement("iframe");
+  light.src=frame.src;
+  const loaded=new Promise(resolve=>light.onload=resolve);
+  document.body.append(light);
+  await loaded;
+  await wait(()=>!light.contentDocument.getElementById("composeControls").disabled,"light init");
+  assert(!light.contentDocument.getElementById("composeTool").classList.contains("cp-dark"),"light theme");
+  light.remove();
+  await fetch("/simulate-offline");
+  assert((await download("cpExport")).getPageCount()===2,"offline export");
+}
+test().then(()=> "PASS "+log.join(", ")).catch(error=>error.stack+"\n"+log.join(", "))
+  .then(body=>fetch("/result",{method:"POST",body}));
+</script>

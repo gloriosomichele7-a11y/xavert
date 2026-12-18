@@ -272,6 +272,13 @@
                 "action": true
         },
         {
+                "title": "Compose PDF",
+                "category": "PDF Toolkit · Action",
+                "href": "tools/pdf-toolkit.html?tool=compose",
+                "keywords": "compose arrange layout sheets pdf jpg png print millimetres",
+                "action": true
+        },
+        {
                 "title": "Crop PDF",
                 "category": "PDF Toolkit · Action",
                 "href": "tools/pdf-toolkit.html?tool=crop",
@@ -754,7 +761,7 @@
         const title = tool.normalizedTitle || normalizeSearch(tool.title);
         const terms = query.split(" ").filter(Boolean).filter(word => !["to", "a", "an", "the", "please", "how", "my", "for", "with"].includes(word));
         // A broad search like "pdf" should find the PDF Toolkit, rather than
-        // flood the suggestions with 17 separate PDF operations.
+        // flood the suggestions with 18 separate PDF operations.
         if (tool.action && !terms.some(word => !["pdf", "tool", "toolkit", "converter", "conversion", "image", "images", "text", "data", "file", "files", "document", "documents", "color", "date", "time", "url", "password"].includes(word))) return 0;
 
         if (title === query) return tool.action ? 160 : 170;
