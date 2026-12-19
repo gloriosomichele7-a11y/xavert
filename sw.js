@@ -2,7 +2,7 @@
 
 // XAVERT PWA: a page that is unavailable offline must not silently become
 // the home page. Keep assets fresh while preserving previously visited pages.
-const CACHE_NAME = "xavert-shell-20261219-v4";
+const CACHE_NAME = "xavert-shell-20261219-v7";
 const CACHE_PREFIX = "xavert-shell-";
 const OFFLINE_URL = "/offline.html";
 const CORE_ASSETS = [
@@ -13,20 +13,27 @@ const CORE_ASSETS = [
   OFFLINE_URL,
   "/favicon.svg",
   "/logo-hero.svg",
-  "/site.webmanifest",
+  "/site.webmanifest?v=20261106",
+  "/assets/images/apple-touch-icon.png?v=20261106",
   "/assets/css/home-next.css",
+  "/assets/css/xavert-smart.css",
   "/assets/css/global.css",
+  "/assets/css/theme.css",
+  "/assets/js/theme.js",
+  "/assets/js/csv-safe.js",
   "/assets/css/components.css",
   "/assets/css/responsive.css",
   "/assets/css/hub.css",
   "/assets/js/home-i18n.js",
   "/assets/js/index.js",
+  "/assets/js/xavert-smart.js",
   "/assets/js/global.js",
   "/assets/js/pdf-compose-worker.js",
   "/assets/js/hub-i18n.js",
   "/assets/js/pwa-install.js",
-  "/assets/images/pwa-icon-192.png",
-  "/assets/images/pwa-icon-512.png"
+  "/assets/images/pwa-icon-192.png?v=20261106",
+  "/assets/images/pwa-icon-512.png?v=20261106",
+  "/assets/images/pwa-icon-maskable-512.png?v=20261106"
 ];
 
 self.addEventListener("install", (event) => {

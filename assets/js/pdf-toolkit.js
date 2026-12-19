@@ -48,8 +48,7 @@ async function initPdfToolkit() {
     notice.className = "pdf-warning";
     notice.setAttribute("role", "alert");
     notice.textContent =
-      "PDF processing libraries could not be loaded. Check your connection, " +
-      "allow access to jsDelivr, then reload this page.";
+      "The PDF libraries could not be loaded. Check your connection to XAVERT and reload this page.";
     (toolSelector.closest(".tool-card-body") || toolSelector.parentElement).append(notice);
 
     const requestedTool = new URLSearchParams(window.location.search).get("tool");
@@ -447,7 +446,7 @@ async function initPdfToolkit() {
 
     tesseractLoadPromise = new Promise((resolve, reject) => {
       const script = document.createElement("script");
-      script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js";
+      script.src = "../assets/js/vendor/tesseract.js@7.0.0/tesseract.min.js";
       script.async = true;
       script.onload = () => {
         if (window.Tesseract?.createWorker) resolve(window.Tesseract);

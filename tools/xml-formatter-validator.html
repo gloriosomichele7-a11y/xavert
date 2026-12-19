@@ -52,11 +52,11 @@
       }
 
       .xml-status-ok {
-        color: #047857;
+        color: var(--ui-success, #047857);
       }
 
       .xml-status-error {
-        color: #dc2626;
+        color: var(--ui-danger, #dc2626);
       }
     </style>
 
@@ -100,6 +100,8 @@
     }
     </script>
 
+    <link rel="stylesheet" href="../assets/css/theme.css" />
+    <script src="../assets/js/theme.js"></script>
   </head>
 
   <body
@@ -107,7 +109,7 @@
     data-related-tools="json-toolkit,data-converter,text-toolkit,regex-tester,html-minifier"
   >
     <main class="container">
-      <a href="../index.html" class="back-link">← Back to Home</a>
+      <a href="../?category=developer#services" class="back-link">&larr; Developer Tools</a>
 
       <section class="tool-hero" aria-labelledby="tool-title">
         <img

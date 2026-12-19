@@ -49,7 +49,7 @@
 
       .sql-note {
         margin: 8px 0 0;
-        color: #6b7280;
+        color: var(--ui-muted, #6b7280);
         font-size: 13px;
         line-height: 1.55;
       }
@@ -59,7 +59,7 @@
     <script src="../assets/js/utils.js" defer></script>
     <script src="../assets/js/related-tools.js" defer></script>
     <script
-      src="https://cdn.jsdelivr.net/npm/sql-formatter@15.8.2/dist/sql-formatter.min.js"
+      src="../assets/js/vendor/sql-formatter@15.8.2/sql-formatter.min.js"
       defer
     ></script>
     <script src="../assets/js/sql-formatter.js" defer></script>
@@ -99,6 +99,8 @@
     }
     </script>
 
+    <link rel="stylesheet" href="../assets/css/theme.css" />
+    <script src="../assets/js/theme.js"></script>
   </head>
 
   <body
@@ -106,7 +108,7 @@
     data-related-tools="json-toolkit,text-toolkit,regex-tester,data-converter,markdown-editor"
   >
     <main class="container">
-      <a href="../index.html" class="back-link">← Back to Home</a>
+      <a href="../?category=developer#services" class="back-link">&larr; Developer Tools</a>
 
       <section class="tool-hero" aria-labelledby="tool-title">
         <img

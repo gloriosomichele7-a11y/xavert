@@ -87,9 +87,9 @@
         display: flex;
         min-height: 210px;
         padding: 30px;
-        border: 2px dashed #d1d5db;
+        border: 2px dashed var(--ui-line, #d1d5db);
         border-radius: 16px;
-        background: #f9fafb;
+        background: var(--ui-soft, #f9fafb);
         cursor: pointer;
         align-items: center;
         justify-content: center;
@@ -104,13 +104,13 @@
       .dropzone:hover,
       .dropzone.drag {
         border-color: #dc2626;
-        background: #fef2f2;
+        background: var(--ui-soft, #fef2f2);
       }
 
       .dropzone:focus-visible {
         outline: none;
         border-color: #dc2626;
-        background: #fef2f2;
+        background: var(--ui-soft, #fef2f2);
         box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.12);
       }
 
@@ -123,10 +123,10 @@
         width: 52px;
         height: 52px;
         margin: 0 auto 14px;
-        border: 1px solid #fecaca;
+        border: 1px solid var(--ui-line, #fecaca);
         border-radius: 14px;
-        background: #ffffff;
-        color: #dc2626;
+        background: var(--ui-surface, #ffffff);
+        color: var(--ui-danger, #dc2626);
         align-items: center;
         justify-content: center;
       }
@@ -139,7 +139,7 @@
       .dropzone-title {
         display: block;
         margin-bottom: 8px;
-        color: #111827;
+        color: var(--ui-ink, #111827);
         font-size: 18px;
         font-weight: 800;
       }
@@ -148,14 +148,14 @@
       .dropzone-formats,
       .dropzone-limit {
         display: block;
-        color: #6b7280;
+        color: var(--ui-muted, #6b7280);
         font-size: 14px;
         line-height: 1.6;
       }
 
       .dropzone-formats {
         margin-top: 12px;
-        color: #4b5563;
+        color: var(--ui-muted, #4b5563);
         font-size: 13px;
         font-weight: 700;
       }
@@ -193,9 +193,9 @@
         display: flex;
         min-height: 220px;
         padding: 20px;
-        border: 1px solid #e5e7eb;
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 16px;
-        background: #ffffff;
+        background: var(--ui-surface, #ffffff);
         align-items: center;
         justify-content: center;
         overflow: hidden;
@@ -212,7 +212,7 @@
 
       .image-info {
         margin-top: 14px;
-        color: #6b7280;
+        color: var(--ui-muted, #6b7280);
         font-size: 14px;
         line-height: 1.6;
         text-align: center;
@@ -234,9 +234,9 @@
 
       .color-card {
         min-width: 0;
-        border: 1px solid #e5e7eb;
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 16px;
-        background: #ffffff;
+        background: var(--ui-surface, #ffffff);
         overflow: hidden;
       }
 
@@ -292,13 +292,13 @@
       }
 
       .color-value-label {
-        color: #6b7280;
+        color: var(--ui-muted, #6b7280);
         font-weight: 700;
       }
 
       .color-value-row code {
         min-width: 0;
-        color: #111827;
+        color: var(--ui-ink, #111827);
         font-family: monospace;
         text-align: right;
         overflow-wrap: anywhere;
@@ -348,6 +348,8 @@
     <script src="../assets/js/utils.js" defer></script>
     <script src="../assets/js/related-tools.js" defer></script>
     <script src="../assets/js/color-palette-extractor.js" defer></script>
+    <link rel="stylesheet" href="../assets/css/theme.css" />
+    <script src="../assets/js/theme.js"></script>
   </head>
 
   <body
@@ -355,7 +357,7 @@
     data-related-tools="color-toolkit,image-toolkit,qr-generator"
   >
     <main class="container">
-      <a href="../index.html" class="back-link">← Back to Home</a>
+      <a href="../?category=images#services" class="back-link">&larr; Image & Design Tools</a>
 
       <section class="tool-hero" aria-labelledby="tool-title">
         <img

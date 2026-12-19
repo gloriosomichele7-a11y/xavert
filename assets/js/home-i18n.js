@@ -208,12 +208,12 @@
   function read(key) { try { return localStorage.getItem(key); } catch { return null; } }
   function save(key, value) { try { localStorage.setItem(key, value); } catch { /* preference is optional */ } }
   function setTheme(theme) {
-    const dark = theme === "dark";
+    const dark = theme ? theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
     document.documentElement.dataset.homeTheme = dark ? "dark" : "light";
     const copy = window.xavertLocale?.copy || translations.en;
     const label = dark ? copy.themeLight : copy.themeDark;
     themeButton?.setAttribute("aria-pressed", String(dark));
-    themeButton?.setAttribute("aria-label", label);
+    themeButton?.setAttribute("aria-label", copy.themeDark);
     themeButton?.setAttribute("title", label);
   }
   // The home page is English-only. Discard the previous beta's language preference.

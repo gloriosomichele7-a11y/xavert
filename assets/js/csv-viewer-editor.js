@@ -302,7 +302,7 @@ function initCsvViewerEditor() {
     value = String(value ?? "");
 
     if (
-      value.includes(delimiter) ||
+      /[;,\t|]/.test(value) || value.includes(delimiter) ||
       value.includes('"') ||
       value.includes("\n") ||
       value.includes("\r")
@@ -730,7 +730,7 @@ function initCsvViewerEditor() {
 
     downloadFile(
       "xavert-csv-data.csv",
-      toCSV(csvData),
+      toCSV(csvData.map(row => row.map(XavertCSV.protect))),
       "text/csv;charset=utf-8",
     );
   }

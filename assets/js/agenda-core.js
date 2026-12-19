@@ -112,19 +112,45 @@ function levenshtein(a,b){
   return previous[b.length];
 }
 const visitPhones = v => unique([v.phone,v.mobile].map(normalizePhone));
-export function suggestAliases(visits){
-  const names=new Map();for(const v of visits){const k=normalizeName(v.patient);if(!names.has(k))names.set(k,[]);names.get(k).push(v)}
-  const keys=[...names.keys()].sort(compare),suggestions=[];
-  if(keys.length>900)return suggestions; // avoid quadratic work in abnormally large documents
-  for(let i=0;i<keys.length;i++)for(let j=i+1;j<keys.length;j++){
-    const a=keys[i],b=keys[j],va=names.get(a),vb=names.get(b);
-    const samePhone=va.some(x=>vb.some(y=>visitPhones(x).some(p=>p.length>=6&&visitPhones(y).includes(p))));
-    const sameAddress=va.some(x=>vb.some(y=>x.address&&normalizeAddress(x.address)===normalizeAddress(y.address)));
-    const diff=levenshtein(a,b);
-    const similar= a.length>7&&b.length>7 && diff<=Math.max(1,Math.floor(Math.min(a.length,b.length)*0.13));
-    if(samePhone||sameAddress||similar){suggestions.push({a,b,reason:samePhone?"Recapito coincidente":sameAddress?"Indirizzo coincidente":"Nominativo simile"});}
+function intersects(a, b) {
+  if (a.size > b.size) return intersects(b, a);
+  for (const value of a) if (b.has(value)) return true;
+  return false;
+}
+
+export function suggestAliases(visits) {
+  const names = new Map();
+  for (const visit of visits) {
+    const key = normalizeName(visit.patient);
+    if (!names.has(key)) names.set(key, { phones: new Set(), addresses: new Set() });
+    if (names.size > 900) return [];
+    const profile = names.get(key);
+    for (const phone of visitPhones(visit)) {
+      if (phone.length >= 6) profile.phones.add(phone);
+    }
+    if (visit.address) profile.addresses.add(normalizeAddress(visit.address));
   }
-  return suggestions.slice(0,100);
+  const keys = [...names.keys()].sort(compare);
+  const suggestions = [];
+  for (let i = 0; i < keys.length; i++) {
+    const a = keys[i], left = names.get(a);
+    for (let j = i + 1; j < keys.length; j++) {
+      const b = keys[j], right = names.get(b);
+      let reason;
+      if (intersects(left.phones, right.phones)) reason = "Recapito coincidente";
+      else if (intersects(left.addresses, right.addresses)) reason = "Indirizzo coincidente";
+      else {
+        const length = Math.min(a.length, b.length);
+        const threshold = Math.max(1, Math.floor(length * 0.13));
+        if (length <= 7 || Math.abs(a.length - b.length) > threshold ||
+            levenshtein(a, b) > threshold) continue;
+        reason = "Nominativo simile";
+      }
+      suggestions.push({a, b, reason});
+      if (suggestions.length === 100) return suggestions;
+    }
+  }
+  return suggestions;
 }
 
 function makeClusters(rows){

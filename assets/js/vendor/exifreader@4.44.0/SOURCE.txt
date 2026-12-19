@@ -1,0 +1,3 @@
+https://cdn.jsdelivr.net/npm/exifreader@4.44.0/dist/exif-reader.js
+MPL-2.0
+SHA256 ec7fa6b6c25548a6f6f56054274971eafe45b7893edb9d461da79ca4c7089c67

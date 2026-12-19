@@ -40,21 +40,21 @@
       }
 
       .og-counter-good {
-        color: #047857;
+        color: var(--ui-success, #047857);
       }
       .og-counter-warn {
-        color: #d97706;
+        color: var(--ui-danger, #d97706);
       }
       .og-counter-bad {
-        color: #dc2626;
+        color: var(--ui-danger, #dc2626);
       }
 
       .og-preview-card {
         margin-top: 20px;
-        border: 1px solid #d1d5db;
+        border: 1px solid var(--ui-line, #d1d5db);
         border-radius: 14px;
         overflow: hidden;
-        background: #ffffff;
+        background: var(--ui-surface, #ffffff);
       }
 
       .og-preview-image {
@@ -62,10 +62,10 @@
         min-height: 180px;
         align-items: center;
         justify-content: center;
-        background: #e5e7eb;
+        background: var(--ui-soft, #e5e7eb);
         background-position: center;
         background-size: cover;
-        color: #6b7280;
+        color: var(--ui-muted, #6b7280);
         font-size: 14px;
         text-align: center;
       }
@@ -76,7 +76,7 @@
 
       .og-preview-domain {
         margin-bottom: 6px;
-        color: #6b7280;
+        color: var(--ui-muted, #6b7280);
         font-size: 12px;
         text-transform: uppercase;
       }
@@ -89,7 +89,7 @@
       }
 
       .og-preview-description {
-        color: #4b5563;
+        color: var(--ui-muted, #4b5563);
         font-size: 14px;
         line-height: 1.5;
       }
@@ -141,6 +141,8 @@
     }
     </script>
 
+    <link rel="stylesheet" href="../assets/css/theme.css" />
+    <script src="../assets/js/theme.js"></script>
   </head>
 
   <body
@@ -148,7 +150,7 @@
     data-related-tools="meta-tag-generator,html-entity-encoder-decoder,markdown-editor,text-toolkit,json-toolkit"
   >
     <main class="container">
-      <a href="../index.html" class="back-link">← Back to Home</a>
+      <a href="../?category=developer#services" class="back-link">&larr; Developer Tools</a>
 
       <section class="tool-hero" aria-labelledby="tool-title">
         <img

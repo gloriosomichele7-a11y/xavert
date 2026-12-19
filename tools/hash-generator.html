@@ -98,7 +98,7 @@
         margin-top: 16px;
         min-height: 90px;
         padding: 16px;
-        border: 1px solid #e5e7eb;
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 12px;
         background: #111827;
         color: #f9fafb;
@@ -121,6 +121,8 @@
     <script src="../assets/js/utils.js" defer></script>
     <script src="../assets/js/related-tools.js" defer></script>
     <script src="../assets/js/hash-generator.js" defer></script>
+    <link rel="stylesheet" href="../assets/css/theme.css" />
+    <script src="../assets/js/theme.js"></script>
   </head>
 
   <body
@@ -128,7 +130,7 @@
     data-related-tools="file-hash-checker,base64-toolkit,password-toolkit,text-toolkit"
   >
     <main class="container">
-      <a href="../index.html" class="back-link">← Back to Home</a>
+      <a href="../?category=developer#services" class="back-link">&larr; Developer Tools</a>
 
       <section class="tool-hero" aria-labelledby="tool-title">
         <img

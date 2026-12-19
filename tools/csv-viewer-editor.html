@@ -85,9 +85,9 @@
         display: flex;
         min-height: 150px;
         padding: 24px;
-        border: 2px dashed #d1d5db;
+        border: 2px dashed var(--ui-line, #d1d5db);
         border-radius: 16px;
-        background: #f9fafb;
+        background: var(--ui-soft, #f9fafb);
         align-items: center;
         justify-content: center;
         text-align: center;
@@ -101,26 +101,26 @@
       .drop-zone:hover,
       .drop-zone:focus-visible {
         border-color: #dc2626;
-        background: #fef2f2;
+        background: var(--ui-soft, #fef2f2);
         transform: translateY(-1px);
         outline: none;
       }
 
       .drop-zone.dragover {
         border-color: #dc2626;
-        background: #fee2e2;
+        background: var(--ui-line, #fee2e2);
       }
 
       .drop-zone strong {
         display: block;
         margin-bottom: 6px;
-        color: #111827;
+        color: var(--ui-ink, #111827);
         font-size: 17px;
       }
 
       .drop-zone p {
         margin: 4px 0;
-        color: #6b7280;
+        color: var(--ui-muted, #6b7280);
       }
 
       .csv-file-input {
@@ -134,9 +134,9 @@
       .table-container {
         margin-top: 22px;
         overflow: auto;
-        border: 1px solid #e5e7eb;
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 18px;
-        background: #ffffff;
+        background: var(--ui-surface, #ffffff);
       }
 
       .table-container table {
@@ -158,13 +158,13 @@
       }
 
       .table-container th:focus-visible {
-        outline: 3px solid rgba(255, 255, 255, 0.75);
+        outline: 3px solid var(--ui-line, rgba(255, 255, 255, 0.75));
         outline-offset: -4px;
       }
 
       .table-container td {
         padding: 0;
-        border-bottom: 1px solid #eceff3;
+        border-bottom: 1px solid var(--ui-line, #eceff3);
       }
 
       .table-container td input {
@@ -178,7 +178,7 @@
       }
 
       .table-container td input:focus {
-        background: #fef2f2;
+        background: var(--ui-soft, #fef2f2);
         box-shadow: inset 0 0 0 2px rgba(220, 38, 38, 0.18);
         outline: none;
       }
@@ -239,6 +239,9 @@
     <script src="../assets/js/utils.js" defer></script>
     <script src="../assets/js/related-tools.js" defer></script>
     <script src="../assets/js/csv-viewer-editor.js" defer></script>
+    <link rel="stylesheet" href="../assets/css/theme.css" />
+    <script src="../assets/js/theme.js"></script>
+    <script src="../assets/js/csv-safe.js"></script>
   </head>
 
   <body
@@ -246,7 +249,7 @@
     data-related-tools="data-converter,json-toolkit,text-toolkit"
   >
     <main class="container">
-      <a href="../index.html" class="back-link">← Back to Home</a>
+      <a href="../?category=data#services" class="back-link">&larr; Data Conversion Tools</a>
 
       <section class="tool-hero" aria-labelledby="tool-title">
         <img
@@ -260,6 +263,7 @@
         />
 
         <h1 id="tool-title" class="tool-title">CSV Viewer &amp; Editor</h1>
+        <p class="tool-route">CSV exports prefix potential formulas with an apostrophe. Copy CSV keeps the original values. Only paste trusted data into spreadsheets.</p>
       </section>
 
       <div class="tool-sections">

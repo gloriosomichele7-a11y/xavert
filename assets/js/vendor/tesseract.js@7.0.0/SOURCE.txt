@@ -1,0 +1,3 @@
+https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js
+Apache-2.0
+SHA256 000c27d9cd0def655f77b36c72a389c0ab13793aa31cb4d7aab56d09c0afbc7e

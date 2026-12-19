@@ -15,7 +15,7 @@
       workSectionTitle: "Start from the job, not the file type.",
       workSectionIntro: "These routes connect tools that already work together. Stop after any step or continue with the next suggested action.",
       documents: "Documents", data: "Data", extraction: "Extraction", conversion: "Conversion", aiHandoff: "AI handoff",
-      pdfTitle: "Prepare a PDF", pdfText: "Merge, split, compress, compare, redact, crop, OCR and convert PDF documents.", pdfLink: "Open PDF workflow →",
+      pdfTitle: "Prepare a PDF", pdfText: "Compose, merge, split, compress, compare, redact, crop and convert PDFs or extract text with OCR.", pdfLink: "Open PDF workflow →",
       docxTitle: "Inspect a DOCX", docxText: "Preview a Word document, extract text, convert to HTML or Markdown and clean metadata.", docxLink: "Open Word workflow →",
       sheetTitle: "Clean a spreadsheet", sheetText: "Open XLSX, XLS, ODS or CSV, remove duplicates, reorganize rows and export the result.", sheetLink: "Open spreadsheet workflow →",
       ocrTitle: "Turn an image into text", ocrText: "Prepare a scan, choose recognition languages and export editable text or JSON.", ocrLink: "Open OCR workflow →",
@@ -78,7 +78,7 @@
 
     }
 
-    localStorage.removeItem("xavert-language");
+    try { localStorage.removeItem("xavert-language"); } catch { /* Optional storage */ }
     applyLanguage("en");
   }
 

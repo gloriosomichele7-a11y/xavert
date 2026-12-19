@@ -61,14 +61,18 @@ document.addEventListener("DOMContentLoaded", () => {
     return;
   }
 
-  const CDN = {
-    tf: "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js",
+  // TFJS 4.22 assigns this global in strict mode. Predeclare it so its
+  // bundled runtime never needs the Function constructor under a strict CSP.
+  if (!("regeneratorRuntime" in window)) window.regeneratorRuntime = undefined;
+
+  const LIBRARIES = {
+    tf: "../assets/js/vendor/@tensorflow-tfjs@4.22.0/tf.min.js",
     upscaler:
-      "https://cdn.jsdelivr.net/npm/upscaler@1.0.0/dist/browser/umd/upscaler.min.js",
+      "../assets/js/vendor/upscaler@1.0.0/upscaler.min.js",
     slim: (scale) =>
-      `https://cdn.jsdelivr.net/npm/@upscalerjs/esrgan-slim@1.0.0/dist/umd/${scale}x.min.js`,
+      `../assets/js/vendor/@upscalerjs-esrgan-slim@1.0.0/${scale}x.min.js`,
     medium: (scale) =>
-      `https://cdn.jsdelivr.net/npm/@upscalerjs/esrgan-medium@1.0.0/dist/umd/${scale}x.min.js`,
+      `../assets/js/vendor/@upscalerjs-esrgan-medium@1.0.0/${scale}x.min.js`,
   };
 
   const MODEL_GLOBALS = {
@@ -431,7 +435,7 @@ document.addEventListener("DOMContentLoaded", () => {
   async function prepareTensorflow() {
     showProgress("Loading TensorFlow.js runtime…");
 
-    await loadScript(CDN.tf, () => Boolean(window.tf?.ready));
+    await loadScript(LIBRARIES.tf, () => Boolean(window.tf?.ready));
 
     if (!window.tf) {
       throw new Error("TensorFlow.js did not initialize.");
@@ -487,9 +491,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     showProgress(`Loading ${profile === "medium" ? "Quality" : "Fast"} ${scale}× ESRGAN model…`);
 
-    await loadScript(CDN[profile](scale), () => Boolean(window[globalName]));
+    await loadScript(LIBRARIES[profile](scale), () => Boolean(window[globalName]));
     await loadScript(
-      CDN.upscaler,
+      LIBRARIES.upscaler,
       () => typeof window.Upscaler === "function",
     );
 

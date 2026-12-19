@@ -89,8 +89,8 @@
         gap: 6px;
         margin-bottom: 18px;
         padding: 16px;
-        background: #f9fafb;
-        border: 1px solid #e5e7eb;
+        background: var(--ui-soft, #f9fafb);
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 12px;
       }
 
@@ -108,8 +108,8 @@
 
       .unit-history-list li {
         padding: 8px 0;
-        border-bottom: 1px solid #e5e7eb;
-        color: #4b5563;
+        border-bottom: 1px solid var(--ui-line, #e5e7eb);
+        color: var(--ui-muted, #4b5563);
         font-size: 14px;
         overflow-wrap: anywhere;
       }
@@ -119,6 +119,8 @@
     <script src="../assets/js/utils.js" defer></script>
     <script src="../assets/js/related-tools.js" defer></script>
     <script src="../assets/js/unit-converter.js" defer></script>
+    <link rel="stylesheet" href="../assets/css/theme.css" />
+    <script src="../assets/js/theme.js"></script>
   </head>
 
   <body
@@ -126,7 +128,7 @@
     data-related-tools="date-time-toolkit,data-converter,color-toolkit,text-toolkit,unix-timestamp-converter"
   >
     <main class="container">
-      <a href="../index.html" class="back-link">← Back to Home</a>
+      <a href="../?category=utilities#services" class="back-link">&larr; Utility Tools</a>
 
       <section class="tool-hero" aria-labelledby="tool-title">
         <img

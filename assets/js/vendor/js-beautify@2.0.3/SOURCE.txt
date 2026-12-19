@@ -1,0 +1,3 @@
+https://cdnjs.cloudflare.com/ajax/libs/js-beautify/2.0.3/beautify.min.js
+MIT
+SHA256 54b80cfbe739da9aaf7f26e12d929e5ff80f02604eefb9ebc5f7c085861c1be5

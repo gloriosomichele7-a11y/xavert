@@ -912,6 +912,10 @@ document.addEventListener("DOMContentLoaded", () => {
     remove.className = "btn btn-secondary schema-remove-btn";
     remove.textContent = "×";
     remove.title = "Remove item";
+    for (const control of row.querySelectorAll("[data-repeat-field]")) {
+      const field = control.dataset.repeatField;
+      control.setAttribute("aria-label", field === "value" ? definition.title : field);
+    }
     remove.setAttribute("aria-label", "Remove item");
     remove.addEventListener("click", () => {
       if (list.children.length <= Math.max(1, definition.minimum || 1)) {
@@ -1023,9 +1027,11 @@ document.addEventListener("DOMContentLoaded", () => {
     property.placeholder = "propertyName";
     property.value = values.property || "";
     property.dataset.customField = "property";
+    property.setAttribute("aria-label", "Custom property name");
 
     const type = document.createElement("select");
     type.dataset.customField = "type";
+    type.setAttribute("aria-label", "Custom property type");
 
     [
       ["text", "Text"],
@@ -1048,6 +1054,7 @@ document.addEventListener("DOMContentLoaded", () => {
       values.type === "json" ? '{"@type":"Thing"}' : "Value";
     value.value = values.value || "";
     value.dataset.customField = "value";
+    value.setAttribute("aria-label", "Custom property value");
 
     const remove = document.createElement("button");
     remove.type = "button";

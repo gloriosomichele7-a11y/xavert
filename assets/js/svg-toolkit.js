@@ -69,7 +69,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const SVG_NS = "http://www.w3.org/2000/svg";
   const XLINK_NS = "http://www.w3.org/1999/xlink";
   const SVGO_URL =
-    "https://cdn.jsdelivr.net/npm/svgo@4.1.0/dist/svgo.browser.js";
+    "./vendor/svgo@4.1.0/svgo.browser.js";
 
   const state = {
     fileName: "graphic.svg",

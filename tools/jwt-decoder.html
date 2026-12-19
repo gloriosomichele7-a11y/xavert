@@ -62,14 +62,14 @@
         margin-top: 18px;
       }
       .jwt-status-valid {
-        color: #047857;
+        color: var(--ui-success, #047857);
       }
       .jwt-status-expired,
       .jwt-status-not-yet-valid {
-        color: #dc2626;
+        color: var(--ui-danger, #dc2626);
       }
       .jwt-status-unknown {
-        color: #111827;
+        color: var(--ui-ink, #111827);
       }
     </style>
     <script src="../assets/js/global.js" defer></script>
@@ -100,13 +100,15 @@
     }
     </script>
 
+    <link rel="stylesheet" href="../assets/css/theme.css" />
+    <script src="../assets/js/theme.js"></script>
   </head>
   <body
     data-tool="jwt-decoder"
     data-related-tools="base64-toolkit,json-toolkit,hash-generator,regex-tester,http-header-analyzer"
   >
     <main class="container">
-      <a href="../index.html" class="back-link">← Back to Home</a>
+      <a href="../?category=developer#services" class="back-link">&larr; Developer Tools</a>
       <section class="tool-hero" aria-labelledby="tool-title">
         <img
           src="../logo-hero.svg"

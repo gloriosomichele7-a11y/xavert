@@ -13,7 +13,9 @@ const server=http.createServer((req,res)=>{
     return;
   }
   if (url.pathname==="/simulate-offline") {offline=true; res.end(); return;}
-  if (req.method!=="GET" || (url.search && url.search!=="?tool=compose")) unexpected.push(req.method+" "+req.url);
+  const versionedIcon=url.search==="?v=20261106" &&
+    (url.pathname==="/site.webmanifest" || /^\/assets\/images\/(apple-touch-icon|pwa-icon[-a-z0-9]+)\.png$/.test(url.pathname));
+  if (req.method!=="GET" || (url.search && url.search!=="?tool=compose" && !versionedIcon)) unexpected.push(req.method+" "+req.url);
   if (offline) return req.socket.destroy();
   const pathname=url.pathname.endsWith("/") ? url.pathname+"index.html" : url.pathname;
   const file=path.resolve("."+pathname);

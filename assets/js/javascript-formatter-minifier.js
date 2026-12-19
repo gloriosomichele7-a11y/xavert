@@ -59,9 +59,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   const TERSER_URL =
-    "https://cdn.jsdelivr.net/npm/terser@5.51.2/dist/bundle.min.js";
+    new URL("../assets/js/vendor/terser@5.51.2/bundle.min.js", document.baseURI).href;
   const BEAUTIFY_URL =
-    "https://cdnjs.cloudflare.com/ajax/libs/js-beautify/2.0.3/beautify.min.js";
+    new URL("../assets/js/vendor/js-beautify@2.0.3/beautify.min.js", document.baseURI).href;
 
   const state = {
     worker: null,
@@ -201,7 +201,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function ensureBeautifier(url) {
       if (!beautifyReady) {
-        importScripts(url);
+        // The 2.0.3 UMD bundle looks for exports, window or global.
+        // Classic workers only expose self. Scope the bridge to this import.
+        self.exports = {};
+        try {
+          importScripts(url);
+          self.js_beautify = self.exports.js_beautify;
+        } finally {
+          delete self.exports;
+        }
         beautifyReady = typeof self.js_beautify === "function";
       }
 

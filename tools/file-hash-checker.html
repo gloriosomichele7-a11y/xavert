@@ -83,9 +83,9 @@
         display: flex;
         min-height: 150px;
         padding: 24px;
-        border: 2px dashed #d1d5db;
+        border: 2px dashed var(--ui-line, #d1d5db);
         border-radius: 16px;
-        background: #f9fafb;
+        background: var(--ui-soft, #f9fafb);
         align-items: center;
         justify-content: center;
         text-align: center;
@@ -99,25 +99,25 @@
       .hash-drop-zone:hover,
       .hash-drop-zone:focus-visible {
         border-color: #dc2626;
-        background: #fef2f2;
+        background: var(--ui-soft, #fef2f2);
         transform: translateY(-1px);
         outline: none;
       }
 
       .hash-drop-zone.dragover {
         border-color: #dc2626;
-        background: #fee2e2;
+        background: var(--ui-line, #fee2e2);
       }
 
       .hash-drop-zone strong {
         display: block;
         margin-bottom: 6px;
-        color: #111827;
+        color: var(--ui-ink, #111827);
         font-size: 17px;
       }
 
       .hash-drop-zone span {
-        color: #6b7280;
+        color: var(--ui-muted, #6b7280);
         font-size: 14px;
         line-height: 1.6;
       }
@@ -128,7 +128,7 @@
 
       .hash-file-info {
         margin-top: 12px;
-        color: #6b7280;
+        color: var(--ui-muted, #6b7280);
         font-size: 14px;
         font-weight: 700;
         overflow-wrap: anywhere;
@@ -148,7 +148,7 @@
 
       .hash-progress-label {
         margin-top: 6px;
-        color: #6b7280;
+        color: var(--ui-muted, #6b7280);
         font-size: 13px;
         font-weight: 700;
         line-height: 1.5;
@@ -169,9 +169,9 @@
         display: block;
         margin-top: 8px;
         padding: 12px;
-        border: 1px solid #e5e7eb;
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 10px;
-        background: #ffffff;
+        background: var(--ui-surface, #ffffff);
         font-family: Consolas, Monaco, "Courier New", monospace;
         font-size: 13px;
         line-height: 1.6;
@@ -214,6 +214,8 @@
     <script src="../assets/js/utils.js" defer></script>
     <script src="../assets/js/related-tools.js" defer></script>
     <script src="../assets/js/file-hash-checker.js" defer></script>
+    <link rel="stylesheet" href="../assets/css/theme.css" />
+    <script src="../assets/js/theme.js"></script>
   </head>
 
   <body
@@ -221,7 +223,7 @@
     data-related-tools="base64-toolkit,password-toolkit,text-toolkit"
   >
     <main class="container">
-      <a href="../index.html" class="back-link">← Back to Home</a>
+      <a href="../?category=developer#services" class="back-link">&larr; Developer Tools</a>
 
       <section class="tool-hero" aria-labelledby="tool-title">
         <img

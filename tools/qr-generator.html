@@ -49,7 +49,7 @@
         width: 52px;
         height: 52px;
         flex: 0 0 52px;
-        border: 1px solid #d1d5db;
+        border: 1px solid var(--ui-line, #d1d5db);
         border-radius: 999px;
         box-shadow:
           0 0 0 4px #ffffff,
@@ -86,7 +86,7 @@
 
       .qr-color-value {
         min-width: 0;
-        color: #4b5563;
+        color: var(--ui-muted, #4b5563);
         font-family: Consolas, Monaco, "Courier New", monospace;
         font-size: 14px;
         font-weight: 700;
@@ -115,14 +115,14 @@
 
       .qr-error {
         margin-top: 10px;
-        color: #dc2626;
+        color: var(--ui-danger, #dc2626);
         font-size: 14px;
         font-weight: 700;
       }
 
       .qr-detected {
         margin-top: 10px;
-        color: #4b5563;
+        color: var(--ui-muted, #4b5563);
         font-size: 14px;
         font-weight: 700;
       }
@@ -138,9 +138,9 @@
         margin-top: 22px;
         align-items: center;
         justify-content: center;
-        border: 1px solid #e5e7eb;
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 18px;
-        background: #f9fafb;
+        background: var(--ui-soft, #f9fafb);
         overflow: auto;
       }
 
@@ -213,6 +213,8 @@
     }
     </script>
 
+    <link rel="stylesheet" href="../assets/css/theme.css" />
+    <script src="../assets/js/theme.js"></script>
   </head>
 
   <body
@@ -220,7 +222,7 @@
     data-related-tools="barcode-generator,image-toolkit,text-toolkit,data-converter,color-toolkit"
   >
     <main class="container">
-      <a href="../index.html" class="back-link">← Back to Home</a>
+      <a href="../?category=utilities#services" class="back-link">&larr; Utility Tools</a>
 
       <section class="tool-hero" aria-labelledby="tool-title">
         <img

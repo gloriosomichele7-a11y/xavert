@@ -13,10 +13,12 @@
   <link rel="stylesheet" href="../assets/css/agenda-assistiti.css" />
   <script src="../assets/js/vendor/xlsx.full.min.js" defer></script>
   <script type="module" src="../assets/js/agenda-assistiti.js"></script>
-</head>
+  <link rel="stylesheet" href="../assets/css/theme.css" />
+    <script src="../assets/js/theme.js"></script>
+  </head>
 <body>
   <div class="agenda-shell">
-    <header class="agenda-header"><a class="agenda-brand" href="../index.html"><img src="../favicon.svg" alt="" width="37" height="37" /><strong>XAVERT</strong></a><a class="agenda-back" href="../index.html#services">Tutti gli strumenti <span aria-hidden="true">↗</span></a></header>
+    <header class="agenda-header"><a class="agenda-brand" href="../index.html"><img src="../favicon.svg" alt="" width="37" height="37" /><strong>XAVERT</strong></a><a class="agenda-back" href="../?category=documents#services">Strumenti per documenti <span aria-hidden="true">↗</span></a></header>
     <main>
       <section class="agenda-hero" aria-labelledby="page-title">
         <p class="agenda-eyebrow">XAVERT WORK · ELABORAZIONE LOCALE</p>
@@ -27,10 +29,10 @@
 
       <section class="agenda-workspace" aria-labelledby="import-title">
         <div class="agenda-section-head"><div><span class="agenda-overline">01 / IMPORTA</span><h2 id="import-title">Carica le agende degli operatori</h2><p>Supporta PDF con testo selezionabile nel formato «Agenda per Operatore» dell'esempio ASL. I PDF-scansione richiedono OCR e non vengono interpretati automaticamente.</p></div><span class="agenda-local"><span aria-hidden="true">●</span> Solo nel browser</span></div>
-        <div id="drop-zone" class="agenda-drop" tabindex="0" role="button" aria-label="Seleziona o trascina PDF dell'agenda">
+        <div id="drop-zone" class="agenda-drop" role="group" aria-label="Seleziona o trascina PDF dell'agenda">
           <span class="agenda-upload-icon" aria-hidden="true">↑</span><strong>Trascina qui uno o più PDF</strong><span>Oppure scegli i documenti dal tuo dispositivo</span>
           <button type="button" id="choose-files" class="agenda-btn agenda-primary">Seleziona PDF</button>
-          <input id="pdf-files" type="file" accept=".pdf,application/pdf" multiple hidden />
+          <input id="pdf-files" aria-label="PDF delle agende" type="file" accept=".pdf,application/pdf" multiple hidden />
           <small>Massimo 12 PDF, 35 MB per file e 60 pagine per PDF.</small>
         </div>
         <p class="agenda-status" id="status" role="status" aria-live="polite">Nessun file caricato. L'elaborazione avviene soltanto sul dispositivo.</p>

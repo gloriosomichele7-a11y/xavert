@@ -51,9 +51,9 @@
 
       .counter-detail-card {
         padding: 14px;
-        border: 1px solid #e5e7eb;
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 12px;
-        background: #f9fafb;
+        background: var(--ui-soft, #f9fafb);
       }
 
       .counter-detail-card strong {
@@ -63,7 +63,7 @@
       }
 
       .counter-detail-card span {
-        color: #6b7280;
+        color: var(--ui-muted, #6b7280);
         font-size: 13px;
       }
     </style>
@@ -108,6 +108,8 @@
     }
     </script>
 
+    <link rel="stylesheet" href="../assets/css/theme.css" />
+    <script src="../assets/js/theme.js"></script>
   </head>
 
   <body
@@ -115,7 +117,7 @@
     data-related-tools="text-toolkit,lorem-ipsum-generator,text-diff-checker,regex-tester,html-entity-encoder-decoder"
   >
     <main class="container">
-      <a href="../index.html" class="back-link">← Back to Home</a>
+      <a href="../?category=utilities#services" class="back-link">&larr; Utility Tools</a>
 
       <section class="tool-hero" aria-labelledby="tool-title">
         <img

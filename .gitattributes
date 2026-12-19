@@ -6,3 +6,5 @@
 *.ico binary
 *.woff binary
 *.woff2 binary
+assets/js/vendor/*@*/*.js -text
+assets/js/vendor/*@*/*.mjs -text

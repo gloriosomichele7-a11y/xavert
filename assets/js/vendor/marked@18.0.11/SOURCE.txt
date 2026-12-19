@@ -1,0 +1,3 @@
+https://cdn.jsdelivr.net/npm/marked@18.0.11/lib/marked.umd.js
+MIT
+SHA256 69451c8541c9c1e7a4bf3ffc6f73c4d89633de92bfbe3e484dfe182ef8091f88

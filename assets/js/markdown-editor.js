@@ -597,7 +597,17 @@ function initMarkdownEditor() {
     }
 
     if (currentHtml) {
-      previewBox.innerHTML = currentHtml;
+      // Keep exported links intact while preventing preview-time requests.
+      const preview = document.createElement("template");
+      preview.innerHTML = currentHtml;
+      for (const media of preview.content.querySelectorAll("img, audio, video, source, track, link")) {
+        if (media.matches("img") && /^data:image\/(png|jpeg|gif|webp);base64,/i.test(media.getAttribute("src") || "")) {
+          media.removeAttribute("srcset");
+          continue;
+        }
+        media.replaceWith(document.createTextNode(media.getAttribute("alt") || "[Media omitted]"));
+      }
+      previewBox.replaceChildren(preview.content);
     } else {
       previewBox.replaceChildren();
 

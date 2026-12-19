@@ -102,7 +102,7 @@
 
       .htaccess-help {
         margin-top: 8px;
-        color: #6b7280;
+        color: var(--ui-muted, #6b7280);
         font-size: 13px;
         line-height: 1.6;
       }
@@ -112,6 +112,8 @@
     <script src="../assets/js/utils.js" defer></script>
     <script src="../assets/js/related-tools.js" defer></script>
     <script src="../assets/js/htaccess-generator.js" defer></script>
+    <link rel="stylesheet" href="../assets/css/theme.css" />
+    <script src="../assets/js/theme.js"></script>
   </head>
 
   <body
@@ -119,7 +121,7 @@
     data-related-tools="env-generator,regex-tester,robots-generator,url-toolkit,meta-tag-generator"
   >
     <main class="container">
-      <a href="../index.html" class="back-link">← Back to Home</a>
+      <a href="../?category=developer#services" class="back-link">&larr; Developer Tools</a>
 
       <section class="tool-hero" aria-labelledby="tool-title">
         <img

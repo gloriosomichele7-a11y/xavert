@@ -61,8 +61,12 @@ async function importPDFs(fileList){
   const summary=successes?`${successes} PDF importati. Verifica gli operatori, i casi dubbi e gli accessi prima dell'esportazione.`:"Nessun PDF aggiunto.";
   status(problems.length?`${summary} ${problems.join(" | ")}`:summary,problems.length?"error":"success");
 }
+// Filters and tabs only change the view. Data mutations call render().
+let displayedModel;
 function render(){
-  const m=model();const sourceWarnings=state.sources.flatMap(s=>s.warnings.map(x=>`${s.fileName}: ${x}`));
+  const m=model();
+  displayedModel=m;
+  const sourceWarnings=state.sources.flatMap(s=>s.warnings.map(x=>`${s.fileName}: ${x}`));
   const issues=m.warnings.length+sourceWarnings.length+m.duplicates.length;
   $("stat-operators").textContent=String(unique(m.relationships.map(x=>x.operator)).length);
   $("stat-patients").textContent=String(m.patients.length);
@@ -169,10 +173,15 @@ async function loadJSON(file){
       if(typeof s.id!=="string"||typeof s.fileName!=="string"||typeof s.operator!=="string"||!Array.isArray(s.visits)||s.visits.length>10000||!Array.isArray(s.warnings))throw Error("Dati della sessione non validi.");
       return {id:s.id.slice(0,140),fileName:s.fileName.slice(0,220),operator:s.operator.slice(0,90),warnings:s.warnings.slice(0,300).map(x=>String(x).slice(0,400)),visits:s.visits.map(v=>{
         if(!v||typeof v.patient!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(v.date)||!/^\d{2}:\d{2}$/.test(v.time))throw Error("Una riga della sessione è danneggiata.");
+        const day=new Date(v.date+"T00:00:00Z");
+        if (!Number.isFinite(day.getTime()) || day.toISOString().slice(0,10)!==v.date ||
+            !/^([01]\d|2[0-3]):[0-5]\d$/.test(v.time)) throw Error("Data o orario non valido nella sessione.");
         const out={};for(const k of ["date","time","patient","category","service","address","phone","mobile","fileName"] )out[k]=String(v[k]??"").slice(0,550);
         out.page=Number.isInteger(v.page)?v.page:0;out.performed=Number.isFinite(v.performed)?v.performed:null;out.planned=Number.isFinite(v.planned)?v.planned:null;return out;
       })};
     });
+    if (new Set(sources.map(source=>source.id)).size!==sources.length)
+      throw Error("La sessione contiene identificativi PDF duplicati.");
     const decisionPairs=Array.isArray(parsed.review)?parsed.review.filter(x=>Array.isArray(x)&&x.length===2&&typeof x[0]==="string"&&["approve","split"].includes(x[1])):[];
     const aliases=Array.isArray(parsed.aliases)?parsed.aliases.filter(x=>Array.isArray(x)&&x.length===2&&x.every(y=>typeof y==="string"&&y.length<=150)).slice(0,300):[];
     if(state.sources.length && !confirm("Caricare la sessione salvata sostituendo i PDF attuali?"))return;
@@ -187,7 +196,6 @@ function init(){
   for(const name of ["dragenter","dragover"])drop.addEventListener(name,e=>{e.preventDefault();drop.classList.add("dragover")});
   for(const name of ["dragleave","drop"])drop.addEventListener(name,e=>{e.preventDefault();drop.classList.remove("dragover")});
   drop.addEventListener("drop",e=>importPDFs(e.dataTransfer?.files));
-  drop.addEventListener("keydown",e=>{if(e.target===drop&&(e.key==="Enter"||e.key===" ")){e.preventDefault();$("pdf-files").click()}});
   drop.addEventListener("click",e=>{if(e.target===drop||e.target.closest(".agenda-upload-icon")||e.target.tagName==="STRONG")$("pdf-files").click()});
   $("source-list").addEventListener("change",e=>{const el=e.target.closest("[data-source-id]");if(!el)return;const s=state.sources.find(s=>s.id===el.dataset.sourceId);if(!s)return;const next=String(el.value).trim().replace(/\s+/g," ").toUpperCase();s.operator=next||"OPERATORE DA VERIFICARE";state.review.clear();render();});
   $("source-list").addEventListener("click",e=>{const b=e.target.closest("[data-remove-id]");if(!b)return;state.sources=state.sources.filter(s=>s.id!==b.dataset.removeId);state.review.clear();render();status("PDF rimosso dalla memoria della sessione.","success")});
@@ -200,9 +208,9 @@ function init(){
   });
   $("alias-list").addEventListener("click",e=>{const b=e.target.closest("[data-unalias]");if(!b)return;state.aliases.splice(Number(b.dataset.unalias),1);state.review.clear();render()});
   $("suggestions-list").addEventListener("click",e=>{const b=e.target.closest("[data-suggest-a]");if(!b)return;$("manual-a").value=b.dataset.suggestA;$("manual-b").value=b.dataset.suggestB;$("manual-merge").focus()});
-  for(const [id,view] of [["tab-operator","byOperator"],["tab-patients","patients"],["tab-visits","visits"]])$(id).addEventListener("click",()=>{state.currentView=view;renderTable(model())});
-  $("search").addEventListener("input",e=>{state.search=e.target.value;renderTable(model())});
-  $("operator-filter").addEventListener("change",()=>renderTable(model()));
+  for(const [id,view] of [["tab-operator","byOperator"],["tab-patients","patients"],["tab-visits","visits"]])$(id).addEventListener("click",()=>{state.currentView=view;renderTable(displayedModel)});
+  $("search").addEventListener("input",e=>{state.search=e.target.value;renderTable(displayedModel)});
+  $("operator-filter").addEventListener("change",()=>renderTable(displayedModel));
   $("export-xlsx").addEventListener("click",exportExcel);
   $("save-json").addEventListener("click",saveJSON);
   $("session-file").addEventListener("change",e=>{const f=e.target.files?.[0];if(f)loadJSON(f);e.target.value=""});

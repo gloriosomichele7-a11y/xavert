@@ -2,7 +2,7 @@
 
 document.addEventListener("DOMContentLoaded", () => {
   const TRANSFORMERS_URL =
-    "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.2.0";
+    "./vendor/@huggingface-transformers@3.7.6/transformers.mjs";
   const MODEL_ID = "onnx-community/ormbg-ONNX";
   const MAX_FILE_SIZE = 25 * 1024 * 1024;
 

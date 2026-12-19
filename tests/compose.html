@@ -129,6 +129,9 @@ async function test() {
   upload("composeFiles",file,await make("image/png"),await make("image/jpeg"));
   await idle();
   assert($("cpItem").length===4,"import "+$("cpStatus").textContent);
+  $("cpW").focus();
+  $("cpW").dispatchEvent(new win.KeyboardEvent("keydown",{key:"Enter",bubbles:true,cancelable:true}));
+  assert(!$("composeControls").disabled,"number entry does not trigger export");
   change("cpL",5); change("cpAngle",25);
   const result=await download("cpExport");
   assert(result.getPageCount()===2 && Math.abs(result.getPage(0).getWidth()-210*72/25.4)<0.001,"A4 sheets");
@@ -224,6 +227,9 @@ async function test() {
   assert(!violations.length && win.performance.getEntriesByType("resource").every(r=>new URL(r.name).origin===location.origin || r.name.startsWith("data:")),"local resources only "+violations);
   const cache=await caches.open((await caches.keys()).find(k=>k.startsWith("xavert-shell-")));
   const urls=(await cache.keys()).map(r=>r.url);
+  const manifest=await (await cache.match("/site.webmanifest?v=20261106")).json();
+  assert([...manifest.icons.map(icon=>icon.src),"/assets/css/xavert-smart.css","/assets/js/xavert-smart.js"]
+    .every(path=>urls.includes(location.origin+path)),"PWA home and manifest assets");
   assert(urls.some(u=>u.endsWith("/pdf-compose-worker.js")) && urls.every(u=>u.startsWith(location.origin+"/") && !u.includes("test.pdf")),"PWA static cache");
   localStorage.setItem("xavert-home-theme-v1","light");
   const light=document.createElement("iframe");

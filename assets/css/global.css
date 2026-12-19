@@ -15,8 +15,8 @@ html {
 body {
   min-width: 0;
   margin: 0;
-  background: #f7f8fb;
-  color: #111827;
+  background: var(--ui-soft, #f7f8fb);
+  color: var(--ui-ink, #111827);
   font-family: Inter, Aptos, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   line-height: 1.5;
   overflow-x: hidden;
@@ -66,7 +66,7 @@ a {
   max-width: 100%;
   margin-bottom: 24px;
   border-radius: 4px;
-  color: #dc2626;
+  color: var(--ui-danger, #dc2626);
   font-size: 14px;
   font-weight: 700;
   text-decoration: none;
@@ -74,7 +74,7 @@ a {
 }
 
 .back-link:hover {
-  color: #b91c1c;
+  color: var(--ui-danger, #b91c1c);
 }
 
 .back-link:focus-visible {
@@ -121,7 +121,7 @@ a {
 
 .tool-title {
   margin: 0;
-  color: #111827;
+  color: var(--ui-ink, #111827);
   font-size: 38px;
   font-weight: 800;
   letter-spacing: -1px;
@@ -135,15 +135,15 @@ a {
   min-width: 0;
   margin-top: 36px;
   padding: 26px;
-  background: #ffffff;
-  border: 1px solid #eceff3;
+  background: var(--ui-surface, #ffffff);
+  border: 1px solid var(--ui-line, #eceff3);
   border-radius: 22px;
   box-shadow: 0 10px 28px rgba(15, 23, 42, 0.04);
 }
 
 .info h2 {
   margin: 0 0 24px;
-  color: #111827;
+  color: var(--ui-ink, #111827);
   font-size: 28px;
   font-weight: 800;
   letter-spacing: -0.4px;
@@ -163,7 +163,7 @@ a {
 
 .info h3 {
   margin: 26px 0 14px;
-  color: #dc2626;
+  color: var(--ui-danger, #dc2626);
   font-size: 14px;
   font-weight: 800;
   letter-spacing: 0.7px;
@@ -174,7 +174,7 @@ a {
 
 .info p {
   margin: 0 0 14px;
-  color: #4b5563;
+  color: var(--ui-muted, #4b5563);
   line-height: 1.8;
   overflow-wrap: anywhere;
 }
@@ -189,7 +189,7 @@ a {
   position: relative;
   margin: 8px 0;
   padding-left: 18px;
-  color: #4b5563;
+  color: var(--ui-muted, #4b5563);
   line-height: 1.7;
   overflow-wrap: anywhere;
 }
@@ -198,7 +198,7 @@ a {
   content: "•";
   position: absolute;
   left: 0;
-  color: #dc2626;
+  color: var(--ui-danger, #dc2626);
   font-weight: 700;
 }
 
@@ -247,7 +247,7 @@ a {
 .xavert-footer-note {
   margin: 28px 0 0;
   padding: 0 20px 24px;
-  color: #111827;
+  color: var(--ui-ink, #111827);
   font-size: 13px;
   line-height: 1.5;
   text-align: center;
@@ -267,12 +267,12 @@ a {
 :root {
   --x-red: #dc2626;
   --x-red-dark: #b91c1c;
-  --x-red-soft: #fff1f2;
-  --x-ink: #111827;
-  --x-muted: #5f6b7a;
-  --x-line: #e5e7eb;
-  --x-canvas: #f7f8fb;
-  --x-panel: #ffffff;
+  --x-red-soft: var(--ui-soft, #fff1f2);
+  --x-ink: var(--ui-ink, #111827);
+  --x-muted: var(--ui-muted, #5f6b7a);
+  --x-line: var(--ui-line, #e5e7eb);
+  --x-canvas: var(--ui-soft, #f7f8fb);
+  --x-panel: var(--ui-surface, #ffffff);
   --x-radius-lg: 24px;
   --x-radius-md: 16px;
 }
@@ -298,7 +298,7 @@ body {
   padding: 9px 12px 9px 16px;
   border: 1px solid rgba(214, 220, 228, 0.92);
   border-radius: 20px;
-  background: rgba(255, 255, 255, 0.91);
+  background: var(--ui-surface, rgba(255, 255, 255, 0.91));
   box-shadow: 0 12px 34px rgba(15, 23, 42, 0.075);
   backdrop-filter: blur(18px);
 }
@@ -328,7 +328,7 @@ body {
   padding: 4px;
   border: 1px solid rgba(226, 232, 240, 0.8);
   border-radius: 13px;
-  background: rgba(248, 250, 252, 0.86);
+  background: var(--ui-soft, rgba(248, 250, 252, 0.86));
 }
 
 .xavert-shell-nav a {
@@ -339,7 +339,7 @@ body {
   justify-content: center;
   padding: 0 13px;
   border-radius: 9px;
-  color: #475569;
+  color: var(--ui-muted, #475569);
   font-size: 13px;
   font-weight: 750;
   text-decoration: none;
@@ -347,7 +347,7 @@ body {
 
 .xavert-shell-nav a:hover,
 .xavert-shell-nav a:focus-visible {
-  background: #ffffff;
+  background: var(--ui-surface, #ffffff);
   color: var(--x-ink);
   box-shadow: 0 3px 10px rgba(15, 23, 42, 0.07);
 }
@@ -358,8 +358,8 @@ body {
 }
 
 .xavert-shell-nav a[aria-current="page"] {
-  background: #fff1f2;
-  color: #b91c1c;
+  background: var(--ui-soft, #fff1f2);
+  color: var(--ui-danger, #b91c1c);
 }
 
 .xavert-shell-actions {
@@ -398,10 +398,10 @@ body {
   min-height: 36px;
   margin-bottom: 20px;
   padding: 0 12px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--ui-line, #e2e8f0);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.82);
-  color: #475569;
+  background: var(--ui-surface, rgba(255, 255, 255, 0.82));
+  color: var(--ui-muted, #475569);
   font-size: 12px;
 }
 
@@ -415,11 +415,11 @@ body {
   margin-bottom: 24px;
   padding: 24px 28px;
   overflow: hidden;
-  border: 1px solid #e6e9ee;
+  border: 1px solid var(--ui-line, #e6e9ee);
   border-radius: var(--x-radius-lg);
   background:
     radial-gradient(circle at 93% 8%, rgba(220, 38, 38, 0.075), transparent 16rem),
-    linear-gradient(125deg, #ffffff 0%, #fbfcfe 100%);
+    linear-gradient(125deg, var(--ui-surface, #ffffff) 0%, var(--ui-surface, #fbfcfe) 100%);
   box-shadow: 0 14px 40px rgba(15, 23, 42, 0.055);
   text-align: left;
 }
@@ -450,7 +450,7 @@ body {
   z-index: 1;
   align-self: end;
   margin: 0 0 4px;
-  color: var(--x-red);
+  color: var(--ui-danger, var(--x-red));
   font-size: 10px;
   font-weight: 900;
   letter-spacing: 0.13em;
@@ -469,7 +469,7 @@ body {
 .tool-card,
 .info,
 .card {
-  border-color: #e6e9ee;
+  border-color: var(--ui-line, #e6e9ee);
   box-shadow: 0 10px 34px rgba(15, 23, 42, 0.045);
 }
 
@@ -493,8 +493,8 @@ body {
   padding: 15px 18px;
   border: 1px solid var(--x-line);
   border-radius: 18px;
-  background: white;
-  color: #64748b;
+  background: var(--ui-surface, white);
+  color: var(--ui-muted, #64748b);
   text-align: left;
 }
 
@@ -512,13 +512,13 @@ body {
 
 .xavert-footer-links a,
 .xavert-footer-support {
-  color: #475569;
+  color: var(--ui-muted, #475569);
   font-weight: 700;
   text-decoration: none;
 }
 
 .xavert-footer-support {
   justify-self: end;
-  color: var(--x-red);
+  color: var(--ui-danger, var(--x-red));
   white-space: nowrap;
 }

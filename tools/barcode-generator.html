@@ -97,8 +97,8 @@
 
       .barcode-wrap {
         padding: 24px;
-        background: #ffffff;
-        border: 1px solid #e5e7eb;
+        background: var(--ui-surface, #ffffff);
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 16px;
         overflow: auto;
       }
@@ -123,6 +123,8 @@
     <script src="../assets/js/related-tools.js" defer></script>
     <script src="../assets/js/vendor/JsBarcode.all.min.js" defer></script>
     <script src="../assets/js/barcode-generator.js" defer></script>
+    <link rel="stylesheet" href="../assets/css/theme.css" />
+    <script src="../assets/js/theme.js"></script>
   </head>
 
   <body
@@ -130,7 +132,7 @@
     data-related-tools="qr-generator,image-toolkit,data-converter,text-toolkit"
   >
     <main class="container">
-      <a href="../index.html" class="back-link">← Back to Home</a>
+      <a href="../?category=utilities#services" class="back-link">&larr; Utility Tools</a>
 
       <section class="tool-hero" aria-labelledby="tool-title">
         <img

@@ -41,7 +41,7 @@
 
       .ua-note {
         margin: 10px 0 0;
-        color: #6b7280;
+        color: var(--ui-muted, #6b7280);
         font-size: 13px;
         line-height: 1.6;
       }
@@ -57,9 +57,9 @@
       .ua-report {
         margin-top: 20px;
         padding: 18px;
-        border: 1px solid #e5e7eb;
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 14px;
-        background: #fff;
+        background: var(--ui-surface, #fff);
         white-space: pre-wrap;
         overflow-wrap: anywhere;
         font-family: Consolas, Monaco, "Courier New", monospace;
@@ -108,6 +108,8 @@
     }
     </script>
 
+    <link rel="stylesheet" href="../assets/css/theme.css" />
+    <script src="../assets/js/theme.js"></script>
   </head>
 
   <body
@@ -115,7 +117,7 @@
     data-related-tools="http-header-analyzer,regex-tester,url-toolkit,json-toolkit,text-toolkit,base64-toolkit"
   >
     <main class="container">
-      <a href="../index.html" class="back-link">← Back to Home</a>
+      <a href="../?category=developer#services" class="back-link">&larr; Developer Tools</a>
 
       <section class="tool-hero" aria-labelledby="tool-title">
         <img

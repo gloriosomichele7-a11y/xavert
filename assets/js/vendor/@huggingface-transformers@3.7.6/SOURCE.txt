@@ -1,0 +1,3 @@
+https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.6/dist/transformers.min.js
+Apache-2.0
+SHA256 13746ae88695b62e431fc5ebe3beb10a080d2081406047670639ce8c10a9ba25

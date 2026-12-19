@@ -60,9 +60,9 @@
         display: flex;
         min-height: 120px;
         padding: 20px;
-        border: 2px dashed #d1d5db;
+        border: 2px dashed var(--ui-line, #d1d5db);
         border-radius: 16px;
-        background: #f9fafb;
+        background: var(--ui-soft, #f9fafb);
         align-items: center;
         justify-content: center;
         text-align: center;
@@ -73,7 +73,7 @@
       .json-drop-zone:focus-visible,
       .json-drop-zone.dragover {
         border-color: #dc2626;
-        background: #fef2f2;
+        background: var(--ui-soft, #fef2f2);
         outline: none;
       }
 
@@ -91,7 +91,7 @@
 
       .json-file-info {
         margin-top: 10px;
-        color: #6b7280;
+        color: var(--ui-muted, #6b7280);
         font-size: 14px;
         font-weight: 700;
         overflow-wrap: anywhere;
@@ -113,24 +113,24 @@
 
       .json-diff-item {
         padding: 12px;
-        border: 1px solid #e5e7eb;
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 10px;
-        background: #f9fafb;
+        background: var(--ui-soft, #f9fafb);
       }
 
       .json-diff-added {
-        border-color: #bbf7d0;
-        background: #f0fdf4;
+        border-color: var(--ui-line, #bbf7d0);
+        background: var(--ui-soft, #f0fdf4);
       }
 
       .json-diff-removed {
-        border-color: #fecaca;
-        background: #fef2f2;
+        border-color: var(--ui-line, #fecaca);
+        background: var(--ui-soft, #fef2f2);
       }
 
       .json-diff-changed {
-        border-color: #fde68a;
-        background: #fffbeb;
+        border-color: var(--ui-line, #fde68a);
+        background: var(--ui-soft, #fffbeb);
       }
 
       .json-diff-title {
@@ -177,6 +177,8 @@
     }
     </script>
 
+    <link rel="stylesheet" href="../assets/css/theme.css" />
+    <script src="../assets/js/theme.js"></script>
   </head>
 
   <body
@@ -184,7 +186,7 @@
     data-related-tools="data-converter,base64-toolkit,regex-tester,text-diff-checker,text-toolkit"
   >
     <main class="container">
-      <a href="../index.html" class="back-link">← Back to Home</a>
+      <a href="../?category=developer#services" class="back-link">&larr; Developer Tools</a>
 
       <section class="tool-hero" aria-labelledby="tool-title">
         <img

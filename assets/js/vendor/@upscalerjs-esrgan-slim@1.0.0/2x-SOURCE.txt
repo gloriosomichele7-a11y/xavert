@@ -1,0 +1,3 @@
+https://cdn.jsdelivr.net/npm/@upscalerjs/esrgan-slim@1.0.0/dist/umd/models/esrgan-slim/src/x2/index.min.js
+MIT
+SHA256 896cb6ccba495b5afe27d31049b946550d3e164b2a3dce236d7693daa549d074

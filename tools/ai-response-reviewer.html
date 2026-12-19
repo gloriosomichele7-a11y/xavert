@@ -16,13 +16,13 @@
     <style>
       .review-textarea { min-height: 250px; line-height: 1.65; }
       .review-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-      .review-item { padding: 16px; border: 1px solid #e5e7eb; border-radius: 15px; background: #f8fafc; }
-      .review-item strong { display: block; margin-bottom: 5px; color: #111827; }
-      .review-item p { margin: 0; color: #5f6b7a; font-size: 13px; line-height: 1.55; }
-      .review-item[data-level="check"] { border-color: #fde68a; background: #fffbeb; }
-      .review-item[data-level="good"] { border-color: #bbf7d0; background: #f0fdf4; }
+      .review-item { padding: 16px; border: 1px solid var(--ui-line, #e5e7eb); border-radius: 15px; background: var(--ui-soft, #f8fafc); }
+      .review-item strong { display: block; margin-bottom: 5px; color: var(--ui-ink, #111827); }
+      .review-item p { margin: 0; color: var(--ui-muted, #5f6b7a); font-size: 13px; line-height: 1.55; }
+      .review-item[data-level="check"] { border-color: var(--ui-line, #fde68a); background: var(--ui-soft, #fffbeb); }
+      .review-item[data-level="good"] { border-color: var(--ui-line, #bbf7d0); background: var(--ui-soft, #f0fdf4); }
       .review-summary { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 16px; }
-      .review-chip { padding: 7px 10px; border-radius: 999px; background: #f1f5f9; color: #334155; font-size: 12px; font-weight: 800; }
+      .review-chip { padding: 7px 10px; border-radius: 999px; background: var(--ui-soft, #f1f5f9); color: var(--ui-ink, #334155); font-size: 12px; font-weight: 800; }
       @media (max-width: 768px) { .review-grid { grid-template-columns: 1fr; } }
     </style>
     <script src="../assets/js/global.js" defer></script>
@@ -30,10 +30,12 @@
     <script src="../assets/js/related-tools.js" defer></script>
     <script src="../assets/js/ai-response-reviewer.js" defer></script>
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"AI Response Reviewer","url":"https://xavert.com/tools/ai-response-reviewer.html","applicationCategory":"ProductivityApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true}</script>
+    <link rel="stylesheet" href="../assets/css/theme.css" />
+    <script src="../assets/js/theme.js"></script>
   </head>
   <body data-tool="ai-response-reviewer" data-related-tools="ai-brief-builder,text-toolkit,text-diff-checker,word-toolkit">
     <main class="container">
-      <a href="../index.html" class="back-link">← Back to Home</a>
+      <a href="../?category=ai#services" class="back-link">&larr; AI Collaboration Tools</a>
       <section class="tool-hero" aria-labelledby="tool-title"><img src="../logo-hero.svg" alt="XAVERT" class="tool-logo" width="210" height="210" /><h1 id="tool-title" class="tool-title">AI Response Reviewer</h1></section>
       <div class="tool-sections">
         <section class="tool-card" aria-labelledby="review-input-title">

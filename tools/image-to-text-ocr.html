@@ -95,9 +95,9 @@
         display: flex;
         min-height: 150px;
         padding: 24px;
-        border: 2px dashed #d1d5db;
+        border: 2px dashed var(--ui-line, #d1d5db);
         border-radius: 16px;
-        background: #f9fafb;
+        background: var(--ui-soft, #f9fafb);
         align-items: center;
         justify-content: center;
         text-align: center;
@@ -112,7 +112,7 @@
       .ocr-drop-zone:focus-visible,
       .ocr-drop-zone.dragover {
         border-color: #dc2626;
-        background: #fef2f2;
+        background: var(--ui-soft, #fef2f2);
         outline: none;
       }
 
@@ -124,7 +124,7 @@
       .ocr-drop-title {
         display: block;
         margin-bottom: 6px;
-        color: #111827;
+        color: var(--ui-ink, #111827);
         font-size: 16px;
         font-weight: 800;
       }
@@ -133,7 +133,7 @@
       .ocr-file-info,
       .ocr-note,
       .ocr-progress-label {
-        color: #64748b;
+        color: var(--ui-muted, #64748b);
         font-size: 13px;
         line-height: 1.55;
       }
@@ -178,9 +178,9 @@
         min-width: 0;
         margin: 0;
         padding: 12px;
-        border: 1px solid #e5e7eb;
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 12px;
-        background: #f9fafb;
+        background: var(--ui-soft, #f9fafb);
         box-sizing: border-box;
       }
 
@@ -189,7 +189,7 @@
         width: 100%;
         margin: 0 0 5px;
         padding: 0;
-        color: #111827;
+        color: var(--ui-ink, #111827);
         font-size: 14px;
         font-weight: 800;
         line-height: 1.35;
@@ -198,7 +198,7 @@
 
       .ocr-language-help {
         margin: 2px 0 10px;
-        color: #64748b;
+        color: var(--ui-muted, #64748b);
         font-size: 12px;
         line-height: 1.45;
       }
@@ -220,12 +220,12 @@
         min-width: 0;
         min-height: 34px;
         padding: 6px 8px;
-        border: 1px solid #e5e7eb;
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 9px;
-        background: #ffffff;
+        background: var(--ui-surface, #ffffff);
         align-items: center;
         gap: 7px;
-        color: #334155;
+        color: var(--ui-ink, #334155);
         font-size: 12.5px;
         font-weight: 700;
         line-height: 1.25;
@@ -234,8 +234,8 @@
       }
 
       .ocr-language-option:hover {
-        border-color: #f0b4b4;
-        background: #fff7f7;
+        border-color: var(--ui-line, #f0b4b4);
+        background: var(--ui-soft, #fff7f7);
       }
 
       .ocr-language-option:focus-within {
@@ -260,9 +260,9 @@
         min-width: 0;
         margin-top: 2px;
         padding: 10px;
-        border: 1px solid #e5e7eb;
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 12px;
-        background: #f9fafb;
+        background: var(--ui-soft, #f9fafb);
         box-sizing: border-box;
       }
 
@@ -272,12 +272,12 @@
         min-height: 34px;
         margin: 0;
         padding: 6px 9px;
-        border: 1px solid #e5e7eb;
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 9px;
-        background: #ffffff;
+        background: var(--ui-surface, #ffffff);
         align-items: center;
         gap: 7px;
-        color: #334155;
+        color: var(--ui-ink, #334155);
         font-size: 12.5px;
         font-weight: 700;
         line-height: 1.25;
@@ -286,8 +286,8 @@
       }
 
       .ocr-checkbox:hover {
-        border-color: #f0b4b4;
-        background: #fff7f7;
+        border-color: var(--ui-line, #f0b4b4);
+        background: var(--ui-soft, #fff7f7);
       }
 
       .ocr-checkbox:focus-within {
@@ -320,14 +320,14 @@
         min-height: 240px;
         max-height: 620px;
         overflow: auto;
-        border: 1px solid #e5e7eb;
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 14px;
         background:
-          linear-gradient(45deg, #f3f4f6 25%, transparent 25%),
-          linear-gradient(-45deg, #f3f4f6 25%, transparent 25%),
-          linear-gradient(45deg, transparent 75%, #f3f4f6 75%),
-          linear-gradient(-45deg, transparent 75%, #f3f4f6 75%),
-          #ffffff;
+          linear-gradient(45deg, var(--ui-soft, #f3f4f6) 25%, transparent 25%),
+          linear-gradient(-45deg, var(--ui-soft, #f3f4f6) 25%, transparent 25%),
+          linear-gradient(45deg, transparent 75%, var(--ui-soft, #f3f4f6) 75%),
+          linear-gradient(-45deg, transparent 75%, var(--ui-soft, #f3f4f6) 75%),
+          var(--ui-surface, #ffffff);
         background-position:
           0 0,
           0 8px,
@@ -345,7 +345,7 @@
 
       .ocr-preview-empty {
         padding: 30px;
-        color: #64748b;
+        color: var(--ui-muted, #64748b);
         font-size: 13px;
         font-weight: 650;
         text-align: center;
@@ -384,21 +384,21 @@
       .ocr-review-card {
         min-width: 0;
         padding: 16px;
-        border: 1px solid #e5e7eb;
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 14px;
-        background: #f9fafb;
+        background: var(--ui-soft, #f9fafb);
       }
 
       .ocr-review-title {
         margin: 0 0 4px;
-        color: #111827;
+        color: var(--ui-ink, #111827);
         font-size: 15px;
         font-weight: 800;
       }
 
       .ocr-review-help {
         margin: 0 0 12px;
-        color: #64748b;
+        color: var(--ui-muted, #64748b);
         font-size: 12px;
         line-height: 1.5;
       }
@@ -414,9 +414,9 @@
         display: flex;
         min-width: 0;
         padding: 8px 10px;
-        border: 1px solid #e5e7eb;
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 9px;
-        background: #ffffff;
+        background: var(--ui-surface, #ffffff);
         align-items: center;
         justify-content: space-between;
         gap: 10px;
@@ -425,7 +425,7 @@
       .ocr-low-word {
         min-width: 0;
         overflow: hidden;
-        color: #334155;
+        color: var(--ui-ink, #334155);
         font-size: 13px;
         font-weight: 700;
         text-overflow: ellipsis;
@@ -434,7 +434,7 @@
 
       .ocr-low-confidence {
         flex: 0 0 auto;
-        color: #b91c1c;
+        color: var(--ui-danger, #b91c1c);
         font-size: 12px;
         font-weight: 800;
       }
@@ -503,10 +503,12 @@
     <script src="../assets/js/utils.js" defer></script>
     <script src="../assets/js/related-tools.js" defer></script>
     <script
-      src="https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js"
+      src="../assets/js/vendor/tesseract.js@7.0.0/tesseract.min.js"
       defer
     ></script>
     <script src="../assets/js/image-to-text-ocr.js" defer></script>
+    <link rel="stylesheet" href="../assets/css/theme.css" />
+    <script src="../assets/js/theme.js"></script>
   </head>
 
   <body
@@ -514,7 +516,7 @@
     data-related-tools="image-toolkit,background-remover,pdf-toolkit,text-toolkit,word-toolkit"
   >
     <main class="container">
-      <a href="../index.html" class="back-link">← Back to Home</a>
+      <a href="../?category=images#services" class="back-link">&larr; Image & Design Tools</a>
 
       <section class="tool-hero" aria-labelledby="tool-title">
         <img
@@ -922,7 +924,7 @@
         <h3>Privacy First</h3>
         <p class="about-privacy">
           Your selected image is processed locally in your browser and is not
-          uploaded to XAVERT. Tesseract.js, its WebAssembly OCR engine and the
+          uploaded to XAVERT. XAVERT serves Tesseract.js locally. Its WebAssembly OCR engine and the
           language data required for your selected languages are downloaded from
           third-party CDN infrastructure. Language data can be cached by your browser
           for later use.

@@ -100,9 +100,9 @@
       .header-report {
         margin-top: 18px;
         padding: 16px;
-        border: 1px solid #e5e7eb;
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 12px;
-        background: #f9fafb;
+        background: var(--ui-soft, #f9fafb);
         font-family: Consolas, Monaco, "Courier New", monospace;
         font-size: 13px;
         line-height: 1.7;
@@ -122,6 +122,8 @@
     <script src="../assets/js/utils.js" defer></script>
     <script src="../assets/js/related-tools.js" defer></script>
     <script src="../assets/js/http-header-analyzer.js" defer></script>
+    <link rel="stylesheet" href="../assets/css/theme.css" />
+    <script src="../assets/js/theme.js"></script>
   </head>
 
   <body
@@ -129,7 +131,7 @@
     data-related-tools="htaccess-generator,regex-tester,json-toolkit,base64-toolkit,hash-generator"
   >
     <main class="container">
-      <a href="../index.html" class="back-link">← Back to Home</a>
+      <a href="../?category=developer#services" class="back-link">&larr; Developer Tools</a>
 
       <section class="tool-hero" aria-labelledby="tool-title">
         <img

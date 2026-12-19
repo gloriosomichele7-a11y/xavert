@@ -100,9 +100,9 @@
         display: flex;
         min-height: 250px;
         padding: 20px;
-        border: 2px dashed #d1d5db;
+        border: 2px dashed var(--ui-line, #d1d5db);
         border-radius: 14px;
-        background: #f9fafb;
+        background: var(--ui-soft, #f9fafb);
         align-items: center;
         justify-content: center;
         text-align: center;
@@ -118,7 +118,7 @@
       .svg-drop-zone:focus-visible,
       .svg-drop-zone.dragover {
         border-color: #dc2626;
-        background: #fef2f2;
+        background: var(--ui-soft, #fef2f2);
         outline: none;
       }
 
@@ -130,7 +130,7 @@
       .svg-drop-title {
         display: block;
         margin-bottom: 6px;
-        color: #111827;
+        color: var(--ui-ink, #111827);
         font-size: 16px;
         font-weight: 800;
       }
@@ -140,7 +140,7 @@
       .svg-note,
       .svg-setting-help,
       .svg-security-note {
-        color: #64748b;
+        color: var(--ui-muted, #64748b);
         font-size: 12.5px;
         line-height: 1.5;
       }
@@ -177,13 +177,13 @@
 
       .svg-editor-title {
         margin: 0;
-        color: #111827;
+        color: var(--ui-ink, #111827);
         font-size: 14px;
         font-weight: 800;
       }
 
       .svg-editor-count {
-        color: #64748b;
+        color: var(--ui-muted, #64748b);
         font-size: 11.5px;
         font-weight: 700;
         white-space: nowrap;
@@ -194,10 +194,10 @@
         width: 100%;
         min-height: 250px;
         padding: 12px;
-        border: 1px solid #d1d5db;
+        border: 1px solid var(--ui-line, #d1d5db);
         border-radius: 12px;
-        background: #ffffff;
-        color: #111827;
+        background: var(--ui-surface, #ffffff);
+        color: var(--ui-ink, #111827);
         font-family:
           ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
           "Liberation Mono", monospace;
@@ -210,7 +210,7 @@
 
       .svg-output-editor {
         min-height: 300px;
-        background: #f8fafc;
+        background: var(--ui-soft, #f8fafc);
       }
 
       .svg-source-actions,
@@ -228,15 +228,15 @@
         gap: 12px;
         margin-top: 20px;
         padding: 14px;
-        border: 1px solid #e5e7eb;
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 14px;
-        background: #f9fafb;
+        background: var(--ui-soft, #f9fafb);
       }
 
       .svg-settings-title {
         grid-column: 1 / -1;
         margin: 0;
-        color: #111827;
+        color: var(--ui-ink, #111827);
         font-size: 14px;
         font-weight: 800;
       }
@@ -253,12 +253,12 @@
         min-width: 0;
         min-height: 34px;
         padding: 6px 9px;
-        border: 1px solid #e5e7eb;
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 9px;
-        background: #ffffff;
+        background: var(--ui-surface, #ffffff);
         align-items: center;
         gap: 7px;
-        color: #334155;
+        color: var(--ui-ink, #334155);
         font-size: 12.5px;
         font-weight: 700;
         line-height: 1.25;
@@ -302,14 +302,14 @@
       .svg-panel {
         min-width: 0;
         padding: 15px;
-        border: 1px solid #e5e7eb;
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 14px;
-        background: #ffffff;
+        background: var(--ui-surface, #ffffff);
       }
 
       .svg-panel-title {
         margin: 0 0 10px;
-        color: #111827;
+        color: var(--ui-ink, #111827);
         font-size: 15px;
         font-weight: 800;
       }
@@ -327,18 +327,18 @@
         min-height: 330px;
         max-height: 580px;
         overflow: auto;
-        border: 1px solid #e5e7eb;
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 12px;
         place-items: center;
       }
 
       .svg-preview-checker {
         background:
-          linear-gradient(45deg, #eef0f3 25%, transparent 25%),
-          linear-gradient(-45deg, #eef0f3 25%, transparent 25%),
-          linear-gradient(45deg, transparent 75%, #eef0f3 75%),
-          linear-gradient(-45deg, transparent 75%, #eef0f3 75%),
-          #ffffff;
+          linear-gradient(45deg, var(--ui-soft, #eef0f3) 25%, transparent 25%),
+          linear-gradient(-45deg, var(--ui-soft, #eef0f3) 25%, transparent 25%),
+          linear-gradient(45deg, transparent 75%, var(--ui-soft, #eef0f3) 75%),
+          linear-gradient(-45deg, transparent 75%, var(--ui-soft, #eef0f3) 75%),
+          var(--ui-surface, #ffffff);
         background-position:
           0 0,
           0 9px,
@@ -348,7 +348,7 @@
       }
 
       .svg-preview-light {
-        background: #ffffff;
+        background: var(--ui-surface, #ffffff);
       }
 
       .svg-preview-dark {
@@ -365,7 +365,7 @@
 
       .svg-preview-empty {
         padding: 24px;
-        color: #64748b;
+        color: var(--ui-muted, #64748b);
         font-size: 13px;
         font-weight: 650;
         text-align: center;
@@ -380,9 +380,9 @@
         display: flex;
         min-width: 0;
         padding: 9px 10px;
-        border: 1px solid #e5e7eb;
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 9px;
-        background: #f9fafb;
+        background: var(--ui-soft, #f9fafb);
         align-items: flex-start;
         justify-content: space-between;
         gap: 12px;
@@ -390,7 +390,7 @@
 
       .svg-analysis-label {
         min-width: 0;
-        color: #475569;
+        color: var(--ui-muted, #475569);
         font-size: 12.5px;
         font-weight: 700;
       }
@@ -398,7 +398,7 @@
       .svg-analysis-value {
         flex: 0 0 auto;
         max-width: 55%;
-        color: #111827;
+        color: var(--ui-ink, #111827);
         font-size: 12.5px;
         font-weight: 800;
         text-align: right;
@@ -413,10 +413,10 @@
 
       .svg-warning-item {
         padding: 9px 10px;
-        border: 1px solid #fed7aa;
+        border: 1px solid var(--ui-line, #fed7aa);
         border-radius: 9px;
-        background: #fff7ed;
-        color: #9a3412;
+        background: var(--ui-soft, #fff7ed);
+        color: var(--ui-danger, #9a3412);
         font-size: 12.5px;
         line-height: 1.45;
         font-weight: 700;
@@ -425,9 +425,9 @@
       .svg-security-box {
         margin-top: 12px;
         padding: 11px;
-        border: 1px solid #e5e7eb;
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 10px;
-        background: #f8fafc;
+        background: var(--ui-soft, #f8fafc);
       }
 
       .svg-security-grid {
@@ -439,21 +439,21 @@
 
       .svg-security-stat {
         padding: 8px;
-        border: 1px solid #e5e7eb;
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 8px;
-        background: #ffffff;
+        background: var(--ui-surface, #ffffff);
         text-align: center;
       }
 
       .svg-security-stat strong {
         display: block;
         margin-bottom: 2px;
-        color: #111827;
+        color: var(--ui-ink, #111827);
         font-size: 15px;
       }
 
       .svg-security-stat span {
-        color: #64748b;
+        color: var(--ui-muted, #64748b);
         font-size: 10.5px;
         font-weight: 700;
       }
@@ -474,9 +474,9 @@
         display: flex;
         min-width: 0;
         padding: 8px;
-        border: 1px solid #e5e7eb;
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 9px;
-        background: #ffffff;
+        background: var(--ui-surface, #ffffff);
         align-items: center;
         gap: 9px;
       }
@@ -485,14 +485,14 @@
         flex: 0 0 30px;
         width: 30px;
         height: 30px;
-        border: 1px solid #cbd5e1;
+        border: 1px solid var(--ui-line, #cbd5e1);
         border-radius: 7px;
         background:
-          linear-gradient(45deg, #e5e7eb 25%, transparent 25%),
-          linear-gradient(-45deg, #e5e7eb 25%, transparent 25%),
-          linear-gradient(45deg, transparent 75%, #e5e7eb 75%),
-          linear-gradient(-45deg, transparent 75%, #e5e7eb 75%),
-          #ffffff;
+          linear-gradient(45deg, var(--ui-line, #e5e7eb) 25%, transparent 25%),
+          linear-gradient(-45deg, var(--ui-line, #e5e7eb) 25%, transparent 25%),
+          linear-gradient(45deg, transparent 75%, var(--ui-line, #e5e7eb) 75%),
+          linear-gradient(-45deg, transparent 75%, var(--ui-line, #e5e7eb) 75%),
+          var(--ui-surface, #ffffff);
         background-position:
           0 0,
           0 6px,
@@ -514,7 +514,7 @@
       .svg-color-value {
         display: block;
         overflow: hidden;
-        color: #111827;
+        color: var(--ui-ink, #111827);
         font-family:
           ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
           "Liberation Mono", monospace;
@@ -525,7 +525,7 @@
       }
 
       .svg-color-count {
-        color: #64748b;
+        color: var(--ui-muted, #64748b);
         font-size: 10.5px;
         font-weight: 700;
       }
@@ -535,9 +535,9 @@
         grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 10px;
         padding: 12px;
-        border: 1px solid #e5e7eb;
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 12px;
-        background: #f9fafb;
+        background: var(--ui-soft, #f9fafb);
       }
 
       .svg-custom-background {
@@ -611,10 +611,12 @@
     <script src="../assets/js/utils.js" defer></script>
     <script src="../assets/js/related-tools.js" defer></script>
     <script
-      src="https://cdn.jsdelivr.net/npm/dompurify@3.4.13/dist/purify.min.js"
+      src="../assets/js/vendor/dompurify@3.4.13/purify.min.js"
       defer
     ></script>
     <script src="../assets/js/svg-toolkit.js" defer></script>
+    <link rel="stylesheet" href="../assets/css/theme.css" />
+    <script src="../assets/js/theme.js"></script>
   </head>
 
   <body
@@ -622,7 +624,7 @@
     data-related-tools="image-toolkit,color-toolkit,color-palette-extractor,base64-toolkit,qr-generator"
   >
     <main class="container">
-      <a href="../index.html" class="back-link">← Back to Home</a>
+      <a href="../?category=images#services" class="back-link">&larr; Image & Design Tools</a>
 
       <section class="tool-hero" aria-labelledby="tool-title">
         <img
@@ -1034,9 +1036,7 @@
         <h3>Privacy First</h3>
         <p class="about-privacy">
           Your SVG artwork is processed in your browser and is not uploaded to
-          XAVERT. DOMPurify is loaded from a third-party CDN when the page opens.
-          SVGO is downloaded from a third-party CDN only when SVG optimization is
-          requested. External references inside the processed SVG are blocked before
+          XAVERT. XAVERT serves DOMPurify and SVGO locally. External references inside the processed SVG are blocked before
           preview and export.
         </p>
 

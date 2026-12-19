@@ -95,7 +95,8 @@
     if (!file) return;
     const filename = file.name || "Unnamed file";
     const extension = filename.includes(".") ? filename.split(".").pop().toLowerCase() : "";
-    const urls = fileTools[extension] || ["tools/file-hash-checker.html"];
+    const urls = Object.prototype.hasOwnProperty.call(fileTools, extension)
+      ? fileTools[extension] : ["tools/file-hash-checker.html"];
     showSuggestions(
       `Suggestions for ${filename}`,
       urls,
@@ -138,7 +139,9 @@
       return { label: "JavaScript-like content detected", urls: ["tools/javascript-formatter-minifier.html"] };
     if (/\{[^}]*:[^}]*\}/m.test(text))
       return { label: "CSS-like content detected", urls: ["tools/css-minifier.html"] };
-    if (/^[^,\r\n]+,[^,\r\n]+\r?\n/m.test(text))
+    const lines = text.split(/\r?\n/, 2);
+    if (lines.length === 2 && lines[0].includes(",") &&
+        lines[0].split(",").length === lines[1].split(",").length)
       return { label: "CSV-like content detected", urls: ["tools/csv-viewer-editor.html", "tools/data-converter.html"] };
     if (/^[\w-]+:\s+.+$/m.test(text) && /\n/.test(text))
       return { label: "YAML-like content detected", urls: ["tools/yaml-json-converter.html"] };

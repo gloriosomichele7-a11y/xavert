@@ -335,7 +335,7 @@
   document.addEventListener(
     "keydown",
     (event) => {
-      if (event.key !== "Enter") {
+      if (event.key !== "Enter" || event.isComposing) {
         return;
       }
 
@@ -380,6 +380,17 @@
         !target.disabled;
 
       if (!editable) {
+        return;
+      }
+
+      // Compose applies number edits on change. Enter commits the field
+      // without downloading the previous layout or starting an export.
+      if (target instanceof HTMLInputElement && target.closest("#composeControls")) {
+        if (target.type === "number") {
+          event.preventDefault();
+          target.blur();
+          target.focus({preventScroll: true});
+        }
         return;
       }
 

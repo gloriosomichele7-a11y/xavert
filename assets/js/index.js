@@ -2,7 +2,6 @@
 
     (() => {
       const toolSearch = document.getElementById("toolSearch");
-      const toolSearchCombobox = document.getElementById("toolSearchCombobox");
       const searchResults = document.getElementById("searchResults");
       const categories = Array.from(document.querySelectorAll(".tool-category"));
       const filterButtons = Array.from(
@@ -102,6 +101,8 @@
         button.textContent = expanded
           ? getCopy("showLess", "Show less")
           : button.dataset.originalText;
+        const title = category.querySelector(".category-title").textContent.trim();
+        button.setAttribute("aria-label", button.textContent + " - " + title);
       }
 
       categories.forEach((category) => {
@@ -115,6 +116,9 @@
           category.appendChild(button);
         }
 
+        const grid = category.querySelector(".grid");
+        grid.id ||= category.dataset.category + "-grid";
+        button.setAttribute("aria-controls", grid.id);
         button.dataset.originalText = getCopy("showMore", "Show all");
         button.textContent = button.dataset.originalText;
 
@@ -149,9 +153,19 @@
         });
       }
 
+      const requestedCategory = new URLSearchParams(location.search).get("category");
+      if (categories.some(category => category.dataset.category === requestedCategory)) {
+        selectCategoryFilter(requestedCategory);
+      }
+
       filterButtons.forEach((button) => {
         button.addEventListener("click", () => {
-          selectCategoryFilter(button.dataset.categoryFilter || "all");
+          const filter = button.dataset.categoryFilter || "all";
+          selectCategoryFilter(filter);
+          const url = new URL(location.href);
+          if (filter === "all") url.searchParams.delete("category");
+          else url.searchParams.set("category", filter);
+          history.replaceState(history.state, "", url);
         });
       });
 
@@ -735,16 +749,18 @@
       });
 
       function refreshToolIndex() {
+        const quickLinks = new Map(Array.from(document.querySelectorAll(".quick-link"),
+          link => [link.getAttribute("href"), link.textContent]));
         tools.forEach((tool) => {
           tool.title = tool.cardElement?.querySelector("h3")?.textContent.trim() || tool.title;
           tool.description = tool.cardElement?.querySelector("p")?.textContent.replace(/\s+/g, " ").trim() || tool.description;
           tool.category = tool.categoryElement?.querySelector(".category-title")?.textContent.trim() || tool.category;
-          const quick = Array.from(document.querySelectorAll(".quick-link")).find(link => link.getAttribute("href") === tool.href);
-          const quickCopy = quick?.textContent || "";
+          const quickCopy = quickLinks.get(tool.href) || "";
           tool.searchable = normalizeSearch(`${tool.title} ${tool.description} ${tool.category} ${tool.keywords} ${quickCopy}`);
         });
       }
 
+      refreshToolIndex();
       let visibleResults = [];
       let activeIndex = -1;
 
@@ -753,18 +769,18 @@
         activeIndex = -1;
         searchResults.innerHTML = "";
         searchResults.hidden = true;
-        toolSearchCombobox?.setAttribute("aria-expanded", "false");
+        toolSearch.setAttribute("aria-expanded", "false");
         toolSearch.removeAttribute("aria-activedescendant");
       }
 
       function scoreTool(tool, query) {
         const title = tool.normalizedTitle || normalizeSearch(tool.title);
         const terms = query.split(" ").filter(Boolean).filter(word => !["to", "a", "an", "the", "please", "how", "my", "for", "with"].includes(word));
+        if (title === query) return tool.action ? 160 : 170;
         // A broad search like "pdf" should find the PDF Toolkit, rather than
         // flood the suggestions with 18 separate PDF operations.
         if (tool.action && !terms.some(word => !["pdf", "tool", "toolkit", "converter", "conversion", "image", "images", "text", "data", "file", "files", "document", "documents", "color", "date", "time", "url", "password"].includes(word))) return 0;
 
-        if (title === query) return tool.action ? 160 : 170;
         if (title.startsWith(query)) return tool.action ? 135 : 140;
         if (title.includes(query)) return tool.action ? 115 : 110;
         if (terms.length && terms.every(word => title.split(" ").includes(word))) return tool.action ? 105 : 100;
@@ -807,7 +823,6 @@
           return;
         }
 
-        refreshToolIndex();
         visibleResults = [...tools, ...actionIndex]
           .map((tool) => ({
             ...tool,
@@ -848,7 +863,7 @@
         }
 
         searchResults.hidden = false;
-        toolSearchCombobox?.setAttribute("aria-expanded", "true");
+        toolSearch.setAttribute("aria-expanded", "true");
       }
 
       toolSearch.addEventListener("input", renderResults);
@@ -879,8 +894,9 @@
 
       toolSearch.addEventListener("keydown", (event) => {
         if (event.key === "Escape") {
-          closeResults();
+          event.preventDefault();
           toolSearch.select();
+          closeResults();
           return;
         }
 

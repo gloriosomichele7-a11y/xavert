@@ -617,7 +617,7 @@ function initPasswordToolkit() {
     const csv = [
       "Index,Password",
       ...passwordHistory.map(
-        (password, index) => `${index + 1},"${password.replace(/"/g, '""')}"`,
+        (password, index) => `${index + 1},"${XavertCSV.protect(password).replace(/"/g, '""')}"`,
       ),
     ].join("\n");
 

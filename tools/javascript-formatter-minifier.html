@@ -108,9 +108,9 @@
         width: 100%;
         min-height: 94px;
         padding: 16px;
-        border: 2px dashed #d1d5db;
+        border: 2px dashed var(--ui-line, #d1d5db);
         border-radius: 14px;
-        background: #f9fafb;
+        background: var(--ui-soft, #f9fafb);
         align-items: center;
         justify-content: center;
         text-align: center;
@@ -125,14 +125,14 @@
       .jsfm-drop-zone:focus-visible,
       .jsfm-drop-zone.dragover {
         border-color: #dc2626;
-        background: #fef2f2;
+        background: var(--ui-soft, #fef2f2);
         outline: none;
       }
 
       .jsfm-drop-title {
         display: block;
         margin-bottom: 4px;
-        color: #111827;
+        color: var(--ui-ink, #111827);
         font-size: 14px;
         font-weight: 800;
       }
@@ -140,7 +140,7 @@
       .jsfm-drop-help,
       .jsfm-file-info,
       .jsfm-help {
-        color: #64748b;
+        color: var(--ui-muted, #64748b);
         font-size: 11.5px;
         line-height: 1.45;
       }
@@ -174,14 +174,14 @@
       .jsfm-panel {
         min-width: 0;
         padding: 14px;
-        border: 1px solid #e5e7eb;
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 13px;
-        background: #ffffff;
+        background: var(--ui-surface, #ffffff);
       }
 
       .jsfm-panel-title {
         margin: 0 0 10px;
-        color: #111827;
+        color: var(--ui-ink, #111827);
         font-size: 14px;
         font-weight: 800;
       }
@@ -190,10 +190,10 @@
         width: 100%;
         min-height: 430px;
         padding: 12px;
-        border: 1px solid #d1d5db;
+        border: 1px solid var(--ui-line, #d1d5db);
         border-radius: 10px;
-        background: #f8fafc;
-        color: #111827;
+        background: var(--ui-soft, #f8fafc);
+        color: var(--ui-ink, #111827);
         font-family:
           ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
           "Liberation Mono", monospace;
@@ -218,12 +218,12 @@
         display: flex;
         min-height: 36px;
         padding: 7px 9px;
-        border: 1px solid #e5e7eb;
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 9px;
-        background: #f9fafb;
+        background: var(--ui-soft, #f9fafb);
         align-items: center;
         gap: 7px;
-        color: #334155;
+        color: var(--ui-ink, #334155);
         font-size: 12px;
         font-weight: 700;
         cursor: pointer;
@@ -289,25 +289,25 @@
 
       .jsfm-analysis-item {
         padding: 8px 9px;
-        border: 1px solid #e5e7eb;
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 8px;
-        background: #f8fafc;
-        color: #475569;
+        background: var(--ui-soft, #f8fafc);
+        color: var(--ui-muted, #475569);
         font-size: 11.5px;
         line-height: 1.45;
       }
 
       .jsfm-analysis-item strong {
-        color: #111827;
+        color: var(--ui-ink, #111827);
       }
 
       .jsfm-runtime-note {
         margin-top: 12px;
         padding: 9px 10px;
-        border: 1px solid #bfdbfe;
+        border: 1px solid var(--ui-line, #bfdbfe);
         border-radius: 9px;
-        background: #eff6ff;
-        color: #1e40af;
+        background: var(--ui-soft, #eff6ff);
+        color: var(--ui-link, #1e40af);
         font-size: 11.5px;
         line-height: 1.45;
       }
@@ -343,6 +343,8 @@
     <script src="../assets/js/utils.js" defer></script>
     <script src="../assets/js/related-tools.js" defer></script>
     <script src="../assets/js/javascript-formatter-minifier.js?v=20260828-3" defer></script>
+    <link rel="stylesheet" href="../assets/css/theme.css" />
+    <script src="../assets/js/theme.js"></script>
   </head>
 
   <body
@@ -350,7 +352,7 @@
     data-related-tools="html-minifier,css-minifier,json-toolkit,regex-tester,base64-toolkit"
   >
     <main class="container">
-      <a href="../index.html" class="back-link">← Back to Home</a>
+      <a href="../?category=developer#services" class="back-link">&larr; Developer Tools</a>
 
       <section class="tool-hero" aria-labelledby="tool-title">
         <img
@@ -738,8 +740,7 @@
         <h3>Privacy First</h3>
         <p class="about-privacy">
           Your JavaScript source is processed in your browser and is not sent to
-          XAVERT. The transformation libraries are fetched from public CDNs when
-          needed, so an internet connection may be required before processing.
+          XAVERT. XAVERT serves both transformation libraries locally.
         </p>
 
         <p>

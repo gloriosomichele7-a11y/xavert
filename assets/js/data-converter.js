@@ -1105,7 +1105,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (sheetNames.length === 1) {
         const sheetName = sheetNames[0];
         const worksheet = workbook.Sheets[sheetName];
-        const csv = XLSX.utils.sheet_to_csv(worksheet, { FS: csvSeparator });
+        const csv = XavertCSV.serialize(XLSX, worksheet, { FS: csvSeparator });
         const fileName =
           workbook.SheetNames.length === 1
             ? "XAVERT-XLSX-to-CSV.csv"
@@ -1127,7 +1127,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const usedNames = new Set();
       sheetNames.forEach((sheetName) => {
         const worksheet = workbook.Sheets[sheetName];
-        const csv = XLSX.utils.sheet_to_csv(worksheet, { FS: csvSeparator });
+        const csv = XavertCSV.serialize(XLSX, worksheet, { FS: csvSeparator });
         zip.file(
           getUniqueSheetFileName(sheetName, "csv", usedNames),
           `\ufeff${csv}`,
@@ -1333,7 +1333,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ];
       const localePrefix = userLocale.split("-")[0].toLowerCase();
       const csvSeparator = semicolonLocales.includes(localePrefix) ? ";" : ",";
-      const csv = XLSX.utils.sheet_to_csv(worksheet, { FS: csvSeparator });
+      const csv = XavertCSV.serialize(XLSX, worksheet, { FS: csvSeparator });
 
       downloadBlob(
         new Blob([csv], { type: "text/csv;charset=utf-8" }),

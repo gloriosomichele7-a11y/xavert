@@ -25,7 +25,7 @@
     "pdf-toolkit": Object.freeze({
       title: "PDF Toolkit",
       description:
-        "Work with PDF files using practical browser-based utilities.",
+        "Compose, merge, split, crop and convert PDFs in your browser.",
     }),
 
     "word-toolkit": Object.freeze({

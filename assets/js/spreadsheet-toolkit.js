@@ -323,7 +323,7 @@ document.addEventListener("DOMContentLoaded", () => {
     notify("Opening spreadsheet…", "info", false);
     try {
       const buffer = await file.arrayBuffer();
-      const workbook = XLSX.read(buffer, { type: "array", cellDates: true, cellNF: true, cellFormula: true });
+      const workbook = XLSX.read(buffer, { type: "array", raw: /\.csv$/i.test(file.name), cellDates: true, cellNF: true, cellFormula: true });
       loadWorkbook(workbook, file.name, file.size);
       notify("Spreadsheet opened locally in your browser.", "success");
     } catch (error) {
@@ -584,7 +584,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function downloadCsv() {
     if (!state.sheets.size || typeof window.XLSX === "undefined") return;
     const worksheet = XLSX.utils.aoa_to_sheet(currentRows());
-    const csv = XLSX.utils.sheet_to_csv(worksheet);
+    const csv = XavertCSV.serialize(XLSX, worksheet);
     downloadBlob(new Blob(["\ufeff", csv], { type: "text/csv;charset=utf-8" }), `${state.sourceName}-${cleanFileStem(state.currentSheet)}.csv`);
     notify(
       workbookHasFormulas()

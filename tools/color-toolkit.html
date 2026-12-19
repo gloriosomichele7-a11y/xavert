@@ -104,14 +104,14 @@
         height: 110px;
         margin: 0 auto;
         padding: 14px;
-        border: 6px solid #ffffff;
+        border: 6px solid var(--ui-line, #ffffff);
         border-radius: 50%;
         box-shadow:
           0 0 0 1px #e5e7eb,
           0 8px 22px rgba(15, 23, 42, 0.12);
         align-items: center;
         justify-content: center;
-        color: #111827;
+        color: var(--ui-ink, #111827);
         font-size: 13px;
         font-weight: 800;
         line-height: 1.3;
@@ -129,8 +129,8 @@
       .color-value {
         min-width: 0;
         padding: 14px;
-        background: #ffffff;
-        border: 1px solid #e5e7eb;
+        background: var(--ui-surface, #ffffff);
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 12px;
         text-align: left;
       }
@@ -138,7 +138,7 @@
       .color-value strong {
         display: block;
         margin-bottom: 5px;
-        color: #6b7280;
+        color: var(--ui-muted, #6b7280);
         font-size: 12px;
         letter-spacing: 0.06em;
         text-transform: uppercase;
@@ -146,7 +146,7 @@
 
       .color-value code {
         display: block;
-        color: #111827;
+        color: var(--ui-ink, #111827);
         font-size: 14px;
         overflow-wrap: anywhere;
       }
@@ -161,8 +161,8 @@
       .contrast-test {
         display: flex;
         padding: 13px 14px;
-        background: #ffffff;
-        border: 1px solid #e5e7eb;
+        background: var(--ui-surface, #ffffff);
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 11px;
         align-items: center;
         justify-content: space-between;
@@ -172,11 +172,11 @@
       }
 
       .contrast-pass {
-        color: #047857;
+        color: var(--ui-success, #047857);
       }
 
       .contrast-fail {
-        color: #b91c1c;
+        color: var(--ui-danger, #b91c1c);
       }
 
       .palette-grid {
@@ -187,8 +187,8 @@
 
       .palette-color {
         overflow: hidden;
-        background: #ffffff;
-        border: 1px solid #e5e7eb;
+        background: var(--ui-surface, #ffffff);
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 14px;
       }
 
@@ -205,10 +205,10 @@
 
       .palette-swatch span {
         padding: 6px 9px;
-        background: rgba(255, 255, 255, 0.9);
+        background: var(--ui-surface, rgba(255, 255, 255, 0.9));
         border: 1px solid rgba(17, 24, 39, 0.12);
         border-radius: 999px;
-        color: #111827;
+        color: var(--ui-ink, #111827);
         font-size: 12px;
         font-weight: 800;
       }
@@ -232,8 +232,8 @@
 
       .saved-palette {
         padding: 14px;
-        background: #ffffff;
-        border: 1px solid #e5e7eb;
+        background: var(--ui-surface, #ffffff);
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 14px;
       }
 
@@ -249,7 +249,7 @@
         display: grid;
         grid-template-columns: repeat(5, minmax(0, 1fr));
         overflow: hidden;
-        border: 1px solid #e5e7eb;
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 10px;
       }
 
@@ -300,7 +300,7 @@
 
       .field-help {
         margin: 8px 0 0;
-        color: #6b7280;
+        color: var(--ui-muted, #6b7280);
         font-size: 13px;
         line-height: 1.5;
       }
@@ -366,6 +366,8 @@
     <script src="../assets/js/related-tools.js" defer></script>
 
     <script src="../assets/js/color-toolkit.js" defer></script>
+    <link rel="stylesheet" href="../assets/css/theme.css" />
+    <script src="../assets/js/theme.js"></script>
   </head>
 
   <body
@@ -373,7 +375,7 @@
     data-related-tools="color-palette-extractor,image-toolkit,css-minifier"
   >
     <main class="container">
-      <a href="../index.html" class="back-link"> ← Back to Home </a>
+      <a href="../?category=images#services" class="back-link">&larr; Image & Design Tools</a>
 
       <section class="tool-hero" aria-labelledby="tool-title">
         <img

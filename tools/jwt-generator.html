@@ -64,7 +64,7 @@
 
       .jwt-field-counter {
         margin-top: 8px;
-        color: #6b7280;
+        color: var(--ui-muted, #6b7280);
         font-size: 12px;
         font-weight: 700;
       }
@@ -110,9 +110,9 @@
 
       .jwt-part-card {
         padding: 14px;
-        border: 1px solid #e5e7eb;
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 14px;
-        background: #f9fafb;
+        background: var(--ui-soft, #f9fafb);
       }
 
       .jwt-part-card strong {
@@ -124,7 +124,7 @@
       .jwt-part-value {
         display: block;
         min-height: 48px;
-        color: #4b5563;
+        color: var(--ui-muted, #4b5563);
         font-family: Consolas, Monaco, "Courier New", monospace;
         font-size: 12px;
         line-height: 1.5;
@@ -165,6 +165,8 @@
     }
     </script>
 
+    <link rel="stylesheet" href="../assets/css/theme.css" />
+    <script src="../assets/js/theme.js"></script>
   </head>
 
   <body
@@ -172,7 +174,7 @@
     data-related-tools="jwt-decoder,json-toolkit,base64-toolkit,hash-generator,password-toolkit"
   >
     <main class="container">
-      <a href="../index.html" class="back-link">← Back to Home</a>
+      <a href="../?category=developer#services" class="back-link">&larr; Developer Tools</a>
 
       <section class="tool-hero" aria-labelledby="tool-title">
         <img

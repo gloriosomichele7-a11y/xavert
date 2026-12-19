@@ -100,9 +100,9 @@
         width: 100%;
         min-height: 150px;
         padding: 24px;
-        border: 2px dashed #d1d5db;
+        border: 2px dashed var(--ui-line, #d1d5db);
         border-radius: 16px;
-        background: #f9fafb;
+        background: var(--ui-soft, #f9fafb);
         align-items: center;
         justify-content: center;
         text-align: center;
@@ -120,7 +120,7 @@
       .fav-drop-zone:focus-visible,
       .fav-drop-zone.dragover {
         border-color: #dc2626;
-        background: #fef2f2;
+        background: var(--ui-soft, #fef2f2);
         outline: none;
       }
 
@@ -132,7 +132,7 @@
       .fav-drop-title {
         display: block;
         margin-bottom: 6px;
-        color: #111827;
+        color: var(--ui-ink, #111827);
         font-size: 16px;
         font-weight: 800;
       }
@@ -141,7 +141,7 @@
       .fav-file-info,
       .fav-help,
       .fav-note {
-        color: #64748b;
+        color: var(--ui-muted, #64748b);
         font-size: 12px;
         line-height: 1.5;
       }
@@ -183,14 +183,14 @@
       .fav-panel {
         min-width: 0;
         padding: 14px;
-        border: 1px solid #e5e7eb;
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 13px;
-        background: #ffffff;
+        background: var(--ui-surface, #ffffff);
       }
 
       .fav-panel-title {
         margin: 0 0 10px;
-        color: #111827;
+        color: var(--ui-ink, #111827);
         font-size: 14px;
         font-weight: 800;
       }
@@ -200,14 +200,14 @@
         min-height: 280px;
         max-height: 460px;
         overflow: hidden;
-        border: 1px solid #e5e7eb;
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 11px;
         background:
-          linear-gradient(45deg, #eef0f3 25%, transparent 25%),
-          linear-gradient(-45deg, #eef0f3 25%, transparent 25%),
-          linear-gradient(45deg, transparent 75%, #eef0f3 75%),
-          linear-gradient(-45deg, transparent 75%, #eef0f3 75%),
-          #ffffff;
+          linear-gradient(45deg, var(--ui-soft, #eef0f3) 25%, transparent 25%),
+          linear-gradient(-45deg, var(--ui-soft, #eef0f3) 25%, transparent 25%),
+          linear-gradient(45deg, transparent 75%, var(--ui-soft, #eef0f3) 75%),
+          linear-gradient(-45deg, transparent 75%, var(--ui-soft, #eef0f3) 75%),
+          var(--ui-surface, #ffffff);
         background-position:
           0 0,
           0 9px,
@@ -233,21 +233,21 @@
 
       .fav-source-meta-item {
         padding: 8px;
-        border: 1px solid #e5e7eb;
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 8px;
-        background: #f8fafc;
+        background: var(--ui-soft, #f8fafc);
         text-align: center;
       }
 
       .fav-source-meta-item strong {
         display: block;
-        color: #111827;
+        color: var(--ui-ink, #111827);
         font-size: 12.5px;
         overflow-wrap: anywhere;
       }
 
       .fav-source-meta-item span {
-        color: #64748b;
+        color: var(--ui-muted, #64748b);
         font-size: 10.5px;
         font-weight: 700;
       }
@@ -271,7 +271,7 @@
 
       .fav-range-value {
         flex: 0 0 42px;
-        color: #111827;
+        color: var(--ui-ink, #111827);
         font-size: 12px;
         font-weight: 800;
         text-align: right;
@@ -297,12 +297,12 @@
         grid-column: 1 / -1;
         min-height: 36px;
         padding: 7px 9px;
-        border: 1px solid #e5e7eb;
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 9px;
-        background: #f9fafb;
+        background: var(--ui-soft, #f9fafb);
         align-items: center;
         gap: 7px;
-        color: #334155;
+        color: var(--ui-ink, #334155);
         font-size: 12.5px;
         font-weight: 700;
         cursor: pointer;
@@ -325,9 +325,9 @@
       .fav-manifest-card {
         margin-top: 14px;
         padding: 13px;
-        border: 1px solid #e5e7eb;
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 11px;
-        background: #f9fafb;
+        background: var(--ui-soft, #f9fafb);
       }
 
       .fav-manifest-grid {
@@ -350,23 +350,23 @@
       .fav-preview-card {
         min-width: 0;
         padding: 10px;
-        border: 1px solid #e5e7eb;
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 10px;
-        background: #ffffff;
+        background: var(--ui-surface, #ffffff);
       }
 
       .fav-preview-stage {
         display: grid;
         min-height: 150px;
         padding: 10px;
-        border: 1px solid #e5e7eb;
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 9px;
         background:
-          linear-gradient(45deg, #eef0f3 25%, transparent 25%),
-          linear-gradient(-45deg, #eef0f3 25%, transparent 25%),
-          linear-gradient(45deg, transparent 75%, #eef0f3 75%),
-          linear-gradient(-45deg, transparent 75%, #eef0f3 75%),
-          #ffffff;
+          linear-gradient(45deg, var(--ui-soft, #eef0f3) 25%, transparent 25%),
+          linear-gradient(-45deg, var(--ui-soft, #eef0f3) 25%, transparent 25%),
+          linear-gradient(45deg, transparent 75%, var(--ui-soft, #eef0f3) 75%),
+          linear-gradient(-45deg, transparent 75%, var(--ui-soft, #eef0f3) 75%),
+          var(--ui-surface, #ffffff);
         background-position:
           0 0,
           0 9px,
@@ -386,7 +386,7 @@
       .fav-preview-name {
         display: block;
         margin-top: 8px;
-        color: #111827;
+        color: var(--ui-ink, #111827);
         font-size: 11px;
         font-weight: 800;
         overflow-wrap: anywhere;
@@ -395,7 +395,7 @@
       .fav-preview-meta {
         display: block;
         margin-top: 2px;
-        color: #64748b;
+        color: var(--ui-muted, #64748b);
         font-size: 10.5px;
         font-weight: 700;
       }
@@ -418,10 +418,10 @@
         width: 100%;
         min-height: 260px;
         padding: 11px;
-        border: 1px solid #e5e7eb;
+        border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 9px;
-        background: #f8fafc;
-        color: #111827;
+        background: var(--ui-soft, #f8fafc);
+        color: var(--ui-ink, #111827);
         font-family:
           ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
           "Liberation Mono", monospace;
@@ -475,6 +475,8 @@
     <script src="../assets/js/related-tools.js" defer></script>
     <script src="../assets/js/vendor/jszip.min.js" defer></script>
     <script src="../assets/js/favicon-generator.js" defer></script>
+    <link rel="stylesheet" href="../assets/css/theme.css" />
+    <script src="../assets/js/theme.js"></script>
   </head>
 
   <body
@@ -482,7 +484,7 @@
     data-related-tools="image-toolkit,svg-toolkit,color-toolkit,color-palette-extractor,meta-tag-generator"
   >
     <main class="container">
-      <a href="../index.html" class="back-link">← Back to Home</a>
+      <a href="../?category=images#services" class="back-link">&larr; Image & Design Tools</a>
 
       <section class="tool-hero" aria-labelledby="tool-title">
         <img

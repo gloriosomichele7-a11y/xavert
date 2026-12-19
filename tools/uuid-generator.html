@@ -52,7 +52,7 @@
         flex-wrap: wrap;
         gap: 12px;
         margin-top: 12px;
-        color: #6b7280;
+        color: var(--ui-muted, #6b7280);
         font-size: 13px;
         font-weight: 700;
       }
@@ -104,6 +104,8 @@
     }
     </script>
 
+    <link rel="stylesheet" href="../assets/css/theme.css" />
+    <script src="../assets/js/theme.js"></script>
   </head>
 
   <body
@@ -111,7 +113,7 @@
     data-related-tools="password-toolkit,file-hash-checker,json-toolkit,base64-toolkit,env-generator"
   >
     <main class="container">
-      <a href="../index.html" class="back-link">← Back to Home</a>
+      <a href="../?category=developer#services" class="back-link">&larr; Developer Tools</a>
 
       <section class="tool-hero" aria-labelledby="tool-title">
         <img

@@ -17,7 +17,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const missing = Object.entries(el).filter(([, v]) => !v).map(([k]) => k);
   if (missing.length) { console.error("QR scanner initialization failed:", missing); return; }
 
-  const JSQR_URL = "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js";
+  const JSQR_URL = "../assets/js/vendor/jsqr@1.4.0/jsQR.js";
   const state = {
     objectUrl: "", imageReady: false, imageName: "", imageWidth: 0, imageHeight: 0,
     stream: null, timer: 0, cameraBusy: false, cameraToken: 0,
