@@ -167,6 +167,23 @@ async function inspect(pages,actions,online) {
     }
     if(slug==="data-converter")upload("#csvXlsxFile","A,B,C\n1,2,3","test.csv","text/csv");
     if(slug==="file-hash-checker")upload("#fileInput","Example","test.txt","text/plain");
+    if(["pdf-toolkit","image-toolkit","qr-generator"].includes(slug)){
+      const pdf=new w.jspdf.jsPDF();
+      const canvas=d.createElement("canvas");
+      canvas.width=canvas.height=8;
+      pdf.addImage(canvas.toDataURL("image/jpeg"),"JPEG",0,0,8,8);
+      pdf.addPage();
+      pdf.addImage(canvas.toDataURL("image/png"),"PNG",0,0,8,8);
+      if(!pdf.output().startsWith("%PDF-")||pdf.getNumberOfPages()!==2)row.alerts.push("PDF image export");
+    }
+    if(["markdown-editor","svg-toolkit"].includes(slug)){
+      const clean=w.DOMPurify.sanitize('<svg><circle r="2" onclick="void 0"/></svg>');
+      if(!clean.includes("circle")||clean.includes("onclick"))row.alerts.push("SVG sanitization");
+    }
+    if(slug==="yaml-json-converter"){
+      const yaml=w.jsyaml;
+      if(yaml.load(yaml.dump({items:[1,2]})).items[1]!==2)row.alerts.push("YAML round trip");
+    }
     if(slug==="background-remover"){
       const lib=await import("/assets/js/vendor/@huggingface-transformers@3.7.6/transformers.mjs");
       if(typeof lib.pipeline!=="function"||typeof lib.RawImage?.fromBlob!=="function"||!lib.env?.backends?.onnx?.wasm)row.alerts.push("Transformers import");

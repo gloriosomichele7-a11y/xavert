@@ -46,7 +46,7 @@ test("CSV round trip preserves escaping and cached results without mutating XLSX
 test("Pinned local distributions match the recorded bytes and include licenses", () => {
   const root = "assets/js/vendor";
   const records = fs.readdirSync(root, {recursive:true}).filter(name=>name.endsWith("SOURCE.txt"));
-  assert.equal(records.length, 19);
+  assert.equal(records.length, 21);
   for (const record of records) {
     const dir = require("node:path").dirname(record);
     const base = root+"/"+dir+"/";
@@ -54,8 +54,9 @@ test("Pinned local distributions match the recorded bytes and include licenses",
     const filename = dir.includes("transformers") ? "transformers.mjs" :
       dir.includes("esrgan") ? url.match(/src\/x(\d)\//)[1]+"x.min.js" : url.split("/").pop();
     const bytes = fs.readFileSync(base+filename);
-    assert.match(url, /^https:\/\/(cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com)\//);
-    assert.ok(license && fs.statSync(base+"LICENSE.txt").size>300);
+    if (record === "xlsx-SOURCE.txt") assert.equal(url, "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js");
+    else assert.match(url, /^https:\/\/(cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com)\//);
+    assert.ok(license && fs.statSync(base+(record === "xlsx-SOURCE.txt" ? "LICENSE-xlsx.txt" : "LICENSE.txt")).size>300);
     assert.equal("SHA256 "+crypto.createHash("sha256").update(bytes).digest("hex"), checksum, dir);
   }
 });

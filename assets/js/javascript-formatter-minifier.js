@@ -59,7 +59,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   const TERSER_URL =
-    new URL("../assets/js/vendor/terser@5.51.2/bundle.min.js", document.baseURI).href;
+    new URL("../assets/js/vendor/terser@5.51.4/bundle.min.js", document.baseURI).href;
   const BEAUTIFY_URL =
     new URL("../assets/js/vendor/js-beautify@2.0.3/beautify.min.js", document.baseURI).href;
 

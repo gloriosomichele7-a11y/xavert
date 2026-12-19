@@ -1,3 +1,0 @@
-https://cdn.jsdelivr.net/npm/terser@5.51.2/dist/bundle.min.js
-BSD-2-Clause
-SHA256 379f8758191b03c07745486e785cbf4bed6a7ae368aa40a5a819556743f3ad1c
