@@ -286,6 +286,13 @@
                 "action": true
         },
         {
+                "title": "Image Redact & Annotate",
+                "category": "Image Toolkit",
+                "href": "tools/image-toolkit.html?tool=redact",
+                "keywords": "blackout redact annotate privacy blur pixelate arrow highlight oscurare foto annotare",
+                "action": true
+        },
+        {
                 "title": "Smart Spreadsheet Compare",
                 "category": "Spreadsheet Toolkit",
                 "href": "tools/spreadsheet-toolkit.html#compare",

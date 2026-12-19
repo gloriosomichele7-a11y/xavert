@@ -200,12 +200,21 @@
           transform: none;
         }
       }
+      #redactOptions { min-width:0; }
+      #redactOptions .marks { display:flex; flex-wrap:wrap; gap:.7rem; align-items:end; margin:1rem 0; }
+      #redactOptions label { max-width:100%; display:grid; gap:.25rem; }
+      #redactOptions input[type=number] { width:6rem; }
+      #markView { overflow:auto; max-height:65vh; background:#64748b33; }
+      #markStage { position:relative; }
+      #markCanvas { display:block; width:100%; height:auto; touch-action:none; cursor:crosshair; }
+      #markBox { position:absolute; border:2px dashed white; outline:1px solid black; pointer-events:none; }
     </style>
 
     <script src="../assets/js/vendor/jspdf@4.2.1/jspdf.umd.min.js" defer></script>
     <script src="../assets/js/global.js" defer></script>
     <script src="../assets/js/utils.js" defer></script>
     <script src="../assets/js/related-tools.js" defer></script>
+    <script src="../assets/js/image-redact.js" defer></script>
     <script src="../assets/js/image-toolkit.js" defer></script>
     <link rel="stylesheet" href="../assets/css/theme.css" />
     <script src="../assets/js/theme.js"></script>
@@ -252,6 +261,7 @@
                 <label for="toolSelector">Select Tool</label>
                 <select id="toolSelector">
                   <option value="resize">Resize Image</option>
+                  <option value="redact">Image Redact &amp; Annotate</option>
                   <option value="crop">Crop Image</option>
                   <option value="compress">Compress Image</option>
                   <option value="convert">Convert Image</option>
@@ -307,6 +317,39 @@
               </div>
             </div>
 
+            <div id="redactOptions" class="image-option-section" hidden>
+              <h2>Image Redact &amp; Annotate</h2>
+              <p><strong>Secure blackout</strong> replaces pixels permanently in the exported image. Blur, pixelation and annotations are cosmetic only. Cover the entire secret with a margin. Check the preview before sharing.</p>
+              <div class="marks">
+                <label>Mark<select id="markType">
+                  <option value="black">Secure blackout</option><option value="text">Text</option>
+                  <option value="arrow">Arrow</option><option value="rect">Rectangle</option>
+                  <option value="circle">Circle</option><option value="highlight">Highlighter</option>
+                  <option value="blur">Blur (cosmetic)</option><option value="pixel">Pixelate (cosmetic)</option>
+                </select></label>
+                <label>Colour<input type="color" id="markColor" value="#f97316"></label>
+                <label>Text<input id="markText" maxlength="160"></label>
+                <label>Size (px)<input type="number" id="markSize" min="1" max="500" value="24"></label>
+                <label>Zoom<select id="markZoom"><option value="100">Fit</option><option>150</option><option>200</option><option>400</option></select></label>
+                <label><input type="checkbox" id="markPan"> Scroll instead of marking</label>
+                <button class="btn btn-secondary" type="button" id="markUndo">Undo</button>
+                <button class="btn btn-secondary" type="button" id="markRedo">Redo</button>
+              </div>
+              <p id="markStatus" role="status">Choose an image and drag to mark it, or use pixel coordinates.</p>
+              <div id="markView" tabindex="0" aria-label="Scrollable image preview">
+                <div id="markStage"><canvas hidden id="markCanvas" aria-label="Image annotation preview"></canvas><div hidden id="markBox"></div></div>
+              </div>
+              <details><summary>Place by pixel coordinates</summary>
+                <div class="marks">
+                  <label>Start X<input type="number" id="markX" value="0"></label>
+                  <label>Start Y<input type="number" id="markY" value="0"></label>
+                  <label>End X<input type="number" id="markU" value="50"></label>
+                  <label>End Y<input type="number" id="markV" value="50"></label>
+                  <button type="button" class="btn btn-secondary" id="markAdd">Add mark</button>
+                </div>
+              </details>
+              <p>Process the image to flatten edits and strip source metadata. PNG is the default.</p>
+            </div>
             <div id="resizeOptions" class="image-option-section">
               <div class="form-grid">
                 <div class="form-group">

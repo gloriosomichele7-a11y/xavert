@@ -347,6 +347,7 @@ async function inspect(pages,actions,online) {
       await sleep(120);
       for(const field of ["resizeWidth","resizeHeight","cropWidth","cropHeight"])get(field).value="90";
       get("watermarkText").value="Test";
+      if(target==="redact")get("markAdd").click();
       get("processBtn").click();
       for(let n=0;n<40&&get("downloadBtn").disabled;n++)await sleep(50);
       if(get("downloadBtn").disabled)page.alerts.push("image "+target);

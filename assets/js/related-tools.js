@@ -12,6 +12,11 @@
   // ---------------------------
 
   const TOOL_CATALOG = Object.freeze({
+    "image-redact": Object.freeze({
+      title: "Image Redact & Annotate",
+      description: "Black out sensitive pixels and annotate images.",
+      path: "image-toolkit.html?tool=redact",
+    }),
     "spreadsheet-compare": Object.freeze({
       title: "Smart Spreadsheet Compare",
       description: "Compare XLSX and CSV rows by key and export changes.",

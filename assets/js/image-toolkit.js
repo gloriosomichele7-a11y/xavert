@@ -33,6 +33,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const message = document.getElementById("message");
 
   const optionSections = {
+    redact: document.getElementById("redactOptions"),
     resize: document.getElementById("resizeOptions"),
     crop: document.getElementById("cropOptions"),
     compress: document.getElementById("compressOptions"),
@@ -222,7 +223,14 @@ document.addEventListener("DOMContentLoaded", () => {
     return "Image";
   }
 
+  const marks = createRedactionEditor(() => {
+    invalidateProcessing();
+    processBtn.disabled = !selectedImage;
+    processBtn.removeAttribute("aria-busy");
+  });
+
   function releaseSelectedImage() {
+    marks.reset();
     if (selectedImage && typeof selectedImage.close === "function") {
       try {
         selectedImage.close();
@@ -412,6 +420,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (active) {
       active.hidden = false;
+      if (toolSelector.value === "redact" && selectedImage) marks.load(selectedImage, selectedWidth, selectedHeight);
     }
   }
 
@@ -586,6 +595,7 @@ document.addEventListener("DOMContentLoaded", () => {
       selectedWidth = decoded.width;
       selectedHeight = decoded.height;
       selectedInputFormat = formatLabel;
+      if (toolSelector.value === "redact") marks.load(selectedImage, selectedWidth, selectedHeight);
       processBtn.disabled = false;
 
       const frameNote =
@@ -1055,6 +1065,11 @@ document.addEventListener("DOMContentLoaded", () => {
         watermark: processWatermark,
         grayscale: processGrayscale,
         metadata: processMetadata,
+        redact: async () => {
+          const canvas = marks.output();
+          return {blob: await canvasToBlob(canvas, "image/png"), mimeType: "image/png",
+            fileName: "edited.png", width: canvas.width, height: canvas.height};
+        },
         pdf: processPdf,
       };
 
@@ -1302,6 +1317,8 @@ document.addEventListener("DOMContentLoaded", () => {
   toolSelector.addEventListener("change", () => {
     updateToolOptions();
     invalidateProcessing();
+    processBtn.disabled = !selectedImage;
+    processBtn.removeAttribute("aria-busy");
   });
 
   downloadFormat.addEventListener("change", () => {

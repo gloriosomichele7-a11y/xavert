@@ -15,7 +15,7 @@ const server=http.createServer((req,res)=>{
   if (url.pathname==="/simulate-offline") {offline=true; res.end(); return;}
   const versionedIcon=url.search==="?v=20261106" &&
     (url.pathname==="/site.webmanifest" || /^\/assets\/images\/(apple-touch-icon|pwa-icon[-a-z0-9]+)\.png$/.test(url.pathname));
-  if (req.method!=="GET" || (url.search && url.search!=="?tool=compose" && !versionedIcon)) unexpected.push(req.method+" "+req.url);
+  if (req.method!=="GET" || (url.search && !["?tool=compose","?tool=redact","?tool=rename","?tool=zip"].includes(url.search) && !versionedIcon)) unexpected.push(req.method+" "+req.url);
   if (offline) return req.socket.destroy();
   const pathname=url.pathname.endsWith("/") ? url.pathname+"index.html" : url.pathname;
   const file=path.resolve("."+pathname);
@@ -45,7 +45,7 @@ function finish(report) {
 server.listen(0,"127.0.0.1",()=>{
   browser=spawn(process.env.CHROME || "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
     ["--headless=new","--no-first-run","--disable-background-networking","--disable-extensions",
-      "--user-data-dir="+profile,"http://127.0.0.1:"+server.address().port+(process.argv.includes("--compare")?"/tests/compare.html":"/tests/compose.html")],
+      "--user-data-dir="+profile,"http://127.0.0.1:"+server.address().port+(process.argv.includes("--productivity")?"/tests/productivity.html":process.argv.includes("--compare")?"/tests/compare.html":"/tests/compose.html")],
     {windowsHide:true,stdio:"ignore"});
   browser.on("error",err=>finish(String(err)));
   browser.on("exit",()=>finish("Browser closed early"));

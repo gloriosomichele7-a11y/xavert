@@ -1,0 +1,92 @@
+<!doctype html><meta charset="utf-8"><title>Productivity integration tests</title>
+<iframe width="1240" height="900"></iframe>
+<script>
+if (location.hostname!=="127.0.0.1") throw Error("Run the local test server.");
+const frame=document.querySelector("iframe");
+const log=[];
+const assert=(ok,msg)=>{if(!ok) throw Error(msg); log.push(msg);};
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function wait(condition,label) {
+  for(let n=0;n<400;n++) { if(condition()) return; await sleep(40); }
+  throw Error("Timeout: "+label);
+}
+async function test() {
+  localStorage.setItem("xavert-home-theme-v1","dark");
+  await navigator.serviceWorker.register("/sw.js");
+  await navigator.serviceWorker.ready;
+  await wait(()=>navigator.serviceWorker.controller,"PWA activation");
+  frame.src="/tools/image-toolkit.html?tool=redact";
+  await new Promise(resolve=>frame.onload=resolve);
+  const win=frame.contentWindow, doc=win.document, $=id=>doc.getElementById(id);
+
+  const click=id=>$(id).click();
+  const idle=()=>wait(()=>!$("processBtn").disabled,"worker");
+  const upload=(id,bytes,name)=>{
+    const dt=new win.DataTransfer();
+    dt.items.add(new win.File([bytes],name,{type:"image/jpeg"}));
+    $(id).files=dt.files;
+    $(id).dispatchEvent(new win.Event("change"));
+  };
+  const exports=[];
+
+  win.HTMLAnchorElement.prototype.click=()=>{};
+  assert(doc.documentElement.dataset.theme==="dark","dark theme");
+  const c=doc.createElement("canvas");
+  c.width=c.height=160;
+  const g=c.getContext("2d");
+  g.fillStyle="red";
+  g.fillRect(0,0,160,160);
+  const marker="SYNTHETIC_GPS_123";
+  const jpeg=await new Promise(r=>c.toBlob(r,"image/jpeg"));
+  const bytes=new Uint8Array(await jpeg.arrayBuffer());
+  const sample=new Blob([bytes.slice(0,2),new Uint8Array([255,254,0,marker.length+2]),marker,bytes.slice(2)]);
+  upload("imageFile",sample,"input.jpg");
+  await idle();
+  const pixel=()=>Array.from($("markCanvas").getContext("2d").getImageData(15,15,1,1).data);
+  assert(pixel()[0]>240,"input");
+  click("markAdd");
+  assert(pixel().join()==="0,0,0,255","opaque replacement");
+  click("markUndo");
+  assert(pixel()[0]>240,"undo");
+  click("markRedo");
+  $("markText").value="Test";
+  for(const type of ["text","circle","rect","arrow","highlight","pixel","blur"]){
+    $("markType").value=type;
+    $("markU").value=100;
+    $("markV").value=100;
+    click("markAdd");
+  }
+  assert($("markStatus").textContent.includes("8 marks") && pixel()[0]===0,"overlap");
+  $("markZoom").value="200";
+  $("markZoom").onchange();
+  assert($("markStage").style.width==="200%","zoom");
+  click("markPan");
+  assert($("markCanvas").style.touchAction==="auto","touch scrolling");
+  click("processBtn");
+  await wait(()=>!$("downloadBtn").disabled,"image processing");
+  win.downloadFile=(name,blob)=>exports.push(blob);
+  for (const type of ["image/png","image/jpeg","image/webp"]) {
+    const n=exports.length;
+    $("downloadFormat").value=type;
+    click("downloadBtn");
+    await wait(()=>exports.length>n,"download "+type);
+    const out=exports.at(-1);
+    assert(out.type===type && !(await out.text()).includes(marker),"clean "+type);
+    const bitmap=await createImageBitmap(out);
+    g.drawImage(bitmap,0,0);
+    assert(g.getImageData(15,15,1,1).data[0]<8,"masked export");
+  }
+  click("markUndo");
+  assert($("downloadBtn").disabled,"stale export blocked");
+  frame.width=360;
+  await sleep(100);
+  assert(doc.documentElement.scrollWidth<=361,"mobile "+doc.documentElement.scrollWidth);
+  $("toolSelector").value="resize";
+  $("toolSelector").dispatchEvent(new win.Event("change"));
+  $("resizeWidth").value=$("resizeHeight").value=80;
+  click("processBtn");
+  await wait(()=>!$("downloadBtn").disabled,"resize regression");
+}
+test().then(()=> "PASS "+log.join(", ")).catch(error=>error.stack+"\n"+log.join(", "))
+  .then(body=>fetch("/result",{method:"POST",body}));
+</script>
