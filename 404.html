@@ -27,6 +27,9 @@
       }
 
       main {
+        box-sizing: border-box;
+        min-width: 0;
+        overflow-wrap: anywhere;
         width: min(100%, 620px);
         padding: clamp(28px, 6vw, 56px);
         border: 1px solid var(--ui-line, #e5e7eb);
@@ -58,6 +61,8 @@
       }
 
       a {
+        box-sizing: border-box;
+        max-width: 100%;
         display: inline-flex;
         align-items: center;
         justify-content: center;

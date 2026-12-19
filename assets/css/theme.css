@@ -37,6 +37,13 @@ html[data-theme="dark"] ::placeholder { color: #aab9cf; opacity: 1; }
 .theme-toggle[aria-pressed=true]::before { content: "\2600"; }
 .back-link + .theme-toggle { display: inline-flex; margin-left: 8px; vertical-align: middle; }
 .tool-route { max-width: 65ch; margin: 12px auto; color: var(--ui-muted, #475569); }
+.tool-hero > .tool-route {
+  grid-column: 1 / -1;
+  margin: 0;
+  overflow-wrap: anywhere;
+  z-index: 1;
+}
+.tool-hero:has(> .tool-route) { row-gap: 10px; }
 .tool-route a { color: var(--ui-link, #174fa0); text-decoration: underline; }
 html body :focus-visible {
   outline: 3px solid var(--ui-link, #155ac4) !important;

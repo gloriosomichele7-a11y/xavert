@@ -522,3 +522,17 @@ body {
   color: var(--ui-danger, var(--x-red));
   white-space: nowrap;
 }
+
+/* Keep keyboard focus and anchor targets below the sticky navigation. */
+html { scroll-padding-top: 96px; }
+.xavert-shell-nav a, .tool-title, .tool-card, .related-tool-card, .btn {
+  overflow-wrap: anywhere;
+}
+.btn, .theme-toggle {
+  max-width: 100%;
+  white-space: normal;
+}
+@media (max-height: 480px) {
+  .xavert-site-header { position: relative; top: 0; }
+  html { scroll-padding-top: 12px; }
+}

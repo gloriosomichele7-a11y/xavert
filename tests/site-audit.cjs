@@ -149,11 +149,21 @@ async function inspect(pages,actions,online) {
     }
     if(row.contrast?.length)row.alerts.push("dark contrast "+row.contrast[0]);
     row.widths=[];
-    for(const width of [1366,768,375,320]){
+    const badge=p==="/" ? $('.quick-link[data-accent="images"] > span') : null;
+    if(p==="/" && (!badge || badge.translate))row.alerts.push("image shortcut translation");
+    const original=badge?.textContent;
+    if(badge)badge.textContent="IMMAGINE";
+    for(const width of [1920,1366,1024,768,375,320]){
       frame.width=width;
       const root=d.documentElement;
       if(root.scrollWidth>width+2)row.widths.push([width,root.scrollWidth]);
+      if(badge && (!badge.clientWidth || badge.scrollWidth>badge.clientWidth ||
+        badge.scrollHeight>badge.clientHeight ||
+        badge.getBoundingClientRect().right>badge.nextElementSibling.getBoundingClientRect().left)){
+        row.alerts.push("translated image shortcut at "+width);
+      }
     }
+    if(badge)badge.textContent=original;
     frame.width=375;
     const slug=p.split("/").pop().split(".")[0];
     const visible=e=>e&&!e.disabled&&e.getClientRects().length;
