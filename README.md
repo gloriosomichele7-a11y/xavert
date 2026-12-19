@@ -451,6 +451,37 @@ No license has been specified yet for this repository.
 
 A LICENSE file should be added before any public distribution or external reuse.
 
+## Productivity tools
+
+Serve the site over localhost or HTTPS for workers and PWA support. The following actions run locally. No new vendor bundle or external API is required. The PWA shell v12 includes their deep links, scripts and the bundled JSZip. Files remain in the current tab until cleared or closed.
+
+### [Image Redact & Annotate](tools/image-toolkit.html?tool=redact)
+
+Select a raster image, choose **Secure blackout**, then drag a box or enter start and end coordinates in source pixels. Include a margin around sensitive details. Blackouts replace pixels before blur or pixelation samples the image and are applied again after drawing. They remain opaque over all other marks. Undo and redo operate on the working image. Only the flattened export permanently removes the covered pixels.
+
+Use the colour and size controls for annotations. Text starts at the initial point, arrows follow the drag direction and circles fit inside the selection. Blur depends on canvas filter support. Blur, pixelation, highlighting and annotations provide no privacy guarantee. Zoom and enable scrolling to inspect the result on a touch screen. Review the whole image, process and download PNG, JPG or WebP where supported. Canvas encoding discards source metadata. The export uses a generic filename. Processing another Image Toolkit operation starts from the original input, so export and reopen the flattened copy before further edits. Up to 100 marks are retained. Large images and repeated effects may be slow on low-memory devices.
+
+### [Bulk Rename](tools/file-toolkit.html?tool=rename)
+
+Select files together. The preview applies literal, case-sensitive replacement to each base name, then letter case, prefix, optional padded number and hyphen, and suffix. The final extension keeps its spelling. Numbering follows the displayed order. Resolve every highlighted conflict, then download the ZIP of byte-preserving copies. The originals stay unchanged.
+
+### [ZIP Manager](tools/file-toolkit.html?tool=zip)
+
+**Create ZIP** adds files, folder trees where the browser supports directory selection, and explicit empty folders. Set a relative destination before each addition. Review the paths and remove unwanted entries before exporting. Both file tools create standard ZIP archives with stored entries to avoid recompressing existing media.
+
+**Inspect and extract** displays paths, packed sizes and expanded sizes. Select all or individual entries, then extract in memory. CRC checks apply to selected entries. Download verified files individually, or use **Save to folder** in browsers with a directory picker to preserve the tree under a new unique subdirectory. A failed disk write can leave partial output. CRC checks detect corruption but do not authenticate files. Only open files from trusted sources.
+
+- Maximum 500 entries and 64 MiB total data, 65 MiB input archive, 16 path components, 255 UTF-8 bytes per component and 512 per ZIP path. File worker timeout is 60 seconds. Cancel stops the worker.
+- Checks cover reserved names, control characters, normalized case collisions, file/folder conflicts, traversal, local and central header consistency, offsets, actual expansion size and checksums. Entries above 1 MiB and above a 200 to 1 expansion ratio are rejected.
+- Single-volume ZIP with UTF-8 or ASCII paths, STORE or DEFLATE. DEFLATE extraction requires native raw decompression. Encrypted archives, ZIP64, symbolic links, split archives and self-extracting wrappers are unsupported. Nested archives remain ordinary files.
+
+Run the dedicated synthetic checks with Node 22+ and Edge or CHROME.
+
+```sh
+node --test tests/file.test.cjs
+node tests/compose-browser.cjs --productivity
+```
+
 ## Smart Spreadsheet Compare
 
 Open [Spreadsheet Toolkit](tools/spreadsheet-toolkit.html#compare) through the home search or Work hub. Choose previous and new files, then select **Read files**. Comparison runs in a dedicated local worker using the bundled SheetJS, JSZip and CSV protection helper. It does not read unsaved editor changes. Save edits first if you need to compare them.

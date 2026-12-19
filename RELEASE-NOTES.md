@@ -2,10 +2,17 @@
 
 This package contains the complete static website ready for GitHub and Vercel.
 
+## Productivity tools candidate
+
+- Image Toolkit now supports permanent pixel replacement, annotations and cosmetic effects with flattened image export.
+- File Toolkit adds Bulk Rename and ZIP Manager, local preview, folder handling and cancellable worker operations.
+- Smart Spreadsheet Compare remains available in Spreadsheet Toolkit. All three new actions have direct search links and offline cache entries.
+- See [usage and compatibility](README.md#productivity-tools) and the [candidate report](RC-XAVERT.md).
+
 ## Main improvements
 
 - Redesigned responsive homepage with a clearer product structure.
-- 57 browser tools grouped in an accessible, searchable directory.
+- 59 browser tools grouped in an accessible, searchable directory.
 - New XAVERT Work hub for document and data workflows.
 - New XAVERT AI hub with a human-in-the-loop approach.
 - New AI Task Brief Builder and AI Response Reviewer.
