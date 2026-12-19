@@ -1,5 +1,6 @@
 <!doctype html><meta charset="utf-8"><title>Productivity integration tests</title>
 <iframe width="1240" height="900"></iframe>
+<script src="../assets/js/vendor/jszip.min.js"></script>
 <script>
 if (location.hostname!=="127.0.0.1") throw Error("Run the local test server.");
 const frame=document.querySelector("iframe");
@@ -86,6 +87,39 @@ async function test() {
   $("resizeWidth").value=$("resizeHeight").value=80;
   click("processBtn");
   await wait(()=>!$("downloadBtn").disabled,"resize regression");
+  await fileTests();
+}
+async function fileTests() {
+  frame.src="/tools/file-toolkit.html?tool=rename";
+  await new Promise(resolve=>frame.onload=resolve);
+  const win=frame.contentWindow,doc=win.document,$=id=>doc.getElementById(id);
+  const upload=(id,files)=>{
+    const dt=new win.DataTransfer();
+    for(const f of files)dt.items.add(f);
+    $(id).files=dt.files;
+    $(id).dispatchEvent(new win.Event("change",{bubbles:true}));
+  };
+  const out=[];
+  const create=win.URL.createObjectURL.bind(win.URL);
+  win.URL.createObjectURL=b=>{out.push(b);return create(b);};
+  win.HTMLAnchorElement.prototype.click=()=>{};
+  const files=["one.txt","ONE.txt"].map((n,i)=>new win.File(["original"+i],n));
+  upload("renameFiles",files);
+  assert($("renameSave").disabled&&$("renameRows").textContent.includes("Duplicate"),"duplicate guard");
+  $("prefix").value="bad/";
+  $("sequence").click();
+  assert($("renameSave").disabled,"invalid prefix");
+  $("prefix").value="test-";
+  $("caseMode").value="lower";
+  $("prefix").dispatchEvent(new win.Event("input",{bubbles:true}));
+  assert($("renameRows").textContent.includes("test-002-one.txt"),"rename preview");
+  $("renameSave").click();
+  await wait(()=>out.length,"rename archive");
+  const zip=await JSZip.loadAsync(new Uint8Array(await out.pop().arrayBuffer()));
+  assert((await zip.file("test-002-one.txt").async("string"))==="original1" && files[1].name==="ONE.txt","original bytes and names");
+  assert(doc.documentElement.scrollWidth<=361 && doc.documentElement.dataset.theme==="dark","file mobile dark");
+  $("fileReset").click();
+  assert(!$("renameRows").rows.length,"reset");
 }
 test().then(()=> "PASS "+log.join(", ")).catch(error=>error.stack+"\n"+log.join(", "))
   .then(body=>fetch("/result",{method:"POST",body}));

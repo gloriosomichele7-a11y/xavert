@@ -286,6 +286,13 @@
                 "action": true
         },
         {
+                "title": "Bulk Rename",
+                "category": "File Toolkit",
+                "href": "tools/file-toolkit.html?tool=rename",
+                "keywords": "batch rename files prefix suffix numbering rinomina file multipli",
+                "action": true
+        },
+        {
                 "title": "Image Redact & Annotate",
                 "category": "Image Toolkit",
                 "href": "tools/image-toolkit.html?tool=redact",

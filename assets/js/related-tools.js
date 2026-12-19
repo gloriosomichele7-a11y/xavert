@@ -12,6 +12,10 @@
   // ---------------------------
 
   const TOOL_CATALOG = Object.freeze({
+    "file-toolkit": Object.freeze({
+      title: "File Toolkit",
+      description: "Rename multiple files and download local copies.",
+    }),
     "image-redact": Object.freeze({
       title: "Image Redact & Annotate",
       description: "Black out sensitive pixels and annotate images.",
