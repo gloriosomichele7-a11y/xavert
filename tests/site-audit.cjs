@@ -43,6 +43,14 @@ async function inspect(pages,actions,online) {
     await load(p);
     const w=frame.contentWindow,d=w.document,$=q=>d.querySelector(q),all=q=>[...d.querySelectorAll(q)];
     const row=report[p]={errors:w.problems,alerts:[],related:all(".related-tool-card").length,downloads:w.downloads};
+    const direct={
+      "/tools/compose-pdf.html":"#composeTool",
+      "/tools/image-redact-annotate.html":"#redactOptions",
+      "/tools/bulk-rename.html":"#renamePanel",
+      "/tools/zip-manager.html":"#zipPanel",
+      "/tools/smart-spreadsheet-compare.html":"#compareOpen"
+    }[p];
+    if(direct && (!$(direct)?.getClientRects().length || w.problems.length))row.alerts.push("direct access "+direct);
     const ids=all("[id]").map(e=>e.id);
     row.ids=ids;
     const dup=ids.filter((id,i)=>ids.indexOf(id)!==i);
@@ -82,7 +90,7 @@ async function inspect(pages,actions,online) {
       field.value="Compose PDF";
       field.dispatchEvent(new w.Event("input"));
       field.dispatchEvent(new w.KeyboardEvent("keydown",{key:"ArrowDown",bubbles:true}));
-      if(!d.getElementById(field.getAttribute("aria-activedescendant"))?.href.endsWith("?tool=compose"))row.alerts.push("keyboard search");
+      if(!d.getElementById(field.getAttribute("aria-activedescendant"))?.href.endsWith("/tools/compose-pdf.html"))row.alerts.push("keyboard search");
       field.dispatchEvent(new w.KeyboardEvent("keydown",{key:"Escape",bubbles:true}));
       if(!$("#searchResults").hidden||field.getAttribute("aria-expanded")!=="false")row.alerts.push("Escape");
       row.cards=cards.map(a=>a.pathname);
@@ -324,7 +332,9 @@ async function inspect(pages,actions,online) {
     if(!pages.includes(to)&&!to.startsWith("/assets/")&&!/\.(svg|png|ico)$/.test(to))broken.push([from,to]);
     else if(hash&&report[to]&&!report[to].ids.includes(decodeURIComponent(hash.slice(1))))broken.push([from,to,hash]);
   }
-  for(const entry of actions){
+  const legacy=["pdf-toolkit.html?tool=compose","image-toolkit.html?tool=redact",
+    "file-toolkit.html?tool=rename","file-toolkit.html?tool=zip","spreadsheet-toolkit.html#compare"];
+  for(const entry of [...actions,...legacy.map(path=>({href:"tools/"+path}))]){
     await load("/"+entry.href);
     const d=frame.contentDocument, target=new URL(frame.src).searchParams.get("tool");
     const selectors=[...d.querySelectorAll("select")].filter(s=>[...s.options].some(o=>o.value===target));

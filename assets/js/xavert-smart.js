@@ -41,7 +41,7 @@
   const fileTools = {
     pdf: ["tools/pdf-toolkit.html"],
     docx: ["tools/word-toolkit.html"],
-    zip: ["tools/file-toolkit.html?tool=zip","tools/file-hash-checker.html"],
+    zip: ["tools/zip-manager.html","tools/file-hash-checker.html"],
     xlsx: ["tools/spreadsheet-toolkit.html", "tools/data-converter.html"],
     csv: ["tools/csv-viewer-editor.html", "tools/data-converter.html", "tools/spreadsheet-toolkit.html"],
     json: ["tools/json-toolkit.html", "tools/data-converter.html"],

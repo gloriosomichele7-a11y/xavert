@@ -73,7 +73,7 @@ test("Every card links back to its own category and Workspace stays inside PDF n
       count++;
     }
   }
-  assert.equal(count, 59);
+  assert.equal(count, 64);
   assert.match(read("tools/pdf-toolkit.html"), /href="pdf-workspace\.html"/);
   assert.match(read("tools/pdf-workspace.html"), /href="pdf-toolkit\.html"/);
 });

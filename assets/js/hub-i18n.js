@@ -3,10 +3,10 @@
 (() => {
   const copy = {
     en: {
-      workTitle: "XAVERT Work | Guided Document & Data Workflows",
+      workTitle: "XAVERT Work | PDF, Word and Spreadsheet Workflows",
       workSkip: "Skip to main content",
-      workDescription: "Move from document to usable result with connected browser tools for PDF, Word, spreadsheets, OCR and data.",
-      workHero: "Turn files into finished work.",
+      workDescription: "Sign a PDF, extract text from scans, convert Word documents or compare two spreadsheets. Choose a workflow and check the result at each step.",
+      workHero: "Prepare documents and compare spreadsheets.",
       workIntro: "Choose a practical route through documents, scans, spreadsheets and structured data. Each step opens a focused tool; your files remain under your control.",
       workChoose: "Choose a workflow", workAllTools: "Open all tools", workVisual: "XAVERT Work process",
       workStep1: "Bring the source", workStep1Text: "PDF, DOCX, image, spreadsheet or structured data",
@@ -26,10 +26,10 @@
       localTitle: "Local when possible", localText: "Browser processing reduces unnecessary uploads and keeps control closer to you.",
       focusedTitle: "One task at a time", focusedText: "Focused tools make it easier to understand what changed and correct mistakes.",
       exportTitle: "Exportable results", exportText: "Your work should leave XAVERT in a practical format you can store, send or reuse.",
-      aiTitle: "XAVERT AI | Human-Guided AI Collaboration",
+      aiTitle: "XAVERT AI | AI Brief Builder and Response Reviewer",
       aiSkip: "Skip to main content",
       aiDescription: "Prepare better AI tasks and review AI responses with privacy-conscious, human-guided browser tools.",
-      aiHero: "Keep the human in the loop.",
+      aiHero: "Write AI briefs and review responses.",
       aiIntro: "XAVERT helps people communicate intent to AI systems and bring the result back for review. The goal is clearer instructions, visible assumptions and safer decisions.",
       aiBuild: "Build an AI brief", aiReview: "Review a response", aiVisual: "Human-guided AI workflow",
       aiStep1: "Human intent", aiStep1Text: "Goal, context, facts, limits and expected result",

@@ -510,3 +510,7 @@ node tests/compose-browser.cjs --compare
 node tests/compose-browser.cjs
 node tests/site-audit.cjs
 ```
+
+## Organic search and static action pages
+
+See [SEO review and release checks](SEO-XAVERT.md). After editing the PDF, image, spreadsheet or file toolkit HTML, run `node scripts/actions.cjs` and commit the regenerated pages alongside the template. The static files work without a production build step. Run `node --test` to detect drift and `node tests/site-audit.cjs` to exercise new and legacy addresses.

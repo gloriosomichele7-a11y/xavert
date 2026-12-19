@@ -286,41 +286,6 @@
                 "action": true
         },
         {
-                "title": "ZIP Manager",
-                "category": "File Toolkit",
-                "href": "tools/file-toolkit.html?tool=zip",
-                "keywords": "zip archive unzip extract folder create compress files estrai cartelle archivio",
-                "action": true
-        },
-        {
-                "title": "Bulk Rename",
-                "category": "File Toolkit",
-                "href": "tools/file-toolkit.html?tool=rename",
-                "keywords": "batch rename files prefix suffix numbering rinomina file multipli",
-                "action": true
-        },
-        {
-                "title": "Image Redact & Annotate",
-                "category": "Image Toolkit",
-                "href": "tools/image-toolkit.html?tool=redact",
-                "keywords": "blackout redact annotate privacy blur pixelate arrow highlight oscurare foto annotare",
-                "action": true
-        },
-        {
-                "title": "Smart Spreadsheet Compare",
-                "category": "Spreadsheet Toolkit",
-                "href": "tools/spreadsheet-toolkit.html#compare",
-                "keywords": "compare spreadsheets excel xlsx csv diff differences rows keys confronto confronta fogli differenze",
-                "action": true
-        },
-        {
-                "title": "Compose PDF",
-                "category": "PDF Toolkit · Action",
-                "href": "tools/pdf-toolkit.html?tool=compose",
-                "keywords": "compose arrange layout sheets pdf jpg png print millimetres",
-                "action": true
-        },
-        {
                 "title": "Crop PDF",
                 "category": "PDF Toolkit · Action",
                 "href": "tools/pdf-toolkit.html?tool=crop",
@@ -722,6 +687,11 @@
         "http-header-analyzer.html": "inspect response http security headers server cache",
         "user-agent-parser.html": "user agent parse device browser detector",
         "image-toolkit.html": "heic heif image format conversion converter jpeg jpg png webp photo editor",
+        "compose-pdf.html": "compose arrange layout sheets pdf jpg png print millimetres",
+        "smart-spreadsheet-compare.html": "compare spreadsheets excel xlsx csv diff differences rows keys confronto confronta fogli differenze",
+        "image-redact-annotate.html": "blackout redact annotate privacy blur pixelate arrow highlight oscurare foto annotare",
+        "bulk-rename.html": "batch rename files prefix suffix numbering rinomina file multipli",
+        "zip-manager.html": "zip archive unzip extract folder create compress files estrai cartelle archivio",
         "word-toolkit.html": "word docx document preview convert to html markdown txt extract text",
         "background-remover.html": "remove background photo transparent background picture",
         "image-to-text-ocr.html": "scan image ocr extract text picture",
