@@ -283,6 +283,12 @@ document.addEventListener("DOMContentLoaded", () => {
           formulas = new Map();
           rowFormulas.set(rows[r], formulas);
         }
+        // A formula stub has no cached value. SheetJS supplies a placeholder zero.
+        if (cell.t === "z") {
+          rows[r][c] = "";
+          formulas.set(c, { f: cell.f });
+          return;
+        }
         formulas.set(c, { ...cell, t: cell.t || (typeof cell.v === "string" ? "s" : "n") });
       });
       nextSheets.set(String(name), rows);
@@ -323,7 +329,7 @@ document.addEventListener("DOMContentLoaded", () => {
     notify("Opening spreadsheet…", "info", false);
     try {
       const buffer = await file.arrayBuffer();
-      const workbook = XLSX.read(buffer, { type: "array", raw: /\.csv$/i.test(file.name), cellDates: true, cellNF: true, cellFormula: true });
+      const workbook = XLSX.read(buffer, { type: "array", raw: /\.csv$/i.test(file.name), cellDates: true, cellNF: true, cellFormula: true, sheetStubs: true });
       loadWorkbook(workbook, file.name, file.size);
       notify("Spreadsheet opened locally in your browser.", "success");
     } catch (error) {

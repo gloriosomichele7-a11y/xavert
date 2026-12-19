@@ -286,6 +286,13 @@
                 "action": true
         },
         {
+                "title": "Smart Spreadsheet Compare",
+                "category": "Spreadsheet Toolkit",
+                "href": "tools/spreadsheet-toolkit.html#compare",
+                "keywords": "compare spreadsheets excel xlsx csv diff differences rows keys confronto confronta fogli differenze",
+                "action": true
+        },
+        {
                 "title": "Compose PDF",
                 "category": "PDF Toolkit · Action",
                 "href": "tools/pdf-toolkit.html?tool=compose",

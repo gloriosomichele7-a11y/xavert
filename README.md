@@ -450,3 +450,32 @@ Every new tool or feature should strengthen the ecosystem rather than simply inc
 No license has been specified yet for this repository.
 
 A LICENSE file should be added before any public distribution or external reuse.
+
+## Smart Spreadsheet Compare
+
+Open [Spreadsheet Toolkit](tools/spreadsheet-toolkit.html#compare) through the home search or Work hub. Choose previous and new files, then select **Read files**. Comparison runs in a dedicated local worker using the bundled SheetJS, JSZip and CSV protection helper. It does not read unsaved editor changes. Save edits first if you need to compare them.
+
+1. Select the worksheet on each side. The first nonblank row supplies column names by default. Uncheck the header option for a headerless file. Unique names match after trimming and case folding. Unnamed columns match by position when both are unnamed.
+2. Review the mapping. Pair renamed columns manually, skip irrelevant fields and check one or more mapped keys. Each new column can be used once. Only mapped columns enter the report.
+3. Choose optional case and whitespace normalization, then compare. These options also affect keys. Whitespace normalization removes all whitespace. Numeric tolerance is absolute and applies only to values. Key components remain textual and preserve leading zeros.
+4. Select a count or status, search and sort. The table shows 50 rows per page. Export all original results or the complete filtered selection in its current order. The changed-pairs field lists the numbered column pairs. Delta is new minus previous, including differences within tolerance.
+
+Blank rows are ignored. Incomplete keys produce separate records. When either side has a duplicate key, every record in that group is reported separately. Counts include each ambiguous record once. Added rows occur only in the new sheet, missing rows only in the previous one.
+
+### Data conventions and limits
+
+- Use UTF-8 CSV with commas, semicolons or tabs. Quote separators, embedded quotes and line breaks. Numeric comparison accepts decimal points and scientific notation with up to 15 digits. Zero-padded codes stay textual. Use text cells for identifiers in Excel. Simple zero-padding number formats are also recognized.
+- Excel calendar dates use the workbook date system and ISO date or date-time text without time zone conversion. Use matching ISO strings in CSV. Localized date strings remain literal. Formulas are compared as expressions without recalculation. XLSX reports write source values as strings and deltas as numbers. CSV reports quote fields and prefix risky formula-like strings with an apostrophe. Import CSV identifier columns as text or use XLSX to avoid automatic type inference.
+- Maximum per file is 5 MiB. XLSX limits include 16 MiB expanded, 500 ZIP entries, 50 sheets and 350,000 combined cell, row, shared-string and merge records. Binary workbook parts are unsupported. Selected sheets allow 30,000 rows, 100 columns and 150,000 cells including headers, 32,767 characters per cell and 5 million characters per selected XLSX sheet.
+- Reports allow 600,000 cells including headings. Filter or reduce the column mapping for larger reports. Each worker operation times out after 60 seconds. Cancel terminates the worker and resets the comparison. The service worker caches static assets only for this feature.
+
+### Synthetic checks
+
+Run from the repository root with Node 22+ and Edge or a Chromium executable specified via CHROME.
+
+```sh
+node --test tests/*.test.cjs
+node tests/compose-browser.cjs --compare
+node tests/compose-browser.cjs
+node tests/site-audit.cjs
+```

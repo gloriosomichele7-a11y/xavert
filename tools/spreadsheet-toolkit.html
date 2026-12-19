@@ -95,12 +95,27 @@
       .sheet-table td[contenteditable="true"]:focus { outline: 2px solid #dc2626; outline-offset: -2px; background: var(--ui-soft, #fff7f7); }
       .sheet-warning { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--ui-line, #fed7aa); border-radius: 12px; background: var(--ui-soft, #fff7ed); color: var(--ui-danger, #7c2d12); font-size: 13px; line-height: 1.55; }
       @media (max-width: 640px) { .sheet-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+      #compare { scroll-margin-top: 2rem; }
+      #compare fieldset { border:0; min-width:0; padding:0; margin:0; }
+      #compare label { display:inline-flex; gap:.45rem; align-items:center; flex-wrap:wrap; max-width:100%; }
+      #compare input, #compare select { width:auto; max-width:100%; color:inherit; background:transparent; border:1px solid #8794a8; border-radius:.45rem; padding:.5rem; }
+      #compare option { color:CanvasText; background:Canvas; }
+      #compare .sheet-actions { margin:1rem 0; align-items:center; }
+      #compare .scroll { overflow:auto; max-height:28rem; }
+      #compare table { border-collapse:separate; border-spacing:0; width:100%; text-align:left; }
+      #compare :is(td,th) { padding:.55rem; border-bottom:1px solid #8794a866; white-space:pre-wrap; overflow-wrap:anywhere; min-width:7rem; }
+      #compare th { position:sticky; top:0; color:white; background:#243957; }
+      #compare .changed { background:#ffc34f45; box-shadow:inset 0 -3px #d98b11; }
+      #compareStats button { padding:.55rem; color:inherit; background:transparent; border:1px solid #8794a8; border-radius:.55rem; cursor:pointer; }
+      #compare [hidden] { display:none !important; }
+      #compareMessage { overflow-wrap:anywhere; }
     </style>
 
     <script src="../assets/js/global.js" defer></script>
     <script src="../assets/js/utils.js" defer></script>
     <script src="../assets/js/related-tools.js" defer></script>
     <script src="../assets/js/vendor/xlsx.full.min.js" defer></script>
+    <script src="../assets/js/spreadsheet-compare.js" defer></script>
     <script src="../assets/js/spreadsheet-toolkit.js" defer></script>
     <link rel="stylesheet" href="../assets/css/theme.css" />
     <script src="../assets/js/theme.js"></script>
@@ -114,6 +129,8 @@
       <section class="tool-hero" aria-labelledby="tool-title">
         <img src="../logo-hero.svg" alt="XAVERT" class="tool-logo" width="210" height="210" fetchpriority="high" decoding="async" />
         <h1 id="tool-title" class="tool-title">Spreadsheet Toolkit</h1>
+        <nav class="sheet-actions"><a class="btn btn-secondary" href="#workspace-title">Edit spreadsheet</a>
+          <a class="btn" href="#compare">Smart Spreadsheet Compare</a></nav>
         <p class="tool-route">CSV exports prefix potential formulas with an apostrophe. Use XLSX to keep workbook formulas. CSV uses saved results only.</p>
       </section>
 
@@ -188,6 +205,65 @@
           </div>
 
           <div id="message" class="message" role="status" aria-live="polite" aria-atomic="true"></div>
+        </div>
+      </section>
+
+      <section class="tool-card" id="compare" aria-labelledby="compareTitle">
+        <header class="tool-card-header">
+          <h2 class="tool-card-title" id="compareTitle">Smart Spreadsheet Compare</h2>
+          <p class="tool-card-description">Compare two snapshots locally. Choose XLSX or UTF-8 CSV files up to 5 MB each. Formulas are compared as text.</p>
+        </header>
+        <div class="tool-card-body">
+          <div class="sheet-actions">
+            <button class="btn btn-secondary" id="compareReset">Reset comparison</button>
+            <span id="compareMessage" role="status"></span>
+          </div>
+          <fieldset id="compareControls">
+            <div class="sheet-actions">
+              <label>Previous file <input id="oldFile" type="file" accept=".xlsx,.csv"></label>
+              <label>New file <input id="newFile" type="file" accept=".xlsx,.csv"></label>
+              <button class="btn" id="compareOpen">Read files</button>
+            </div>
+            <div id="compareSheets" hidden class="sheet-actions">
+              <label>Previous sheet <select id="oldSheet"></select></label>
+              <label><input id="oldHeader" type="checkbox" checked> First row is a header</label>
+              <label>New sheet <select id="newSheet"></select></label>
+              <label><input id="newHeader" type="checkbox" checked> First row is a header</label>
+            </div>
+            <div id="compareSetup" hidden>
+              <p id="compareCounts"></p>
+              <p>Select one or more keys. Matching headers are paired automatically. Unmapped columns are skipped. Duplicate groups and incomplete keys stay separate.</p>
+              <div class="scroll"><table><thead><tr><th>Key</th><th>Previous column</th><th>New column</th></tr></thead><tbody id="compareMap"></tbody></table></div>
+              <div class="sheet-actions">
+                <label><input type="checkbox" id="compareFold"> Ignore case</label>
+                <label><input type="checkbox" id="compareSpace"> Ignore whitespace</label>
+                <label>Absolute tolerance (values only) <input type="number" id="compareTol" min="0" step="any" value="0"></label>
+                <button class="btn" id="compareRun">Compare rows</button>
+              </div>
+            </div>
+            <div id="compareResults" hidden>
+              <h3>Results</h3>
+              <div class="sheet-actions" id="compareStats"></div>
+              <div class="sheet-actions">
+                <label>Status <select id="compareStatus"></select></label>
+                <label>Search <input type="search" id="compareSearch"></label>
+                <label>Sort by <select id="compareSort"></select></label>
+                <label><input type="checkbox" id="compareDesc"> Descending</label>
+              </div>
+              <p>Changed pairs are highlighted. Delta (&#916;) is new minus previous. Row numbers refer to the original sheets.</p>
+              <div class="scroll" tabindex="0"><table><thead id="compareHead"></thead><tbody id="compareBody"></tbody></table></div>
+              <div class="sheet-actions">
+                <button class="btn btn-secondary" id="comparePrev">Previous</button>
+                <span id="comparePage" aria-live="polite"></span>
+                <button class="btn btn-secondary" id="compareNext">Next</button>
+              </div>
+              <div class="sheet-actions">
+                <label>Report <select id="compareScope"><option value="filtered">Filtered rows</option><option value="all">All rows</option></select></label>
+                <button class="btn" id="compareXlsx">Export XLSX</button>
+                <button class="btn btn-secondary" id="compareCsv">Export CSV</button>
+              </div>
+            </div>
+          </fieldset>
         </div>
       </section>
 

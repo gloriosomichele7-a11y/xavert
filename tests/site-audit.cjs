@@ -238,6 +238,10 @@ async function inspect(pages,actions,online) {
     if(slug==="image-toolkit"){$("#resizeWidth").value="100";$("#resizeHeight").value="100";}
     const libraryTool=["image-metadata-exif-cleaner","javascript-formatter-minifier","qr-code-scanner-reader","svg-toolkit"].includes(slug);
     if(libraryTool)await sleep(800);
+    // Wait for synthetic image decoding before triggering generation.
+    if(slug==="favicon-generator"){
+      for(let n=0;n<100&&$("#generateBtn").disabled;n++)await sleep(50);
+    }
     const primary=all("button[data-primary-action],#xw-apply,#export-xlsx").find(visible);
     const outputs=()=>JSON.stringify(all("textarea,input").map(e=>e.value))+d.body.innerText;
     const before=outputs();
@@ -255,8 +259,19 @@ async function inspect(pages,actions,online) {
       await sleep(1200);
       if(!$("#outputCode").value.trim()||$("#outputCode").value.trim().includes("\n"))row.alerts.push("JS minify");
     }
+    if(slug==="favicon-generator"){
+      for(let n=0;n<100&&!visible($("#downloadZipBtn"));n++)await sleep(50);
+    }
     const save=all("button").find(b=>visible(b)&&/^(download|scarica)/i.test(b.textContent.trim())&&b!==primary);
-    if(save){save.click();await sleep(140);}
+    if(save){
+      const previous=row.downloads.length;
+      save.click();
+      await sleep(140);
+      if(slug==="favicon-generator"){
+        for(let n=0;n<100&&row.downloads.length===previous;n++)await sleep(50);
+        if(row.downloads.length===previous)row.alerts.push("favicon download timeout");
+      }
+    }
     if(slug==="markdown-editor"){
       $("#markdownInput").value="![Example](/preview-request.png)";
       $("#updateBtn").click();
@@ -313,6 +328,10 @@ async function inspect(pages,actions,online) {
     await load("/"+entry.href);
     const d=frame.contentDocument, target=new URL(frame.src).searchParams.get("tool");
     const selectors=[...d.querySelectorAll("select")].filter(s=>[...s.options].some(o=>o.value===target));
+    if(new URL(frame.src).hash==="#compare") {
+      if(!d.querySelector("#compare:target #compareOpen"))deep.push([entry.href,"missing compare target"]);
+      continue;
+    }
     if(!selectors.some(s=>s.value===target))deep.push([entry.href,selectors.map(s=>s.id+"="+s.value)]);
     const page=report[new URL(frame.src).pathname],w=frame.contentWindow;
     const visible=e=>!e.disabled&&e.getClientRects().length;

@@ -12,6 +12,11 @@
   // ---------------------------
 
   const TOOL_CATALOG = Object.freeze({
+    "spreadsheet-compare": Object.freeze({
+      title: "Smart Spreadsheet Compare",
+      description: "Compare XLSX and CSV rows by key and export changes.",
+      path: "spreadsheet-toolkit.html#compare",
+    }),
     "qr-generator": Object.freeze({
       title: "QR Generator",
       description: "Create customizable QR codes directly in your browser.",

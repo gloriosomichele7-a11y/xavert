@@ -1,0 +1,135 @@
+<!doctype html><meta charset="utf-8"><title>Compare integration tests</title>
+<iframe width="1240" height="900"></iframe>
+<script>
+if (location.hostname!=="127.0.0.1") throw Error("Run the local test server.");
+const frame=document.querySelector("iframe");
+const log=[];
+const assert=(ok,msg)=>{if(!ok) throw Error(msg); log.push(msg);};
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function wait(condition,label) {
+  for(let n=0;n<400;n++) { if(condition()) return; await sleep(40); }
+  throw Error("Timeout: "+label);
+}
+async function test() {
+  localStorage.setItem("xavert-home-theme-v1","dark");
+  await navigator.serviceWorker.register("/sw.js");
+  await navigator.serviceWorker.ready;
+  await wait(()=>navigator.serviceWorker.controller,"PWA activation");
+  frame.src="/tools/spreadsheet-toolkit.html#compare";
+  await new Promise(resolve=>frame.onload=resolve);
+  const win=frame.contentWindow, doc=win.document, $=id=>doc.getElementById(id);
+
+  const click=id=>$(id).click();
+  const idle=()=>wait(()=>!$("compareControls").disabled,"worker");
+  const upload=(id,bytes,name)=>{
+    const dt=new win.DataTransfer();
+    dt.items.add(new win.File([bytes],name));
+    $(id).files=dt.files;
+    $(id).dispatchEvent(new win.Event("change"));
+  };
+  const exports=[];
+  const create=win.URL.createObjectURL.bind(win.URL);
+  win.URL.createObjectURL=b=>{exports.push(b);return create(b);};
+  win.HTMLAnchorElement.prototype.click=()=>{};
+  assert(doc.documentElement.dataset.theme==="dark","dark theme");
+  click("sampleBtn");
+  assert($("sheetSelector").options.length===2,"editor sample");
+  const input=(field,value)=>{
+    $(field).value=value;
+    $(field).dispatchEvent(new win.Event("input",{bubbles:true}));
+  };
+  const editorRows=()=>$("sheetTable").tBodies[0].rows;
+  input("searchInput","Notebook");
+  assert(editorRows().length===1,"editor search");
+  input("searchInput","");
+  click("trimBtn");
+  assert(editorRows()[4].cells[1].textContent==="Cable","trim");
+  click("duplicatesBtn");
+  assert(editorRows().length===4,"deduplicate");
+  $("sortColumn").value="0";
+  click("sortBtn");
+  assert(editorRows()[0].cells[1].textContent==="Cable","sort");
+  click("addRowBtn");
+  assert(editorRows().length===5,"add row");
+  click("emptyRowsBtn");
+  assert(editorRows().length===4,"remove blank");
+  const edited=editorRows()[0].cells[1];
+  edited.textContent="00123";
+  edited.dispatchEvent(new win.Event("input",{bubbles:true}));
+  click("mergeSheetsBtn");
+  assert(editorRows().length===7 && $("sheetTable").textContent.includes("00123"),"edit and merge");
+  for(const type of ["Xlsx","Csv","Json"])click("download"+type+"Btn");
+  assert(exports.length===3&&exports.every(b=>b.size>0),"editor exports");
+  const X=win.XLSX,book=X.utils.book_new();
+  X.utils.book_append_sheet(book,X.utils.aoa_to_sheet([["test"]]),"Other");
+  X.utils.book_append_sheet(book,X.utils.aoa_to_sheet([["id","value"],["001",1],["002",2]]),"Sales");
+  upload("oldFile",X.write(book,{type:"array",bookType:"xlsx"}),"old.xlsx");
+  upload("newFile","Code,value\n001,4\n002,2\n003,<img src=x>","new.csv");
+  click("compareOpen");
+  click("compareReset");
+  assert($("compareSheets").hidden&&!$("oldFile").value,"cancel");
+  await fetch("/simulate-offline");
+  upload("oldFile",X.write(book,{type:"array",bookType:"xlsx"}),"old.xlsx");
+  upload("newFile","Code,value\n001,4\n002,2\n003,<img src=x>","new.csv");
+  click("compareOpen");
+  await idle();
+  assert(!$("compareSetup").hidden,"offline open "+$("compareMessage").textContent);
+  $("oldSheet").selectedIndex=1;
+  $("oldSheet").dispatchEvent(new win.Event("change",{bubbles:true}));
+  await idle();
+  const map=$("compareMap");
+  map.querySelector("select").value="0";
+  map.querySelector("input").click();
+  click("compareRun");
+  await idle();
+  assert($("compareBody").rows.length===3&&!$("compareBody").querySelector("img"),"mapping and safe DOM "+$("compareMessage").textContent+" "+$("compareCounts").textContent);
+  assert($("compareBody").querySelectorAll(".changed").length===3,"highlight");
+  frame.width=360;
+  await sleep(100);
+  assert(doc.documentElement.scrollWidth<=361,"mobile layout "+doc.documentElement.scrollWidth);
+  $("compareStats").children[2].click();
+  await idle();
+  assert($("compareBody").rows.length===1,"filter");
+  $("compareStatus").value="";
+  $("compareSearch").value="001";
+  $("compareSearch").dispatchEvent(new win.Event("input"));
+  await sleep(450);
+  await idle();
+  assert($("compareBody").rows.length===1 && $("compareBody").textContent.includes("001"),"search");
+  $("compareSearch").value="";
+  $("compareSort").selectedIndex=9;
+  $("compareDesc").click();
+  await idle();
+  assert($("compareBody").rows[0].cells[9].textContent==="3","descending delta");
+  $("compareStats").children[2].click();
+  await idle();
+  click("compareCsv");
+  await idle();
+  assert((await exports.at(-1).text()).includes("Modified"),"filtered CSV");
+  $("compareScope").value="all";
+  click("compareXlsx");
+  await idle();
+  assert(X.read(await exports.at(-1).arrayBuffer()).Sheets.Compare.A4.v==="Added","full XLSX");
+  assert(!$("workspace").hidden,"editor retained");
+  upload("spreadsheetFile",X.write(book,{type:"array",bookType:"xlsx"}),"import.xlsx");
+  await wait(()=>$("sheetSelector").options.length===2,"editor XLSX import");
+  $("sheetSelector").value="Sales";
+  $("sheetSelector").dispatchEvent(new win.Event("change"));
+  assert(editorRows()[0].cells[1].textContent==="001","sheet selection");
+  const formula=editorRows()[0].cells[2];
+  formula.textContent="=2+2";
+  formula.dispatchEvent(new win.Event("input",{bubbles:true}));
+  click("sortBtn");
+  assert($("message").textContent.includes("disabled"),"formula sort protection");
+  click("downloadXlsxBtn");
+  const editedFile=exports.at(-1);
+  assert(X.read(await editedFile.arrayBuffer(),{sheetStubs:true}).Sheets.Sales.B2.f==="2+2","editor formula round trip");
+  upload("spreadsheetFile",editedFile,"edited.xlsx");
+  await wait(()=>$("sheetSelector").value==="Other","reload editor");
+  $("sheetSelector").value="Sales";
+  $("sheetSelector").dispatchEvent(new win.Event("change"));
+  assert(editorRows()[0].cells[2].textContent==="=2+2","uncached formula retained");
+}
+test().then(()=> "PASS "+log.join(", ")).catch(error=>error.stack+"\n"+log.join(", "))
+  .then(body=>fetch("/result",{method:"POST",body}));
+</script>
