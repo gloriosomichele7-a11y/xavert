@@ -120,6 +120,52 @@ async function fileTests() {
   assert(doc.documentElement.scrollWidth<=361 && doc.documentElement.dataset.theme==="dark","file mobile dark");
   $("fileReset").click();
   assert(!$("renameRows").rows.length,"reset");
+  await fetch("/simulate-offline");
+  $("fileMode").value="zip";
+  $("fileMode").onchange();
+  $("zipPath").value="empty";
+  $("zipEmpty").click();
+  $("zipPath").value="folder";
+  upload("zipFiles",files);
+  assert($("createRows").rows.length===1 && $("fileStatus").textContent.includes("conflicting"),"atomic collision refusal");
+  upload("zipFiles",[files[0],new win.File(["more"],"two.txt")]);
+  assert($("createRows").rows.length===3,"folder creation");
+  $("zipSave").click();
+  $("fileCancel").click();
+  assert(!$("fileControls").disabled&&!out.length,"cancel worker");
+  $("zipSave").click();
+  await wait(()=>out.length,"offline ZIP");
+  const archive=new win.File([out.pop()],"test.zip");
+  $("zipTask").value="open";
+  $("zipTask").onchange();
+  upload("zipInput",[archive]);
+  await wait(()=>$("zipRows").rows.length===3,"ZIP preview");
+  $("zipAll").click();
+  $("zipRows").querySelectorAll("input")[1].click();
+  $("extract").click();
+  await wait(()=>$("extractedRows").rows.length===1,"selective extraction");
+  $("extractedRows").querySelector("button").click();
+  assert((await out.pop().text())==="original0","extracted bytes");
+  $("zipAll").click();
+  $("extract").click();
+  await wait(()=>$("extractedRows").rows.length===3,"full extraction");
+  assert(doc.documentElement.scrollWidth<=361,"ZIP mobile");
+  const written=[];
+  const mock=path=>({
+    getDirectoryHandle:async part=>mock(path+"/"+part),
+    getFileHandle:async (part,opts)=>{
+      if(!opts)throw new DOMException("unused","NotFoundError");
+      return {createWritable:async()=>new win.WritableStream({write:b=>written.push([path+"/"+part,new TextDecoder().decode(b)])})};
+    }
+  });
+  win.showDirectoryPicker=async()=>mock("");
+  await $("saveFolder").onclick();
+  assert(written.length===2 && written[0][0].endsWith("/folder/one.txt") && written[1][1]==="more","directory output with simulated picker");
+  const bad=new JSZip();
+  bad.file("../evil","blocked",{createFolders:false});
+  upload("zipInput",[new win.File([await bad.generateAsync({type:"uint8array"})],"bad.zip")]);
+  await wait(()=>!$("fileControls").disabled,"bad archive");
+  assert($("zipSelection").hidden && $("extracted").hidden && $("fileStatus").textContent.includes("Invalid"),"unsafe path rejected offline");
 }
 test().then(()=> "PASS "+log.join(", ")).catch(error=>error.stack+"\n"+log.join(", "))
   .then(body=>fetch("/result",{method:"POST",body}));

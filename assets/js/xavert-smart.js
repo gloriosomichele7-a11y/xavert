@@ -24,6 +24,7 @@
     Array.from(document.querySelectorAll("#services a.card-link[href^='tools/']"))
       .map((link) => [link.getAttribute("href"), link.querySelector("h3")?.textContent?.trim() || "Tool"]),
   );
+  toolMap.set("tools/file-toolkit.html?tool=zip","ZIP Manager");
   function readList(key) {
     try {
       const value = JSON.parse(localStorage.getItem(key) || "[]");
@@ -40,6 +41,7 @@
   const fileTools = {
     pdf: ["tools/pdf-toolkit.html"],
     docx: ["tools/word-toolkit.html"],
+    zip: ["tools/file-toolkit.html?tool=zip","tools/file-hash-checker.html"],
     xlsx: ["tools/spreadsheet-toolkit.html", "tools/data-converter.html"],
     csv: ["tools/csv-viewer-editor.html", "tools/data-converter.html", "tools/spreadsheet-toolkit.html"],
     json: ["tools/json-toolkit.html", "tools/data-converter.html"],

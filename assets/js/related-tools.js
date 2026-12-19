@@ -12,9 +12,18 @@
   // ---------------------------
 
   const TOOL_CATALOG = Object.freeze({
+    "zip-manager": Object.freeze({
+      title: "ZIP Manager",
+      description: "Create or extract ZIP archives locally.",
+      path: "file-toolkit.html?tool=zip",
+    }),
+    "spreadsheet-toolkit": Object.freeze({
+      title: "Spreadsheet Toolkit",
+      description: "Edit and compare spreadsheets locally.",
+    }),
     "file-toolkit": Object.freeze({
       title: "File Toolkit",
-      description: "Rename multiple files and download local copies.",
+      description: "Rename files, create ZIP archives and extract selected entries.",
     }),
     "image-redact": Object.freeze({
       title: "Image Redact & Annotate",

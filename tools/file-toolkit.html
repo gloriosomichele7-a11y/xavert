@@ -4,11 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title>File Toolkit | XAVERT</title>
+    <title>File Toolkit - Bulk Rename and ZIP Manager | XAVERT</title>
 
     <meta
       name="description"
-      content="Rename files in bulk with a live preview and download local copies without uploading files."
+      content="Rename files in bulk, create ZIP archives and extract selected files locally."
     />
     <meta name="robots" content="index, follow" />
     <meta name="author" content="XAVERT" />
@@ -25,10 +25,10 @@
     <link rel="stylesheet" href="../assets/css/responsive.css" />
 
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="File Toolkit | XAVERT" />
+    <meta property="og:title" content="File Toolkit - Bulk Rename and ZIP Manager | XAVERT" />
     <meta
       property="og:description"
-      content="Rename files in bulk with a live preview and download local copies without uploading files."
+      content="Rename files in bulk, create ZIP archives and extract selected files locally."
     />
     <meta
       property="og:url"
@@ -41,10 +41,10 @@
     <meta property="og:site_name" content="XAVERT" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="File Toolkit | XAVERT" />
+    <meta name="twitter:title" content="File Toolkit - Bulk Rename and ZIP Manager | XAVERT" />
     <meta
       name="twitter:description"
-      content="Rename files in bulk with a live preview and download local copies without uploading files."
+      content="Rename files in bulk, create ZIP archives and extract selected files locally."
     />
     <meta
       name="twitter:image"
@@ -61,7 +61,7 @@
         "operatingSystem": "Any",
         "browserRequirements": "Requires JavaScript and Web Workers",
         "url": "https://xavert.com/tools/file-toolkit.html",
-        "description": "Rename files in bulk with a live preview and download local copies without uploading files.",
+        "description": "Rename files in bulk, create ZIP archives and extract selected files locally.",
         "inLanguage": "en",
         "isAccessibleForFree": true,
         "offers": {
@@ -95,6 +95,7 @@
     <script src="../assets/js/utils.js" defer></script>
     <script src="../assets/js/related-tools.js" defer></script>
     <script src="../assets/js/file-core.js" defer></script>
+    <script src="../assets/js/zip-core.js" defer></script>
     <script src="../assets/js/file-toolkit.js" defer></script>
     <link rel="stylesheet" href="../assets/css/theme.css" />
     <script src="../assets/js/theme.js"></script>
@@ -114,7 +115,7 @@
           </div>
           <fieldset id="fileControls">
             <div class="file-fields">
-              <label>Operation<select id="fileMode"><option value="rename">Bulk Rename</option></select></label>
+              <label>Operation<select id="fileMode"><option value="rename">Bulk Rename</option><option value="zip">ZIP Manager</option></select></label>
             </div>
             <section id="renamePanel" aria-labelledby="renameTitle">
               <h2 id="renameTitle">Bulk Rename</h2>
@@ -134,6 +135,42 @@
                 <table><thead><tr><th>Original</th><th>New name</th><th>Status</th></tr></thead><tbody id="renameRows"></tbody></table>
               </div>
               <button class="btn" id="renameSave" disabled>Download renamed ZIP</button>
+            </section>
+            <section id="zipPanel" aria-labelledby="zipTitle" hidden>
+              <h2 id="zipTitle">ZIP Manager</h2>
+              <div class="file-fields">
+                <label>Task<select id="zipTask"><option value="create">Create ZIP</option><option value="open">Inspect and extract</option></select></label>
+              </div>
+              <div id="zipCreate">
+                <p>Add files or a folder. To group new items, enter a destination such as Photos/Trip before choosing them.</p>
+                <div class="file-fields">
+                  <label>Destination folder<input id="zipPath" maxlength="256" placeholder="Archive root"></label>
+                  <label>Add files<input id="zipFiles" type="file" multiple></label>
+                  <label>Add folder<input id="zipFolder" type="file" webkitdirectory multiple></label>
+                </div>
+                <button class="btn btn-secondary" id="zipEmpty">Add empty folder</button>
+                <div class="file-list" tabindex="0" aria-label="Archive contents">
+                  <table><thead><tr><th>Path</th><th>Bytes</th><th>Action</th></tr></thead><tbody id="createRows"></tbody></table>
+                </div>
+                <button class="btn" disabled id="zipSave">Download ZIP</button>
+              </div>
+              <div id="zipOpen" hidden>
+                <p>Inspect ZIP paths and sizes before extraction. Only extract trusted files. Contents are never opened or run here.</p>
+                <div class="file-fields"><label>ZIP up to 65 MiB<input id="zipInput" type="file" accept=".zip,application/zip"></label></div>
+                <div id="zipSelection" hidden>
+                  <label><input id="zipAll" type="checkbox" checked> Select all</label>
+                  <div class="file-list" tabindex="0" aria-label="Select archive entries">
+                    <table><thead><tr><th>Extract</th><th>Path</th><th>Bytes</th><th>Packed</th></tr></thead><tbody id="zipRows"></tbody></table>
+                  </div>
+                  <button class="btn" id="extract">Extract selected</button>
+                </div>
+                <div id="extracted" hidden>
+                  <h3>Verified files</h3>
+                  <p>Download individual files or save the tree to a new subfolder where supported. Individual downloads omit folder paths.</p>
+                  <button class="btn" id="saveFolder" hidden>Save to folder</button>
+                  <div class="file-list" tabindex="0" aria-label="Extracted entries"><table><tbody id="extractedRows"></tbody></table></div>
+                </div>
+              </div>
             </section>
             <div class="file-actions"><button class="btn btn-secondary" id="fileReset">Reset</button></div>
           </fieldset>

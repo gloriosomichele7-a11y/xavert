@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 
 const FileTools = (() => {
   const maxBytes=64*1024*1024, maxEntries=500;
@@ -34,6 +34,7 @@ const FileTools = (() => {
       const row={name,file,error:""};
       try {
         segment(name);
+        segment(name.normalize("NFKC"));
         check(name.length>ext.length,"Empty base name");
         const id=key(name);
         if (seen.has(id)) seen.get(id).error=row.error="Duplicate name";

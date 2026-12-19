@@ -286,6 +286,13 @@
                 "action": true
         },
         {
+                "title": "ZIP Manager",
+                "category": "File Toolkit",
+                "href": "tools/file-toolkit.html?tool=zip",
+                "keywords": "zip archive unzip extract folder create compress files estrai cartelle archivio",
+                "action": true
+        },
+        {
                 "title": "Bulk Rename",
                 "category": "File Toolkit",
                 "href": "tools/file-toolkit.html?tool=rename",
