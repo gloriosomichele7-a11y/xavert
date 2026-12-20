@@ -514,3 +514,43 @@ node tests/site-audit.cjs
 ## Organic search and static action pages
 
 See [SEO review and release checks](SEO-XAVERT.md). After editing the PDF, image, spreadsheet or file toolkit HTML, run `node scripts/actions.cjs` and commit the regenerated pages alongside the template. The static files work without a production build step. Run `node --test` to detect drift and `node tests/site-audit.cjs` to exercise new and legacy addresses.
+
+## Italia · luoghi di nascita e codice fiscale
+
+Nel toolkit ID inserisci la data, cerca il nome in uso alla nascita e, per gli
+omonimi, seleziona la provincia storica o uno dei suggerimenti. EE limita la
+ricerca agli Stati esteri. Un solo risultato esatto valido compila il codice.
+Gli intervalli includono entrambi gli estremi. Il codice manuale sostituisce
+la ricerca e viene controllato solo nel formato. Il calcolo produce un codice
+teorico, anche con omocodia. La validazione formale resta indipendente
+dall'archivio. Solo l'Agenzia delle Entrate può confermare l'attribuzione.
+Le ricerche avvengono in memoria. La cache offline contiene i dati pubblici
+e le risorse statiche. I collegamenti ufficiali sono facoltativi.
+
+### Fonti e aggiornamento
+
+Ministero dell'Interno, ANPR, revisione
+[`649966b`](https://github.com/italia/anpr/tree/649966b55cc1c4f808366198c96d1dce738e6358).
+Estratti, filtrati e convertiti da XAVERT sotto
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), indicata nella
+[legenda dei comuni](https://github.com/italia/anpr/blob/master/src/archivi/ANPR_archivio_comuni_legenda.md)
+e nella [licenza del repository](https://github.com/italia/anpr/blob/master/LICENSE)
+per il foglio degli Stati.
+
+- [Comuni](https://github.com/italia/anpr/raw/649966b55cc1c4f808366198c96d1dce738e6358/src/archivi/ANPR_archivio_comuni.csv)
+  (`work/anpr.csv`). File modificato il 03/10/2023, ultimo DATAULTIMOAGG
+  16/05/2023. Dal 17/03/1861, 7.901 record attivi e 11.451 cessati,
+  inclusi 28 con codice ND esclusi dal calcolo automatico. Le date riguardano
+  i singoli record amministrativi. Una cessazione può indicare anche una
+  variazione di nome o provincia. La fine 9999-12-31 indica un intervallo
+  aperto. Non sono garantite completezza storica e variazioni successive.
+- [Stati esteri](https://github.com/italia/anpr/raw/649966b55cc1c4f808366198c96d1dce738e6358/src/_static/xlsx/tab_Stati_Esteri.xlsx)
+  (`work/stati.xlsx`). File modificato l'11/03/2019. 196 righe con NASCITA=S
+  e CODAT presente. L'intervallo comune 1900–9999 è convenzionale. Per Stati
+  cessati, confini mutati o dubbi controllare l'archivio dell'Agenzia.
+
+Per rigenerare, salva i due file nei percorsi indicati e avvia
+`python scripts/build-anpr.py` dalla radice. Lo script controlla SHA-256
+e usa la libreria standard. Per nuove versioni ricontrollare licenza, schema,
+date, codici mancanti e conteggi, aggiornare hash, avvisi e versione in
+`sw.js`, poi eseguire `node --test` e `node tests/compose-browser.cjs --id`.

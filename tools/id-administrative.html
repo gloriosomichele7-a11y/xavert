@@ -53,6 +53,8 @@
       src="../assets/js/vendor/tesseract.js@7.0.0/tesseract.min.js"
     ></script>
     <script defer src="../assets/js/tax-it.js"></script>
+    <script defer src="../assets/js/anpr-data.js"></script>
+    <script defer src="../assets/js/tax-places.js"></script>
     <script defer src="../assets/js/id-scan.js"></script>
     <script defer src="../assets/js/id-administrative.js"></script>
   </head>
@@ -242,8 +244,22 @@
                 <option>F</option>
               </select></label
             >
+          </div>
+          <h3>Luogo di nascita</h3>
+          <p>Archivio locale del Ministero dell’Interno ·
+            <a href="https://github.com/italia/anpr" target="_blank" rel="noopener noreferrer">ANPR</a>
+            (estratto e adattato, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>).
+            Comuni fino a maggio 2023 · Stati esteri da tabella del 2019, senza storico attendibile.
+            Cerca la denominazione alla nascita o digita direttamente il codice.</p>
+          <div class="row">
+            <label>Provincia alla nascita<select id="province"><option value="">Tutte · inclusi Stati esteri</option></select></label>
+            <label>Comune o Stato estero<input type="search" id="locality" autocomplete="off" placeholder="Es. Castro o Francia" /></label>
+          </div>
+          <div id="places" class="row"></div>
+          <p role="status" id="placeNote"></p>
+          <div class="row">
             <label
-              >Codice luogo<input
+              >Codice catastale (modificabile)<input
                 id="place"
                 maxlength="4"
                 placeholder="A000 / Z000"

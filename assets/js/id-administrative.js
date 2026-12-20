@@ -63,6 +63,8 @@
     index = 0;
     drag = null;
     form.reset();
+    $("places").replaceChildren();
+    $("placeNote").textContent = "";
     $("target").disabled = false;
     for (const el of form.querySelectorAll("output,textarea")) el.value = "";
     $("work").disabled = false;
@@ -565,12 +567,67 @@
       $("save").hidden = false;
     });
   const it = TaxModules.IT;
+  const archive = createPlaceIndex(globalThis.anprData || []);
+  const note = $("placeNote");
+  for (const p of archive.provinces)
+    $("province").add(new Option(p === "EE" ? "EE · Stati esteri" : p, p));
+
+  function lookup() {
+    const date = $("birth").value;
+    const query = $("locality").value.trim();
+    const list = $("places");
+    list.replaceChildren();
+    $("place").value = "";
+    const rows = archive.search(query, $("province").value, date);
+    const matches = rows.filter(r => r.exact && r.valid);
+    function choose(r) {
+      $("place").value = r.code;
+      $("theory").value = "";
+      note.textContent = r.name + " (" + r.province + ") · " + r.code +
+        (r.province === "EE" ? " · Validità storica estera non verificabile. Controlla la fonte ufficiale."
+          : date > "2023-05-16" ? " · Nascita successiva all’ultimo aggiornamento. Verifica il codice." : "");
+    }
+    for (const r of rows.slice(0, 12)) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.disabled = !r.valid;
+      button.textContent = r.name + " (" + r.province + ") · " +
+        (r.code === "ND" ? "codice mancante" : r.code) +
+        (r.province === "EE" ? "" : " · dal " + r.start +
+          (r.end === "9999-12-31" ? "" : " al " + r.end));
+      button.onclick = () => {
+        $("locality").value = r.name;
+        list.replaceChildren();
+        choose(r);
+      };
+      list.append(button);
+    }
+    if (matches.length === 1) return choose(matches[0]);
+    note.textContent = !archive.provinces.length ? "Archivio assente. Inserisci il codice manualmente."
+      : !query ? "Cerca un luogo o inserisci il codice manualmente."
+      : !rows.length ? "Luogo assente. Controlla nome storico e provincia."
+      : !date ? "Inserisci la data di nascita per selezionare il luogo."
+      : matches.length > 1 ? "Nome ambiguo. Scegli il luogo o specifica la provincia."
+      : !rows.some(r => r.valid) ? "Nessun codice disponibile per questa data. Verifica il nome storico."
+      : rows.length > 12 ? "Primi 12 risultati. Precisa la ricerca."
+      : "Scegli il luogo dall’elenco.";
+  }
+  $("locality").oninput = $("province").oninput = lookup;
+  $("birth").oninput = () => {
+    if ($("locality").value) lookup();
+  };
+  $("place").oninput = () => {
+    $("locality").value = $("province").value = "";
+    $("places").replaceChildren();
+    note.textContent = "Codice manuale. Esistenza e validità alla nascita non verificate.";
+  };
   $("italia").oninput = () => {
     for (const output of $("italia").querySelectorAll("output"))
       output.value = "";
   };
   $("calculate").onclick = () => {
     try {
+      if (!$("place").value.trim()) throw Error("Seleziona un luogo valido o inserisci il codice catastale.");
       const values = Object.fromEntries(
         ["surname", "name", "birth", "sex", "place"].map((k) => [
           k,
