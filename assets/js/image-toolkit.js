@@ -513,36 +513,7 @@ document.addEventListener("DOMContentLoaded", () => {
     };
   }
 
-  function canvasToBlob(canvas, mimeType, quality) {
-    return new Promise((resolve, reject) => {
-      canvas.toBlob(
-        (blob) => {
-          if (!blob) {
-            reject(new Error("Unable to create output image."));
-            return;
-          }
-
-          if (mimeType && blob.type !== mimeType) {
-            reject(new Error("The browser does not support the requested image export format."));
-            return;
-          }
-
-          if (!blob.type.startsWith("image/")) {
-            reject(
-              new Error(
-                "The browser could not create the requested image format.",
-              ),
-            );
-            return;
-          }
-
-          resolve(blob);
-        },
-        mimeType,
-        quality,
-      );
-    });
-  }
+  function canvasToBlob(canvas, mimeType, quality) { return DocumentMedia.canvasToBlob(canvas,mimeType,quality); }
 
   async function setSelectedFile(file) {
     generationToken += 1;

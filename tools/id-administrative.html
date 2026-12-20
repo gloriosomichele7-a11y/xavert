@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="it" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'self' blob: data:; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self' data: blob:; object-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <title>
+      ID &amp; Administrative Toolkit | Copie e codice fiscale | XAVERT
+    </title>
+    <meta
+      name="description"
+      content="Prepara copie fronte e retro, oscura dati, leggi allegati con OCR e controlla codice fiscale e partita IVA in locale con XAVERT."
+    />
+    <meta name="theme-color" content="#111827" />
+    <link
+      rel="canonical"
+      href="https://xavert.com/tools/id-administrative.html"
+    />
+    <meta property="og:url" content="https://xavert.com/tools/id-administrative.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="ID &amp; Administrative Toolkit | XAVERT" />
+    <meta property="og:description" content="Prepara copie, oscura dati e controlla gli identificativi fiscali in locale." />
+    <meta property="og:image" content="https://xavert.com/assets/images/pwa-icon-512.png" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "XAVERT ID & Administrative Toolkit",
+        "url": "https://xavert.com/tools/id-administrative.html",
+        "inLanguage": "it",
+        "operatingSystem": "Any",
+        "applicationCategory": "UtilitiesApplication"
+      }
+    </script>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../assets/css/global.css" />
+    <link rel="stylesheet" href="../assets/css/components.css" />
+    <link rel="stylesheet" href="../assets/css/responsive.css" />
+    <link rel="stylesheet" href="../assets/css/id-administrative.css" />
+    <link rel="stylesheet" href="../assets/css/theme.css" />
+    <script defer src="../assets/js/related-tools.js"></script>
+    <script src="../assets/js/theme.js"></script>
+    <script defer src="../assets/js/pwa-install.js"></script>
+    <script defer src="../assets/js/file-core.js"></script>
+    <script defer src="../assets/js/document-media.js"></script>
+    <script defer src="../assets/js/vendor/jszip.min.js"></script>
+    <script
+      defer
+      src="../assets/js/vendor/tesseract.js@7.0.0/tesseract.min.js"
+    ></script>
+    <script defer src="../assets/js/tax-it.js"></script>
+    <script defer src="../assets/js/id-scan.js"></script>
+    <script defer src="../assets/js/id-administrative.js"></script>
+  </head>
+  <body data-tool="id-administrative" data-related-tools="pdf-toolkit,image-redact,zip-manager">
+    <main class="admin">
+      <a class="back-link" href="../?category=documents#services"
+        >← Strumenti documenti</a
+      >
+      <h1>XAVERT ID &amp; Administrative Toolkit</h1>
+      <p>
+        Prepara copie per uso amministrativo sul dispositivo. Nessun caricamento
+        dei documenti. <a href="#italia">Codice fiscale e partita IVA ↓</a>
+      </p>
+      <form autocomplete="off" spellcheck="false" translate="no">
+        <div class="bar">
+          <strong id="status" role="status">Pronto</strong
+          ><button type="button" class="btn btn-secondary" id="clear">
+            Cancella sessione
+          </button>
+        </div>
+        <fieldset id="work">
+          <section>
+            <h2>01 · Acquisizione</h2>
+            <div class="row">
+              <label
+                >Foto o PDF multipagina<input
+                  id="files"
+                  type="file"
+                  multiple
+                  accept="image/jpeg,image/png,image/webp,application/pdf"
+              /></label>
+              <label
+                >Fotocamera<input
+                  id="camera"
+                  type="file"
+                  capture="environment"
+                  accept="image/*"
+              /></label>
+            </div>
+            <p>
+              JPG, PNG, WebP e PDF. Inserisci prima il fronte e poi il retro.
+              Fino a 12 facciate, 24 megapixel complessivi dopo la riduzione. La
+              fotocamera del sistema può conservare lo scatto.
+            </p>
+            <ol id="list"></ol>
+          </section>
+          <div id="session" hidden>
+            <section>
+              <h2 id="heading">02 · Preparazione</h2>
+              <div class="row">
+                <button id="prev">Sposta prima</button
+                ><button id="next">Sposta dopo</button
+                ><button id="remove">Rimuovi</button>
+              </div>
+              <div class="columns">
+                <div>
+                  <canvas
+                    id="view"
+                    aria-label="Facciata in lavorazione"
+                  ></canvas>
+                  <p id="hint"></p>
+                </div>
+                <div>
+                  <fieldset id="geometry">
+                    <div class="row">
+                      <button id="auto">Rileva bordi</button
+                      ><button id="full">Bordi interi</button
+                      ><button id="edit">Regola vertici</button>
+                    </div>
+                    <label
+                      >Inclinazione (°)<input
+                        id="angle"
+                        type="number"
+                        min="-180"
+                        max="180"
+                        step="0.1"
+                    /></label>
+                    <label
+                      >Contrasto (%)<input
+                        id="contrast"
+                        type="range"
+                        min="70"
+                        max="180"
+                    /></label>
+                  </fieldset>
+                  <div class="row">
+                    <button id="mask">Oscura area</button
+                    ><button id="undo">Annulla ultimo oscuramento</button>
+                  </div>
+                  <p>
+                    Copri anche i margini, i codici a barre e gli eventuali dati
+                    ripetuti. Per cambiare geometria, annulla gli oscuramenti.
+                  </p>
+                  <div class="row">
+                    <label
+                      >Formato<select id="preset">
+                        <option value="custom">Personalizzato</option>
+                        <option value="card">ID-1 · carta</option>
+                        <option value="a4">A4</option>
+                        <option value="source">Originale PDF</option>
+                      </select></label
+                    >
+                    <label
+                      >Larghezza (mm)<input
+                        type="number"
+                        id="mm"
+                        step="any" /></label
+                    ><label
+                      >Altezza (mm)<input type="number" id="height" step="any"
+                    /></label>
+                  </div>
+                  <p>
+                    Misura la copia e verifica le proporzioni. Le foto non
+                    indicano la scala reale.
+                  </p>
+                  <button id="ocr">Leggi con OCR italiano</button>
+                  <label
+                    >Testo da rivedere · escluso dagli export<textarea
+                      id="review"
+                      rows="4"
+                    ></textarea>
+                  </label>
+                </div>
+              </div>
+            </section>
+            <section>
+              <h2>03 · Allegati e stampa</h2>
+              <div class="row">
+                <label
+                  >Composizione<select id="layout">
+                    <option value="1">Una facciata per A4</option>
+                    <option value="2">Fronte e retro sullo stesso A4</option>
+                  </select></label
+                >
+                <label
+                  >Esporta<select id="format">
+                    <option>PDF</option>
+                    <option>JPG</option>
+                    <option>PNG</option>
+                    <option>ZIP</option>
+                  </select></label
+                >
+                <label
+                  >Obiettivo totale (kB)<input
+                    type="number"
+                    id="target"
+                    min="1"
+                    placeholder="Facoltativo"
+                /></label>
+                <button id="preview">Anteprima di stampa</button>
+                <button class="btn btn-primary" id="export">
+                  Prepara copia
+                </button>
+              </div>
+              <p>
+                Stampa il PDF A4 al 100%, senza adattamento. JPG e PNG producono
+                fogli a 200 ppi nominali, raccolti in ZIP se multipli. ZIP
+                contiene JPG. PNG senza compressione a obiettivo.
+              </p>
+              <div id="sheets"></div>
+              <p id="result" role="status"></p>
+              <a id="save" hidden>Scarica copia</a>
+            </section>
+          </div>
+        </fieldset>
+        <section id="italia">
+          <h2>Italia · Identificativi fiscali</h2>
+          <h3>Calcolo teorico del codice fiscale</h3>
+          <p>
+            Usa cognome di nascita, nomi come registrati e trascrizione latina
+            ufficiale. Controlla accenti, particelle e nomi composti. Per comuni
+            soppressi o Stati esteri cerca il codice valido alla nascita nell’<a
+              target="_blank"
+              rel="noopener noreferrer"
+              href="https://arcom.agenziaentrate.gov.it/CitizenArCom/"
+              >Archivio Comuni e Stati Esteri</a
+            >.
+          </p>
+          <div class="row">
+            <label>Cognome<input id="surname" /></label
+            ><label>Nome<input id="name" /></label
+            ><label>Nascita<input type="date" id="birth" /></label
+            ><label
+              >Sesso<select id="sex">
+                <option value="">—</option>
+                <option>M</option>
+                <option>F</option>
+              </select></label
+            >
+            <label
+              >Codice luogo<input
+                id="place"
+                maxlength="4"
+                placeholder="A000 / Z000"
+            /></label>
+            <label
+              >Omocodia (0–127)<input
+                type="number"
+                id="variant"
+                value="0"
+                min="0"
+                max="127" /></label
+            ><button id="calculate">Calcola</button>
+          </div>
+          <p>
+            0 indica il codice base. La variante simula sostituzioni numeriche,
+            senza stabilire quella assegnata. Il luogo non viene verificato.
+          </p>
+          <output id="theory"></output>
+          <h3>Validazione formale</h3>
+          <div class="row">
+            <label
+              >Codice fiscale personale<input id="cf" maxlength="16" /></label
+            ><button id="validate">Controlla CF</button
+            ><output id="cfResult"></output>
+          </div>
+          <div class="row">
+            <label>Partita IVA italiana<input id="vat" maxlength="13" /></label
+            ><button id="checkVat">Controlla IVA</button
+            ><output id="vatResult"></output>
+          </div>
+          <h3>Verifica ufficiale</h3>
+          <p>
+            Il controllo locale non dimostra attribuzione, identità o attività.
+            Apri il servizio dell’Agenzia delle Entrate e inserisci i dati
+            direttamente sul sito ufficiale.
+          </p>
+          <div class="row">
+            <a
+              href="https://telematici.agenziaentrate.gov.it/VerificaCF/Scegli.jsp"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Verifica codice fiscale ↗</a
+            ><a
+              href="https://telemanagrafici.agenziaentrate.gov.it/VerificaPIVA/Scegli.jsp"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Verifica partita IVA ↗</a
+            >
+          </div>
+        </section>
+      </form>
+      <section class="info" aria-labelledby="related-tools-title" hidden>
+        <h2 id="related-tools-title">Strumenti correlati</h2>
+        <div id="related-tools"></div>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,3 +1,41 @@
 https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js
 Apache-2.0
 SHA256 000c27d9cd0def655f77b36c72a389c0ab13793aa31cb4d7aab56d09c0afbc7e
+
+Vendored OCR resources. Files copied byte-for-byte from npm tarballs.
+SHA-256 covers each distributed file, including gzip compression.
+
+tesseract.min.js
+tesseract.js@7.0.0
+https://registry.npmjs.org/tesseract.js/-/tesseract.js-7.0.0.tgz
+package/dist/tesseract.min.js
+SHA256 000c27d9cd0def655f77b36c72a389c0ab13793aa31cb4d7aab56d09c0afbc7e
+
+worker.min.js
+tesseract.js@7.0.0
+https://registry.npmjs.org/tesseract.js/-/tesseract.js-7.0.0.tgz
+package/dist/worker.min.js
+SHA256 576b7df7e3393e137e51849357c9adb53fe7ac1bb69bfa06cf3d61520f182c6d
+
+tesseract-core-lstm.wasm.js
+tesseract.js-core@7.0.0
+https://registry.npmjs.org/tesseract.js-core/-/tesseract.js-core-7.0.0.tgz
+package/tesseract-core-lstm.wasm.js
+SHA256 eef5f8b2f8e20e150680b20adaec4a60babafee3adbe8a94583c81fee46e8680
+
+ita.traineddata.gz
+@tesseract.js-data/ita@1.0.0
+https://registry.npmjs.org/@tesseract.js-data/ita/-/ita-1.0.0.tgz
+package/4.0.0_best_int/ita.traineddata.gz
+SHA256 f702fcfad297ce028ede3626d1467b67939f23ff23595f9badd54681cf25a4d3
+
+Tesseract.js and tesseract.js-core are Apache-2.0 (see LICENSE.txt).
+https://github.com/naptha/tesseract.js
+https://github.com/naptha/tesseract.js-core
+Browser bundle also distributed via https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js
+
+The npm wrapper @tesseract.js-data/ita declares MIT in package.json.
+Only the Italian trained model is included here. The upstream tessdata
+repository publishes the 4.0.0_best_int models under Apache-2.0.
+https://github.com/naptha/tessdata/tree/gh-pages/4.0.0_best_int
+https://github.com/naptha/tessdata/blob/gh-pages/LICENSE

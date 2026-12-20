@@ -1,0 +1,136 @@
+.admin {
+  max-width: 1120px;
+  margin: auto;
+  padding: 24px 4%;
+  color: var(--ui-text, #182234);
+  --panel: white;
+  --accent: #b51c2b;
+  --border: #ccd2dc;
+}
+[data-theme="dark"] .admin {
+  --panel: #172234;
+  --accent: #ff9398;
+  --border: #46556b;
+  color: #f3f5fa;
+  color-scheme: dark;
+}
+.admin section,
+.admin .bar {
+  background: var(--panel);
+  padding: clamp(12px, 3vw, 26px);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  margin: 18px 0;
+}
+.admin .bar {
+  position: sticky;
+  top: 4px;
+  z-index: 3;
+  justify-content: space-between;
+  padding: 10px 16px;
+}
+.admin h1 {
+  font-size: clamp(1.7rem, 4vw, 2.7rem);
+  margin: 26px 0 12px;
+}
+.admin h2,
+.admin h3,
+.admin p {
+  color: inherit;
+  margin: 14px 0;
+  line-height: 1.55;
+}
+.admin p {
+  font-size: 0.94rem;
+}
+.admin fieldset {
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+.admin .row,
+.admin .bar,
+.admin li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-block: 10px;
+}
+.admin label {
+  display: grid;
+  gap: 6px;
+  max-width: 100%;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.admin :is(button, input, select, textarea) {
+  font: inherit;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  background: var(--panel);
+  color: inherit;
+}
+.admin button,
+.admin a,
+.admin output {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 650;
+}
+.admin button:hover,
+.admin button[aria-pressed="true"],
+.admin #export,
+.admin #save {
+  background: #bd1d30;
+  color: white;
+}
+.admin #save {
+  padding: 10px;
+  border-radius: 10px;
+}
+.admin :disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.admin input[type="number"] {
+  width: 135px;
+}
+.admin .columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+.admin .columns > * {
+  min-width: 0;
+}
+.admin canvas {
+  width: 100%;
+  height: auto;
+  box-shadow: 0 3px 14px #0002;
+}
+#view {
+  touch-action: none;
+  cursor: crosshair;
+}
+#sheets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 16px;
+}
+.admin [hidden] {
+  display: none !important;
+}
+@media (max-width: 760px) {
+  .admin .columns {
+    grid-template-columns: 100%;
+  }
+  .admin .bar {
+    position: static;
+  }
+}

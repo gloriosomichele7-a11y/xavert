@@ -1,0 +1,155 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>ID integration tests</title>
+<script src="/assets/js/vendor/pdf-lib.min.js"></script>
+<iframe width="1200" height="900"></iframe>
+<script>
+"use strict";
+if (location.hostname !== "127.0.0.1") throw Error("Local server only");
+const log = [], errors = [];
+function assert(ok, name) {
+  if (!ok) throw Error(name);
+  log.push(name);
+}
+async function wait(condition, label) {
+  for (let i = 0; i < 600; i++) {
+    if (condition()) return;
+    await new Promise(resolve => setTimeout(resolve, 40));
+  }
+  throw Error("Timeout " + label);
+}
+async function test() {
+  const frame = document.querySelector("iframe");
+  await navigator.serviceWorker.register("/sw.js");
+  await navigator.serviceWorker.ready;
+  await wait(() => navigator.serviceWorker.controller, "activation");
+  await fetch("/simulate-offline");
+  await new Promise(resolve => {
+    frame.onload = resolve;
+    frame.src = "/tools/id-administrative.html";
+  });
+  const w = frame.contentWindow, d = w.document, $ = id => d.getElementById(id);
+  assert($("files") && w.Tesseract && w.JSZip, "offline start");
+  for (const name of ["error", "unhandledrejection", "securitypolicyviolation"])
+    w.addEventListener(name, e => errors.push(e.message || e.reason || e.blockedURI));
+  function input(id, value, event = "input") {
+    $(id).value = value;
+    $(id).dispatchEvent(new w.Event(event, {bubbles:true}));
+  }
+  async function ready(label) {
+    await wait(() => !$("work").disabled, label);
+    assert($("status").textContent === "Pronto", label + " " + $("status").textContent);
+  }
+  function upload(blob, name = "synthetic.png") {
+    const dt = new w.DataTransfer();
+    dt.items.add(new w.File([blob], name, {type:blob.type}));
+    $("files").files = dt.files;
+    $("files").dispatchEvent(new w.Event("change"));
+  }
+  async function save(format, ext = format.toLowerCase()) {
+    input("format", format);
+    $("export").click();
+    await ready(format);
+    assert(!$("save").hidden && $("save").download === "allegati." + ext, "download " + ext);
+    return (await fetch($("save").href)).blob();
+  }
+  const canvas = document.createElement("canvas");
+  canvas.width = 856; canvas.height = 540;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "white"; ctx.fillRect(0,0,856,540);
+  ctx.fillStyle = "black"; ctx.font = "bold 62px Arial";
+  ctx.fillText("DOCUMENTO", 90, 120);
+  ctx.fillText("PROVA ITALIANA", 90, 210);
+  ctx.fillStyle = "red"; ctx.fillRect(350,235,150,70);
+  const photo = await new Promise(resolve => canvas.toBlob(resolve));
+  upload(new Blob(["<script>alert(1)<"+"/script>"]));
+  await wait(() => !$("work").disabled, "reject");
+  assert($("session").hidden && $("status").textContent.includes("non supportato"), "invalid input");
+  upload(photo);
+  await ready("image");
+  input("preset", "card", "change");
+  $("ocr").click();
+  await ready("OCR");
+  assert(/DOCUMENTO/i.test($("review").value) && /ITALIANA/i.test($("review").value), "Italian text " + $("review").value);
+  $("mask").click();
+  const view = $("view"), rect = view.getBoundingClientRect();
+  // Synthetic pointer events do not allocate a native pointer ID.
+  view.setPointerCapture = () => {};
+  for (const [type,x,y] of [["pointerdown",.38,.42],["pointermove",.62,.58],["pointerup",.62,.58]])
+    view.dispatchEvent(new w.PointerEvent(type,{pointerId:5,clientX:rect.left+x*rect.width,clientY:rect.top+y*rect.height}));
+  assert($("geometry").disabled && !$("review").value, "mask invalidates OCR");
+  input("review","SECRET_SYNTHETIC");
+  function black(c) {
+    return c.getContext("2d").getImageData(c.width/2,c.height/2,1,1).data.slice(0,3).every(v=>v<10);
+  }
+  const pdf = await save("PDF");
+  const parsed = await PDFLib.PDFDocument.load(await pdf.arrayBuffer());
+  const page = parsed.getPage(0);
+  const stream = page.node.Contents().lookup(0);
+  const commands = new TextDecoder().decode(PDFLib.decodePDFRawStream(stream).decode());
+  const scale = commands.split("\n").find(line=>line.endsWith(" cm")).split(" ").map(Number);
+  const box = commands.split("\n").find(line=>line.endsWith(" re")).split(" ").map(Number);
+  assert(Math.abs(box[2]*scale[0]*25.4/72-85.6)<.001 &&
+    Math.abs(box[3]*scale[3]*25.4/72-53.98)<.001, "ID-1 mm");
+  assert(Math.abs(page.getWidth()*25.4/72-210)<.001 && Math.abs(page.getHeight()*25.4/72-297)<.001, "A4 mm");
+  assert(!(await pdf.text()).includes("SECRET_SYNTHETIC") && !parsed.getForm().getFields().length,"PDF privacy");
+  assert($("result").textContent.includes("Checklist"),"checklist warning");
+  const old = $("save").href;
+  $("list").querySelector("input").click();
+  assert(!$("result").textContent && $("save").hidden && !await fetch(old).then(()=>true,()=>false),"invalidate and revoke");
+  for (const format of ["JPG","PNG"]) {
+    const file = await save(format);
+    assert(file.type === (format==="PNG"?"image/png":"image/jpeg") && !$("result").textContent.includes("Checklist"),format+" MIME and checklist");
+    const bitmap = await createImageBitmap(file);
+    assert(bitmap.width===1654 && bitmap.height===2339,"200 ppi pixel dimensions");
+    canvas.width=bitmap.width; canvas.height=bitmap.height;
+    ctx.drawImage(bitmap,0,0); bitmap.close();
+    assert(black(canvas),format+" mask");
+  }
+  assert($("target").disabled,"PNG target");
+  $("clear").click();
+  assert(!$("target").disabled && $("session").hidden && !$("review").value && !view.width && !$("list").children.length,"reset");
+  upload(pdf,"copy.pdf");
+  await ready("PDF reimport");
+  assert(black(view),"flattened PDF mask");
+  upload(photo);
+  await ready("second side");
+  input("preset","card","change");
+  $("prev").click();
+  assert($("heading").textContent.endsWith("1"),"reorder");
+  const zipBytes = new w.Uint8Array(await (await save("ZIP")).arrayBuffer());
+  const archive = await w.JSZip.loadAsync(zipBytes,{checkCRC32:true});
+  assert(Object.keys(archive.files).join() === "foglio-01.jpg,foglio-02.jpg","ZIP names and CRC");
+  for (const entry of Object.values(archive.files)) {
+    const image = await createImageBitmap(await entry.async("blob"));
+    assert(image.width===1654 && image.height===2339,"ZIP JPEG");
+    image.close();
+  }
+  const pair = await save("PDF");
+  $("clear").click();
+  upload(pair,"pair.pdf");
+  await ready("multipage");
+  assert($("list").children.length===2,"two pages");
+  for (const i of [0,1]) {
+    $("list").querySelectorAll("button")[i].click();
+    input("preset","card","change");
+  }
+  input("layout","2");
+  const flat = await PDFLib.PDFDocument.load(await (await save("PDF")).arrayBuffer());
+  assert(flat.getPageCount()===1,"front and back");
+  for (const [key,value] of Object.entries({surname:"Test",name:"Prova",birth:"2000-02-29",sex:"F",place:"Z000"})) input(key,value);
+  $("calculate").click();
+  assert($("theory").value.endsWith("TSTPRV00B69Z000P"),"CF");
+  w.dispatchEvent(new w.PageTransitionEvent("pagehide"));
+  assert(!$("theory").value && !$("surname").value && $("save").hidden && !$("sheets").children.length,"pagehide");
+  assert(!localStorage.length && !sessionStorage.length && !(await indexedDB.databases()).length,"no persistent user data");
+  for (const key of await caches.keys()) {
+    const requests=await (await caches.open(key)).keys();
+    assert(requests.every(r=>new URL(r.url).origin===location.origin && !/synthetic|secret/i.test(r.url)),"local cache");
+  }
+  assert(!errors.length,"runtime and CSP " + errors.join(","));
+}
+test().then(()=>"PASS "+log.join(", ")).catch(e=>e.stack+"\n"+log.join(", ")+"\n"+errors.join(", "))
+  .then(body=>fetch("/result",{method:"POST",body}));
+</script>

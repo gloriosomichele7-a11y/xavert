@@ -687,6 +687,7 @@
         "http-header-analyzer.html": "inspect response http security headers server cache",
         "user-agent-parser.html": "user agent parse device browser detector",
         "image-toolkit.html": "heic heif image format conversion converter jpeg jpg png webp photo editor",
+        "id-administrative.html": "identita copie documenti allegati scanner pdf ocr codice fiscale partita iva",
         "compose-pdf.html": "compose arrange layout sheets pdf jpg png print millimetres",
         "smart-spreadsheet-compare.html": "compare spreadsheets excel xlsx csv diff differences rows keys confronto confronta fogli differenze",
         "image-redact-annotate.html": "blackout redact annotate privacy blur pixelate arrow highlight oscurare foto annotare",

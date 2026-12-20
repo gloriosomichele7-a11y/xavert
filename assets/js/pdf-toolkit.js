@@ -270,44 +270,7 @@ async function initPdfToolkit() {
     input.files = transfer.files;
   }
 
-  async function loadPdfJs(file) {
-    let data = await file.arrayBuffer();
-    const loadingTask = pdfjsLib.getDocument({
-      data,
-      isEvalSupported: false,
-      enableScripting: false,
-      enableXfa: false,
-      ...(pdfjsConfig.cMapUrl
-        ? { cMapUrl: pdfjsConfig.cMapUrl, cMapPacked: true }
-        : {}),
-      ...(pdfjsConfig.iccUrl ? { iccUrl: pdfjsConfig.iccUrl } : {}),
-      ...(pdfjsConfig.standardFontDataUrl
-        ? { standardFontDataUrl: pdfjsConfig.standardFontDataUrl }
-        : {}),
-      ...(pdfjsConfig.wasmUrl ? { wasmUrl: pdfjsConfig.wasmUrl } : {}),
-    });
-
-    try {
-      const pdf = await loadingTask.promise;
-      data = null;
-      return {
-        get numPages() {
-          return pdf.numPages;
-        },
-        getPage(pageNumber) {
-          return pdf.getPage(pageNumber);
-        },
-        destroy() {
-          return loadingTask.destroy();
-        },
-      };
-    } catch (error) {
-      try {
-        await loadingTask.destroy();
-      } catch {}
-      throw error;
-    }
-  }
+  async function loadPdfJs(file) { return DocumentMedia.loadPdfJs(file,pdfjsLib,pdfjsConfig); }
 
   async function getPdfPageCount(file) {
     let pdf = null;

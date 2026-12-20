@@ -2,7 +2,7 @@
 
 // XAVERT PWA: a page that is unavailable offline must not silently become
 // the home page. Keep assets fresh while preserving previously visited pages.
-const CACHE_NAME = "xavert-shell-20261219-v13";
+const CACHE_NAME = "xavert-shell-20261220-v15";
 const CACHE_PREFIX = "xavert-shell-";
 const OFFLINE_URL = "/offline.html";
 const CORE_ASSETS = [
@@ -15,6 +15,19 @@ const CORE_ASSETS = [
   "/tools/bulk-rename.html",
   "/tools/image-redact-annotate.html",
   "/tools/smart-spreadsheet-compare.html",
+  "/tools/id-administrative.html",
+  "/assets/css/id-administrative.css",
+  "/assets/js/id-administrative.js",
+  "/assets/js/id-scan.js",
+  "/assets/js/tax-it.js",
+  "/assets/js/vendor/pdf-lib.min.js",
+  "/assets/js/vendor/pdfjs-dist/legacy/build/pdf.min.mjs",
+  "/assets/js/vendor/pdfjs-dist/legacy/build/pdf.worker.min.mjs",
+  "/assets/js/vendor/tesseract.js@7.0.0/tesseract.min.js",
+  "/assets/js/vendor/tesseract.js@7.0.0/worker.min.js",
+  "/assets/js/vendor/tesseract.js@7.0.0/tesseract-core-lstm.wasm.js",
+  "/assets/js/vendor/tesseract.js@7.0.0/ita.traineddata.gz",
+  "/assets/js/document-media.js",
   "/tools/compose-pdf.html",
   "/favicon.svg",
   "/logo-hero.svg",
