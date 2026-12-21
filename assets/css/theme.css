@@ -104,7 +104,7 @@ body .agenda-hero em { margin-inline-start:.2em }
   body .tool-card .button-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr)) }
 }
 body main .tool-hero .tool-kicker { display:none }
-body main .tool-hero h1.tool-title { grid-column:2; grid-row:1; text-align:left }
+body main .tool-hero h1.tool-title { grid-column:2; grid-row:1; text-align:left; padding-block:4px; min-width:0 }
 body main .tool-hero:not(:has(.tool-logo)) h1.tool-title { grid-column:1/-1 }
 .about-card summary h2 { display:inline; font-size:1.05rem }
 .workspace-options { grid-column:1/-1; min-width:0 }

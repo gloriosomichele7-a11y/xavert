@@ -144,7 +144,8 @@ async function inspect(pages,actions,online) {
     }
     if(row.contrast?.length)row.alerts.push("dark contrast "+row.contrast[0]);
     row.widths=[];
-    const badge=p==="/" ? $('.tile.foto strong') : null;
+    const badge=p==="/" ? $('.tile.foto strong') : $(".tool strong, .tool-hero h1");
+    if(badge && !badge.translate)row.alerts.push("translation disabled");
     if(p==="/" && (!badge || !badge.translate))row.alerts.push("image shortcut translation");
     const original=badge?.textContent;
     if(badge)badge.textContent="Immagini e contenuti multimediali";
@@ -155,7 +156,7 @@ async function inspect(pages,actions,online) {
       if(badge && (!badge.clientWidth || badge.scrollWidth>badge.clientWidth ||
         badge.scrollHeight>badge.clientHeight
         )){
-        row.alerts.push("translated image shortcut at "+width);
+        row.alerts.push("translated heading at "+width);
       }
     }
     if(badge)badge.textContent=original;

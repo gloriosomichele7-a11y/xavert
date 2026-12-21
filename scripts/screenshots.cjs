@@ -44,19 +44,31 @@ server.listen(0,"127.0.0.1",async()=>{
     sessionId=(await call("Target.attachToTarget",{targetId,flatten:true})).sessionId;
     await call("Page.enable");
     fs.mkdirSync("screenshots",{recursive:true});
+    const tools = ["compose-pdf","json-toolkit","image-toolkit","agenda-assistiti","id-administrative","pdf-workspace"];
     for(const [device,width,height,mobile] of [["desktop",1440,960,false],["mobile",390,844,true]]){
       await call("Emulation.setDeviceMetricsOverride",{width,height,mobile,deviceScaleFactor:1});
-      for(const page of ["home",...fs.readdirSync("categorie").map(f=>path.parse(f).name)]){
-        const url="http://127.0.0.1:"+server.address().port+(page==="home"?"/":"/categorie/"+page+".html");
+      for(const page of ["home",...tools,...fs.readdirSync("categorie").map(f=>path.parse(f).name)]){
+        const url="http://127.0.0.1:"+server.address().port+(page==="home"?"/":(tools.includes(page)?"/tools/":"/categorie/")+page+".html");
         const ready=new Promise(resolve=>loaded=resolve);
         await call("Page.navigate",{url});
         await ready;
         for(const theme of ["light","dark"]){
           const {result}=await call("Runtime.evaluate",{expression:`(async()=>{
-            if(document.documentElement.dataset.homeTheme!=="${theme}")document.querySelector("#homeTheme").click();
+            const mode=()=>document.documentElement.dataset.homeTheme || document.documentElement.dataset.theme;
+            if(mode()!=="${theme}")document.querySelector(".theme-toggle").click();
             await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-            if(document.documentElement.dataset.homeTheme!=="${theme}" || document.documentElement.scrollWidth>${width})throw Error("layout or theme");
-            return document.documentElement.scrollHeight;
+            if(mode()!=="${theme}" || document.documentElement.scrollWidth>${width})throw Error("layout or theme ${page}");
+            const title=document.querySelector(".tool-hero h1");
+            if(title && title.clientWidth<180 && title.offsetHeight>110)throw Error("Narrow title ${page}");
+            if(title){
+              const original=title.textContent;
+              title.textContent="Immagini e contenuti multimediali";
+              const {scrollHeight,clientHeight,scrollWidth,clientWidth}=title;
+              title.textContent=original;
+              if(scrollHeight>clientHeight || scrollWidth>clientWidth)
+                throw Error(JSON.stringify({scrollHeight,clientHeight,scrollWidth,clientWidth}));
+            }
+            return Math.min(document.documentElement.scrollHeight, ${tools.includes(page)?height*2:16000});
           })()`,awaitPromise:true,returnByValue:true});
           const {data}=await call("Page.captureScreenshot",{format:"png",captureBeyondViewport:true,clip:{x:0,y:0,width,height:result.value,scale:1}});
           fs.writeFileSync(`screenshots/${page}-${device}-${theme}.png`,Buffer.from(data,"base64"));
