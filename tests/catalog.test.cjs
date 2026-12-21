@@ -34,12 +34,12 @@ test("Agenda keeps distinct visits and the most complete duplicate",()=>{
 });
 test("Homepage lists every catalogued tool exactly once",()=>{
   const cards=Array.from(read("index.html").matchAll(/href="tools\/([^"]+)"\s+class="card-link"/g),m=>m[1]);
-  const publicTools=fs.readdirSync("tools").filter(f=>f.endsWith(".html")&&f!=="pdf-workspace.html");
+  const publicTools=fs.readdirSync("tools").filter(f=>f.endsWith(".html"));
   assert.deepEqual(cards.sort(),publicTools.sort());
 });
 test("Sitemap matches indexable pages, without duplicate canonical URLs",()=>{
   const urls=Array.from(read("sitemap.xml").matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1]);
-  const files=["index.html","ai/index.html","work/index.html","privacy-policy.html","terms-of-use.html","offline.html","404.html",
+  const files=[...fs.readdirSync("categorie").map(f=>"categorie/"+f),"index.html","ai/index.html","work/index.html","privacy-policy.html","terms-of-use.html","offline.html","404.html",
     ...fs.readdirSync("tools").filter(p=>p.endsWith(".html")).map(p=>"tools/"+p)];
   const indexable=[];
   for(const file of files) {
@@ -64,16 +64,26 @@ test("PWA precaches local home assets with their actual query strings",()=>{
 });
 
 test("Every card links back to its own category and Workspace stays inside PDF navigation", () => {
-  const groups = read("index.html").split('<div class="tool-category" data-category="').slice(1);
-  let count = 0;
-  for (const group of groups) {
-    const key = group.split('"')[0];
-    for (const [,file] of group.matchAll(/href="(tools\/[^"]+)"\s+class="card-link"/g)) {
-      assert.ok(read(file).includes('../?category='+key+'#services'), file);
-      count++;
+  const catalog=require("../scripts/catalog.json");
+  const tiles=Array.from(read("index.html").matchAll(/href="\/categorie\/(.+?)\.html"/g),m=>m[1]);
+  assert.equal(tiles.length,7);
+  assert.equal(new Set(tiles).size,7);
+  assert.deepEqual(Object.keys(catalog).sort(), fs.readdirSync("tools")
+    .filter(f=>f.endsWith(".html")).map(f=>f.slice(0,-5)).sort());
+  for(const key of tiles){
+    const url="/categorie/"+key+".html";
+    assert.ok(read("sw.js").includes(JSON.stringify(url)));
+    const links=Array.from(read(url.slice(1)).matchAll(/href="\/tools\/([^"]+)\.html"/g),m=>m[1]);
+    assert.deepEqual(links.sort(), Object.keys(catalog).filter(k=>catalog[k].groups.includes(key)).sort());
+  }
+  for(const [slug,tool] of Object.entries(catalog)){
+    if(slug!=="pdf-workspace")assert.ok(read("tools/"+slug+".html").includes('../?category='+tool.legacy+'#services'),slug);
+    assert.ok(tool.groups.length);
+    for(const group of tool.groups){
+      assert.ok(tiles.includes(group));
+      assert.ok(read("categorie/"+group+".html").includes('href="/tools/'+slug+'.html"'),slug);
     }
   }
-  assert.equal(count, 65);
   assert.match(read("tools/pdf-toolkit.html"), /href="pdf-workspace\.html"/);
   assert.match(read("tools/pdf-workspace.html"), /href="pdf-toolkit\.html"/);
 });

@@ -1,0 +1,624 @@
+{
+  "pdf-toolkit": {
+    "title": "PDF Toolkit",
+    "it": "Unisci, dividi e converti PDF",
+    "en": "Compose, merge, split, compare, crop, redact, convert or compress PDF documents and extract text with OCR.",
+    "legacy": "documents",
+    "groups": [
+      "documenti"
+    ]
+  },
+  "compose-pdf": {
+    "title": "Compose PDF",
+    "it": "Combina e riordina pagine PDF e immagini",
+    "en": "Arrange PDF pages and images.",
+    "legacy": "documents",
+    "groups": [
+      "documenti"
+    ]
+  },
+  "pdf-workspace": {
+    "title": "PDF Workspace",
+    "it": "Organizza le pagine di un PDF",
+    "en": "Organize and edit PDF pages",
+    "legacy": "documents",
+    "groups": [
+      "documenti"
+    ]
+  },
+  "word-toolkit": {
+    "title": "Word Toolkit",
+    "it": "Apri e converti documenti Word DOCX",
+    "en": "Preview, inspect and convert DOCX documents to text, HTML and Markdown directly in your browser.",
+    "legacy": "documents",
+    "groups": [
+      "documenti"
+    ]
+  },
+  "id-administrative": {
+    "title": "ID & Administrative Toolkit",
+    "it": "Crea copie di documenti e verifica codice fiscale e partita IVA",
+    "en": "Identity cards, front and back copies, tax code and VAT number.",
+    "legacy": "documents",
+    "groups": [
+      "documenti",
+      "utilita"
+    ]
+  },
+  "agenda-assistiti": {
+    "title": "Agenda & Assistiti Toolkit (Beta)",
+    "it": "Organizza assistiti e turni da PDF ed esporta in Excel",
+    "en": "Italian interface. Organize staff and care recipients from supported PDF agendas, review possible duplicates and export structured Excel reports.",
+    "legacy": "documents",
+    "groups": [
+      "documenti",
+      "dati",
+      "utilita"
+    ]
+  },
+  "image-to-text-ocr": {
+    "title": "Image to Text OCR",
+    "it": "Estrai testo da immagini con OCR",
+    "en": "Extract editable text from images with multilingual OCR, preprocessing and confidence analysis in your browser.",
+    "legacy": "images",
+    "groups": [
+      "documenti",
+      "foto"
+    ]
+  },
+  "markdown-editor": {
+    "title": "Markdown Editor",
+    "it": "Scrivi e visualizza Markdown",
+    "en": "Create Markdown content with live preview, HTML conversion and export options.",
+    "legacy": "developer",
+    "groups": [
+      "documenti",
+      "sviluppo"
+    ]
+  },
+  "word-character-counter": {
+    "title": "Word & Character Counter",
+    "it": "Conta parole e caratteri",
+    "en": "Count words, characters, sentences, paragraphs, lines and reading time directly in your browser.",
+    "legacy": "utilities",
+    "groups": [
+      "documenti",
+      "utilita"
+    ]
+  },
+  "text-toolkit": {
+    "title": "Text Toolkit",
+    "it": "Pulisci e trasforma testo",
+    "en": "Edit, format, clean, convert and analyze text with fast browser-based utilities for everyday work.",
+    "legacy": "utilities",
+    "groups": [
+      "documenti",
+      "utilita"
+    ]
+  },
+  "image-toolkit": {
+    "title": "Image Toolkit",
+    "it": "Ridimensiona, comprimi e converti foto",
+    "en": "Resize, crop, compress and convert images including HEIC/HEIF, PNG, JPEG, WebP, AVIF, GIF and BMP in your browser.",
+    "legacy": "images",
+    "groups": [
+      "foto"
+    ]
+  },
+  "background-remover": {
+    "title": "Background Remover",
+    "it": "Rimuovi lo sfondo dalle foto",
+    "en": "Remove image backgrounds automatically with browser-based AI and export transparent or custom-background images.",
+    "legacy": "images",
+    "groups": [
+      "foto"
+    ]
+  },
+  "image-upscaler": {
+    "title": "AI Image Upscaler",
+    "it": "Ingrandisci immagini",
+    "en": "Upscale JPG, PNG and WebP images by 2×, 3× or 4× with browser-based ESRGAN super resolution.",
+    "legacy": "images",
+    "groups": [
+      "foto"
+    ]
+  },
+  "image-redact-annotate": {
+    "title": "Image Redact & Annotate",
+    "it": "Oscura dati e annota immagini",
+    "en": "Cover private details.",
+    "legacy": "images",
+    "groups": [
+      "foto",
+      "privacy"
+    ]
+  },
+  "image-metadata-exif-cleaner": {
+    "title": "Image Metadata & EXIF Cleaner",
+    "it": "Elimina metadati EXIF dalle foto",
+    "en": "Inspect EXIF, GPS and other image metadata, then create a privacy-clean copy of supported images in your browser.",
+    "legacy": "images",
+    "groups": [
+      "foto",
+      "file",
+      "privacy"
+    ]
+  },
+  "color-palette-extractor": {
+    "title": "Color Palette Extractor",
+    "it": "Estrai una palette da una foto",
+    "en": "Extract dominant colors from images and generate reusable palettes for branding, design and web projects.",
+    "legacy": "images",
+    "groups": [
+      "foto"
+    ]
+  },
+  "color-toolkit": {
+    "title": "Color Toolkit",
+    "it": "Converti e confronta colori",
+    "en": "Convert color formats, create palettes and check accessibility with professional color tools.",
+    "legacy": "images",
+    "groups": [
+      "foto",
+      "sviluppo"
+    ]
+  },
+  "favicon-generator": {
+    "title": "Favicon Generator",
+    "it": "Crea icone per siti web",
+    "en": "Create favicon ICO and PNG files, Apple touch icons, PWA icons and ready-to-use manifest assets from one image.",
+    "legacy": "images",
+    "groups": [
+      "foto",
+      "sviluppo"
+    ]
+  },
+  "svg-toolkit": {
+    "title": "SVG Toolkit",
+    "it": "Modifica grafica vettoriale SVG",
+    "en": "Inspect, sanitize, optimize and convert SVG graphics with safe browser-based processing and PNG export.",
+    "legacy": "images",
+    "groups": [
+      "foto",
+      "sviluppo"
+    ]
+  },
+  "file-toolkit": {
+    "title": "File Toolkit",
+    "it": "Rinomina file e gestisci archivi ZIP",
+    "en": "Rename files in bulk, create ZIP archives and extract selected files locally.",
+    "legacy": "developer",
+    "groups": [
+      "file"
+    ]
+  },
+  "zip-manager": {
+    "title": "ZIP Manager",
+    "it": "Crea ed estrai archivi ZIP",
+    "en": "Create and extract ZIP files.",
+    "legacy": "developer",
+    "groups": [
+      "file"
+    ]
+  },
+  "bulk-rename": {
+    "title": "Bulk Rename",
+    "it": "Rinomina molti file insieme",
+    "en": "Rename multiple files at once.",
+    "legacy": "developer",
+    "groups": [
+      "file"
+    ]
+  },
+  "file-hash-checker": {
+    "title": "File Hash Checker",
+    "it": "Verifica l’integrità di un file",
+    "en": "Calculate and verify SHA-256, SHA-384 and SHA-512 hashes to check file integrity directly in your browser.",
+    "legacy": "developer",
+    "groups": [
+      "file",
+      "privacy"
+    ]
+  },
+  "base64-toolkit": {
+    "title": "Base64 Toolkit",
+    "it": "Codifica e decodifica in Base64",
+    "en": "Encode and decode Base64 text instantly with UTF-8 support and local processing.",
+    "legacy": "developer",
+    "groups": [
+      "file",
+      "sviluppo"
+    ]
+  },
+  "spreadsheet-toolkit": {
+    "title": "Spreadsheet Toolkit",
+    "it": "Apri e converti fogli di calcolo Excel",
+    "en": "Open, edit, clean, merge and export XLSX, XLS, ODS and CSV spreadsheet data directly in your browser.",
+    "legacy": "data",
+    "groups": [
+      "dati"
+    ]
+  },
+  "smart-spreadsheet-compare": {
+    "title": "Smart Spreadsheet Compare",
+    "it": "Confronta fogli Excel e trova differenze",
+    "en": "Compare Excel and CSV files.",
+    "legacy": "data",
+    "groups": [
+      "dati"
+    ]
+  },
+  "csv-viewer-editor": {
+    "title": "CSV Viewer & Editor",
+    "it": "Apri e modifica tabelle CSV",
+    "en": "Open, view, search and edit CSV data directly in your browser with export options.",
+    "legacy": "data",
+    "groups": [
+      "dati"
+    ]
+  },
+  "data-converter": {
+    "title": "Data Converter",
+    "it": "Converti dati CSV, XLSX, JSON e XML",
+    "en": "Convert CSV, XLSX, JSON and XML files quickly with secure browser-based processing and no uploads.",
+    "legacy": "data",
+    "groups": [
+      "dati",
+      "sviluppo"
+    ]
+  },
+  "json-toolkit": {
+    "title": "JSON Toolkit Pro",
+    "it": "Formatta, valida e confronta dati JSON",
+    "en": "Format, validate, minify, escape, unescape and compare JSON data directly in your browser.",
+    "legacy": "developer",
+    "groups": [
+      "dati",
+      "sviluppo"
+    ]
+  },
+  "xml-json-converter": {
+    "title": "XML ↔ JSON Converter",
+    "it": "Converti tra XML e JSON",
+    "en": "Convert XML to JSON and JSON to XML instantly with validation and browser-side processing.",
+    "legacy": "developer",
+    "groups": [
+      "dati",
+      "sviluppo"
+    ]
+  },
+  "yaml-json-converter": {
+    "title": "YAML ↔ JSON Converter",
+    "it": "Converti tra YAML e JSON",
+    "en": "Convert YAML and JSON in both directions with validation, formatting and browser-side processing.",
+    "legacy": "developer",
+    "groups": [
+      "dati",
+      "sviluppo"
+    ]
+  },
+  "sql-formatter": {
+    "title": "SQL Formatter",
+    "it": "Formatta query SQL",
+    "en": "Turn dense SQL queries into cleaner, easier-to-read statements for debugging and review.",
+    "legacy": "developer",
+    "groups": [
+      "dati",
+      "sviluppo"
+    ]
+  },
+  "sql-minifier": {
+    "title": "SQL Minifier",
+    "it": "Comprimi query SQL",
+    "en": "Minify SQL queries by removing comments, extra spaces and unnecessary line breaks directly in your browser.",
+    "legacy": "developer",
+    "groups": [
+      "dati",
+      "sviluppo"
+    ]
+  },
+  "date-time-toolkit": {
+    "title": "Date & Time Toolkit",
+    "it": "Calcola intervalli tra date e orari",
+    "en": "Calculate dates, ages, countdowns, timestamps and time differences with accurate browser-based tools.",
+    "legacy": "utilities",
+    "groups": [
+      "utilita"
+    ]
+  },
+  "unit-converter": {
+    "title": "Unit Converter",
+    "it": "Converti unità di misura",
+    "en": "Convert length, weight, temperature, volume, area and many other units with instant calculations.",
+    "legacy": "utilities",
+    "groups": [
+      "utilita"
+    ]
+  },
+  "qr-generator": {
+    "title": "QR Code Generator",
+    "it": "Crea codici QR",
+    "en": "Create QR codes for websites, Wi-Fi, contacts, events, email, SMS and more with instant browser-based generation.",
+    "legacy": "utilities",
+    "groups": [
+      "utilita"
+    ]
+  },
+  "qr-code-scanner-reader": {
+    "title": "QR Code Scanner & Reader",
+    "it": "Leggi codici QR",
+    "en": "Scan and decode QR codes from images, clipboard content or a device camera directly in your browser.",
+    "legacy": "utilities",
+    "groups": [
+      "utilita"
+    ]
+  },
+  "barcode-generator": {
+    "title": "Barcode Generator",
+    "it": "Genera codici a barre",
+    "en": "Create professional barcodes for products, inventory, logistics and retail directly in your browser.",
+    "legacy": "utilities",
+    "groups": [
+      "utilita"
+    ]
+  },
+  "case-converter": {
+    "title": "Case Converter",
+    "it": "Trasforma maiuscole e minuscole",
+    "en": "Convert text to uppercase, lowercase, title case, camelCase, snake_case, kebab-case and other common formats.",
+    "legacy": "utilities",
+    "groups": [
+      "utilita"
+    ]
+  },
+  "diff-checker": {
+    "title": "Text Diff Checker",
+    "it": "Confronta testi e trova differenze",
+    "en": "Compare two texts and instantly identify line-by-line differences directly in your browser.",
+    "legacy": "developer",
+    "groups": [
+      "utilita",
+      "sviluppo"
+    ]
+  },
+  "password-toolkit": {
+    "title": "Password Toolkit",
+    "it": "Genera password sicure",
+    "en": "Generate strong passwords, secure passphrases and cryptographic hashes to improve account security.",
+    "legacy": "utilities",
+    "groups": [
+      "utilita",
+      "privacy"
+    ]
+  },
+  "lorem-ipsum-generator": {
+    "title": "Lorem Ipsum Generator",
+    "it": "Genera testo segnaposto",
+    "en": "Create placeholder copy for layouts, mockups, landing pages and interface prototypes.",
+    "legacy": "developer",
+    "groups": [
+      "utilita",
+      "sviluppo"
+    ]
+  },
+  "hash-generator": {
+    "title": "Hash Generator",
+    "it": "Calcola l’hash di un testo",
+    "en": "Generate MD5, SHA-1, SHA-256, SHA-384 and SHA-512 hashes from text directly in your browser.",
+    "legacy": "developer",
+    "groups": [
+      "privacy",
+      "sviluppo"
+    ]
+  },
+  "jwt-decoder": {
+    "title": "JWT Decoder",
+    "it": "Leggi il contenuto di token JWT",
+    "en": "Decode, inspect and validate JSON Web Tokens directly in your browser.",
+    "legacy": "developer",
+    "groups": [
+      "privacy",
+      "sviluppo"
+    ]
+  },
+  "jwt-generator": {
+    "title": "JWT Generator",
+    "it": "Crea token JWT",
+    "en": "Create secure JSON Web Tokens with custom headers, payloads and secrets directly in your browser.",
+    "legacy": "developer",
+    "groups": [
+      "privacy",
+      "sviluppo"
+    ]
+  },
+  "http-header-analyzer": {
+    "title": "HTTP Header Analyzer",
+    "it": "Analizza le intestazioni HTTP",
+    "en": "Analyze HTTP response headers, security policies, caching rules and server information directly in your browser.",
+    "legacy": "developer",
+    "groups": [
+      "privacy",
+      "sviluppo"
+    ]
+  },
+  "ai-brief-builder": {
+    "title": "AI Task Brief Builder",
+    "it": "Prepara istruzioni e prompt per l’IA",
+    "en": "Turn a goal, verified material and constraints into a structured, reusable AI instruction.",
+    "legacy": "ai",
+    "groups": [
+      "sviluppo"
+    ]
+  },
+  "ai-response-reviewer": {
+    "title": "AI Response Reviewer",
+    "it": "Verifica le risposte dell’intelligenza artificiale",
+    "en": "Highlight claims, figures, sources and uncertainty that deserve human verification.",
+    "legacy": "ai",
+    "groups": [
+      "sviluppo"
+    ]
+  },
+  "xml-formatter-validator": {
+    "title": "XML Formatter & Validator",
+    "it": "Formatta e verifica documenti XML",
+    "en": "Format, minify and validate XML code directly in your browser with clear error detection.",
+    "legacy": "developer",
+    "groups": [
+      "sviluppo"
+    ]
+  },
+  "meta-tag-generator": {
+    "title": "Meta Tag Generator",
+    "it": "Crea metadati per pagine web",
+    "en": "Generate clean SEO metadata, canonical tags and social sharing snippets for web pages.",
+    "legacy": "developer",
+    "groups": [
+      "sviluppo"
+    ]
+  },
+  "open-graph-generator": {
+    "title": "Open Graph Generator",
+    "it": "Prepara anteprime per i social",
+    "en": "Build Open Graph and Twitter Card tags with a clear preview for social platforms.",
+    "legacy": "developer",
+    "groups": [
+      "sviluppo"
+    ]
+  },
+  "markup-generator": {
+    "title": "Markup Generator",
+    "it": "Genera codice di markup",
+    "en": "Build structured JSON-LD for articles, products, businesses, FAQs, events and other common Schema.org types.",
+    "legacy": "developer",
+    "groups": [
+      "sviluppo"
+    ]
+  },
+  "robots-generator": {
+    "title": "Robots.txt Generator",
+    "it": "Configura robots.txt per i motori di ricerca",
+    "en": "Control crawler access with simple robots.txt rules for search engines and site indexing.",
+    "legacy": "developer",
+    "groups": [
+      "sviluppo"
+    ]
+  },
+  "sitemap-generator": {
+    "title": "Sitemap Generator",
+    "it": "Crea una mappa del sito",
+    "en": "Prepare XML sitemaps with URL lists, priority settings and update frequency options.",
+    "legacy": "developer",
+    "groups": [
+      "sviluppo"
+    ]
+  },
+  "css-minifier": {
+    "title": "CSS Minifier & Beautifier",
+    "it": "Comprimi fogli di stile CSS",
+    "en": "Clean, compress and reformat CSS code for lighter files and better readability.",
+    "legacy": "developer",
+    "groups": [
+      "sviluppo"
+    ]
+  },
+  "html-minifier": {
+    "title": "HTML Minifier",
+    "it": "Riduci il peso delle pagine HTML",
+    "en": "Optimize HTML markup by reducing whitespace or improving code structure.",
+    "legacy": "developer",
+    "groups": [
+      "sviluppo"
+    ]
+  },
+  "javascript-formatter-minifier": {
+    "title": "JavaScript Formatter & Minifier",
+    "it": "Formatta e comprimi JavaScript",
+    "en": "Format, validate and minify JavaScript with configurable compression and browser-based processing.",
+    "legacy": "developer",
+    "groups": [
+      "sviluppo"
+    ]
+  },
+  "cron-expression-generator": {
+    "title": "Cron Expression Generator",
+    "it": "Pianifica attività con espressioni cron",
+    "en": "Build cron schedules, preview timing rules and copy expressions for server automation.",
+    "legacy": "developer",
+    "groups": [
+      "sviluppo"
+    ]
+  },
+  "htaccess-generator": {
+    "title": "HTACCESS Generator",
+    "it": "Genera regole per server Apache",
+    "en": "Generate ready-to-use .htaccess rules for redirects, HTTPS, caching and website security.",
+    "legacy": "developer",
+    "groups": [
+      "sviluppo"
+    ]
+  },
+  "env-generator": {
+    "title": ".ENV Generator",
+    "it": "Prepara file di configurazione .env",
+    "en": "Create structured environment configuration files for applications, APIs and databases.",
+    "legacy": "developer",
+    "groups": [
+      "sviluppo"
+    ]
+  },
+  "regex-tester": {
+    "title": "Regex Tester",
+    "it": "Prova espressioni regolari",
+    "en": "Test regular expressions with live matching, highlighting and pattern validation.",
+    "legacy": "developer",
+    "groups": [
+      "sviluppo"
+    ]
+  },
+  "html-entity-encoder-decoder": {
+    "title": "HTML Entity Encoder / Decoder",
+    "it": "Codifica e decodifica entità HTML",
+    "en": "Encode and decode HTML entities for safe web content, symbols and special characters.",
+    "legacy": "developer",
+    "groups": [
+      "sviluppo"
+    ]
+  },
+  "uuid-generator": {
+    "title": "UUID Generator",
+    "it": "Genera identificatori univoci",
+    "en": "Generate UUID v4 and UUID v7 identifiers for applications, APIs and software development.",
+    "legacy": "developer",
+    "groups": [
+      "sviluppo"
+    ]
+  },
+  "url-toolkit": {
+    "title": "URL Toolkit",
+    "it": "Analizza e codifica indirizzi web",
+    "en": "Encode, decode, inspect and build URLs, query strings and UTM parameters with browser-based tools.",
+    "legacy": "developer",
+    "groups": [
+      "sviluppo"
+    ]
+  },
+  "user-agent-parser": {
+    "title": "User-Agent Parser",
+    "it": "Interpreta dati del browser",
+    "en": "Analyze User-Agent strings to detect browser, operating system, rendering engine, device type and bots directly in your browser.",
+    "legacy": "developer",
+    "groups": [
+      "sviluppo"
+    ]
+  },
+  "unix-timestamp-converter": {
+    "title": "Unix Timestamp Converter",
+    "it": "Converti date e timestamp Unix",
+    "en": "Convert Unix timestamps to readable dates and convert dates back to Unix time in seconds or milliseconds.",
+    "legacy": "utilities",
+    "groups": [
+      "sviluppo"
+    ]
+  }
+}

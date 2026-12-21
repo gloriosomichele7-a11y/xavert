@@ -2,7 +2,7 @@
 const fs=require("node:fs"), path=require("node:path"), http=require("node:http");
 const {spawn}=require("node:child_process");
 const os=require("node:os");
-const pages=["/","/work/","/ai/",...fs.readdirSync(".").filter(f=>f.endsWith(".html")&&f!=="index.html").map(f=>"/"+f),
+const pages=["/",...fs.readdirSync("categorie").map(f=>"/categorie/"+f),"/work/","/ai/",...fs.readdirSync(".").filter(f=>f.endsWith(".html")&&f!=="index.html").map(f=>"/"+f),
   ...fs.readdirSync("tools").filter(f=>f.endsWith(".html")).map(f=>"/tools/"+f)];
 const source=fs.readFileSync("assets/js/index.js","utf8");
 const actions=JSON.parse(source.split("const actionIndex = ")[1].split("].map(")[0]+"]");
@@ -94,7 +94,7 @@ async function inspect(pages,actions,online) {
       field.dispatchEvent(new w.KeyboardEvent("keydown",{key:"Escape",bubbles:true}));
       if(!$("#searchResults").hidden||field.getAttribute("aria-expanded")!=="false")row.alerts.push("Escape");
       row.cards=cards.map(a=>a.pathname);
-      for(const entry of [...cards.map(a=>({title:a.querySelector("h3").textContent.trim(),href:a.getAttribute("href")})),...actions]){
+      for(const entry of [...cards.map(a=>({title:a.querySelector("h3").textContent.trim(),href:a.getAttribute("href")})),...actions,...actions.map(a=>({title:a.it,href:a.href}))]){
         const field=$("#toolSearch");
         field.value=entry.title;
         field.dispatchEvent(new w.Event("input"));
@@ -102,18 +102,13 @@ async function inspect(pages,actions,online) {
       }
       $("#toolSearch").value="";
       $("#toolSearch").dispatchEvent(new w.Event("input"));
-      for(const b of all("[data-category-filter]")){
-        b.click();
-        const groups=all(".tool-category").filter(e=>e.getClientRects().length);
-        const key=b.dataset.categoryFilter;
-        if(!groups.length||groups.some(e=>key!=="all"&&e.dataset.category!==key))row.alerts.push("category "+key);
+      if(all(".tile").length!==7)row.alerts.push("category links");
+      for(const [query,target] of [["unisci pdf","pdf-toolkit.html?tool=merge"],["rimuovi sfondo","background-remover.html"]]){
+        field.value=query;
+        field.dispatchEvent(new w.Event("input"));
+        if(!all(".search-result-item").some(a=>a.href.endsWith(target)))search.push(query);
       }
-      $("[data-category-filter=all]").click();
-      for(const button of all(".category-button:not([hidden])")){
-        button.click();
-        if(button.closest(".tool-category").querySelector(".card-link[hidden]"))row.alerts.push("category expansion");
-        button.click();
-      }
+      field.dispatchEvent(new w.KeyboardEvent("keydown",{key:"Escape"}));
       $("#homeTheme").click();
       if(d.documentElement.dataset.homeTheme!=="dark")row.alerts.push("theme");
       $("#homeTheme").click();
@@ -149,17 +144,17 @@ async function inspect(pages,actions,online) {
     }
     if(row.contrast?.length)row.alerts.push("dark contrast "+row.contrast[0]);
     row.widths=[];
-    const badge=p==="/" ? $('.quick-link[data-accent="images"] > span') : null;
-    if(p==="/" && (!badge || badge.translate))row.alerts.push("image shortcut translation");
+    const badge=p==="/" ? $('.tile.foto strong') : null;
+    if(p==="/" && (!badge || !badge.translate))row.alerts.push("image shortcut translation");
     const original=badge?.textContent;
-    if(badge)badge.textContent="IMMAGINE";
+    if(badge)badge.textContent="Immagini e contenuti multimediali";
     for(const width of [1920,1366,1024,768,375,320]){
       frame.width=width;
       const root=d.documentElement;
       if(root.scrollWidth>width+2)row.widths.push([width,root.scrollWidth]);
       if(badge && (!badge.clientWidth || badge.scrollWidth>badge.clientWidth ||
-        badge.scrollHeight>badge.clientHeight ||
-        badge.getBoundingClientRect().right>badge.nextElementSibling.getBoundingClientRect().left)){
+        badge.scrollHeight>badge.clientHeight
+        )){
         row.alerts.push("translated image shortcut at "+width);
       }
     }
@@ -234,7 +229,7 @@ async function inspect(pages,actions,online) {
       zip.file("word/document.xml",'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Example</w:t></w:r></w:p></w:body></w:document>');
       upload("#docxInput",await zip.generateAsync({type:"blob"}),"example.docx","application/vnd.openxmlformats-officedocument.wordprocessingml.document");
     }
-    if(["color-palette-extractor","image-toolkit","image-metadata-exif-cleaner","qr-code-scanner-reader","background-remover"].includes(slug)){
+    if(["image-redact-annotate","color-palette-extractor","image-toolkit","image-metadata-exif-cleaner","qr-code-scanner-reader","background-remover"].includes(slug)){
       const c=d.createElement("canvas");
       c.width=c.height=160;
       c.getContext("2d").fillRect(0,0,80,160);
@@ -254,6 +249,10 @@ async function inspect(pages,actions,online) {
     }
     await sleep(85);
     if(slug==="image-toolkit"){$("#resizeWidth").value="100";$("#resizeHeight").value="100";}
+    if(slug==="image-redact-annotate"){
+      for(let n=0;n<100&&$("#processBtn").disabled;n++)await sleep(50);
+      $("#markAdd").click();
+    }
     const libraryTool=["image-metadata-exif-cleaner","javascript-formatter-minifier","qr-code-scanner-reader","svg-toolkit"].includes(slug);
     if(libraryTool)await sleep(800);
     // Wait for synthetic image decoding before triggering generation.
@@ -290,6 +289,7 @@ async function inspect(pages,actions,online) {
         if(row.downloads.length===previous)row.alerts.push("favicon download timeout");
       }
     }
+    if(slug==="image-redact-annotate"&&!row.downloads.length)row.alerts.push("redaction download");
     if(slug==="markdown-editor"){
       $("#markdownInput").value="![Example](/preview-request.png)";
       $("#updateBtn").click();

@@ -554,3 +554,28 @@ Per rigenerare, salva i due file nei percorsi indicati e avvia
 e usa la libreria standard. Per nuove versioni ricontrollare licenza, schema,
 date, codici mancanti e conteggi, aggiornare hash, avvisi e versione in
 `sw.js`, poi eseguire `node --test` e `node tests/compose-browser.cjs --id`.
+
+## Catalogo e navigazione
+
+La home e le sette pagine in `categorie/` sono HTML statico. Per modificare uno strumento, aggiornare la relativa voce in `scripts/catalog.json`. La chiave coincide con il nome del file in `tools/` senza estensione. Il primo elemento di `groups` determina la categoria principale. Gli altri aggiungono collegamenti trasversali. Il campo `legacy` conserva i filtri di ritorno dai percorsi precedenti. I campi `it` ed `en` alimentano la ricerca locale insieme al titolo originale.
+
+Aggiornare la struttura in `scripts/build-directory.py` e i metadati o i pannelli accessori in `scripts/home.template`. Eseguire `python scripts/build-directory.py` dalla radice con Python 3.10 o successivo e includere i file generati nel commit. Non serve una compilazione sul server. Per modifiche alla struttura aggiornare anche sitemap, elenco delle risorse e versione della cache in `sw.js`.
+
+Le 68 attività interne sono indicizzate in `assets/js/index.js` tramite il titolo originale, la voce italiana e il collegamento al parametro `tool`. La ricerca si apre con Ctrl+K, Cmd+K o /. Usare le frecce e Invio per aprire un risultato, Esc per chiudere. Il tema segue la preferenza di sistema fino alla prima selezione esplicita e condivide la preferenza locale degli strumenti.
+
+### Verifiche del redesign
+
+Con Node 24 ed Edge, dalla radice del progetto, eseguire i comandi seguenti. La variabile `CHROME` consente di indicare un eseguibile Chromium alternativo.
+
+```sh
+node --test
+node tests/compose-browser.cjs
+node tests/compose-browser.cjs --compare
+node tests/compose-browser.cjs --productivity
+node tests/compose-browser.cjs --id
+node tests/site-audit.cjs
+node tests/site-audit.cjs --cdn
+node scripts/screenshots.cjs
+```
+
+L’ultimo comando genera [32 immagini a pagina intera](screenshots/README.md) e verifica home e categorie dopo aver disattivato la cache HTTP e interrotto le risposte del server locale. La prima installazione della PWA richiede una connessione. Per strumenti e modelli aggiuntivi la disponibilità offline dipende dalle risorse già scaricate.

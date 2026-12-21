@@ -4,170 +4,23 @@
       const toolSearch = document.getElementById("toolSearch");
       const searchResults = document.getElementById("searchResults");
       const categories = Array.from(document.querySelectorAll(".tool-category"));
-      const filterButtons = Array.from(
-        document.querySelectorAll("[data-category-filter]"),
-      );
-
-      const categoryIcons = {
-        developer: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 9-3 3 3 3"></path><path d="m16 9 3 3-3 3"></path><path d="m14 5-4 14"></path></svg>',
-        documents: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"></path><path d="M14 3v5h5"></path><path d="M9 13h6M9 17h6"></path></svg>',
-        images: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="9" cy="10" r="2"></circle><path d="m4 18 5-5 4 4 2-2 5 4"></path></svg>',
-        utilities: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"></path><circle cx="16" cy="7" r="2"></circle><circle cx="8" cy="17" r="2"></circle></svg>',
-        data: '<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="7" ry="3"></ellipse><path d="M5 5v6c0 1.7 3.1 3 7 3s7-1.3 7-3V5"></path><path d="M5 11v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"></path></svg>',
-        ai: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.4 4.1L17.5 8.5l-4.1 1.4L12 14l-1.4-4.1-4.1-1.4 4.1-1.4z"></path><path d="m18 14 .8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8z"></path></svg>',
-      };
-
-      if (!toolSearch || !searchResults || !categories.length) {
-        return;
-      }
-
-      function getCards(category) {
-        return Array.from(category.querySelectorAll(".card-link"));
-      }
-
-      function getCategoryButton(category) {
-        return category.querySelector(".category-button");
-      }
-
-      function getCopy(key, fallback) {
-        return window.xavertLocale?.copy?.[key] || fallback;
-      }
-
-      function enhanceCategory(category) {
-        const key = category.dataset.category || "utilities";
-        const iconMarkup = categoryIcons[key] || categoryIcons.utilities;
-        const title = category.querySelector(".category-title");
-        const description = category.querySelector(".category-description");
-        const grid = category.querySelector(".grid");
-        const cards = getCards(category);
-
-        if (title && description && grid && !category.querySelector(".category-heading")) {
-          const heading = document.createElement("div");
-          heading.className = "category-heading";
-
-          const icon = document.createElement("span");
-          icon.className = "category-icon";
-          icon.innerHTML = iconMarkup;
-
-          const copy = document.createElement("div");
-          copy.className = "category-copy";
-          copy.append(title, description);
-
-          const count = document.createElement("span");
-          count.className = "category-count";
-          count.textContent = `${cards.length} ${cards.length === 1 ? "tool" : "tools"}`;
-
-          heading.append(icon, copy, count);
-          category.insertBefore(heading, grid);
-        }
-
-        cards.forEach((card) => {
-          const panel = card.querySelector(".card");
-          if (!panel || panel.querySelector(".card-icon")) return;
-
-          const icon = document.createElement("span");
-          icon.className = "card-icon";
-          icon.innerHTML = iconMarkup;
-          panel.prepend(icon);
+      const getCards = group => Array.from(group.querySelectorAll(".card-link"));
+      const legacy = new URLSearchParams(location.search).get("category");
+      const directory = document.getElementById("directory");
+      const links = Array.from(directory.querySelectorAll(".card-link"));
+      if (links.some(link => link.dataset.legacy === legacy)) {
+        directory.open = true;
+        for (const link of links) link.hidden = link.dataset.legacy !== legacy;
+        for (const group of categories) group.hidden = !getCards(group).some(link => !link.hidden);
+        directory.querySelector("summary").textContent = "Selezione precedente · Chiudi per mostrare tutto";
+        directory.addEventListener("toggle", () => {
+          if (directory.open) return;
+          for (const item of [...links, ...categories]) item.hidden = false;
+          directory.querySelector("summary").textContent = "Tutti gli strumenti";
+          history.replaceState(null, "", "/#services");
         });
+        directory.scrollIntoView();
       }
-
-      categories.forEach(enhanceCategory);
-
-      function setCategoryExpanded(category, expanded) {
-        const cards = getCards(category);
-        const button = getCategoryButton(category);
-
-        if (!button || cards.length <= 4) {
-          if (button) {
-            button.hidden = true;
-          }
-
-          cards.forEach((card) => {
-            card.hidden = false;
-          });
-
-          return;
-        }
-
-        button.hidden = false;
-        button.setAttribute("aria-expanded", String(expanded));
-        category.classList.toggle("expanded", expanded);
-
-        cards.forEach((card, index) => {
-          card.hidden = !expanded && index >= 4;
-        });
-
-        button.textContent = expanded
-          ? getCopy("showLess", "Show less")
-          : button.dataset.originalText;
-        const title = category.querySelector(".category-title").textContent.trim();
-        button.setAttribute("aria-label", button.textContent + " - " + title);
-      }
-
-      categories.forEach((category) => {
-        let button = getCategoryButton(category);
-
-        if (!button) {
-          button = document.createElement("button");
-          button.className = "category-button";
-          button.type = "button";
-          button.setAttribute("aria-expanded", "false");
-          category.appendChild(button);
-        }
-
-        const grid = category.querySelector(".grid");
-        grid.id ||= category.dataset.category + "-grid";
-        button.setAttribute("aria-controls", grid.id);
-        button.dataset.originalText = getCopy("showMore", "Show all");
-        button.textContent = button.dataset.originalText;
-
-        const cards = getCards(category);
-
-        if (cards.length <= 4) {
-          button.hidden = true;
-          return;
-        }
-
-        setCategoryExpanded(category, false);
-
-        button.addEventListener("click", () => {
-          const expanded = button.getAttribute("aria-expanded") === "true";
-          setCategoryExpanded(category, !expanded);
-        });
-      });
-
-      function selectCategoryFilter(filter) {
-        filterButtons.forEach((button) => {
-          const active = button.dataset.categoryFilter === filter;
-          button.classList.toggle("is-active", active);
-          button.setAttribute("aria-pressed", String(active));
-        });
-
-        categories.forEach((category) => {
-          const matches = filter === "all" || category.dataset.category === filter;
-          category.hidden = !matches;
-          if (matches) {
-            setCategoryExpanded(category, filter !== "all");
-          }
-        });
-      }
-
-      const requestedCategory = new URLSearchParams(location.search).get("category");
-      if (categories.some(category => category.dataset.category === requestedCategory)) {
-        selectCategoryFilter(requestedCategory);
-      }
-
-      filterButtons.forEach((button) => {
-        button.addEventListener("click", () => {
-          const filter = button.dataset.categoryFilter || "all";
-          selectCategoryFilter(filter);
-          const url = new URL(location.href);
-          if (filter === "all") url.searchParams.delete("category");
-          else url.searchParams.set("category", filter);
-          history.replaceState(history.state, "", url);
-        });
-      });
 
       // Every main tool is indexed from its existing homepage link.
       // Actions below use real modes exposed by eight multi-tool pages.
@@ -175,6 +28,7 @@
       const actionIndex = [
         {
                 "title": "Merge PDF",
+                "it": "unisci pdf",
                 "category": "PDF Toolkit · Action",
                 "href": "tools/pdf-toolkit.html?tool=merge",
                 "keywords": "merge combine join multiple pdf documents",
@@ -182,6 +36,7 @@
         },
         {
                 "title": "Split PDF",
+                "it": "dividi pdf",
                 "category": "PDF Toolkit · Action",
                 "href": "tools/pdf-toolkit.html?tool=split",
                 "keywords": "split separate divide pdf pages documents",
@@ -189,6 +44,7 @@
         },
         {
                 "title": "Images to PDF",
+                "it": "immagini in pdf",
                 "category": "PDF Toolkit · Action",
                 "href": "tools/pdf-toolkit.html?tool=images",
                 "keywords": "images jpg jpeg png photos pictures to pdf",
@@ -196,6 +52,7 @@
         },
         {
                 "title": "PDF to JPG",
+                "it": "pdf in jpg",
                 "category": "PDF Toolkit · Action",
                 "href": "tools/pdf-toolkit.html?tool=pdfjpg",
                 "keywords": "pdf to jpg pdf to jpeg export image",
@@ -203,6 +60,7 @@
         },
         {
                 "title": "Rotate PDF",
+                "it": "ruota pdf",
                 "category": "PDF Toolkit · Action",
                 "href": "tools/pdf-toolkit.html?tool=rotate",
                 "keywords": "rotate pdf pages orientation sideways",
@@ -210,6 +68,7 @@
         },
         {
                 "title": "Extract Pages",
+                "it": "estrai pagine",
                 "category": "PDF Toolkit · Action",
                 "href": "tools/pdf-toolkit.html?tool=extract",
                 "keywords": "extract select save pdf pages",
@@ -217,6 +76,7 @@
         },
         {
                 "title": "Delete Pages",
+                "it": "elimina pagine",
                 "category": "PDF Toolkit · Action",
                 "href": "tools/pdf-toolkit.html?tool=delete",
                 "keywords": "remove delete pdf pages",
@@ -224,6 +84,7 @@
         },
         {
                 "title": "PDF to PNG",
+                "it": "pdf in png",
                 "category": "PDF Toolkit · Action",
                 "href": "tools/pdf-toolkit.html?tool=png",
                 "keywords": "pdf to png convert pages to images",
@@ -231,6 +92,7 @@
         },
         {
                 "title": "Watermark PDF",
+                "it": "filigrana pdf",
                 "category": "PDF Toolkit · Action",
                 "href": "tools/pdf-toolkit.html?tool=watermark",
                 "keywords": "watermark add logo text stamp pdf",
@@ -238,6 +100,7 @@
         },
         {
                 "title": "Compress PDF",
+                "it": "comprimi pdf",
                 "category": "PDF Toolkit · Action",
                 "href": "tools/pdf-toolkit.html?tool=compress",
                 "keywords": "compress reduce shrink pdf file size",
@@ -245,6 +108,7 @@
         },
         {
                 "title": "Reorder Pages",
+                "it": "riordina pagine",
                 "category": "PDF Toolkit · Action",
                 "href": "tools/pdf-toolkit.html?tool=reorder",
                 "keywords": "reorder rearrange move sort pdf pages",
@@ -252,6 +116,7 @@
         },
         {
                 "title": "Add Page Numbers",
+                "it": "aggiungi numeri di pagina",
                 "category": "PDF Toolkit · Action",
                 "href": "tools/pdf-toolkit.html?tool=numbers",
                 "keywords": "add pdf page numbers numbering paginate",
@@ -259,6 +124,7 @@
         },
         {
                 "title": "Sign PDF",
+                "it": "firma pdf",
                 "category": "PDF Toolkit · Action",
                 "href": "tools/pdf-toolkit.html?tool=sign",
                 "keywords": "sign a pdf signature place signature draw signature sign document handwritten autograph digital ink",
@@ -266,6 +132,7 @@
         },
         {
                 "title": "PDF OCR & Text Extraction",
+                "it": "estrai testo pdf ocr",
                 "category": "PDF Toolkit · Action",
                 "href": "tools/pdf-toolkit.html?tool=ocr",
                 "keywords": "ocr scanned pdf extract recognize text",
@@ -273,6 +140,7 @@
         },
         {
                 "title": "Compare PDFs",
+                "it": "confronta pdf",
                 "category": "PDF Toolkit · Action",
                 "href": "tools/pdf-toolkit.html?tool=compare",
                 "keywords": "compare pdf differences documents",
@@ -280,6 +148,7 @@
         },
         {
                 "title": "Redact PDF",
+                "it": "oscura pdf",
                 "category": "PDF Toolkit · Action",
                 "href": "tools/pdf-toolkit.html?tool=redact",
                 "keywords": "redact cover hide censor sensitive private information pdf",
@@ -287,6 +156,7 @@
         },
         {
                 "title": "Crop PDF",
+                "it": "ritaglia pdf",
                 "category": "PDF Toolkit · Action",
                 "href": "tools/pdf-toolkit.html?tool=crop",
                 "keywords": "crop trim margins pdf pages",
@@ -294,6 +164,7 @@
         },
         {
                 "title": "Color Format Converter",
+                "it": "converti formato colore",
                 "category": "Color Toolkit · Action",
                 "href": "tools/color-toolkit.html?tool=converter",
                 "keywords": "convert colors color formats rgb hex hsl",
@@ -301,6 +172,7 @@
         },
         {
                 "title": "Random Color Generator",
+                "it": "genera colore casuale",
                 "category": "Color Toolkit · Action",
                 "href": "tools/color-toolkit.html?tool=generator",
                 "keywords": "random color generate hexadecimal swatches",
@@ -308,6 +180,7 @@
         },
         {
                 "title": "Contrast Checker",
+                "it": "verifica contrasto",
                 "category": "Color Toolkit · Action",
                 "href": "tools/color-toolkit.html?tool=contrast",
                 "keywords": "accessibility contrast check wcag colors",
@@ -315,6 +188,7 @@
         },
         {
                 "title": "Palette Generator",
+                "it": "genera palette",
                 "category": "Color Toolkit · Action",
                 "href": "tools/color-toolkit.html?tool=palette",
                 "keywords": "generate color palette color combinations",
@@ -322,6 +196,7 @@
         },
         {
                 "title": "Date Difference",
+                "it": "differenza tra date",
                 "category": "Date & Time Toolkit · Action",
                 "href": "tools/date-time-toolkit.html?tool=difference",
                 "keywords": "date difference between dates days",
@@ -329,6 +204,7 @@
         },
         {
                 "title": "Age Calculator",
+                "it": "calcola eta",
                 "category": "Date & Time Toolkit · Action",
                 "href": "tools/date-time-toolkit.html?tool=age",
                 "keywords": "age calculate birthday years months days",
@@ -336,6 +212,7 @@
         },
         {
                 "title": "Timestamp Converter",
+                "it": "converti timestamp",
                 "category": "Date & Time Toolkit · Action",
                 "href": "tools/date-time-toolkit.html?tool=timestamp",
                 "keywords": "convert epoch unix timestamp datetime",
@@ -343,6 +220,7 @@
         },
         {
                 "title": "Time Zone Converter / World Time",
+                "it": "fuso orario orologio mondiale",
                 "category": "Date & Time Toolkit · Action",
                 "href": "tools/date-time-toolkit.html?tool=timezone",
                 "keywords": "convert time zones world clock international timezone",
@@ -350,6 +228,7 @@
         },
         {
                 "title": "Add / Subtract Days",
+                "it": "aggiungi sottrai giorni",
                 "category": "Date & Time Toolkit · Action",
                 "href": "tools/date-time-toolkit.html?tool=dateadd",
                 "keywords": "add subtract days dates offset",
@@ -357,6 +236,7 @@
         },
         {
                 "title": "Countdown Calculator",
+                "it": "conto alla rovescia",
                 "category": "Date & Time Toolkit · Action",
                 "href": "tools/date-time-toolkit.html?tool=countdown",
                 "keywords": "countdown remaining days timer to date",
@@ -364,6 +244,7 @@
         },
         {
                 "title": "CSV to XLSX",
+                "it": "csv in xlsx",
                 "category": "Data Converter · Action",
                 "href": "tools/data-converter.html?tool=csvxlsx",
                 "keywords": "csv to excel xlsx spreadsheet conversion",
@@ -371,6 +252,7 @@
         },
         {
                 "title": "XLSX to CSV",
+                "it": "xlsx in csv",
                 "category": "Data Converter · Action",
                 "href": "tools/data-converter.html?tool=xlsxcsv",
                 "keywords": "excel xlsx to csv spreadsheet conversion",
@@ -378,6 +260,7 @@
         },
         {
                 "title": "XLSX to JSON",
+                "it": "xlsx in json",
                 "category": "Data Converter · Action",
                 "href": "tools/data-converter.html?tool=xlsxjson",
                 "keywords": "excel xlsx to json spreadsheet conversion",
@@ -385,6 +268,7 @@
         },
         {
                 "title": "JSON to XLSX",
+                "it": "json in xlsx",
                 "category": "Data Converter · Action",
                 "href": "tools/data-converter.html?tool=jsonxlsx",
                 "keywords": "json to excel xlsx spreadsheet conversion",
@@ -392,6 +276,7 @@
         },
         {
                 "title": "JSON to CSV",
+                "it": "json in csv",
                 "category": "Data Converter · Action",
                 "href": "tools/data-converter.html?tool=jsoncsv",
                 "keywords": "json to csv conversion",
@@ -399,6 +284,7 @@
         },
         {
                 "title": "CSV to JSON",
+                "it": "csv in json",
                 "category": "Data Converter · Action",
                 "href": "tools/data-converter.html?tool=csvjson",
                 "keywords": "csv to json conversion",
@@ -406,6 +292,7 @@
         },
         {
                 "title": "XML to JSON",
+                "it": "xml in json",
                 "category": "Data Converter · Action",
                 "href": "tools/data-converter.html?tool=xmljson",
                 "keywords": "xml to json conversion",
@@ -413,6 +300,7 @@
         },
         {
                 "title": "JSON to XML",
+                "it": "json in xml",
                 "category": "Data Converter · Action",
                 "href": "tools/data-converter.html?tool=jsonxml",
                 "keywords": "json to xml conversion",
@@ -420,6 +308,7 @@
         },
         {
                 "title": "JSON Formatter",
+                "it": "formatta json",
                 "category": "Data Converter · Action",
                 "href": "tools/data-converter.html?tool=jsonformat",
                 "keywords": "format beautify pretty print json",
@@ -427,6 +316,7 @@
         },
         {
                 "title": "JSON Minifier",
+                "it": "comprimi json",
                 "category": "Data Converter · Action",
                 "href": "tools/data-converter.html?tool=jsonminify",
                 "keywords": "minify compress compact json",
@@ -434,6 +324,7 @@
         },
         {
                 "title": "JSON Validator",
+                "it": "valida json",
                 "category": "Data Converter · Action",
                 "href": "tools/data-converter.html?tool=jsonvalidate",
                 "keywords": "validate check json syntax",
@@ -441,6 +332,7 @@
         },
         {
                 "title": "XML Formatter",
+                "it": "formatta xml",
                 "category": "Data Converter · Action",
                 "href": "tools/data-converter.html?tool=xmlformat",
                 "keywords": "format beautify pretty print xml",
@@ -448,6 +340,7 @@
         },
         {
                 "title": "XML Minifier",
+                "it": "comprimi xml",
                 "category": "Data Converter · Action",
                 "href": "tools/data-converter.html?tool=xmlminify",
                 "keywords": "minify compress compact xml",
@@ -455,6 +348,7 @@
         },
         {
                 "title": "XML Validator",
+                "it": "valida xml",
                 "category": "Data Converter · Action",
                 "href": "tools/data-converter.html?tool=xmlvalidate",
                 "keywords": "validate check xml syntax",
@@ -462,6 +356,7 @@
         },
         {
                 "title": "Resize Image",
+                "it": "ridimensiona immagine",
                 "category": "Image Toolkit · Action",
                 "href": "tools/image-toolkit.html?tool=resize",
                 "keywords": "resize image photo dimensions scale picture",
@@ -469,6 +364,7 @@
         },
         {
                 "title": "Crop Image",
+                "it": "ritaglia immagine",
                 "category": "Image Toolkit · Action",
                 "href": "tools/image-toolkit.html?tool=crop",
                 "keywords": "crop trim image photo picture",
@@ -476,6 +372,7 @@
         },
         {
                 "title": "Compress Image",
+                "it": "comprimi immagine",
                 "category": "Image Toolkit · Action",
                 "href": "tools/image-toolkit.html?tool=compress",
                 "keywords": "compress shrink image photo reduce filesize",
@@ -483,6 +380,7 @@
         },
         {
                 "title": "Convert Image",
+                "it": "converti immagine",
                 "category": "Image Toolkit · Action",
                 "href": "tools/image-toolkit.html?tool=convert",
                 "keywords": "convert conversion image png jpg webp heic heif avif file format",
@@ -490,6 +388,7 @@
         },
         {
                 "title": "Rotate Image",
+                "it": "ruota immagine",
                 "category": "Image Toolkit · Action",
                 "href": "tools/image-toolkit.html?tool=rotate",
                 "keywords": "rotate photo image orientation turn",
@@ -497,6 +396,7 @@
         },
         {
                 "title": "Flip Image",
+                "it": "capovolgi immagine",
                 "category": "Image Toolkit · Action",
                 "href": "tools/image-toolkit.html?tool=flip",
                 "keywords": "flip image photo mirror horizontal vertical",
@@ -504,6 +404,7 @@
         },
         {
                 "title": "Watermark Image",
+                "it": "filigrana immagine",
                 "category": "Image Toolkit · Action",
                 "href": "tools/image-toolkit.html?tool=watermark",
                 "keywords": "watermark photo image add text logo",
@@ -511,6 +412,7 @@
         },
         {
                 "title": "Grayscale Image",
+                "it": "immagine in bianco e nero",
                 "category": "Image Toolkit · Action",
                 "href": "tools/image-toolkit.html?tool=grayscale",
                 "keywords": "grayscale black and white photo image",
@@ -518,6 +420,7 @@
         },
         {
                 "title": "Clean Metadata",
+                "it": "rimuovi metadati",
                 "category": "Image Toolkit · Action",
                 "href": "tools/image-toolkit.html?tool=metadata",
                 "keywords": "remove clean image photo metadata exif privacy",
@@ -525,6 +428,7 @@
         },
         {
                 "title": "Image to PDF",
+                "it": "foto in pdf",
                 "category": "Image Toolkit · Action",
                 "href": "tools/image-toolkit.html?tool=pdf",
                 "keywords": "image photo picture jpg png to pdf conversion",
@@ -532,6 +436,7 @@
         },
         {
                 "title": "Password Generator",
+                "it": "genera password",
                 "category": "Password Toolkit · Action",
                 "href": "tools/password-toolkit.html?tool=generator",
                 "keywords": "generate random password secure",
@@ -539,6 +444,7 @@
         },
         {
                 "title": "Password Strength Checker",
+                "it": "verifica sicurezza password",
                 "category": "Password Toolkit · Action",
                 "href": "tools/password-toolkit.html?tool=checker",
                 "keywords": "check password strength strength test",
@@ -546,6 +452,7 @@
         },
         {
                 "title": "Passphrase Generator",
+                "it": "genera frase segreta",
                 "category": "Password Toolkit · Action",
                 "href": "tools/password-toolkit.html?tool=passphrase",
                 "keywords": "generate passphrase memorable secure words password",
@@ -553,6 +460,7 @@
         },
         {
                 "title": "Hash Generator",
+                "it": "genera hash",
                 "category": "Password Toolkit · Action",
                 "href": "tools/password-toolkit.html?tool=hash",
                 "keywords": "password hash digest secure cryptographic hash",
@@ -560,6 +468,7 @@
         },
         {
                 "title": "Word & Character Counter",
+                "it": "conta parole e caratteri",
                 "category": "Text Toolkit · Action",
                 "href": "tools/text-toolkit.html?tool=counter",
                 "keywords": "count words characters text statistics",
@@ -567,6 +476,7 @@
         },
         {
                 "title": "Case Converter",
+                "it": "maiuscole minuscole",
                 "category": "Text Toolkit · Action",
                 "href": "tools/text-toolkit.html?tool=case",
                 "keywords": "convert text case upper lower title",
@@ -574,6 +484,7 @@
         },
         {
                 "title": "Remove Extra Spaces",
+                "it": "rimuovi spazi extra",
                 "category": "Text Toolkit · Action",
                 "href": "tools/text-toolkit.html?tool=spaces",
                 "keywords": "remove extra spaces clean whitespace text",
@@ -581,6 +492,7 @@
         },
         {
                 "title": "Remove Duplicate Lines",
+                "it": "rimuovi righe duplicate",
                 "category": "Text Toolkit · Action",
                 "href": "tools/text-toolkit.html?tool=duplicates",
                 "keywords": "remove duplicate lines repeated text",
@@ -588,6 +500,7 @@
         },
         {
                 "title": "Sort Lines",
+                "it": "ordina righe",
                 "category": "Text Toolkit · Action",
                 "href": "tools/text-toolkit.html?tool=sort",
                 "keywords": "sort lines alphabetize text",
@@ -595,6 +508,7 @@
         },
         {
                 "title": "Find & Replace",
+                "it": "trova e sostituisci",
                 "category": "Text Toolkit · Action",
                 "href": "tools/text-toolkit.html?tool=findreplace",
                 "keywords": "find and replace text search replace words",
@@ -602,6 +516,7 @@
         },
         {
                 "title": "Text to Slug",
+                "it": "testo in slug",
                 "category": "Text Toolkit · Action",
                 "href": "tools/text-toolkit.html?tool=slug",
                 "keywords": "convert text to url slug web address",
@@ -609,6 +524,7 @@
         },
         {
                 "title": "URL Encode / Decode",
+                "it": "codifica decodifica url",
                 "category": "Text Toolkit · Action",
                 "href": "tools/text-toolkit.html?tool=url",
                 "keywords": "encode decode url percent encoding text",
@@ -616,6 +532,7 @@
         },
         {
                 "title": "Base64 Encode / Decode",
+                "it": "codifica decodifica base64",
                 "category": "Text Toolkit · Action",
                 "href": "tools/text-toolkit.html?tool=base64",
                 "keywords": "encode decode base64 text",
@@ -623,6 +540,7 @@
         },
         {
                 "title": "URL Encode",
+                "it": "codifica url",
                 "category": "URL Toolkit · Action",
                 "href": "tools/url-toolkit.html?tool=encode",
                 "keywords": "url encode percent escape encode uri",
@@ -630,6 +548,7 @@
         },
         {
                 "title": "URL Decode",
+                "it": "decodifica url",
                 "category": "URL Toolkit · Action",
                 "href": "tools/url-toolkit.html?tool=decode",
                 "keywords": "url decode percent unescape uri",
@@ -637,6 +556,7 @@
         },
         {
                 "title": "Parse URL",
+                "it": "analizza url",
                 "category": "URL Toolkit · Action",
                 "href": "tools/url-toolkit.html?tool=parse",
                 "keywords": "parse inspect analyze URL parameters query",
@@ -644,6 +564,7 @@
         },
         {
                 "title": "UTM Builder",
+                "it": "crea utm",
                 "category": "URL Toolkit · Action",
                 "href": "tools/url-toolkit.html?tool=utm",
                 "keywords": "utm campaign builder tracking url parameters",
@@ -651,7 +572,7 @@
         }
 ].map((entry) => ({
         ...entry,
-        searchable: normalizeSearch(`${entry.title} ${entry.category} ${entry.keywords}`),
+        searchable: normalizeSearch(`${entry.title} ${entry.it} ${entry.category} ${entry.keywords}`),
         normalizedTitle: normalizeSearch(entry.title),
       }));
 
@@ -734,32 +655,18 @@
             card.querySelector("p")?.textContent.replace(/\s+/g, " ").trim() || "";
           const href = card.getAttribute("href") || "#";
 
+          const keywords = extraSearchTerms[href.slice(6)] || "";
           return {
             title,
-            description,
             category: categoryTitle,
-            categoryElement: category,
-            cardElement: card,
             href,
-            keywords: extraSearchTerms[href.replace(/^tools\//, "")] || "",
-            searchable: normalizeSearch(`${title} ${description} ${categoryTitle} ${extraSearchTerms[href.replace(/^tools\//, "")] || ""}`),
+            searchable: normalizeSearch(
+              `${title} ${description} ${categoryTitle} ${card.dataset.en} ${keywords}`
+            ),
           };
         });
       });
 
-      function refreshToolIndex() {
-        const quickLinks = new Map(Array.from(document.querySelectorAll(".quick-link"),
-          link => [link.getAttribute("href"), link.textContent]));
-        tools.forEach((tool) => {
-          tool.title = tool.cardElement?.querySelector("h3")?.textContent.trim() || tool.title;
-          tool.description = tool.cardElement?.querySelector("p")?.textContent.replace(/\s+/g, " ").trim() || tool.description;
-          tool.category = tool.categoryElement?.querySelector(".category-title")?.textContent.trim() || tool.category;
-          const quickCopy = quickLinks.get(tool.href) || "";
-          tool.searchable = normalizeSearch(`${tool.title} ${tool.description} ${tool.category} ${tool.keywords} ${quickCopy}`);
-        });
-      }
-
-      refreshToolIndex();
       let visibleResults = [];
       let activeIndex = -1;
 
@@ -775,6 +682,7 @@
       function scoreTool(tool, query) {
         const title = tool.normalizedTitle || normalizeSearch(tool.title);
         const terms = query.split(" ").filter(Boolean).filter(word => !["to", "a", "an", "the", "please", "how", "my", "for", "with"].includes(word));
+        if (tool.it === query) return 175;
         if (title === query) return tool.action ? 160 : 170;
         // A broad search like "pdf" should find the PDF Toolkit, rather than
         // flood the suggestions with 18 separate PDF operations.
@@ -816,6 +724,14 @@
 
       function renderResults() {
         const query = normalizeSearch(toolSearch.value);
+        const aliases = {
+          unisci:"merge", unire:"merge", dividi:"split", dividere:"split", comprimi:"compress",
+          comprimere:"compress", immagini:"images", foto:"image", ruota:"rotate", estrai:"extract",
+          pagine:"pages", elimina:"remove", converti:"convert", convertire:"convert", testo:"text",
+          confronta:"compare", confrontare:"compare", rimuovi:"remove", sfondo:"background",
+          ridimensiona:"resize", genera:"generate", crea:"generate", pulisci:"clean"
+        };
+        const english = query.split(" ").map(word => Object.hasOwn(aliases, word) ? aliases[word] : word).join(" ");
 
         if (!query) {
           closeResults();
@@ -825,7 +741,7 @@
         visibleResults = [...tools, ...actionIndex]
           .map((tool) => ({
             ...tool,
-            score: scoreTool(tool, query),
+            score: Math.max(scoreTool(tool, query), scoreTool(tool, english)),
           }))
           .filter((tool) => tool.score > 0)
           .sort((a, b) => b.score - a.score || a.title.localeCompare(b.title))
@@ -837,7 +753,7 @@
         if (!visibleResults.length) {
           const empty = document.createElement("div");
           empty.className = "search-empty";
-          empty.textContent = getCopy("noResults", "No matching tools");
+          empty.textContent = "Nessun risultato. Prova con un altro termine.";
           searchResults.appendChild(empty);
         } else {
           visibleResults.forEach((tool, index) => {
@@ -850,7 +766,7 @@
 
             const title = document.createElement("span");
             title.className = "search-result-title";
-            title.textContent = tool.title;
+            title.textContent = tool.it === query ? tool.it.charAt(0).toUpperCase() + tool.it.slice(1) : tool.title;
 
             const meta = document.createElement("span");
             meta.className = "search-result-meta";
@@ -942,18 +858,4 @@
         }
       });
 
-      window.addEventListener("xavert:languagechange", () => {
-        refreshToolIndex();
-        categories.forEach((category) => {
-          const button = getCategoryButton(category);
-          if (!button || button.hidden) return;
-          button.dataset.originalText = getCopy("showMore", "Show all");
-          const expanded = button.getAttribute("aria-expanded") === "true";
-          button.textContent = expanded
-            ? getCopy("showLess", "Show less")
-            : button.dataset.originalText;
-        });
-
-        if (!searchResults.hidden) renderResults();
-      });
     })();

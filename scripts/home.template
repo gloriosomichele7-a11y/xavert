@@ -1,0 +1,152 @@
+<!doctype html>
+    <html lang="it" dir="ltr">
+      <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Strumenti gratuiti per PDF, immagini ed Excel | XAVERT</title>
+        <meta
+          name="description"
+          content="Crea PDF, confronta fogli Excel, modifica immagini e gestisci archivi ZIP nel browser. Strumenti gratuiti per lavoro, sviluppo e attività quotidiane."
+        />
+        <meta name="application-name" content="XAVERT" />
+        <meta name="robots" content="index, follow" />
+        <meta name="referrer" content="strict-origin-when-cross-origin" />
+        <meta name="author" content="XAVERT" />
+        <meta name="theme-color" content="#111827" />
+        <meta name="color-scheme" content="light dark" />
+        <link rel="canonical" href="https://xavert.com/" />
+
+        <meta property="og:type" content="website" />
+        <meta
+          property="og:title"
+          content="Strumenti gratuiti per PDF, immagini ed Excel | XAVERT"
+        />
+        <meta
+          property="og:description"
+          content="Crea PDF, confronta fogli Excel, modifica immagini e gestisci archivi ZIP nel browser. Strumenti gratuiti per lavoro, sviluppo e attività quotidiane."
+        />
+        <meta property="og:url" content="https://xavert.com/" />
+        <meta
+          property="og:image"
+          content="https://xavert.com/assets/images/og-image.png"
+        />
+        <meta property="og:site_name" content="XAVERT" />
+
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta
+          name="twitter:title"
+          content="Strumenti gratuiti per PDF, immagini ed Excel | XAVERT"
+        />
+        <meta
+          name="twitter:description"
+          content="Crea PDF, confronta fogli Excel, modifica immagini e gestisci archivi ZIP nel browser. Strumenti gratuiti per lavoro, sviluppo e attività quotidiane."
+        />
+        <meta
+          name="twitter:image"
+          content="https://xavert.com/assets/images/og-image.png"
+        />
+        <meta name="format-detection" content="telephone=no" />
+        <link rel="icon" href="favicon.svg?v=20261106" type="image/svg+xml" />
+        <link rel="manifest" href="/site.webmanifest?v=20261106" />
+        <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png?v=20261106" />
+        <script type="application/ld+json">
+          {
+            "@context": "https://schema.org",
+            "@graph": [
+              {
+                "@type": "WebApplication",
+                "name": "XAVERT",
+                "url": "https://xavert.com/",
+                "description": "Browser-based tools, guided document workflows and human-centered AI collaboration utilities.",
+                "applicationCategory": "UtilitiesApplication",
+                "browserRequirements": "Requires JavaScript",
+                "inLanguage": "it",
+                "operatingSystem": "Web Browser",
+                "offers": {
+                  "@type": "Offer",
+                  "price": "0",
+                  "priceCurrency": "USD"
+                },
+                "contactPoint": {
+                  "@type": "ContactPoint",
+                  "contactType": "customer support",
+                  "email": "support@xavert.com",
+                  "availableLanguage": "en"
+                }
+              },
+              {
+                "@type": "WebSite",
+                "name": "XAVERT",
+                "url": "https://xavert.com/",
+                "description": "Browser tools, guided workflows and human-centered AI collaboration.",
+                "inLanguage": "it"
+              }
+            ]
+          }
+        </script>
+        @HOME@
+<details lang="en"><summary lang="it">Suggerimenti da file o testo</summary><section class="xsmart-section" id="xavert-smart-start" aria-labelledby="xsmart-title">
+          <div class="xsmart-top">
+            <span class="section-kicker">SMART START</span>
+            <h2 id="xsmart-title" data-i18n="smartTitle">Start with your file or text.</h2>
+            <p data-i18n="smartText">Find a suitable XAVERT tool without guessing which one to open.</p>
+          </div>
+          <div class="xsmart-layout">
+            <div>
+              <input id="xsmart-file" type="file" hidden aria-label="Choose a file for tool suggestions" data-i18n-aria-label="smartFileAria" />
+              <button type="button" class="xsmart-drop" id="xsmart-drop" aria-describedby="xsmart-file-note">
+                <span class="xsmart-drop-icon" aria-hidden="true">&#8593;</span>
+                <strong data-i18n="smartDrop">Drop a file or choose one</strong>
+                <span id="xsmart-file-note" data-i18n="smartFormats">PDF, DOCX, XLSX, CSV, images, code and more</span>
+              </button>
+            </div>
+            <div class="xsmart-paste">
+              <label for="xsmart-text" data-i18n="smartPaste">Or paste text to identify it</label>
+              <textarea id="xsmart-text" rows="3" maxlength="20000" placeholder="Paste JSON, XML, SQL, code or plain text..." data-i18n-placeholder="smartPlaceholder"></textarea>
+              <button type="button" id="xsmart-analyze" class="xsmart-analyze" data-i18n="smartFind">Find matching tools</button>
+            </div>
+          </div>
+          <p id="xsmart-status" class="xsmart-status" role="status" aria-live="polite" data-i18n="smartStatus">File types and pasted text are examined locally. Nothing is uploaded.</p>
+          <div id="xsmart-result" class="xsmart-results" hidden></div>
+        </section>
+
+        </details><div lang="en"><section class="xsmart-saved-section" id="xavert-my-tools" aria-labelledby="xsmart-saved-title" hidden>
+          <div class="xsmart-saved-header">
+            <span class="section-kicker">MY XAVERT</span>
+            <h2 id="xsmart-saved-title" data-i18n="savedTitle">Your quick access.</h2>
+            <p class="xsmart-muted" data-i18n="savedText">Favorites and recently opened tools are stored only in this browser.</p>
+          </div>
+          <div class="xsmart-saved-columns">
+            <div id="xsmart-fav-area" class="xsmart-area" hidden>
+              <h3 data-i18n="savedFav">Favorites</h3>
+              <div id="xsmart-favorites" class="xsmart-saved-list"></div>
+            </div>
+            <div id="xsmart-recent-area" class="xsmart-area" hidden>
+              <h3><span data-i18n="savedRecent">Recently used</span> <button type="button" id="xsmart-clear-recent" class="xsmart-clear" data-i18n="savedClear">Clear history</button></h3>
+              <div id="xsmart-recents" class="xsmart-saved-list"></div>
+            </div>
+          </div>
+        </section>
+
+
+        </div><details><summary>Installa XAVERT</summary><div lang="en"><section class="install-card">
+          <div>
+            <span class="install-eyebrow" data-i18n="installEyebrow">XAVERT on every device</span>
+            <strong data-i18n="installTitle">Keep your workspace one tap away.</strong>
+            <p data-i18n="installText">Add XAVERT to your phone or install it on your computer.</p>
+          </div>
+          <div class="install-actions">
+            <button class="install-app-button" id="installAppButton" type="button" hidden data-i18n="installButton">Install XAVERT</button>
+            <details class="install-guide">
+              <summary data-i18n="installGuide">How to add it</summary>
+              <ul>
+                <li data-i18n="installIos"><strong>iPhone or iPad:</strong> In Safari, tap Share, then “Add to Home Screen”. In Chrome, tap Share beside the address bar, then “Add to Home Screen”.</li>
+                <li data-i18n="installAndroid"><strong>Android:</strong> Open the browser menu and choose “Install app” or “Add to Home screen”.</li>
+                <li data-i18n="installComputer"><strong>Computer:</strong> In Chrome or Edge, use the install icon in the address bar or the browser menu.</li>
+              </ul>
+              <p class="install-note" data-i18n="installNote">An internet connection is still required to use the tools.</p>
+            </details>
+          </div>
+        </section>
+
+        </div></details>
