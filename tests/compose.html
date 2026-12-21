@@ -15,7 +15,8 @@ async function test() {
   await navigator.serviceWorker.register("/sw.js");
   await navigator.serviceWorker.ready;
   await wait(()=>navigator.serviceWorker.controller,"PWA activation");
-  frame.src="/tools/pdf-toolkit.html?tool=compose";
+  const editor=location.hash==="#editor";
+  frame.src=editor?"/tools/compose-pdf.html":"/tools/pdf-toolkit.html?tool=compose";
   await new Promise(resolve=>frame.onload=resolve);
   const win=frame.contentWindow, doc=win.document, $=id=>doc.getElementById(id);
   const change=(id,value)=>{ $(id).value=value; $(id).dispatchEvent(new win.Event("change")); };
@@ -156,6 +157,17 @@ async function test() {
   assert(+$("cpL").value>15,"white trim");
   $("cpCopy").click(); change("cpCount",1); $("cpArrange").click();
   assert($("cpSheet").length===5,"duplicate and paginate");
+  if(editor){
+    await sleep(20);
+    const sheets=$("xeSheets").children, items=$("xeItems").children;
+    assert(sheets.length===5 && items.length===5,"visual navigation");
+    sheets[2].click();
+    await sleep(20);
+    assert($("cpSheet").value==="2" && sheets[2].getAttribute("aria-pressed")==="true","sheet selection");
+    items[0].click();
+    await sleep(20);
+    assert($("cpItem").value==="0" && $("cpSheet").value==="0","item selection");
+  }
   upload("composeFiles",new win.File(["bad"],"bad.pdf"));
   await idle();
   assert($("cpItem").length===5 && $("cpStatus").textContent.includes("Invalid"),"invalid file rollback");
@@ -221,6 +233,15 @@ async function test() {
   await idle();
   assert($("cpItem").length===2,"image decoder fallback");
   win.createImageBitmap=original;
+  if(editor){
+    for(const width of [1440,1024,768,390,320]){
+      frame.width=width;
+      await sleep(60);
+      const rect=preview.getBoundingClientRect();
+      assert(doc.documentElement.scrollWidth<=width && rect.width>100 &&
+        Math.abs(rect.width/rect.height-preview.width/preview.height)<0.005,"canvas ratio and layout "+width);
+    }
+  }
   frame.width=375;
   await sleep(150);
   assert($("composeTool").scrollWidth<376 && preview.getBoundingClientRect().width>100,"mobile layout");

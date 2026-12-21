@@ -288,6 +288,8 @@
 
     <link rel="stylesheet" href="../assets/css/theme.css" />
     <script src="../assets/js/theme.js"></script>
+  <link rel="stylesheet" href="../assets/css/editor.css" />
+    <script defer src="../assets/js/compose-editor.js"></script>
   </head>
 
   <body
@@ -295,22 +297,12 @@
     data-related-tools="image-toolkit,text-toolkit,file-hash-checker,data-converter,qr-generator"
   >
     <main class="container">
-      <a class="back-link category-return" lang="it" href="/categorie/documenti.html">← Documenti e PDF</a>
-
-      <section class="tool-hero" aria-labelledby="tool-title">
-        <img
-          src="../logo-hero.svg"
-          alt="XAVERT"
-          class="tool-logo"
-          width="210"
-          height="210"
-          fetchpriority="high"
-          decoding="async"
-        />
-        <h1 id="tool-title" class="tool-title">Compose PDF</h1>
-        <p class="tool-route">Place PDF pages, JPGs and PNGs on printable sheets. Adjust size and position in millimetres and export a new PDF locally.</p>
-        <details class="route-guide"><summary>Tips and related tools</summary><p class="tool-route">For a contact sheet, add several images to one sheet. Leave a margin for your printer and check the preview before exporting. For a simple sequence of whole pages, use Merge PDF in the toolkit. <a href="pdf-toolkit.html">Open PDF Toolkit</a></p></details>
-      </section>
+      <header class="xe-header">
+          <a href="/" aria-label="XAVERT home"><img src="../favicon.svg" width="32" height="32" alt=""></a>
+          <a class="back-link category-return" href="/categorie/documenti.html">&larr; Documents and PDF</a>
+          <h1 id="tool-title">Compose PDF</h1>
+          <a href="pdf-toolkit.html">PDF Toolkit</a>
+        </header>
 
       <div class="tool-sections">
         <section class="tool-card" aria-labelledby="selector-title">
@@ -795,75 +787,82 @@
           </div>
         </section>
 
-        <section id="composeTool" class="tool-card pdf-tool-panel" aria-labelledby="compose-title" hidden>
-          <header class="tool-card-header">
-            <h2 id="compose-title" class="tool-card-title">Compose PDF</h2>
-            <p class="tool-card-description">Arrange PDF pages and images on printable sheets. Files stay on this device.</p>
-          </header>
-          <div class="tool-card-body">
-            <p class="pdf-note">Up to 48 MiB and 80 items. Large embedded images may be missing from the preview. Check the exported PDF before printing.</p>
-            <fieldset id="composeControls" aria-label="Composition" disabled>
-              <label class="pdf-drop-zone" for="composeFiles" role="button" data-drop-target="composeFiles" tabindex="0">Choose or drop PDFs, JPGs and PNGs</label>
-              <input id="composeFiles" type="file" accept="application/pdf,image/jpeg,image/png" multiple hidden />
-              <div class="cp-row">
-                <label>Paper<select id="cpFormat"><option>A4</option><option>A3</option><option>A5</option><option>Letter</option><option>Legal</option><option>Custom</option></select></label>
-                <label>Width (mm)<input type="number" id="cpWidth" value="210" /></label>
-                <label>Height (mm)<input type="number" id="cpHeight" value="297" /></label>
-                <button id="cpSwap" class="btn btn-secondary">Swap sides</button>
-              </div>
-              <div class="cp-row">
-                <label>Items per sheet<input type="number" id="cpCount" min="1" max="16" value="4" /></label>
-                <button id="cpArrange" class="btn btn-secondary">Auto-layout all</button>
-                <label>Sheet<select id="cpSheet"></select></label>
-                <button id="cpAdd" class="btn btn-secondary">Add sheet</button>
-                <button id="cpDelete" class="btn btn-secondary">Delete empty sheet</button>
-              </div>
-              <p class="pdf-note">Drag to move or edit X and Y in millimetres. Auto-layout replaces manual positions and sizes across all sheets.</p>
-              <div class="cp-work">
-                <div class="cp-board"><canvas id="cpCanvas" role="img" aria-label="Sheet preview" aria-describedby="cpSummary"></canvas></div>
-                <fieldset id="cpEditor" aria-label="Selected item properties">
-                  <label>Selected item<select id="cpItem"></select></label>
-                  <div class="cp-row">
-                    <label>Move to sheet<select id="cpMove"></select></label>
-                    <label>Angle (degrees)<input type="number" id="cpAngle" /></label>
-                  </div>
-                  <div class="cp-row">
-                    <label>X (mm)<input type="number" id="cpX" /></label>
-                    <label>Y (mm)<input type="number" id="cpY" /></label>
-                    <label>Width (mm)<input type="number" id="cpW" /></label>
-                    <label>Height (mm)<input type="number" id="cpH" /></label>
-                  </div>
-                  <label><input id="cpLock" type="checkbox" checked /> Lock proportions</label>
-                  <div class="cp-row">
-                    <label>Align to sheet<select id="cpAlign"><option>Centre</option><option>Left</option><option>Right</option><option>Top</option><option>Bottom</option><option>Horizontal centre</option><option>Vertical centre</option></select></label>
-                    <button class="btn btn-secondary" id="cpApply">Align</button>
-                  </div>
-                  <strong>Crop source (%)</strong>
-                  <div class="cp-row">
-                    <label>Left<input id="cpL" type="number" /></label>
-                    <label>Right<input id="cpR" type="number" /></label>
-                    <label>Top<input id="cpT" type="number" /></label>
-                    <label>Bottom<input id="cpB" type="number" /></label>
-                  </div>
-                  <div class="cp-row">
-                    <button class="btn btn-secondary" id="cpTrim">Trim white</button>
-                    <button class="btn btn-secondary" id="cpReset">Reset crop</button>
-                    <button class="btn btn-secondary" id="cpCopy">Duplicate</button>
-                    <button class="btn btn-secondary" id="cpRemove">Remove</button>
-                  </div>
-                </fieldset>
-              </div>
-              <p class="pdf-note">Cropping is not secure redaction. Hidden source content may be recovered. Sheet edges clip overflow. PDF annotations and forms are excluded.</p>
-              <div class="button-grid pdf-actions">
-                <button class="btn" id="cpExport" data-primary-action>Export PDF</button>
-                <button class="btn btn-secondary" id="cpClear">Clear all</button>
-              </div>
-            </fieldset>
-            <button type="button" class="btn btn-secondary" id="cpCancel" hidden>Cancel operation</button>
-            <p class="pdf-note" id="cpSummary"></p>
-            <p class="pdf-file-count" id="cpStatus" role="status"></p>
-          </div>
-        </section>
+        <section id="composeTool" class="xe pdf-tool-panel" aria-labelledby="tool-title" hidden>
+  <div class="xe-feedback">
+    <p id="cpStatus" role="status" aria-atomic="true"></p>
+    <button type="button" class="btn btn-secondary" id="cpCancel" hidden>Cancel operation</button>
+  </div>
+  <fieldset id="composeControls" aria-label="Composition" disabled>
+    <div class="xe-bar">
+      <label class="xe-import" for="composeFiles" role="button" data-drop-target="composeFiles" tabindex="0">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V3m-6 6 6-6 6 6M4 14v6h16v-6"/></svg>
+        Add files
+      </label>
+      <input id="composeFiles" type="file" accept="application/pdf,image/jpeg,image/png" multiple hidden />
+      <span class="xe-hint">Drop PDFs, JPGs or PNGs here &middot; 48 MiB / 80 items</span>
+      <button class="btn btn-secondary" id="cpClear">Clear all</button>
+      <button class="btn" id="cpExport" data-primary-action>Export PDF</button>
+    </div>
+    <div class="xe-layout">
+      <aside class="xe-panel xe-pages" aria-label="Document">
+        <div class="xe-row"><h2>Sheets</h2><button id="cpAdd" class="btn btn-secondary">Add sheet</button></div>
+        <div id="xeSheets" class="xe-list" role="group" aria-label="Sheets"></div>
+        <label hidden>Sheet<select id="cpSheet"></select></label>
+        <button id="cpDelete" class="btn btn-secondary">Delete empty sheet</button>
+        <details open class="xe-items">
+          <summary>Items</summary>
+          <div id="xeItems" class="xe-list" role="group" aria-label="All items"></div>
+          <label hidden>Selected item<select id="cpItem"></select></label>
+        </details>
+      </aside>
+      <div class="xe-stage">
+        <div class="xe-board" data-drop-target="composeFiles">
+          <canvas id="cpCanvas" role="img" aria-label="Sheet preview" aria-describedby="cpSummary"></canvas>
+          <label class="xe-empty" for="composeFiles">
+            <svg aria-hidden="true" viewBox="0 0 48 48"><path d="M10 4h19l9 9v30H10zM29 4v10h9M17 27h14m-7-7v14"/></svg>
+            <strong>Choose or drop files</strong>
+            PDF, JPG or PNG
+            <small>Processed on this device</small>
+          </label>
+        </div>
+        <p id="cpSummary"></p>
+      </div>
+      <aside class="xe-panel xe-properties" aria-label="Settings">
+        <details open>
+          <summary>Sheet size</summary>
+          <div class="xe-pair"><label>Paper<select id="cpFormat"><option>A4</option><option>A3</option><option>A5</option><option>Letter</option><option>Legal</option><option>Custom</option></select></label> <button id="cpSwap" class="btn btn-secondary">Swap sides</button> <label>Width (mm)<input type="number" id="cpWidth" value="210" /></label> <label>Height (mm)<input type="number" id="cpHeight" value="297" /></label></div>
+        </details>
+        <details>
+          <summary>Automatic layout</summary>
+          <p>Replaces manual positions and sizes on every sheet.</p>
+          <div class="xe-pair"><label>Items per sheet<input type="number" id="cpCount" min="1" max="16" value="4" /></label> <button id="cpArrange" class="btn btn-secondary">Auto-layout all</button></div>
+        </details>
+        <details open id="xeSelection">
+          <summary>Selected item</summary>
+          <p id="xePrompt">Select an item on the sheet or in the list to edit it.</p>
+          <fieldset id="cpEditor" aria-label="Selected item properties">
+            <div class="xe-pair"><label>X (mm)<input type="number" id="cpX" /></label> <label>Y (mm)<input type="number" id="cpY" /></label> <label>Width (mm)<input type="number" id="cpW" /></label> <label>Height (mm)<input type="number" id="cpH" /></label></div>
+            <label><input id="cpLock" type="checkbox" checked /> Lock proportions</label>
+            <div class="xe-pair"><label>Angle (degrees)<input type="number" id="cpAngle" /></label> <label>Move to sheet<select id="cpMove"></select></label> <label>Align to sheet<select id="cpAlign"><option>Centre</option><option>Left</option><option>Right</option><option>Top</option><option>Bottom</option><option>Horizontal centre</option><option>Vertical centre</option></select></label> <button class="btn btn-secondary" id="cpApply">Align</button></div>
+            <details>
+              <summary>Crop source (%)</summary>
+              <div class="xe-pair"><label>Left<input id="cpL" type="number" /></label> <label>Right<input id="cpR" type="number" /></label> <label>Top<input id="cpT" type="number" /></label> <label>Bottom<input id="cpB" type="number" /></label> <button class="btn btn-secondary" id="cpTrim">Trim white</button> <button class="btn btn-secondary" id="cpReset">Reset crop</button></div>
+              <p>Cropping is not secure redaction. Hidden source content may be recovered.</p>
+            </details>
+            <div class="xe-pair"><button class="btn btn-secondary" id="cpCopy">Duplicate</button> <button class="btn btn-secondary" id="cpRemove">Remove</button></div>
+          </fieldset>
+        </details>
+        <details>
+          <summary>Tips and limitations</summary>
+          <p>Drag an item or set X and Y in millimetres. Sheet edges clip overflow. PDF annotations and forms are excluded.</p>
+          <p>Large embedded images may be missing from the preview. Check the exported PDF before printing.</p>
+          <p>For a contact sheet, add several images and use automatic layout. For a sequence of whole pages, use Merge PDF in <a href="pdf-toolkit.html">PDF Toolkit</a>.</p>
+          <a href="pdf-workspace.html">Open PDF Workspace</a>
+        </details>
+      </aside>
+    </div>
+  </fieldset>
+</section>
 
         <section id="cropTool" class="tool-card pdf-tool-panel" aria-labelledby="crop-title" hidden>
           <header class="tool-card-header">

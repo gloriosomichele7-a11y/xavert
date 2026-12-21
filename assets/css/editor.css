@@ -1,0 +1,117 @@
+/* Editor primitives. Use the existing XAVERT theme and focus tokens. */
+:root {
+  --xe-bg:#f4f7fc; --xe-surface:#fff; --xe-line:#d7e1ef; --xe-text:#122c50;
+  --xe-muted:#4a607d; --xe-accent:#164ea9; --xe-soft:#eaf2ff; --xe-stage:#e5ecf6;
+}
+[data-theme=dark] {
+  --xe-bg:#111a2a; --xe-surface:#1b283d; --xe-line:#415572; --xe-text:#f2f6ff;
+  --xe-muted:#c1cfe2; --xe-accent:#a5caff; --xe-soft:#223e66; --xe-stage:#0d1626;
+}
+body:has(.xe:not([hidden])) { background:var(--xe-bg); color:var(--xe-text) }
+body:has(.xe:not([hidden])) :is(.xavert-site-header,[aria-labelledby=selector-title]:not(:has(.pdf-warning))) { display:none }
+body main.container:has(.xe) { width:min(1720px,100%); max-width:none; padding:0 clamp(10px,1.5vw,24px); margin:auto }
+.xe-header,.xe-row,.xe-bar,.xe-feedback { display:flex; align-items:center; gap:12px; flex-wrap:wrap }
+.xe-header { padding:12px 0; font-size:.9rem; font-weight:650 }
+.xe-header a,.xe a { color:var(--xe-accent); text-decoration:none }
+.xe-header a:hover,.xe a:hover { text-decoration:underline }
+body .xe-header .back-link { padding:0; margin:0; background:none; border:none; box-shadow:none; color:var(--xe-accent) }
+.xe-header h1 { font-size:clamp(1.25rem,2vw,1.65rem); margin:0 auto 0 0; letter-spacing:-.04em }
+body .xe-header .theme-toggle { order:4; margin:0; min-height:44px }
+.xe,.xe * { min-width:0; overflow-wrap:anywhere }
+#composeTool [hidden],#cpEditor:disabled,.xe-feedback:has(#cpStatus:empty):has(#cpCancel[hidden]) { display:none }
+body #composeTool.xe { scroll-margin-block:100px; background:none; color:var(--xe-text); padding:0; border:0; box-shadow:none }
+.xe-panel,.xe-bar,.xe-feedback,.xe-stage { background:var(--xe-surface); border:1px solid var(--xe-line); border-radius:16px }
+.xe-feedback { position:sticky; top:0; z-index:6; padding:8px 14px; border-left:4px solid var(--xe-accent) }
+.xe-feedback p { flex:1; margin:0 }
+.xe-bar { position:sticky; top:var(--xe-feedback-height,0px); z-index:5; padding:10px; box-shadow:0 3px 14px #0f244909 }
+.xe-hint,.xe p { color:var(--xe-muted); font-size:.86rem; line-height:1.45 }
+.xe-hint { flex:1 }
+#composeTool .btn,#composeTool .xe-import,.xe-list button {
+  min-height:44px; padding:9px 13px; font:650 .88rem/1.3 system-ui,sans-serif;
+  color:var(--xe-text); border:1px solid var(--xe-line); border-radius:10px;
+  background:var(--xe-surface); box-shadow:none; cursor:pointer; white-space:normal;
+}
+#composeTool .xe-import { display:flex; align-items:center; gap:8px; color:var(--xe-accent); background:var(--xe-soft) }
+.xe svg { width:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round }
+#composeTool #cpExport { background:#174eae; color:white; border-color:transparent; padding-inline:22px }
+#composeTool .btn:disabled { opacity:.62; cursor:default }
+#composeTool #cpExport:disabled { opacity:1; background:#536987 }
+#composeTool :is(.btn:enabled,.xe-import,.xe-list button):hover,.xe-list button[aria-pressed=true] {
+  border-color:var(--xe-accent); color:var(--xe-accent); background:var(--xe-soft)
+}
+#composeTool .dragover { outline:3px dashed var(--xe-accent); outline-offset:-5px }
+.xe-layout { display:grid; grid-template-columns:clamp(185px,16vw,250px) minmax(0,1fr) clamp(302px,24vw,380px); gap:14px; margin-top:14px; align-items:start }
+.xe-panel { padding:14px }
+.xe-row { justify-content:space-between; margin-bottom:12px }
+.xe-row h2,.xe summary { font-size:1rem; font-weight:700; margin:0; color:var(--xe-text) }
+.xe summary { cursor:pointer; padding:12px 0 }
+.xe details+details,.xe-items,#cpEditor details { border-top:1px solid var(--xe-line); margin-top:12px }
+.xe-list { display:grid; gap:7px; max-height:29dvh; overflow:auto; padding:5px }
+.xe-list button { text-align:left }
+#xeSheets button:before { content:""; display:inline-block; width:15px; height:20px; border:1.5px solid currentColor; border-radius:3px; margin-right:10px; vertical-align:middle; background:var(--xe-surface) }
+#xeItems button { font-size:.82rem; font-weight:550 }
+#composeTool #cpDelete { width:100%; margin-top:8px; font-size:.8rem }
+.xe-stage { position:sticky; top:calc(78px + var(--xe-feedback-height,0px)); overflow:hidden }
+.xe-board { display:grid; place-items:center; position:relative; padding:20px; min-height:calc(100dvh - 222px); background:radial-gradient(var(--xe-line) 1px,transparent 1px) 0 0/16px 16px,var(--xe-stage) }
+#composeTool #cpCanvas { max-height:calc(100dvh - 266px); max-width:100%; width:auto; height:auto; box-shadow:0 6px 24px #08193629 }
+#composeTool .xe-empty { position:absolute; display:grid; justify-items:center; text-align:center; gap:6px; cursor:pointer; background:#f3f7ff; color:#174eae; padding:20px; border:2px dashed #93b4e8; border-radius:14px; width:min(80%,275px) }
+.xe-empty svg { width:40px }
+.xe-empty small { color:#435976 }
+#cpSummary { text-align:center; margin:10px }
+.xe-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; align-items:end; margin:8px 0 }
+#composeTool.xe :is(select,input[type=number]) { min-height:44px; border:1px solid var(--xe-line); border-radius:9px; color:var(--xe-text); background:var(--xe-bg) }
+#composeTool.xe #cpLock { width:20px; height:20px; vertical-align:middle; accent-color:var(--xe-accent) }
+#composeTool.xe #cpRemove { color:var(--ui-danger,#b51e30) }
+.xe details p { margin:4px 0 10px }
+@media(max-width:1050px){
+  .xe-layout { grid-template-columns:minmax(0,1fr) 300px }
+  .xe-pages { grid-column:1/-1; display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding:8px }
+  .xe-row { margin:0 }
+  .xe-row h2 { display:none }
+  .xe-list { display:flex; overflow:auto; flex:1 }
+  .xe-list button { flex:none; max-width:210px }
+  #composeTool #cpDelete { width:auto; margin:0 }
+  .xe-items { width:100%; margin:0 }
+  .xe-items summary { padding:10px 0 }
+  .xe-hint { display:none }
+  .xe-board { min-height:0; padding:16px }
+  #composeTool #cpCanvas { max-height:65dvh }
+  .xe-bar .btn { width:auto }
+  #cpClear { margin-left:auto }
+}
+@media(max-width:760px){
+  .xe-layout { display:flex; flex-direction:column; gap:10px; margin-top:10px; align-items:stretch }
+  .xe-header { gap:8px; padding:6px 0 }
+  .xe-header h1 { order:1 }
+  body .xe-header .category-return { order:5; flex:1 0 50%; min-height:32px; font-size:.82rem }
+  .xe-header a:last-child { order:6; font-size:.82rem }
+  .xe-stage { position:static }
+  .xe-bar { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.3fr); gap:5px; padding:6px; justify-content:space-between }
+  #composeTool .xe-bar :is(.btn,.xe-import),#composeTool #cpExport { padding:6px; justify-content:center; text-align:center; width:100%; font-size:.8rem }
+  #composeTool .xe-import svg { display:none }
+  .xe-board { min-height:210px; padding:14px }
+  #composeTool #cpCanvas { max-height:50dvh }
+  #cpSummary { font-size:.78rem }
+  .xe-pages { gap:4px }
+  #composeTool #cpDelete { width:100%; min-height:44px }
+  #composeTool #cpDelete:disabled { display:none }
+  .xe-panel { padding:8px 12px }
+  .xe-list { max-height:120px }
+  .xe-row .btn { width:auto }
+  .xe-items summary { min-height:44px }
+  .xe-properties details+details { margin-top:4px }
+}
+@media(max-height:520px){
+  .xe-stage,.xe-bar,.xe-feedback { position:static }
+  #composeTool #cpCanvas { max-height:75vh }
+}
+
+.xe :is(button,input,select,summary,[tabindex]) { scroll-margin-top:calc(100px + var(--xe-feedback-height,0px)) }
+#xeSheets button { display:flex; align-items:center; gap:6px }
+#xeSheets button:before { flex:none; margin-right:2px }
+#xeSheets button:after { content:attr(data-count); margin-left:auto; border-radius:8px; padding:2px 6px; font-size:.78rem; background:var(--xe-bg) }
+#composeTool .xe-bar .btn:enabled:hover { box-shadow:inset 0 0 0 2px currentColor }
+@media(max-width:480px){
+  #xeSheets button:before { display:none }
+  #xeSheets button { padding:8px }
+}

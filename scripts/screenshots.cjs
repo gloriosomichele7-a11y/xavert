@@ -44,14 +44,25 @@ server.listen(0,"127.0.0.1",async()=>{
     sessionId=(await call("Target.attachToTarget",{targetId,flatten:true})).sessionId;
     await call("Page.enable");
     fs.mkdirSync("screenshots",{recursive:true});
+    const editor = process.argv.includes("--editor");
     const tools = ["compose-pdf","json-toolkit","image-toolkit","agenda-assistiti","id-administrative","pdf-workspace"];
-    for(const [device,width,height,mobile] of [["desktop",1440,960,false],["mobile",390,844,true]]){
+    for(const [device,width,height,mobile] of [["desktop",1440,960,false],...(editor?[["tablet",820,1180,true]]:[]),["mobile",390,844,true]]){
       await call("Emulation.setDeviceMetricsOverride",{width,height,mobile,deviceScaleFactor:1});
-      for(const page of ["home",...tools,...fs.readdirSync("categorie").map(f=>path.parse(f).name)]){
+      for(const page of editor?["compose-pdf"]:["home",...tools,...fs.readdirSync("categorie").map(f=>path.parse(f).name)]){
         const url="http://127.0.0.1:"+server.address().port+(page==="home"?"/":(tools.includes(page)?"/tools/":"/categorie/")+page+".html");
         const ready=new Promise(resolve=>loaded=resolve);
         await call("Page.navigate",{url});
         await ready;
+        if(editor){
+          const {result:empty}=await call("Runtime.evaluate",{expression:`(() => {
+            const add=document.querySelector(".xe-import");
+            add.focus();
+            return document.activeElement===add && getComputedStyle(add).outlineStyle!=="none" &&
+              !document.querySelector(".xe-empty").hidden && document.querySelector("#cpExport").disabled;
+          })()`});
+          if(!empty.value)throw Error("Empty editor or keyboard focus "+device);
+          await call("Runtime.evaluate",{expression:"("+require("./editor-fixture.cjs")+")()",awaitPromise:true});
+        }
         for(const theme of ["light","dark"]){
           const {result}=await call("Runtime.evaluate",{expression:`(async()=>{
             const mode=()=>document.documentElement.dataset.homeTheme || document.documentElement.dataset.theme;
@@ -68,13 +79,32 @@ server.listen(0,"127.0.0.1",async()=>{
               if(scrollHeight>clientHeight || scrollWidth>clientWidth)
                 throw Error(JSON.stringify({scrollHeight,clientHeight,scrollWidth,clientWidth}));
             }
+            if(${editor})return ${height};
             return Math.min(document.documentElement.scrollHeight, ${tools.includes(page)?height*2:16000});
           })()`,awaitPromise:true,returnByValue:true});
           const {data}=await call("Page.captureScreenshot",{format:"png",captureBeyondViewport:true,clip:{x:0,y:0,width,height:result.value,scale:1}});
           fs.writeFileSync(`screenshots/${page}-${device}-${theme}.png`,Buffer.from(data,"base64"));
         }
+        if(editor && mobile){
+          await call("Emulation.setTouchEmulationEnabled",{enabled:true,maxTouchPoints:2});
+          const {result:{value:point}}=await call("Runtime.evaluate",{returnByValue:true,expression:`(() => {
+            const canvas=document.querySelector("#cpCanvas");
+            const r=canvas.getBoundingClientRect();
+            const x=r.left+r.width/4,y=r.top+r.height/4;
+            if(document.elementFromPoint(x,y)!==canvas)throw Error("Obstructed preview");
+            return {x,y,mm:document.querySelector("#cpX").valueAsNumber,dx:r.width/10};
+          })()`});
+          for(const [type,offset] of [["touchStart",0],["touchMove",1],["touchEnd",1]]){
+            await call("Input.dispatchTouchEvent",{type,touchPoints:type==="touchEnd"?[]:[{x:point.x+offset*point.dx,y:point.y}]});
+          }
+          const {result}=await call("Runtime.evaluate",{expression:'document.querySelector("#cpX").valueAsNumber'});
+          const delta=result.value-point.mm;
+          if(Math.abs(delta-21)>1)throw Error("Touch distance "+delta);
+          console.log(device,"touch drag (expected 21 mm)",delta);
+        }
       }
     }
+    if(editor)return;
     await call("Runtime.evaluate",{expression:"navigator.serviceWorker.ready.then(()=>true)",awaitPromise:true});
     await call("Network.enable");
     await call("Network.setCacheDisabled",{cacheDisabled:true});

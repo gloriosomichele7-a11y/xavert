@@ -39,6 +39,29 @@ for (const [group,slug,mode,name,subtitle,description,guide] of actions) {
       '$1'+escape(name)+'</h1>\n        <p class="tool-route">'+escape(description)+'</p>\n        <details class="route-guide"><summary>Tips and related tools</summary><p class="tool-route">'+escape(guide)+' <a href="'+parent+'">Open $2</a></p></details>\n      ')
     .replace(/<section class="info about-card"[\s\S]*?<\/section>/,"")
     .replace('<option value="'+mode+'"','<option selected value="'+mode+'"');
+  if (mode==="compose") {
+    // Reuse the toolkit's native fields and option values unchanged.
+    const fields = new Map();
+    const panel = /<section id="composeTool"[\s\S]*?<\/section>/;
+    for (const line of html.match(panel)[0].split("\n")) {
+      const match = line.trim().match(/^<(?:label|button)\b.*?id="cp(\w+)"/);
+      if (match) fields.set(match[1],line.trim());
+    }
+    const editor = fs.readFileSync("scripts/compose.template","utf8").replaceAll("\r\n","\n")
+      .replace(/@(\w+)@/g, (_,key)=>{
+        if (!fields.has(key)) throw Error("Missing Compose control "+key);
+        return fields.get(key);
+      });
+    html = html.replace(panel,editor)
+      .replace("</head>", '<link rel="stylesheet" href="../assets/css/editor.css" />\n    <script defer src="../assets/js/compose-editor.js"></script>\n  </head>')
+      .replace(/<a class="back-link category-return"[\s\S]*?<\/section>/,
+        `<header class="xe-header">
+          <a href="/" aria-label="XAVERT home"><img src="../favicon.svg" width="32" height="32" alt=""></a>
+          <a class="back-link category-return" href="/categorie/documenti.html">&larr; Documents and PDF</a>
+          <h1 id="tool-title">${escape(name)}</h1>
+          <a href="pdf-toolkit.html">PDF Toolkit</a>
+        </header>`);
+  }
   if (slug==="image-redact-annotate") {
     html = html.replace('href="/categorie/foto.html"', 'href="/categorie/foto.html" data-privacy="Privacy e sicurezza"');
   }

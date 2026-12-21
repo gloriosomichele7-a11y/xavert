@@ -45,7 +45,7 @@ function finish(report) {
 server.listen(0,"127.0.0.1",()=>{
   browser=spawn(process.env.CHROME || "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
     ["--headless=new","--no-first-run","--disable-background-networking","--disable-extensions",
-      "--user-data-dir="+profile,"http://127.0.0.1:"+server.address().port+(process.argv.includes("--id")?"/tests/id.html":process.argv.includes("--productivity")?"/tests/productivity.html":process.argv.includes("--compare")?"/tests/compare.html":"/tests/compose.html")],
+      "--user-data-dir="+profile,"http://127.0.0.1:"+server.address().port+(process.argv.includes("--editor")?"/tests/compose.html#editor":process.argv.includes("--id")?"/tests/id.html":process.argv.includes("--productivity")?"/tests/productivity.html":process.argv.includes("--compare")?"/tests/compare.html":"/tests/compose.html")],
     {windowsHide:true,stdio:"ignore"});
   browser.on("error",err=>finish(String(err)));
   browser.on("exit",()=>finish("Browser closed early"));

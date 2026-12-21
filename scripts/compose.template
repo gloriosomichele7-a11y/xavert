@@ -1,0 +1,76 @@
+<section id="composeTool" class="xe pdf-tool-panel" aria-labelledby="tool-title" hidden>
+  <div class="xe-feedback">
+    <p id="cpStatus" role="status" aria-atomic="true"></p>
+    <button type="button" class="btn btn-secondary" id="cpCancel" hidden>Cancel operation</button>
+  </div>
+  <fieldset id="composeControls" aria-label="Composition" disabled>
+    <div class="xe-bar">
+      <label class="xe-import" for="composeFiles" role="button" data-drop-target="composeFiles" tabindex="0">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V3m-6 6 6-6 6 6M4 14v6h16v-6"/></svg>
+        Add files
+      </label>
+      <input id="composeFiles" type="file" accept="application/pdf,image/jpeg,image/png" multiple hidden />
+      <span class="xe-hint">Drop PDFs, JPGs or PNGs here &middot; 48 MiB / 80 items</span>
+      @Clear@
+      @Export@
+    </div>
+    <div class="xe-layout">
+      <aside class="xe-panel xe-pages" aria-label="Document">
+        <div class="xe-row"><h2>Sheets</h2>@Add@</div>
+        <div id="xeSheets" class="xe-list" role="group" aria-label="Sheets"></div>
+        <label hidden>Sheet<select id="cpSheet"></select></label>
+        @Delete@
+        <details open class="xe-items">
+          <summary>Items</summary>
+          <div id="xeItems" class="xe-list" role="group" aria-label="All items"></div>
+          <label hidden>Selected item<select id="cpItem"></select></label>
+        </details>
+      </aside>
+      <div class="xe-stage">
+        <div class="xe-board" data-drop-target="composeFiles">
+          <canvas id="cpCanvas" role="img" aria-label="Sheet preview" aria-describedby="cpSummary"></canvas>
+          <label class="xe-empty" for="composeFiles">
+            <svg aria-hidden="true" viewBox="0 0 48 48"><path d="M10 4h19l9 9v30H10zM29 4v10h9M17 27h14m-7-7v14"/></svg>
+            <strong>Choose or drop files</strong>
+            PDF, JPG or PNG
+            <small>Processed on this device</small>
+          </label>
+        </div>
+        <p id="cpSummary"></p>
+      </div>
+      <aside class="xe-panel xe-properties" aria-label="Settings">
+        <details open>
+          <summary>Sheet size</summary>
+          <div class="xe-pair">@Format@ @Swap@ @Width@ @Height@</div>
+        </details>
+        <details>
+          <summary>Automatic layout</summary>
+          <p>Replaces manual positions and sizes on every sheet.</p>
+          <div class="xe-pair">@Count@ @Arrange@</div>
+        </details>
+        <details open id="xeSelection">
+          <summary>Selected item</summary>
+          <p id="xePrompt">Select an item on the sheet or in the list to edit it.</p>
+          <fieldset id="cpEditor" aria-label="Selected item properties">
+            <div class="xe-pair">@X@ @Y@ @W@ @H@</div>
+            @Lock@
+            <div class="xe-pair">@Angle@ @Move@ @Align@ @Apply@</div>
+            <details>
+              <summary>Crop source (%)</summary>
+              <div class="xe-pair">@L@ @R@ @T@ @B@ @Trim@ @Reset@</div>
+              <p>Cropping is not secure redaction. Hidden source content may be recovered.</p>
+            </details>
+            <div class="xe-pair">@Copy@ @Remove@</div>
+          </fieldset>
+        </details>
+        <details>
+          <summary>Tips and limitations</summary>
+          <p>Drag an item or set X and Y in millimetres. Sheet edges clip overflow. PDF annotations and forms are excluded.</p>
+          <p>Large embedded images may be missing from the preview. Check the exported PDF before printing.</p>
+          <p>For a contact sheet, add several images and use automatic layout. For a sequence of whole pages, use Merge PDF in <a href="pdf-toolkit.html">PDF Toolkit</a>.</p>
+          <a href="pdf-workspace.html">Open PDF Workspace</a>
+        </details>
+      </aside>
+    </div>
+  </fieldset>
+</section>
