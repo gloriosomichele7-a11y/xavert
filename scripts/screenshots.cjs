@@ -15,7 +15,7 @@ const server = http.createServer((req,res)=>{
 });
 server.listen(0,"127.0.0.1",async()=>{
   const browser=spawn(process.env.CHROME||"C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-    ["--headless=new","--no-first-run","--disable-background-networking","--disable-extensions","--user-data-dir="+profile,"--remote-debugging-pipe"],
+    ["--headless=new","--lang=en-US","--accept-lang=en-US","--no-first-run","--disable-background-networking","--disable-extensions","--user-data-dir="+profile,"--remote-debugging-pipe"],
     {windowsHide:true,stdio:["ignore","ignore","ignore","pipe","pipe"]});
   browser.on("close",()=>fs.rm(profile,{recursive:true,force:true,maxRetries:5},()=>{}));
   let id=0,sessionId,buffer="",loaded;
@@ -43,17 +43,18 @@ server.listen(0,"127.0.0.1",async()=>{
     const {targetId}=await call("Target.createTarget",{url:"about:blank"});
     sessionId=(await call("Target.attachToTarget",{targetId,flatten:true})).sessionId;
     await call("Page.enable");
+    await call("Emulation.setLocaleOverride",{locale:"en_US"});
     fs.mkdirSync("screenshots",{recursive:true});
     const editor = process.argv.includes("--editor");
-    const tools = ["compose-pdf","json-toolkit","image-toolkit","agenda-assistiti","id-administrative","pdf-workspace"];
-    for(const [device,width,height,mobile] of [["desktop",1440,960,false],...(editor?[["tablet",820,1180,true]]:[]),["mobile",390,844,true]]){
+    const tools = ["compose-pdf","unit-converter","json-toolkit","image-toolkit","agenda-assistiti","id-administrative","pdf-workspace"];
+    for(const [device,width,height,mobile] of [["desktop",1440,960,false],["tablet",820,1180,true],["mobile",390,844,true]]){
       await call("Emulation.setDeviceMetricsOverride",{width,height,mobile,deviceScaleFactor:1});
-      for(const page of editor?["compose-pdf"]:["home",...tools,...fs.readdirSync("categorie").map(f=>path.parse(f).name)]){
+      for(const page of editor||device==="tablet"?["compose-pdf"]:["home",...tools,...fs.readdirSync("categorie").map(f=>path.parse(f).name)]){
         const url="http://127.0.0.1:"+server.address().port+(page==="home"?"/":(tools.includes(page)?"/tools/":"/categorie/")+page+".html");
         const ready=new Promise(resolve=>loaded=resolve);
         await call("Page.navigate",{url});
         await ready;
-        if(editor){
+        if(page==="compose-pdf"){
           const {result:empty}=await call("Runtime.evaluate",{expression:`(() => {
             const add=document.querySelector(".xe-import");
             add.focus();
@@ -79,7 +80,7 @@ server.listen(0,"127.0.0.1",async()=>{
               if(scrollHeight>clientHeight || scrollWidth>clientWidth)
                 throw Error(JSON.stringify({scrollHeight,clientHeight,scrollWidth,clientWidth}));
             }
-            if(${editor})return ${height};
+            if(${page==="compose-pdf"})return ${height};
             return Math.min(document.documentElement.scrollHeight, ${tools.includes(page)?height*2:16000});
           })()`,awaitPromise:true,returnByValue:true});
           const {data}=await call("Page.captureScreenshot",{format:"png",captureBeyondViewport:true,clip:{x:0,y:0,width,height:result.value,scale:1}});
