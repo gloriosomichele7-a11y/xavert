@@ -39,7 +39,7 @@ async function test() {
   }
   async function ready(label) {
     await wait(() => !$("work").disabled, label);
-    assert($("status").textContent === "Pronto", label + " " + $("status").textContent);
+    assert($("status").textContent === "Ready", label + " " + $("status").textContent);
   }
   function upload(blob, name = "synthetic.png") {
     const dt = new w.DataTransfer();
@@ -65,7 +65,7 @@ async function test() {
   const photo = await new Promise(resolve => canvas.toBlob(resolve));
   upload(new Blob(["<script>alert(1)<"+"/script>"]));
   await wait(() => !$("work").disabled, "reject");
-  assert($("session").hidden && $("status").textContent.includes("non supportato"), "invalid input");
+  assert($("session").hidden && $("status").textContent.includes("not supported"), "invalid input");
   upload(photo);
   await ready("image");
   input("preset", "card", "change");
@@ -142,7 +142,7 @@ async function test() {
   $("calculate").click();
   assert($("theory").value.endsWith("TSTPRV00B69Z000P"),"CF");
   input("locality","Castro");
-  assert(!$("place").value && $("placeNote").textContent.includes("ambiguo"),"omonimi");
+  assert(!$("place").value && $("placeNote").textContent.includes("Ambiguous"),"omonimi");
   input("province","LE");
   assert($("place").value==="M261","provincia");
   input("birth","1975-05-27");
@@ -150,15 +150,15 @@ async function test() {
   input("province","EE");
   input("locality","Fran");
   $("places").querySelector("button:enabled").click();
-  assert($("place").value==="Z110" && $("placeNote").textContent.includes("non verificabile"),"Stato estero");
+  assert($("place").value==="Z110" && $("placeNote").textContent.includes("cannot be verified"),"Stato estero");
   input("place","H501");
-  assert(!$("locality").value && $("placeNote").textContent.includes("manuale"),"manuale");
+  assert(!$("locality").value && $("placeNote").textContent.includes("Manual"),"Manual");
   input("locality","Roma");
   input("variant","127");
   $("calculate").click();
   input("cf",$("theory").value.split(" ").pop());
   $("validate").click();
-  assert($("cfResult").value.includes("variante 127"),"omocodia Roma");
+  assert($("cfResult").value.includes("variant 127"),"omocodia Roma");
   w.dispatchEvent(new w.PageTransitionEvent("pagehide"));
   assert(!$("theory").value && !$("surname").value && $("save").hidden && !$("sheets").children.length,"pagehide");
   assert(!localStorage.length && !sessionStorage.length && !(await indexedDB.databases()).length,"no persistent user data");

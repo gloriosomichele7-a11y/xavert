@@ -183,7 +183,7 @@
   }
 
   const shellCopy = {
-    en: { tools: "Tools", work: "Work", ai: "AI", home: "Home", skip: "Skip to main content", kicker: "XAVERT / BROWSER TOOL", privacy: "Privacy", terms: "Terms", support: "Support" },
+    en: { tools: "Tools", work: "Work", ai: "AI", home: "Home", skip: "Skip to main content", privacy: "Privacy", terms: "Terms", support: "Support" },
   };
 
   function element(tag, className, text) {
@@ -243,14 +243,6 @@
       }
     }
     document.body.insertBefore(header, main || document.body.firstChild);
-
-    const hero = document.querySelector(".tool-hero");
-    const title = hero?.querySelector(".tool-title, h1");
-    if (hero && title && !hero.querySelector(".tool-kicker")) {
-      const kicker = element("p", "tool-kicker", shellCopy.en.kicker);
-      kicker.dataset.shellKey = "kicker";
-      hero.insertBefore(kicker, title);
-    }
 
     const footer = document.querySelector(".xavert-footer-note");
     if (footer) {

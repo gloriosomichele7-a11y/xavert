@@ -113,14 +113,15 @@ async function inspect(pages,actions,online) {
       if(d.documentElement.dataset.homeTheme!=="dark")row.alerts.push("theme");
       $("#homeTheme").click();
     }
-    if(p!=="/"){
-      const theme=$(".theme-toggle");
-      if(!theme)row.alerts.push("missing theme");
-      else {
-        theme.click();
-        if(w.getComputedStyle(d.body).backgroundColor!=="rgb(17, 26, 42)"||theme.getAttribute("aria-pressed")!=="true")row.alerts.push("dark theme");
+    row.contrast=[];
+    const toggle=$(".theme-toggle");
+    if(!toggle)row.alerts.push("missing theme");
+    else {
+      for(const dark of [true,false]){
+        toggle.click();
         await new Promise(resolve => w.requestAnimationFrame(resolve));
-        row.contrast=[];
+        if((dark && w.getComputedStyle(d.body).backgroundColor!=="rgb(17, 26, 42)") ||
+           toggle.getAttribute("aria-pressed")!==String(dark))row.alerts.push("theme state");
         const luminance=rgb=>rgb.slice(0,3).reduce((sum,c,i)=>{
           const v=c/255;
           return sum+[.2126,.7152,.0722][i]*(v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
@@ -137,19 +138,45 @@ async function inspect(pages,actions,online) {
           }
           if(bg===undefined||!style.color.startsWith("rgb("))continue;
           const fg=luminance(style.color.match(/\d+/g).map(Number));
-          if((Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05)<4.5)row.contrast.push(e.tagName+"."+e.className+" "+style.color+" "+bg.toFixed(2));
+          if((Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05)<4.5)row.contrast.push((dark?"dark ":"light ")+e.tagName+"."+e.className+" "+style.color+" "+bg.toFixed(2));
         }
-        theme.click();
       }
     }
-    if(row.contrast?.length)row.alerts.push("dark contrast "+row.contrast[0]);
+    if(row.contrast.length)row.alerts.push("contrast "+row.contrast[0]);
     row.widths=[];
+    if(d.documentElement.lang!=="en")row.alerts.push("native language");
+    const mode=$(".theme-toggle");
+    const widths=[320,375,390,768,1024,1366,1920];
+    const sample=$(".xe-header h1, .tile.foto strong, .tool strong, .tool-hero h1, main h1");
+    const leaf=sample && [...sample.childNodes].find(n=>n.nodeType===3 && n.textContent.trim());
+    const saved=leaf?.textContent;
+    row.matrix=[];
+    for(const dark of [false,true]){
+      if(dark)mode.click();
+      for(const width of widths){
+        frame.width=width;
+        for(const extended of [false,true]){
+          if(leaf)leaf.textContent=extended?saved+" · Translated heading with additional words":saved;
+          const root=d.documentElement;
+          if(root.scrollWidth>width+2)row.widths.push([width,root.scrollWidth,dark,extended]);
+          for(const el of all(".xe-header,.xe-bar,.xe-view,.xavert-site-header,.shortcuts")){
+            if(!el.getClientRects().length)continue;
+            const boxes=[...el.children].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect());
+            if(boxes.some((a,i)=>boxes.slice(i+1).some(b=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>2 &&
+              Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>2)))row.alerts.push("overlap "+width+" "+el.className);
+          }
+          row.matrix.push([width,dark,extended]);
+        }
+      }
+      if(leaf)leaf.textContent=saved;
+      if(dark)mode.click();
+    }
     const badge=p==="/" ? $('.tile.foto strong') : $(".tool strong, .tool-hero h1");
     if(badge && !badge.translate)row.alerts.push("translation disabled");
     if(p==="/" && (!badge || !badge.translate))row.alerts.push("image shortcut translation");
     const original=badge?.textContent;
     if(badge)badge.textContent="Immagini e contenuti multimediali";
-    for(const width of [1920,1366,1024,768,375,320]){
+    for(const width of widths){
       frame.width=width;
       const root=d.documentElement;
       if(root.scrollWidth>width+2)row.widths.push([width,root.scrollWidth]);
@@ -398,7 +425,7 @@ async function inspect(pages,actions,online) {
   return {report,broken,seo,search,deep,actionCount:actions.length,links:links.length,sitemap:sitemap.length};
 }
 let child,done=false;
-const timeout=setTimeout(()=>finish("timeout"),270000);
+const timeout=setTimeout(()=>finish("timeout"),540000);
 function finish(error){
   if(done)return;
   done=true;

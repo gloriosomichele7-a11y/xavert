@@ -38,7 +38,7 @@
   color: var(--ui-ink, #101827);
   text-align: center;
   cursor: pointer;
-  transition: background .2s, border-color .2s;
+  transition: border-color .2s;
 }
 .xsmart-drop:hover, .xsmart-drop.xsmart-dragging {
   background: var(--ui-soft, #fff5f5);

@@ -76,7 +76,7 @@
   padding: 16px;
   border-radius: 26px;
   background:
-    linear-gradient(150deg, var(--ui-surface, rgba(255, 255, 255, 0.045)), transparent 35%),
+    linear-gradient(150deg, rgba(255, 255, 255, 0.045), transparent 35%),
     #101827;
   box-shadow: 0 30px 70px rgba(15, 23, 42, 0.2);
 }
@@ -105,7 +105,7 @@
   padding: 12px 14px;
   border: 1px solid var(--ui-line, rgba(255, 255, 255, 0.1));
   border-radius: 15px;
-  background: var(--ui-surface, rgba(255, 255, 255, 0.045));
+  background: #1b283d;
   color: #fff;
 }
 
@@ -115,8 +115,8 @@
   height: 42px;
   place-items: center;
   border-radius: 12px;
-  background: rgba(220, 38, 38, 0.17);
-  color: #fca5a5;
+  background: #223e66;
+  color: #b7d4ff;
   font-size: 12px;
   font-weight: 900;
 }

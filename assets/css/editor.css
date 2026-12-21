@@ -115,3 +115,61 @@ body #composeTool.xe { scroll-margin-block:100px; background:none; color:var(--x
   #xeSheets button:before { display:none }
   #xeSheets button { padding:8px }
 }
+
+/* The command bar occupies its own row. Only the side panels and viewport scroll. */
+.xe-feedback,.xe-bar,.xe-stage {position:static}
+.xe-bar {gap:7px}
+.xe-stage {min-width:0}
+.xe-view {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;padding:5px}
+.xe-view button,.xe-view label,.xe-view output {background:var(--xe-surface);color:var(--xe-text);font:600 .85rem system-ui;min-height:44px;padding:6px;border:1px solid var(--xe-line);border-radius:8px;cursor:pointer}
+#composeTool .xe-view button {min-width:44px}
+.xe-view output,#composeTool .xe-view label {display:flex;align-items:center;gap:4px}
+.xe-view output {border:none;min-width:48px;cursor:default}
+.xe-view button[aria-pressed=true],.xe-view button:hover {background:var(--xe-soft);color:var(--xe-accent)}
+#xeSnap {width:18px;height:18px;margin:0}
+.xe-board {display:flex;overflow:auto;min-height:0;height:max(280px,calc(100dvh - 287px));padding:0;overscroll-behavior:contain}
+.xe-paper {position:relative;flex:none;margin:auto;outline:1px solid #71839b}
+.xe-paper:after {content:"";position:absolute;inset:-26px -22px;pointer-events:none}
+#composeTool .xe-paper #cpCanvas {width:100%;height:100%;max-height:none;max-width:none}
+.xe-panning,.xe-panning #cpCanvas {cursor:grab!important;touch-action:none}
+.xe-panning #xeBox {visibility:hidden}
+#xeBox {position:absolute;pointer-events:none;outline:2px solid #1d5bc8}
+#xeBox button {position:absolute;pointer-events:auto;touch-action:none;transform:translate(-50%,-50%);width:32px;height:32px;border:none;background:transparent;padding:0;cursor:nwse-resize}
+#xeBox button:after {content:"";display:block;width:13px;height:13px;border:2px solid white;background:#145adb;border-radius:4px;margin:auto;box-shadow:0 0 0 1px #123975}
+#xeBox [data-handle=nw] {left:0;top:0}
+#xeBox [data-handle=ne] {left:100%;top:0;cursor:nesw-resize}
+#xeBox [data-handle=sw] {left:0;top:100%;cursor:nesw-resize}
+#xeBox [data-handle=se] {left:100%;top:100%}
+#xeBox [data-handle=rotate] {left:50%;top:-12px;background:#154fab;color:white;cursor:grab;border-radius:50%;font-size:21px;border:2px solid white}
+#xeBox [data-handle=rotate]:after {display:none}
+#xeVertical,#xeHorizontal {position:absolute;background:#ae1187;pointer-events:none;box-shadow:0 0 0 1px #fff9}
+#xeVertical {width:2px;inset-block:0}
+#xeHorizontal {height:2px;inset-inline:0}
+#xeWarning {background:#fff0d6;color:#783600;padding:6px 12px;margin:0}
+#composeTool .xe-empty {inset:50% auto auto 50%;transform:translate(-50%,-50%)}
+#xeItems button {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#xeItems button:is(:hover,:focus-visible) {white-space:normal}
+@media(min-width:1051px) and (min-height:650px){
+ .xe-panel {max-height:calc(100dvh - 180px);overflow:auto}
+ .xe:has(#cpStatus:not(:empty)) .xe-panel {max-height:calc(100dvh - 240px)}
+ .xe:has(#cpStatus:not(:empty)) .xe-board {height:calc(100dvh - 340px)}
+}
+@media(max-width:1050px){
+ .xe-board {height:min(65dvh,740px)}
+}
+@media(max-width:760px){
+ .xe-bar {grid-template-columns:repeat(3,minmax(0,1fr))}
+ #composeTool #cpExport {grid-column:span 2}
+ .xe-board {height:46dvh;min-height:220px}
+ .xe-view {gap:2px}
+ #composeTool .xe-view button,.xe-view output,#composeTool .xe-view label {padding:4px;min-width:40px;font-size:.8rem}
+ .xe-view output {min-width:42px}
+}
+
+.xe-return {display:inline-flex;align-items:center;min-height:44px;font-weight:650}
+#xeName {overflow-wrap:anywhere;max-height:5rem;overflow:auto}
+.xe-view {gap:5px}
+@media(max-width:440px){
+  .xe-view {gap:2px}
+  #composeTool .xe-view button {min-width:40px}
+}

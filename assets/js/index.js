@@ -12,11 +12,11 @@
         directory.open = true;
         for (const link of links) link.hidden = link.dataset.legacy !== legacy;
         for (const group of categories) group.hidden = !getCards(group).some(link => !link.hidden);
-        directory.querySelector("summary").textContent = "Selezione precedente · Chiudi per mostrare tutto";
+        directory.querySelector("summary").textContent = "Previous selection · Close to show all tools";
         directory.addEventListener("toggle", () => {
           if (directory.open) return;
           for (const item of [...links, ...categories]) item.hidden = false;
-          directory.querySelector("summary").textContent = "Tutti gli strumenti";
+          directory.querySelector("summary").textContent = "All tools";
           history.replaceState(null, "", "/#services");
         });
         directory.scrollIntoView();
@@ -661,7 +661,7 @@
             category: categoryTitle,
             href,
             searchable: normalizeSearch(
-              `${title} ${description} ${categoryTitle} ${card.dataset.en} ${keywords}`
+              `${title} ${description} ${categoryTitle} ${card.dataset.it} ${keywords}`
             ),
           };
         });
@@ -753,7 +753,7 @@
         if (!visibleResults.length) {
           const empty = document.createElement("div");
           empty.className = "search-empty";
-          empty.textContent = "Nessun risultato. Prova con un altro termine.";
+          empty.textContent = "No matches. Try a different name or task.";
           searchResults.appendChild(empty);
         } else {
           visibleResults.forEach((tool, index) => {
@@ -766,7 +766,7 @@
 
             const title = document.createElement("span");
             title.className = "search-result-title";
-            title.textContent = tool.it === query ? tool.it.charAt(0).toUpperCase() + tool.it.slice(1) : tool.title;
+            title.textContent = tool.title;
 
             const meta = document.createElement("span");
             meta.className = "search-result-meta";

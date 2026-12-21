@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="it">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light" />
   <meta name="theme-color" content="#111827" />
   <meta name="robots" content="noindex, nofollow" />
-  <meta name="description" content="Riorganizza agende PDF di più operatori, verifica assistiti condivisi ed esporta un archivio Excel con accessi e controlli." />
-  <title>XAVERT | Agenda & Assistiti Toolkit</title>
+  <meta name="description" content="Combine care schedule PDFs, check shared recipients and download visits and checks in Excel." />
+  <title>XAVERT | Care Schedule Toolkit</title>
   <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="../assets/css/global.css" />
   <link rel="stylesheet" href="../assets/css/agenda-assistiti.css" />
@@ -18,62 +18,62 @@
   </head>
 <body>
   <div class="agenda-shell">
-    <header class="agenda-header"><a class="agenda-brand" href="../index.html"><img src="../favicon.svg" alt="" width="37" height="37" /><strong>XAVERT</strong></a><a class="agenda-back category-return" lang="it" href="/categorie/documenti.html" data-dati="Excel e dati" data-utilita="Utilità quotidiane">← Documenti e PDF</a></header>
+    <header class="agenda-header"><a class="agenda-brand" href="../index.html"><img src="../favicon.svg" alt="" width="37" height="37" /><strong>XAVERT</strong></a><a class="agenda-back category-return" lang="en" href="/categorie/documenti.html" data-dati="Excel and data" data-utilita="Everyday tools">← Documents and PDF</a></header>
     <main>
       <section class="agenda-hero" aria-labelledby="page-title">
-        <p class="agenda-eyebrow">XAVERT WORK · ELABORAZIONE LOCALE</p>
-        <h1 id="page-title">Ogni assistito.<br /><em>Una sola volta.</em></h1>
-        <p>Unisci agende PDF di più operatori, individua gli assistiti condivisi, controlla i casi dubbi e crea un Excel chiaro, senza perdere il dettaglio degli accessi.</p>
-        <div class="agenda-chips"><span>PDF multipli</span><span>Identità da verificare</span><span>Operatori condivisi</span><span>Excel in 6 fogli</span></div>
+        <p class="agenda-eyebrow">XAVERT WORK · LOCAL PROCESSING</p>
+        <h1 id="page-title">Care schedules <br /><em>in one workbook</em></h1>
+        <p>Combine staff schedules, check possible duplicates and export visits to Excel.</p>
+        <div class="agenda-chips"><span>Multiple PDFs</span><span>Identity review</span><span>Shared care recipients</span><span>Six Excel sheets</span></div>
       </section>
 
       <section class="agenda-workspace" aria-labelledby="import-title">
-        <div class="agenda-section-head"><div><span class="agenda-overline">01 / IMPORTA</span><h2 id="import-title">Carica le agende degli operatori</h2><p>Supporta PDF con testo selezionabile nel formato «Agenda per Operatore» dell'esempio ASL. I PDF-scansione richiedono OCR e non vengono interpretati automaticamente.</p></div><span class="agenda-local"><span aria-hidden="true">●</span> Solo nel browser</span></div>
-        <div id="drop-zone" class="agenda-drop" role="group" aria-label="Seleziona o trascina PDF dell'agenda">
-          <span class="agenda-upload-icon" aria-hidden="true">↑</span><strong>Trascina qui uno o più PDF</strong><span>Oppure scegli i documenti dal tuo dispositivo</span>
-          <button type="button" id="choose-files" class="agenda-btn agenda-primary">Seleziona PDF</button>
-          <input id="pdf-files" aria-label="PDF delle agende" type="file" accept=".pdf,application/pdf" multiple hidden />
-          <small>Massimo 12 PDF, 35 MB per file e 60 pagine per PDF.</small>
+        <div class="agenda-section-head"><div><span class="agenda-overline">01 / IMPORT</span><h2 id="import-title">Add staff schedules</h2><p>Use searchable PDFs in the Italian “Agenda per Operatore” format. Scanned pages need text recognition before import.</p></div><span class="agenda-local"><span aria-hidden="true">●</span> On this device</span></div>
+        <div id="drop-zone" class="agenda-drop" role="group" aria-label="Choose or drop schedule PDFs">
+          <span class="agenda-upload-icon" aria-hidden="true">↑</span><strong>Drop one or more PDFs here</strong><span>Or select files on this device</span>
+          <button type="button" id="choose-files" class="agenda-btn agenda-primary">Choose PDFs</button>
+          <input id="pdf-files" aria-label="Schedule PDFs" type="file" accept=".pdf,application/pdf" multiple hidden />
+          <small>Up to 12 PDFs, 35 MB per file and 60 pages per PDF.</small>
         </div>
-        <p class="agenda-status" id="status" role="status" aria-live="polite">Nessun file caricato. L'elaborazione avviene soltanto sul dispositivo.</p>
-        <div class="agenda-import-tools"><label class="agenda-action-link" for="session-file">Riprendi una sessione JSON</label><input id="session-file" type="file" accept=".json,application/json" hidden /><button class="agenda-action-link" id="save-json" type="button" disabled>Salva sessione JSON</button><button class="agenda-action-link is-destructive" id="reset" type="button" disabled>Svuota tutto</button></div>
-        <section id="source-block" hidden aria-labelledby="sources-title"><div class="agenda-divider"></div><h3 id="sources-title" class="agenda-subheading">File importati <small>Correggi il nome dell'operatore, se necessario.</small></h3><div id="source-list" class="agenda-source-list"></div></section>
+        <p class="agenda-status" id="status" role="status" aria-live="polite">No files selected. Processing stays on this device.</p>
+        <div class="agenda-import-tools"><label class="agenda-action-link" for="session-file">Open a saved JSON session</label><input id="session-file" type="file" accept=".json,application/json" hidden /><button class="agenda-action-link" id="save-json" type="button" disabled>Save JSON session</button><button class="agenda-action-link is-destructive" id="reset" type="button" disabled>Clear all</button></div>
+        <section id="source-block" hidden aria-labelledby="sources-title"><div class="agenda-divider"></div><h3 id="sources-title" class="agenda-subheading">Imported files <small>Correct the staff name if needed.</small></h3><div id="source-list" class="agenda-source-list"></div></section>
       </section>
 
-      <section class="agenda-stats" aria-label="Indicatori dell'archivio">
-        <div class="agenda-stat"><span>OPERATORI</span><strong id="stat-operators">0</strong><small>Distinti</small></div>
-        <div class="agenda-stat"><span>ASSISTITI</span><strong id="stat-patients">0</strong><small>Identità provvisorie</small></div>
-        <div class="agenda-stat"><span>ABBINAMENTI</span><strong id="stat-links">0</strong><small>Operatore / assistito</small></div>
-        <div class="agenda-stat"><span>ACCESSI UNICI</span><strong id="stat-visits">0</strong><small>Visite in agenda</small></div>
-        <div class="agenda-stat agenda-stat-warn"><span>DA CONTROLLARE</span><strong id="stat-issues">0</strong><small>Identità e segnalazioni</small></div>
+      <section class="agenda-stats" aria-label="Record totals">
+        <div class="agenda-stat"><span>STAFF</span><strong id="stat-operators">0</strong><small>Distinct names</small></div>
+        <div class="agenda-stat"><span>CARE RECIPIENTS</span><strong id="stat-patients">0</strong><small>Provisional identities</small></div>
+        <div class="agenda-stat"><span>MATCHES</span><strong id="stat-links">0</strong><small>Staff and recipient</small></div>
+        <div class="agenda-stat"><span>UNIQUE VISITS</span><strong id="stat-visits">0</strong><small>Scheduled visits</small></div>
+        <div class="agenda-stat agenda-stat-warn"><span>TO REVIEW</span><strong id="stat-issues">0</strong><small>Identities and warnings</small></div>
       </section>
 
       <section class="agenda-workspace" id="review-panel" hidden aria-labelledby="review-title">
-        <div class="agenda-section-head"><div><span class="agenda-overline">02 / CONTROLLA</span><h2 id="review-title">Verifica prima di consolidare</h2><p>Senza identificativo univoco non è possibile certificare che due nominativi siano la stessa persona. Indirizzi o recapiti cambiati generano una verifica, non una cancellazione automatica.</p></div><span class="agenda-count" id="review-count">0</span></div>
+        <div class="agenda-section-head"><div><span class="agenda-overline">02 / REVIEW</span><h2 id="review-title">Check matches before combining records</h2><p>A name alone cannot confirm identity. Review changed addresses or phone numbers before merging records.</p></div><span class="agenda-count" id="review-count">0</span></div>
         <div class="agenda-review-list" id="review-list"></div>
-        <div class="agenda-section-head agenda-subsection"><div><h3>Abbina due grafie diverse dello stesso assistito</h3><p>Usa questa funzione soltanto dopo aver accertato personalmente che si tratta della stessa persona.</p></div></div>
-        <div class="agenda-merge-controls"><label>Primo nominativo<select id="manual-a"></select></label><label>Secondo nominativo<select id="manual-b"></select></label><button id="manual-merge" type="button" class="agenda-btn agenda-dark">Conferma abbinamento</button></div>
+        <div class="agenda-section-head agenda-subsection"><div><h3>Link two spellings of a name</h3><p>Only link names after confirming they belong to the same person.</p></div></div>
+        <div class="agenda-merge-controls"><label>First name to compare<select id="manual-a"></select></label><label>Second name to compare<select id="manual-b"></select></label><button id="manual-merge" type="button" class="agenda-btn agenda-dark">Confirm match</button></div>
         <div class="agenda-aliases" id="alias-list"></div>
-        <div id="suggestions-block" hidden><h3 class="agenda-subheading">Possibili grafie alternative <small>Non vengono unite automaticamente.</small></h3><div id="suggestions-list" class="agenda-suggestions"></div></div>
+        <div id="suggestions-block" hidden><h3 class="agenda-subheading">Possible spelling variants <small>These records stay separate until you confirm a match.</small></h3><div id="suggestions-list" class="agenda-suggestions"></div></div>
       </section>
 
       <section class="agenda-workspace" id="extraction-panel" hidden aria-labelledby="extraction-title">
-        <div class="agenda-section-head"><div><span class="agenda-overline">CONTROLLO QUALITÀ</span><h2 id="extraction-title">Segnalazioni dei documenti</h2><p>Accessi sovrapposti vengono contati una sola volta; i problemi di lettura devono essere controllati sul PDF originale.</p></div></div><div id="extraction-list" class="agenda-quality-list"></div>
+        <div class="agenda-section-head"><div><span class="agenda-overline">QUALITY CHECK</span><h2 id="extraction-title">Document warnings</h2><p>Overlapping visits count once. Check any reading errors against the original PDF.</p></div></div><div id="extraction-list" class="agenda-quality-list"></div>
       </section>
 
       <section class="agenda-workspace" aria-labelledby="results-title">
-        <div class="agenda-section-head"><div><span class="agenda-overline">03 / ESPORTA</span><h2 id="results-title">Archivio assistiti</h2><p>Ogni operatore ha il proprio elenco; nell'anagrafica generale l'assistito viene contato una sola volta, salvo separazioni esplicite.</p></div><button id="export-xlsx" class="agenda-btn agenda-primary" type="button" disabled>Scarica Excel completo ↓</button></div>
-        <div id="empty" class="agenda-empty"><span aria-hidden="true">▤</span><strong>Il tuo archivio comparirà qui.</strong><p>Carica un'agenda PDF per ottenere l'elenco assistiti, gli abbinamenti e tutte le visite.</p></div>
+        <div class="agenda-section-head"><div><span class="agenda-overline">03 / DOWNLOAD</span><h2 id="results-title">Care records</h2><p>Each staff member has a list. The combined list counts each person once unless you split their records.</p></div><button id="export-xlsx" class="agenda-btn agenda-primary" type="button" disabled>Download Excel workbook ↓</button></div>
+        <div id="empty" class="agenda-empty"><span aria-hidden="true">▤</span><strong>Your records will appear here.</strong><p>Add a PDF to see recipients, matches and visits.</p></div>
         <div id="results" hidden>
-          <div class="agenda-toolbar"><div class="agenda-tabs" role="tablist" aria-label="Tipologia elenco"><button id="tab-operator" type="button" role="tab" aria-selected="true">Per operatore</button><button id="tab-patients" type="button" role="tab" aria-selected="false">Assistiti unici</button><button id="tab-visits" type="button" role="tab" aria-selected="false">Tutti gli accessi</button></div><div class="agenda-filters"><label>Operatore<select id="operator-filter"><option value="">Tutti gli operatori</option></select></label><label>Cerca<input id="search" type="search" placeholder="Nominativo o operatore" autocomplete="off" /></label></div></div>
-          <div class="agenda-table-wrap"><table class="agenda-table"><thead id="table-head"></thead><tbody id="table-body"></tbody></table></div><p class="agenda-table-foot" id="table-count">0 righe</p>
+          <div class="agenda-toolbar"><div class="agenda-tabs" role="tablist" aria-label="List type"><button id="tab-operator" type="button" role="tab" aria-selected="true">By staff member</button><button id="tab-patients" type="button" role="tab" aria-selected="false">Unique recipients</button><button id="tab-visits" type="button" role="tab" aria-selected="false">All visits</button></div><div class="agenda-filters"><label>Staff member<select id="operator-filter"><option value="">All staff</option></select></label><label>Search<input id="search" type="search" placeholder="Name or staff member" autocomplete="off" /></label></div></div>
+          <div class="agenda-table-wrap"><table class="agenda-table"><thead id="table-head"></thead><tbody id="table-body"></tbody></table></div><p class="agenda-table-foot" id="table-count">0 rows</p>
         </div>
       </section>
 
-      <div class="agenda-bottom-grid"><section class="agenda-info"><span class="agenda-overline">EXCEL COMPLETO</span><h2>Sei fogli, dati tracciabili.</h2><p><strong>Operatore-Assistiti</strong>, <strong>Assistiti unici</strong>, <strong>Accessi</strong>, <strong>Verifiche</strong>, <strong>Duplicati</strong> e <strong>Riepilogo</strong>. L'Excel include i riferimenti ai PDF di origine.</p></section><section class="agenda-info"><span class="agenda-overline">PRIVACY</span><h2>Non carichiamo le agende su server.</h2><p>L'elaborazione avviene nella memoria del browser, senza salvataggio automatico. I file Excel e i backup JSON contengono dati personali e potenzialmente sanitari: conservali e condividili soltanto tramite canali autorizzati.</p></section></div>
-      <p class="agenda-disclaimer">Strumento per elaborazioni organizzative e verifiche umane. Non sostituisce un gestionale sanitario autorizzato né garantisce l'identità di persone senza dati univoci. Prima dell'uso su dati reali, verifica autorizzazioni, ambiente e obblighi di protezione dei dati. Non usare dati reali su dispositivi condivisi o non autorizzati.</p>
+      <div class="agenda-bottom-grid"><section class="agenda-info"><span class="agenda-overline">EXCEL WORKBOOK</span><h2>Six linked sheets</h2><p><strong>Staff and recipients</strong>, <strong>Unique recipients</strong>, <strong>Visits</strong>, <strong>Checks</strong>, <strong>Duplicates</strong> and <strong>Summary</strong>. The workbook includes references to source PDFs.</p></section><section class="agenda-info"><span class="agenda-overline">PRIVACY</span><h2>Schedules stay on this device.</h2><p>The browser processes files in memory without saving automatically. Excel and JSON files may contain personal and health data. Store and share them only through authorised channels.</p></section></div>
+      <p class="agenda-disclaimer">Review all results. This tool cannot verify identity without unique identifiers or replace an authorised health records system. Check permissions, device security and data protection obligations before use. Never process real records on shared or unauthorised devices.</p>
     </main>
-    <footer class="agenda-footer"><span>XAVERT / AGENDA TOOLKIT</span><a href="../privacy-policy.html">Privacy Policy</a><a href="../terms-of-use.html">Terms of Use</a></footer>
+    <footer class="agenda-footer"><span>XAVERT / CARE SCHEDULES</span><a href="../privacy-policy.html">Privacy Policy</a><a href="../terms-of-use.html">Terms of Use</a></footer>
   </div>
 </body>
 </html>

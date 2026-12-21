@@ -4,12 +4,16 @@
   const system = matchMedia("(prefers-color-scheme: dark)");
   let preference;
   let toggle;
+  let themeChange = 0;
   try { preference = localStorage.getItem(key); } catch { /* Session only */ }
 
   function apply() {
     const dark = preference ? preference === "dark" : system.matches;
     root.classList.add("changing-theme");
-    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("changing-theme")));
+    const revision = ++themeChange;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (revision === themeChange) root.classList.remove("changing-theme");
+    }));
     root.dataset.theme = dark ? "dark" : "light";
     toggle?.setAttribute("aria-pressed", String(dark));
     document.querySelector("#composeTool")?.classList.toggle("cp-dark", dark);
@@ -26,7 +30,7 @@
     toggle = document.createElement("button");
     toggle.type = "button";
     toggle.className = "theme-toggle";
-    toggle.textContent = root.lang === "it" ? "Tema scuro" : "Dark theme";
+    toggle.textContent = "Dark theme";
     toggle.addEventListener("click", () => {
       preference = root.dataset.theme === "dark" ? "light" : "dark";
       try { localStorage.setItem(key, preference); } catch { /* Session only */ }

@@ -32,17 +32,17 @@
         if (token !== epoch) throw Error();
       };
       $("work").disabled = true;
-      message("Elaborazione locale…");
+      message("Processing on this device…");
       try {
         await action(check);
         check();
-        message("Pronto");
+        message("Ready");
       } catch (e) {
         if (token === epoch)
           message(
             e instanceof Notice
               ? e.message
-              : "Operazione non riuscita. Controlla formato, dimensioni e memoria.",
+              : "Could not finish. Check the file format, size and available memory.",
           );
       } finally {
         if (token === epoch) $("work").disabled = false;
@@ -69,7 +69,7 @@
     for (const el of form.querySelectorAll("output,textarea")) el.value = "";
     $("work").disabled = false;
     select(0);
-    message("Sessione cancellata");
+    message("Session cleared");
   }
   $("clear").onclick = clear;
   window.addEventListener("pagehide", clear);
@@ -107,15 +107,15 @@
       }
     }
     $("hint").textContent = editing
-      ? "Trascina il vertice più vicino. Conferma per raddrizzare."
+      ? "Drag the nearest corner and confirm to straighten the image."
       : mode === "mask"
-        ? "Trascina un rettangolo per oscurare la copia."
-        : "Anteprima della copia · " + p.masks.length + " oscuramenti";
+        ? "Drag a rectangle to cover part of the copy."
+        : "Copy preview · " + p.masks.length + " covered areas";
     $("geometry").disabled = !!p.masks.length;
     $("undo").disabled = !p.masks.length;
-    $("edit").textContent = editing ? "Conferma bordi" : "Regola vertici";
+    $("edit").textContent = editing ? "Confirm edges" : "Adjust corners";
     $("mask").textContent =
-      mode === "mask" ? "Fine oscuramento" : "Oscura area";
+      mode === "mask" ? "Finish covering" : "Cover an area";
   }
   function select(n) {
     index = n;
@@ -131,7 +131,7 @@
         box = document.createElement("input"),
         label = document.createElement("label");
       b.type = "button";
-      b.textContent = "Facciata " + (i + 1) + " · " + p.type;
+      b.textContent = "Side " + (i + 1) + " · " + p.type;
       b.setAttribute("aria-pressed", i === index);
       b.onclick = () => select(i);
       box.type = "checkbox";
@@ -140,14 +140,14 @@
         p.checked = box.checked;
         invalidate();
       };
-      label.textContent = "Verificata";
+      label.textContent = "Checked";
       label.prepend(box);
       li.append(b, label);
       $("list").append(li);
     });
     const p = current();
     if (p) {
-      $("heading").textContent = "02 · Facciata " + (index + 1);
+      $("heading").textContent = "02 · Side " + (index + 1);
       $("prev").disabled = !index;
       $("next").disabled = index === pages.length - 1;
       for (const k of ["angle", "contrast", "mm", "height", "preset"])
@@ -173,7 +173,7 @@
         files.length &&
           files.length <= 12 &&
           files.reduce((s, f) => s + f.size, 0) <= FileTools.maxBytes,
-        "Massimo 12 file e 64 MiB per selezione.",
+        "Select up to 12 files totalling 64 MiB or less.",
       );
       FileTools.limits(files);
       let budget =
@@ -184,7 +184,7 @@
           pages.length + batch.length < 12 &&
             w * h <= budget &&
             Math.min(w, h) >= 20,
-          "Limite facciate o pixel superato, oppure immagine troppo piccola.",
+          "Too many sides or pixels, or the image is too small.",
         );
         budget -= w * h;
         return Scan.canvas(w, h);
@@ -197,7 +197,7 @@
         batch.push({
           src,
           original,
-          type: original ? "PDF" : "Foto",
+          type: original ? "PDF" : "Photo",
           preset: original ? "source" : "custom",
           points: Scan.full(src),
           mm: +mm.toFixed(4),
@@ -228,7 +228,7 @@
             try {
               requireValue(
                 pdf.numPages + pages.length + batch.length <= 12,
-                "Il PDF supera il limite di facciate.",
+                "This PDF exceeds the limit of 12 sides.",
               );
               for (let i = 1; i <= pdf.numPages; i++) {
                 check();
@@ -257,7 +257,7 @@
               (bytes[0] === 255 && bytes[1] === 216) ||
                 header.slice(1, 4) === "PNG" ||
                 header.slice(8) === "WEBP",
-              "Formato non supportato.",
+              "File format not supported.",
             );
             const bitmap = await createImageBitmap(file);
             try {
@@ -326,8 +326,8 @@
       changed();
       message(
         points
-          ? "Verifica i vertici"
-          : "Bordi incerti. Regola i vertici manualmente.",
+          ? "Check the corners"
+          : "Edges unclear. Adjust the corners manually.",
       );
     };
   function point(e) {
@@ -352,10 +352,10 @@
         next = p.points.slice();
       next[drag.i] = [x, y];
       if (Scan.valid(next)) {
-        message("Verifica i vertici");
+        message("Check the corners");
         p.points = next;
         changed();
-      } else message("Ritaglio non valido. Mantieni quattro vertici ordinati e lati sufficientemente lunghi.");
+      } else message("Invalid crop. Keep the four corners in order and the sides long enough.");
     } else {
       render();
       view.getContext("2d").fillRect(drag.x, drag.y, x - drag.x, y - drag.y);
@@ -433,9 +433,9 @@
         h = p.height;
       requireValue(
         w >= 1 && h >= 1 && w <= 210.001 && h <= 297 / per + 0.001,
-        "La facciata " +
+        "Side " +
           (i + 1) +
-          " non entra nello spazio A4 scelto. Controlla i millimetri.",
+          " does not fit the selected A4 layout. Check the dimensions in millimetres.",
       );
       return {
         sheet: Math.floor(i / per),
@@ -529,21 +529,21 @@
         count = items.at(-1).sheet + 1;
       for (let n = 0; n < count; n++) $("sheets").append(sheet(items, n, 2));
       const warnings = [];
-      if (pages.some((p) => !p.checked)) warnings.push("Checklist incompleta.");
+      if (pages.some((p) => !p.checked)) warnings.push("Checklist incomplete.");
       for (const i of items) {
         const p = pages[i.source],
           c = Scan.rectify(p);
         if (Math.min(c.width / i.w, c.height / i.h) * 25.4 < 150)
-          warnings.push("Risoluzione inferiore a 150 ppi.");
+          warnings.push("Resolution below 150 pixels per inch.");
         if (Math.abs((c.width * i.h) / (c.height * i.w) - 1) > 0.04)
-          warnings.push("Proporzioni diverse dalla sorgente.");
+          warnings.push("Aspect ratio differs from the original.");
         c.width = 0;
       }
       $("result").textContent = [...new Set(warnings)].join(" ");
       if (id === "preview") return;
       const format = $("format").value,
         target = format === "PNG" ? 0 : +$("target").value * 1000;
-      requireValue(target >= 0, "Controlla la dimensione obiettivo.");
+      requireValue(target >= 0, "Check the target file size.");
       let blob, q;
       for (q of [0.94, 0.8, 0.65, 0.5, 0.38]) {
         blob = await encode(items, count, format, q, check);
@@ -551,10 +551,10 @@
         if (!target || blob.size <= target) break;
       }
       if (target && blob.size > target)
-        warnings.push("Obiettivo non raggiunto.");
+        warnings.push("Target size not reached.");
       if (q < 0.65 || (target && blob.size > target))
         warnings.push(
-          "Leggibilità a rischio. Controlla il file prima di inviarlo.",
+          "Text may be hard to read. Check the file before sharing.",
         );
       const ext =
         format === "PDF" ? "pdf" : count > 1 ? "zip" : format.toLowerCase();
@@ -562,7 +562,7 @@
         Math.ceil(blob.size / 1000) +
         " kB · " +
         [...new Set(warnings)].join(" ");
-      $("save").download = "allegati." + ext;
+      $("save").download = "attachments." + ext;
       $("save").href = url = URL.createObjectURL(blob);
       $("save").hidden = false;
     });
@@ -570,7 +570,7 @@
   const archive = createPlaceIndex(globalThis.anprData || []);
   const note = $("placeNote");
   for (const p of archive.provinces)
-    $("province").add(new Option(p === "EE" ? "EE · Stati esteri" : p, p));
+    $("province").add(new Option(p === "EE" ? "EE · Foreign countries" : p, p));
 
   function lookup() {
     const date = $("birth").value;
@@ -584,15 +584,15 @@
       $("place").value = r.code;
       $("theory").value = "";
       note.textContent = r.name + " (" + r.province + ") · " + r.code +
-        (r.province === "EE" ? " · Validità storica estera non verificabile. Controlla la fonte ufficiale."
-          : date > "2023-05-16" ? " · Nascita successiva all’ultimo aggiornamento. Verifica il codice." : "");
+        (r.province === "EE" ? " · Historical validity abroad cannot be verified. Check the official register."
+          : date > "2023-05-16" ? " · Birth date after the last update. Verify the code." : "");
     }
     for (const r of rows.slice(0, 12)) {
       const button = document.createElement("button");
       button.type = "button";
       button.disabled = !r.valid;
       button.textContent = r.name + " (" + r.province + ") · " +
-        (r.code === "ND" ? "codice mancante" : r.code) +
+        (r.code === "ND" ? "missing code" : r.code) +
         (r.province === "EE" ? "" : " · dal " + r.start +
           (r.end === "9999-12-31" ? "" : " al " + r.end));
       button.onclick = () => {
@@ -603,14 +603,14 @@
       list.append(button);
     }
     if (matches.length === 1) return choose(matches[0]);
-    note.textContent = !archive.provinces.length ? "Archivio assente. Inserisci il codice manualmente."
-      : !query ? "Cerca un luogo o inserisci il codice manualmente."
-      : !rows.length ? "Luogo assente. Controlla nome storico e provincia."
-      : !date ? "Inserisci la data di nascita per selezionare il luogo."
-      : matches.length > 1 ? "Nome ambiguo. Scegli il luogo o specifica la provincia."
-      : !rows.some(r => r.valid) ? "Nessun codice disponibile per questa data. Verifica il nome storico."
-      : rows.length > 12 ? "Primi 12 risultati. Precisa la ricerca."
-      : "Scegli il luogo dall’elenco.";
+    note.textContent = !archive.provinces.length ? "Register unavailable. Enter the code manually."
+      : !query ? "Search for a place or enter the code manually."
+      : !rows.length ? "Place not found. Check the historical name and province."
+      : !date ? "Enter a date of birth to select a place."
+      : matches.length > 1 ? "Ambiguous name. Select a place or specify a province."
+      : !rows.some(r => r.valid) ? "No code for this date. Check the historical name."
+      : rows.length > 12 ? "First 12 results. Narrow your search."
+      : "Choose a place from the list.";
   }
   $("locality").oninput = $("province").oninput = lookup;
   $("birth").oninput = () => {
@@ -619,7 +619,7 @@
   $("place").oninput = () => {
     $("locality").value = $("province").value = "";
     $("places").replaceChildren();
-    note.textContent = "Codice manuale. Esistenza e validità alla nascita non verificate.";
+    note.textContent = "Manual code. Existence and validity at birth have not been verified.";
   };
   $("italia").oninput = () => {
     for (const output of $("italia").querySelectorAll("output"))
@@ -627,7 +627,7 @@
   };
   $("calculate").onclick = () => {
     try {
-      if (!$("place").value.trim()) throw Error("Seleziona un luogo valido o inserisci il codice catastale.");
+      if (!$("place").value.trim()) throw Error("Select a valid place or enter the place code.");
       const values = Object.fromEntries(
         ["surname", "name", "birth", "sex", "place"].map((k) => [
           k,
@@ -635,7 +635,7 @@
         ]),
       );
       $("theory").value =
-        "Teorico · " +
+        "Estimated · " +
         it.calculate({ ...values, mask: $("variant").valueAsNumber });
     } catch (e) {
       $("theory").value = e.message;
@@ -644,13 +644,13 @@
   $("validate").onclick = () => {
     const result = it.validate($("cf").value);
     $("cfResult").value = result
-      ? "Struttura, data e controllo coerenti · variante " +
+      ? "Valid format, date and check character · variant " +
         result.mask +
-        " · secolo indeterminato"
-      : "Formato, data o controllo errato";
+        " · century unknown"
+      : "Invalid format, date or check character";
   };
   $("checkVat").onclick = () =>
     ($("vatResult").value = it.vat($("vat").value)
-      ? "Formato e cifra di controllo coerenti"
-      : "Formato o cifra di controllo errati");
+      ? "Valid format and check digit"
+      : "Invalid format or check digit");
 })();

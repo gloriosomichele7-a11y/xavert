@@ -134,6 +134,13 @@ async function test() {
   $("cpW").dispatchEvent(new win.KeyboardEvent("keydown",{key:"Enter",bubbles:true,cancelable:true}));
   assert(!$("composeControls").disabled,"number entry does not trigger export");
   change("cpL",5); change("cpAngle",25);
+  if(editor){
+    const press=(node,key)=>node.dispatchEvent(new win.KeyboardEvent("keydown",{key,bubbles:true,cancelable:true}));
+    press(doc.querySelector('[data-handle="rotate"]'),"ArrowRight");
+    press(doc.querySelector('[data-handle="se"]'),"ArrowRight");
+    assert(+$("cpAngle").value===26,"keyboard handles before export");
+    $("xePlus").click();
+  }
   const result=await download("cpExport");
   assert(result.getPageCount()===2 && Math.abs(result.getPage(0).getWidth()-210*72/25.4)<0.001,"A4 sheets");
   assert(!win.composeActionRan && !result.catalog.has(win.PDFLib.PDFName.of("Names")),"no document scripts copied or executed");
@@ -153,6 +160,7 @@ async function test() {
   }
   assert(red>10000 && diff/red<0.03,"rotated CropBox preview vs PDF "+diff+"/"+red);
   await task.destroy();
+  if(editor)$("xeFit").click();
   change("cpItem",2); $("cpTrim").click();
   assert(+$("cpL").value>15,"white trim");
   $("cpCopy").click(); change("cpCount",1); $("cpArrange").click();
@@ -203,6 +211,12 @@ async function test() {
   await idle();
   win.Worker=Worker;
   assert(!output && $("cpStatus").textContent.includes("worker failed"),"worker error recovery");
+  if(editor){
+    win.confirm=()=>false;
+    $("cpClear").click();
+    assert($("cpItem").length===5,"clear confirmation");
+    win.confirm=()=>true;
+  }
   $("cpClear").click();
   const blank=await PDFDocument.create();
   blank.addPage();
@@ -224,9 +238,88 @@ async function test() {
   $("cpLock").checked=false;
   change("cpW",62.5); change("cpH",31.25);
   change("cpAngle",90); change("cpAlign","Right"); $("cpApply").click();
+  if(editor)$("cpX").focus();
   assert(Math.abs(+$("cpX").value+62.5/2+31.25/2-148.25)<0.001,"independent resize and rotated alignment");
   const custom=(await download("cpExport")).getPage(0);
   assert(Math.abs(custom.getWidth()*25.4/72-148.25)<0.0001 && Math.abs(custom.getHeight()*25.4/72-205.5)<0.0001,"custom mm");
+  if(editor){
+    $("cpX").blur();
+    await sleep(20);
+    assert($("cpX").value==="101.38","two decimals");
+    $("cpX").focus();
+    assert(+$("cpX").value===101.375,"precision on focus");
+    preview.focus();
+    change("cpY",50);
+    change("cpX",-60);
+    assert(!$("xeWarning").hidden,"overflow warning");
+    const shortcut=(key,shiftKey=false)=>preview.dispatchEvent(new win.KeyboardEvent("keydown",{key,shiftKey,ctrlKey:true,bubbles:true}));
+    shortcut("z");
+    assert($("xeWarning").hidden,"undo via keyboard");
+    shortcut("z",true);
+    assert(+$("cpX").value===-60,"redo via keyboard");
+    $("xeUndo").click();
+    $("cpRemove").click();
+    $("xeUndo").click();
+    assert($("cpItem").length===1,"restore removed source");
+    const width=preview.getBoundingClientRect().width;
+    $("xePlus").click();
+    assert(preview.getBoundingClientRect().width>width,"zoom");
+    $("xeActual").click();
+    assert(Math.abs(preview.getBoundingClientRect().width-148.25*96/25.4)<.1,"actual size");
+    $("xePan").click();
+    preview.dispatchEvent(new win.KeyboardEvent("keydown",{key:"ArrowDown",bubbles:true}));
+    assert(preview.closest(".xe-board").scrollTop>0,"pan");
+    $("xePan").click();
+    $("xeFit").click();
+    change("cpAngle",0);change("cpX",30);change("cpY",30);
+    const handle=(name,dx,dy)=>{
+      const h=doc.querySelector('[data-handle="'+name+'"]');
+      const r=h.getBoundingClientRect();
+      h.setPointerCapture=()=>{};
+      for(const type of ["pointerdown","pointermove","pointerup"]){
+        h.dispatchEvent(new win.PointerEvent(type,{bubbles:true,isPrimary:true,pointerId:6,
+          clientX:r.left+r.width/2+(type==="pointerdown"?0:dx),clientY:r.top+r.height/2+(type==="pointerdown"?0:dy)}));
+      }
+    };
+    handle("se",20,10);
+    assert(+$("cpW").value>62.5 && +$("cpH").value>31.25,"resize handle");
+    handle("rotate",40,20);
+    assert(+$("cpAngle").value>0,"rotation handle");
+    $("xeUndo").click();
+    $("xeUndo").click();
+    assert(+$("cpW").value===62.5,"one undo per gesture");
+    preview.setPointerCapture=()=>{};
+    for(const snap of [true,false]){
+      $("xeSnap").checked=snap;
+      change("cpX",30);
+      const r=preview.getBoundingClientRect();
+      const send=(type,x)=>preview.dispatchEvent(new win.PointerEvent(type,{isPrimary:true,pointerId:7,
+        clientX:r.left+x*r.width/148.25,clientY:r.top+45*r.height/205.5}));
+      send("pointerdown",50);send("pointermove",20.5);
+      assert($("xeVertical").hidden!==snap && Math.abs(+$("cpX").value-(snap?0:.5))<.01,"snap and guides "+snap+" "+$("cpX").value+" "+$("xeVertical").hidden);
+      send("pointerup",20.5);
+    }
+    $("xeSnap").checked=true;
+    change("cpX",10);
+    $("cpCopy").click();
+    change("cpY",110);
+    const surface=preview.getBoundingClientRect();
+    const dragTo=(type,x)=>preview.dispatchEvent(new win.PointerEvent(type,{isPrimary:true,pointerId:8,
+      clientX:surface.left+x*surface.width/148.25,clientY:surface.top+120*surface.height/205.5}));
+    dragTo("pointerdown",34);
+    dragTo("pointermove",30.3);
+    assert(+$("cpX").value===10 && !$("xeVertical").hidden,"snap to another item");
+    dragTo("pointermove",62.9);
+    assert(Math.abs(+$("cpX").value-42.875)<.01,"snap to centre");
+    dragTo("pointerup",62.9);
+    handle("rotate",0,0);
+    assert(+$("cpAngle").value===90,"tap to rotate");
+    $("xeUndo").click();
+    assert(+$("cpAngle").value===0,"undo rotation");
+    $("cpRemove").click();
+    preview.setPointerCapture=capture;
+    assert((await download("cpExport")).getPageCount()===1,"export after handle edits");
+  }
   const original=win.createImageBitmap;
   win.createImageBitmap=undefined;
   upload("composeFiles",await make("image/png"));
@@ -251,6 +344,7 @@ async function test() {
   const manifest=await (await cache.match("/site.webmanifest?v=20261106")).json();
   assert([...manifest.icons.map(icon=>icon.src),"/assets/css/xavert-smart.css","/assets/js/xavert-smart.js"]
     .every(path=>urls.includes(location.origin+path)),"PWA home and manifest assets");
+  if(editor)assert(["/assets/js/compose-interactions.js","/assets/css/editor.css","/assets/js/pdf-compose.js","/assets/js/pdf-toolkit.js"].every(path=>urls.includes(location.origin+path)),"editor precache");
   assert(urls.some(u=>u.endsWith("/pdf-compose-worker.js")) && urls.every(u=>u.startsWith(location.origin+"/") && !u.includes("test.pdf")),"PWA static cache");
   localStorage.setItem("xavert-home-theme-v1","light");
   const light=document.createElement("iframe");

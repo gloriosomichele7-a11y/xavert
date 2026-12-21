@@ -14,12 +14,12 @@ test("Agenda preserves matching priority and avoids duplicate suggestions",()=>{
     {patient:"Example D"}
   ];
   assert.deepEqual(suggestAliases(rows).map(s=>[s.a,s.b,s.reason]),[
-    ["EXAMPLE A","EXAMPLE B","Recapito coincidente"],
-    ["EXAMPLE A","EXAMPLE C","Indirizzo coincidente"],
-    ["EXAMPLE A","EXAMPLE D","Nominativo simile"],
-    ["EXAMPLE B","EXAMPLE C","Indirizzo coincidente"],
-    ["EXAMPLE B","EXAMPLE D","Nominativo simile"],
-    ["EXAMPLE C","EXAMPLE D","Nominativo simile"]
+    ["EXAMPLE A","EXAMPLE B","Matching contact"],
+    ["EXAMPLE A","EXAMPLE C","Matching address"],
+    ["EXAMPLE A","EXAMPLE D","Similar name"],
+    ["EXAMPLE B","EXAMPLE C","Matching address"],
+    ["EXAMPLE B","EXAMPLE D","Similar name"],
+    ["EXAMPLE C","EXAMPLE D","Similar name"]
   ]);
   assert.equal(suggestAliases(Array.from({length:50},(_,i)=>({patient:"Name "+i,phone:"123456"}))).length,100);
   assert.equal(suggestAliases(Array.from({length:901},(_,i)=>({patient:"Name "+i}))).length,0);
@@ -68,7 +68,7 @@ test("Every card links back to its own category and Workspace stays inside PDF n
   const tiles=Array.from(read("index.html").matchAll(/href="\/categorie\/(.+?)\.html"/g),m=>m[1]);
   assert.equal(tiles.length,7);
   assert.equal([...read("index.html").matchAll(/<small>[^<]+<\/small>/g)].length,7);
-  assert.ok(read("index.html").includes(">Sviluppo e IA</strong>"));
+  assert.ok(read("index.html").includes(">Development and AI</strong>"));
   assert.equal(new Set(tiles).size,7);
   assert.deepEqual(Object.keys(catalog).sort(), fs.readdirSync("tools")
     .filter(f=>f.endsWith(".html")).map(f=>f.slice(0,-5)).sort());
@@ -90,4 +90,31 @@ test("Every card links back to its own category and Workspace stays inside PDF n
   }
   assert.match(read("tools/pdf-toolkit.html"), /href="pdf-workspace\.html"/);
   assert.match(read("tools/pdf-workspace.html"), /href="pdf-toolkit\.html"/);
+});
+
+test("English is native across the site and Italian search aliases remain available",()=>{
+  const files=["index.html","ai/index.html","work/index.html","404.html","offline.html","privacy-policy.html","terms-of-use.html",
+    ...["categorie","tools"].flatMap(dir=>fs.readdirSync(dir).filter(name=>name.endsWith(".html")).map(name=>dir+"/"+name))];
+  for(const file of files){
+    const html=read(file);
+    assert.match(html,/<html\b[^>]*lang="en"/,file);
+    assert.doesNotMatch(html,/\blang="it"|"inLanguage"\s*:\s*"it"/,file);
+  }
+  const home=read("index.html");
+  const catalog=require("../scripts/catalog.json");
+  assert.equal((home.match(/data-it="/g)||[]).length,Object.keys(catalog).length);
+  assert.match(home,/data-it="Unisci, dividi e converti PDF"/);
+  assert.ok(read("assets/js/index.js").includes("card.dataset.it"));
+});
+
+test("The standalone editor uses the shared engine without loading editor controls in the toolkit",()=>{
+  const dedicated=read("tools/compose-pdf.html"),toolkit=read("tools/pdf-toolkit.html");
+  for(const html of [dedicated,toolkit])assert.match(html,/src="\.\.\/assets\/js\/pdf-compose\.js"/);
+  for(const feature of ["compose-interactions.js","xeUndo","xeRedo","xeBox","xeSnap","xePan","xeWarning"]){
+    assert.ok(dedicated.includes(feature),feature);
+    assert.ok(!toolkit.includes(feature),feature);
+  }
+  assert.equal((dedicated.match(/data-handle="/g)||[]).length,5);
+  assert.match(dedicated,/Horizontal position – X \(mm\)/);
+  assert.match(dedicated,/Download PDF/);
 });

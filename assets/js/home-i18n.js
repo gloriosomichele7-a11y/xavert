@@ -6,7 +6,7 @@
   function setTheme(theme) {
     const dark = theme ? theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
     document.documentElement.dataset.homeTheme = dark ? "dark" : "light";
-    const copy = {themeLight:"Tema chiaro", themeDark:"Tema scuro"};
+    const copy = {themeLight:"Light theme", themeDark:"Dark theme"};
     const label = dark ? copy.themeLight : copy.themeDark;
     themeButton?.setAttribute("aria-pressed", String(dark));
     themeButton?.setAttribute("aria-label", copy.themeDark);

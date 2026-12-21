@@ -46,9 +46,9 @@
     ]
   },
   "agenda-assistiti": {
-    "title": "Agenda & Assistiti Toolkit (Beta)",
+    "title": "Care Schedule Toolkit (Beta)",
     "it": "Organizza assistiti e turni da PDF ed esporta in Excel",
-    "en": "Italian interface. Organize staff and care recipients from supported PDF agendas, review possible duplicates and export structured Excel reports.",
+    "en": "Combine care schedules from Italian PDF reports, review duplicates and download an Excel workbook.",
     "legacy": "documents",
     "groups": [
       "documenti",

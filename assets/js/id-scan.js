@@ -73,7 +73,7 @@ const Scan = (() => {
   // Inverse sampling: map the unit square into the measured quadrilateral.
   function rectify({ src, points, angle, contrast }) {
     if (!valid(points))
-      throw Error("Riposiziona i quattro vertici in ordine orario.");
+      throw Error("Reposition the four corners clockwise.");
     const [[x, y], [a, b], [c, d], [e, f]] = points;
     const dx = x - a + c - e,
       dy = y - b + d - f,

@@ -1,12 +1,12 @@
 <!doctype html>
-    <html lang="it" dir="ltr">
+    <html lang="en" dir="ltr">
       <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Strumenti gratuiti per PDF, immagini ed Excel | XAVERT</title>
+        <title>Free PDF, image and Excel tools | XAVERT</title>
         <meta
           name="description"
-          content="Crea PDF, confronta fogli Excel, modifica immagini e gestisci archivi ZIP nel browser. Strumenti gratuiti per lavoro, sviluppo e attività quotidiane."
+          content="Create PDFs, compare spreadsheets, edit photos and manage ZIP files in your browser. Free tools for everyday tasks and development."
         />
         <meta name="application-name" content="XAVERT" />
         <meta name="robots" content="index, follow" />
@@ -19,11 +19,11 @@
         <meta property="og:type" content="website" />
         <meta
           property="og:title"
-          content="Strumenti gratuiti per PDF, immagini ed Excel | XAVERT"
+          content="Free PDF, image and Excel tools | XAVERT"
         />
         <meta
           property="og:description"
-          content="Crea PDF, confronta fogli Excel, modifica immagini e gestisci archivi ZIP nel browser. Strumenti gratuiti per lavoro, sviluppo e attività quotidiane."
+          content="Create PDFs, compare spreadsheets, edit photos and manage ZIP files in your browser. Free tools for everyday tasks and development."
         />
         <meta property="og:url" content="https://xavert.com/" />
         <meta
@@ -35,11 +35,11 @@
         <meta name="twitter:card" content="summary_large_image" />
         <meta
           name="twitter:title"
-          content="Strumenti gratuiti per PDF, immagini ed Excel | XAVERT"
+          content="Free PDF, image and Excel tools | XAVERT"
         />
         <meta
           name="twitter:description"
-          content="Crea PDF, confronta fogli Excel, modifica immagini e gestisci archivi ZIP nel browser. Strumenti gratuiti per lavoro, sviluppo e attività quotidiane."
+          content="Create PDFs, compare spreadsheets, edit photos and manage ZIP files in your browser. Free tools for everyday tasks and development."
         />
         <meta
           name="twitter:image"
@@ -60,7 +60,7 @@
                 "description": "Browser-based tools, guided document workflows and human-centered AI collaboration utilities.",
                 "applicationCategory": "UtilitiesApplication",
                 "browserRequirements": "Requires JavaScript",
-                "inLanguage": "it",
+                "inLanguage": "en",
                 "operatingSystem": "Web Browser",
                 "offers": {
                   "@type": "Offer",
@@ -79,13 +79,13 @@
                 "name": "XAVERT",
                 "url": "https://xavert.com/",
                 "description": "Browser tools, guided workflows and human-centered AI collaboration.",
-                "inLanguage": "it"
+                "inLanguage": "en"
               }
             ]
           }
         </script>
         @HOME@
-<details lang="en"><summary lang="it">Suggerimenti da file o testo</summary><section class="xsmart-section" id="xavert-smart-start" aria-labelledby="xsmart-title">
+<details lang="en"><summary lang="en">Find tools from a file or text</summary><section class="xsmart-section" id="xavert-smart-start" aria-labelledby="xsmart-title">
           <div class="xsmart-top">
             <span class="section-kicker">SMART START</span>
             <h2 id="xsmart-title" data-i18n="smartTitle">Start with your file or text.</h2>
@@ -129,7 +129,7 @@
         </section>
 
 
-        </div><details><summary>Installa XAVERT</summary><div lang="en"><section class="install-card">
+        </div><details><summary>Install XAVERT</summary><div lang="en"><section class="install-card">
           <div>
             <span class="install-eyebrow" data-i18n="installEyebrow">XAVERT on every device</span>
             <strong data-i18n="installTitle">Keep your workspace one tap away.</strong>

@@ -25,7 +25,7 @@ const TaxModules = Object.freeze({
         .toUpperCase();
       if (!/^[A-Z]+$/.test(s))
         throw Error(
-          "Usa la trascrizione latina registrata per nome e cognome.",
+          "Enter your registered given names and surname in Latin script.",
         );
       const c = s.replace(/[AEIOU]/g, "");
       return given && c.length >= 4
@@ -67,7 +67,7 @@ const TaxModules = Object.freeze({
             now.getDate() ||
         !["M", "F"].includes(sex)
       )
-        throw Error("Controlla data e sesso anagrafico.");
+        throw Error("Check your birth date and registered sex.");
       place = place.trim().toUpperCase();
       if (
         !/^[A-Z]\d{3}$/.test(place) ||
@@ -75,7 +75,7 @@ const TaxModules = Object.freeze({
         mask < 0 ||
         mask > 127
       )
-        throw Error("Controlla codice del luogo e variante.");
+        throw Error("Check the place code and variant.");
       const body = [
         ...(letters(surname, false) +
           letters(name, true) +

@@ -555,27 +555,33 @@ e usa la libreria standard. Per nuove versioni ricontrollare licenza, schema,
 date, codici mancanti e conteggi, aggiornare hash, avvisi e versione in
 `sw.js`, poi eseguire `node --test` e `node tests/compose-browser.cjs --id`.
 
-## Catalogo e navigazione
+## Interface and navigation
 
-La home e le sette pagine in `categorie/` sono HTML statico. Per modificare uno strumento, aggiornare la relativa voce in `scripts/catalog.json`. La chiave coincide con il nome del file in `tools/` senza estensione. Il primo elemento di `groups` determina la categoria principale. Gli altri aggiungono collegamenti trasversali. Il campo `legacy` conserva i filtri di ritorno dai percorsi precedenti. I campi `it` ed `en` alimentano la ricerca locale insieme al titolo originale.
+See [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md) for the English interface, control patterns, editor shortcuts and accessibility checks. The site uses static HTML. In `scripts/catalog.json`, keep the stable filename key, the main category first in `groups`, and the original `legacy` filter. Use `en` for descriptions and `it` for local search aliases. Internal actions are indexed in `assets/js/index.js`. Ctrl+K focuses search.
 
-Aggiornare la struttura in `scripts/build-directory.py` e i metadati o i pannelli accessori in `scripts/home.template`. Eseguire `python scripts/build-directory.py` dalla radice con Python 3.10 o successivo e includere i file generati nel commit. Non serve una compilazione sul server. Per modifiche alla struttura aggiornare anche sitemap, elenco delle risorse e versione della cache in `sw.js`.
+Update category sections in `scripts/build-directory.py` and home metadata in `scripts/home.template`. Run `python scripts/build-directory.py` with Python 3.10 or later. Commit generated HTML with its source. Preserve existing links and update the sitemap for newly indexable pages.
 
-Le 68 attività interne sono indicizzate in `assets/js/index.js` tramite il titolo originale, la voce italiana e il collegamento al parametro `tool`. La ricerca si apre con Ctrl+K, Cmd+K o /. Usare le frecce e Invio per aprire un risultato, Esc per chiudere. Il tema segue la preferenza di sistema fino alla prima selezione esplicita e condivide la preferenza locale degli strumenti.
+### Compose PDF
 
-### Verifiche del redesign
+The standalone editor uses `scripts/compose.template` and reuses the toolkit controls via `scripts/actions.cjs`. Its interaction layer is in `assets/js/compose-interactions.js`. The toolkit continues to use the original document geometry, import and export code without loading editor controls. Regenerate with `node scripts/actions.cjs` and check for drift with `node scripts/actions.cjs --check`.
 
-Con Node 24 ed Edge, dalla radice del progetto, eseguire i comandi seguenti. La variabile `CHROME` consente di indicare un eseguibile Chromium alternativo.
+Use `node scripts/screenshots.cjs --editor` for editor snapshots and touch emulation with a synthetic vector PDF. Use `node tests/compose-browser.cjs --editor` for keyboard, undo, snapping, bounds, geometry and preview comparisons. The original toolkit suite omits the flag.
+
+### Regression checks
+
+Run from the root with Node 24 and Edge. Set `CHROME` to use another Chromium executable.
 
 ```sh
 node --test
 node tests/compose-browser.cjs
+node tests/compose-browser.cjs --editor
 node tests/compose-browser.cjs --compare
 node tests/compose-browser.cjs --productivity
 node tests/compose-browser.cjs --id
 node tests/site-audit.cjs
 node tests/site-audit.cjs --cdn
 node scripts/screenshots.cjs
+node scripts/screenshots.cjs --editor
 ```
 
-L’ultimo comando genera [32 immagini a pagina intera](screenshots/README.md) e verifica home e categorie dopo aver disattivato la cache HTTP e interrotto le risposte del server locale. La prima installazione della PWA richiede una connessione. Per strumenti e modelli aggiuntivi la disponibilità offline dipende dalle risorse già scaricate.
+The audit checks both themes, seven widths and expanded headings. The CDN flag allows the test server to include the configured CDN hosts in its security policy. The default run is local. [Screenshots](screenshots/README.md) include all categories and a sample of each tool pattern. The capture script also checks navigation after disconnecting its local HTTP server. Update `sw.js` when changing shell assets. Initial installation needs a connection. Additional tools and models can require a previous download.

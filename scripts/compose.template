@@ -4,13 +4,15 @@
     <button type="button" class="btn btn-secondary" id="cpCancel" hidden>Cancel operation</button>
   </div>
   <fieldset id="composeControls" aria-label="Composition" disabled>
-    <div class="xe-bar">
+    <div class="xe-bar" id="xeCommands" tabindex="-1">
       <label class="xe-import" for="composeFiles" role="button" data-drop-target="composeFiles" tabindex="0">
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V3m-6 6 6-6 6 6M4 14v6h16v-6"/></svg>
         Add files
       </label>
       <input id="composeFiles" type="file" accept="application/pdf,image/jpeg,image/png" multiple hidden />
       <span class="xe-hint">Drop PDFs, JPGs or PNGs here &middot; 48 MiB / 80 items</span>
+      <button id="xeUndo" class="btn" aria-keyshortcuts="Control+z Meta+z" disabled>Undo</button>
+      <button id="xeRedo" class="btn" aria-keyshortcuts="Control+Shift+z Meta+Shift+z" disabled>Redo</button>
       @Clear@
       @Export@
     </div>
@@ -27,8 +29,27 @@
         </details>
       </aside>
       <div class="xe-stage">
+        <div class="xe-view" role="group" aria-label="View controls">
+          <button id="xeMinus" aria-label="Zoom out">−</button>
+          <output id="xeScale" aria-label="Zoom level"></output>
+          <button id="xePlus" aria-label="Zoom in">+</button>
+          <button id="xeFit">Fit</button>
+          <button id="xeActual">100%</button>
+          <button id="xePan" aria-pressed="false">Pan</button>
+          <label><input id="xeSnap" type="checkbox" checked> Snap</label>
+        </div>
         <div class="xe-board" data-drop-target="composeFiles">
-          <canvas id="cpCanvas" role="img" aria-label="Sheet preview" aria-describedby="cpSummary"></canvas>
+          <div class="xe-paper">
+          <canvas tabindex="0" id="cpCanvas" role="img" aria-label="Sheet preview" aria-describedby="cpSummary"></canvas>
+          <div id="xeBox" hidden>
+            <button type="button" data-handle="rotate" aria-label="Rotate selected item" title="Drag to rotate or press to rotate 90 degrees">↻</button>
+            <button data-handle="nw" aria-label="Resize from top left"></button>
+            <button data-handle="ne" aria-label="Resize from top right"></button>
+            <button data-handle="sw" aria-label="Resize from bottom left"></button>
+            <button data-handle="se" aria-label="Resize from bottom right"></button>
+          </div>
+          <div id="xeVertical" hidden></div><div id="xeHorizontal" hidden></div>
+          </div>
           <label class="xe-empty" for="composeFiles">
             <svg aria-hidden="true" viewBox="0 0 48 48"><path d="M10 4h19l9 9v30H10zM29 4v10h9M17 27h14m-7-7v14"/></svg>
             <strong>Choose or drop files</strong>
@@ -36,6 +57,7 @@
             <small>Processed on this device</small>
           </label>
         </div>
+        <p id="xeWarning" role="status" hidden></p>
         <p id="cpSummary"></p>
       </div>
       <aside class="xe-panel xe-properties" aria-label="Settings">
@@ -50,13 +72,14 @@
         </details>
         <details open id="xeSelection">
           <summary>Selected item</summary>
+          <p id="xeName" translate="no" hidden></p>
           <p id="xePrompt">Select an item on the sheet or in the list to edit it.</p>
           <fieldset id="cpEditor" aria-label="Selected item properties">
             <div class="xe-pair">@X@ @Y@ @W@ @H@</div>
             @Lock@
             <div class="xe-pair">@Angle@ @Move@ @Align@ @Apply@</div>
             <details>
-              <summary>Crop source (%)</summary>
+              <summary>Crop margins (%)</summary>
               <div class="xe-pair">@L@ @R@ @T@ @B@ @Trim@ @Reset@</div>
               <p>Cropping is not secure redaction. Hidden source content may be recovered.</p>
             </details>
@@ -65,11 +88,15 @@
         </details>
         <details>
           <summary>Tips and limitations</summary>
+          <p>Add up to 80 items totalling 48 MiB. Imports start a new undo history.</p>
+          <p>Use Fit to see the sheet or 100% for actual size at 96 pixels per inch. Turn on Pan to move the view. Snap aligns edges and centres. Hold Alt to bypass it.</p>
+          <p>With the preview focused, use arrow keys to move by 1 mm or Shift and arrows for 0.1 mm. Use arrow keys on a corner to resize or on the rotation handle to turn by 1°. Undo and redo cover the last 50 edits since import.</p>
           <p>Drag an item or set X and Y in millimetres. Sheet edges clip overflow. PDF annotations and forms are excluded.</p>
           <p>Large embedded images may be missing from the preview. Check the exported PDF before printing.</p>
           <p>For a contact sheet, add several images and use automatic layout. For a sequence of whole pages, use Merge PDF in <a href="pdf-toolkit.html">PDF Toolkit</a>.</p>
           <a href="pdf-workspace.html">Open PDF Workspace</a>
         </details>
+        <a class="xe-return" href="#xeCommands">Back to commands</a>
       </aside>
     </div>
   </fieldset>

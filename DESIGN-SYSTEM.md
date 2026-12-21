@@ -1,0 +1,46 @@
+# XAVERT design system
+
+## Language and content
+
+Write the interface, errors, accessible names, titles, metadata and generated report headings in English. Use `lang="en"`. The search index may include aliases in other languages. Keep data such as filenames, OCR output, official names, file formats and imported text unchanged. A source document may have a required language or format. Describe it explicitly.
+
+Use a short action and its object, for example **Download PDF**. Name a control by what changes. Always include the unit beside the number, including in compact views. Use **Width (mm)**, **Rotation (°)** and **Crop margins (%)**. Explain unfamiliar acronyms in adjacent help. Keep one page heading and one concise description. Put examples, limitations and extra instructions in a labelled disclosure. Keep irreversible consequences visible before an action.
+
+Keep copy in the source template, catalog or a named set of messages. Use stable IDs and option values for program logic. Use complete messages with named parameters for new translations. Avoid splitting a sentence across unrelated controls. Allow natural wrapping, flexible height and expansion of translated text. Restrict `translate="no"` to content that must stay exact. Avoid using generated CSS content for meaningful labels.
+
+## Page patterns
+
+- **Directory** uses the XAVERT mark, search, quick actions and seven category cards. Each category links to named tasks with one concrete description. Use a single link for the card. Group long lists under descriptive headings.
+- **Single task** presents input, the primary action, feedback, result and download in reading order. Keep the action close to the fields. Avoid a sidebar for a short form.
+- **Toolkit** exposes a labelled operation selector and a single active panel. Preserve keyboard access and direct links. A dedicated operation page can omit the selector when it links back to the full toolkit.
+- **Editor** reserves a row for commands, a document list, a central preview and a property panel. On narrow screens wrap commands, use compact document navigation and collapsible properties. Scroll long panels inside their boundaries. Keep the preview independent of the output geometry. The standalone Compose PDF page is the reference.
+
+Provide a home link and a category return link. For tools in several categories prefer the referring local category if it is valid. Use the primary category for direct visits. Preserve public URLs, fragments, canonical links and structured data.
+
+## Visual primitives
+
+Use the system sans-serif stack. Keep body text near 16 px and compact labels at least 14 px where space permits. Use fluid headings, 8–16 px gaps and 16–24 px panel padding. Prefer whitespace and a single border to nested cards. Keep the brand mark in the header. Reserve icons for actions with familiar meanings and give icon-only buttons a text alternative. Avoid decorative badges and duplicate logos.
+
+| Role | Light | Dark |
+| --- | --- | --- |
+| Canvas | #f6f8fc | #111a2a |
+| Surface | #ffffff | #1b2638 |
+| Text | #112b55 | #f1f5f9 |
+| Secondary text | #50617a | #c1ccdc |
+| Links and focus | #174eae | #99cdff |
+| Primary action | White on #174eae | White on #174eae |
+
+Use the shared theme tokens in `assets/css/theme.css`, directory styles in `assets/css/directory.css` and editor primitives in `assets/css/editor.css`. The editor uses a separate preview surface so white paper stays white in dark mode. Use text plus colour for warnings. Use secondary buttons for reversible changes and clear names for destructive commands.
+
+## Interaction and accessibility
+
+- Prefer native buttons, labels, fields and disclosures. Target 44 px controls. Maintain visible focus, logical tab order and an accessible name for each control. Preserve the browser's own text editing shortcuts.
+- Pair drop targets with a file picker. Explain supported formats, size limits and where files are processed. Use a live status for progress and outcomes. Explain what failed and how to recover. Keep cancel available during long operations.
+- Support keyboard alternatives to gestures. In Compose PDF use arrows to move by 1 mm, Shift and arrows for 0.1 mm, and arrow keys on handles for size and rotation. Use Control or Command with Z to undo, Shift with Z or Control with Y to redo. Use Pan and arrows to move the viewport.
+- Fit shows the complete sheet. 100% uses 96 CSS pixels per inch and does not calibrate a physical monitor. Keep geometry in millimetres. Round for display only. Do not copy selection handles, guides or warning graphics into output.
+- Confirm clearing all files. Keep undo state in memory only. Compose retains up to 50 document edits since the latest successful import. Undo can restore removed items. Clearing releases document references and history.
+- Keep processing local. Do not persist document contents, names or preview data in analytics, browser storage or the service worker cache. Use synthetic fixtures for tests and screenshots.
+
+## Release checks
+
+Regenerate the directory with `python scripts/build-directory.py` and standalone operations with `node scripts/actions.cjs`. Update the shell cache version when assets change. Run the tests listed in the README. Check both themes at 320, 375, 390, 768, 1024, 1366 and 1920 CSS pixels. Exercise translated headings, scrolling, focus, touch, downloads, invalid input, cancellation and offline use. Automated checks supplement manual screen reader and device testing.

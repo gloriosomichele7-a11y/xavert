@@ -50,9 +50,14 @@ for (const [group,slug,mode,name,subtitle,description,guide] of actions) {
     const editor = fs.readFileSync("scripts/compose.template","utf8").replaceAll("\r\n","\n")
       .replace(/@(\w+)@/g, (_,key)=>{
         if (!fields.has(key)) throw Error("Missing Compose control "+key);
-        return fields.get(key);
+        const names = {X:"Horizontal position – X (mm)",Y:"Vertical position – Y (mm)",
+          Angle:"Rotation (°)",Swap:"Swap width and height",Export:"Download PDF",Arrange:"Arrange automatically",
+          L:"Left (%)",R:"Right (%)",T:"Top (%)",B:"Bottom (%)"};
+        const field = fields.get(key).replace("Lock proportions","Keep aspect ratio");
+        return names[key] ? field.replace(/>[^<]+</,()=>">"+names[key]+"<") : field;
       });
     html = html.replace(panel,editor)
+      .replace('<script src="../assets/js/pdf-compose.js"', '<script defer src="../assets/js/compose-interactions.js"></script>\n    <script src="../assets/js/pdf-compose.js"')
       .replace("</head>", '<link rel="stylesheet" href="../assets/css/editor.css" />\n    <script defer src="../assets/js/compose-editor.js"></script>\n  </head>')
       .replace(/<a class="back-link category-return"[\s\S]*?<\/section>/,
         `<header class="xe-header">
@@ -63,7 +68,7 @@ for (const [group,slug,mode,name,subtitle,description,guide] of actions) {
         </header>`);
   }
   if (slug==="image-redact-annotate") {
-    html = html.replace('href="/categorie/foto.html"', 'href="/categorie/foto.html" data-privacy="Privacy e sicurezza"');
+    html = html.replace('href="/categorie/foto.html"', 'href="/categorie/foto.html" data-privacy="Privacy and security"');
   }
   if (mode==="compare") {
     html = html.replace(/<section class="tool-card" aria-labelledby="workspace-title">[\s\S]*?<\/section>/,"")

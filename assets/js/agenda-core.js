@@ -5,7 +5,7 @@ const normalizePhone = value => String(value ?? "").replace(/\D/g, "");
 const unique = arr => [...new Set(arr.filter(x => x !== null && x !== undefined && String(x).trim()))];
 const compare = (a,b) => String(a).localeCompare(String(b),"it",{numeric:true,sensitivity:"base"});
 const formatDate = iso => /^(\d{4})-(\d{2})-(\d{2})$/.test(iso||"") ? `${iso.slice(8,10)}/${iso.slice(5,7)}/${iso.slice(0,4)}` : (iso||"");
-const blank = "Non rilevato";
+const blank = "Unknown";
 export { formatDate, normalizePhone, unique, compare };
 
 // Expected input: PDF.js TextContent.items (str, transform) and PDF page height.
@@ -13,7 +13,7 @@ export { formatDate, normalizePhone, unique, compare };
 export function parseAgendaTextItems(textItems, pageHeight, fileName="agenda.pdf", pageNumber=1, sourceId="") {
   const items = (textItems || []).filter(t => t && t.str && t.transform && Number.isFinite(Number(t.transform[4])) && Number.isFinite(Number(t.transform[5])))
     .map(t=>({x:Number(t.transform[4]),y:pageHeight-Number(t.transform[5]),s:String(t.str).trim()})).filter(t=>t.s);
-  if(!items.length) return {visits:[],operator:"",warnings:[`Pagina ${pageNumber}: nessun testo selezionabile. Un PDF scannerizzato richiede OCR.`]};
+  if(!items.length) return {visits:[],operator:"",warnings:[`Page ${pageNumber}: no selectable text. Run text recognition on scanned PDFs.`]};
   const allText=items.map(x=>x.s).join(" ");
   // Summary pages sometimes contain only totals and must be skipped quietly.
   const range=allText.match(/Agenda\s+per\s+Operatore\s+Dal\s+(\d{2})\/(\d{2})\/(20\d{2})\s+Al\s+(\d{2})\/(\d{2})\/(20\d{2})/i);
@@ -42,9 +42,9 @@ export function parseAgendaTextItems(textItems, pageHeight, fileName="agenda.pdf
   if(!uniqueHeaders.length){
     if(/Totale\s*\(Ore\)|Pagina\s+\d+\s*\/\s*\d+/i.test(allText))
       return {visits:[],operator:"",warnings:[]};
-    return {visits:[],operator:"",warnings:[`Pagina ${pageNumber}: colonne dei giorni non riconosciute; formato da verificare.`]};
+    return {visits:[],operator:"",warnings:[`Page ${pageNumber}: day columns not found. Check the format.`]};
   }
-  if(!baseYear) return {visits:[],operator:"",warnings:[`Pagina ${pageNumber}: anno dell'agenda non rilevato.`]};
+  if(!baseYear) return {visits:[],operator:"",warnings:[`Page ${pageNumber}: schedule year not found.`]};
   const firstX=uniqueHeaders[0].x;
   const opItems=items.filter(x=>x.x<firstX-12&&x.y>uniqueHeaders[0].y+10&&x.y<uniqueHeaders[0].y+70)
     .sort((a,b)=>a.y-b.y).map(x=>x.s).filter(x=>/^[A-ZÀ-Ú'\s-]{2,}$/.test(x));
@@ -64,9 +64,9 @@ export function parseAgendaTextItems(textItems, pageHeight, fileName="agenda.pdf
       if(!block.length)return;
       const raw=block.join(" ").replace(/\s+/g," ").trim();block=[];
       const m=raw.match(/^(\d{2}:\d{2})\s+([^:]+?)\s*:\s*(.+)$/);
-      if(!m){warnings.push(`Pagina ${pageNumber}, ${formatDate(h.date)}: accesso non riconosciuto (${raw.slice(0,60)}).`);return;}
+      if(!m){warnings.push(`Page ${pageNumber}, ${formatDate(h.date)}: unknown visit (${raw.slice(0,60)}).`);return;}
       const [,time,patient,rest]=m;
-      if(!/^[A-ZÀ-Ú][\p{L}\s'’.-]+$/u.test(patient.trim())){warnings.push(`Pagina ${pageNumber}: nominativo incerto (${patient}).`);return;}
+      if(!/^[A-ZÀ-Ú][\p{L}\s'’.-]+$/u.test(patient.trim())){warnings.push(`Page ${pageNumber}: uncertain name (${patient}).`);return;}
       const care=rest.match(/^(.+?)\s+ACCESSO\s+OSS\b/i);
       const address=rest.match(/\bRes:\s*(.*?)(?=,?\s*(?:Tel|Cel):|$)/i);
       const tel=rest.match(/\bTel:\s*([\d\s/+-]+?)(?=,?\s*Cel:|$)/i);
@@ -101,7 +101,7 @@ export function dedupeVisits(input){
     const prev=bySlot.get(key),better=completeness(v)>completeness(prev)?v:prev;
     bySlot.set(key,better);
     duplicates.push({operator:v.operator,patient:v.patient,date:v.date,time:v.time,
-      kept:better.fileName,skipped:(better===v?prev:v).fileName,kind:"Accesso sovrapposto in più agende"});
+      kept:better.fileName,skipped:(better===v?prev:v).fileName,kind:"Visit appears in multiple schedules"});
   }
   return {visits:[...bySlot.values()],duplicates};
 }
@@ -137,14 +137,14 @@ export function suggestAliases(visits) {
     for (let j = i + 1; j < keys.length; j++) {
       const b = keys[j], right = names.get(b);
       let reason;
-      if (intersects(left.phones, right.phones)) reason = "Recapito coincidente";
-      else if (intersects(left.addresses, right.addresses)) reason = "Indirizzo coincidente";
+      if (intersects(left.phones, right.phones)) reason = "Matching contact";
+      else if (intersects(left.addresses, right.addresses)) reason = "Matching address";
       else {
         const length = Math.min(a.length, b.length);
         const threshold = Math.max(1, Math.floor(length * 0.13));
         if (length <= 7 || Math.abs(a.length - b.length) > threshold ||
             levenshtein(a, b) > threshold) continue;
-        reason = "Nominativo simile";
+        reason = "Similar name";
       }
       suggestions.push({a, b, reason});
       if (suggestions.length === 100) return suggestions;
@@ -193,7 +193,7 @@ export function buildModel(input, decisions=new Map(), manualAliases=[]){
       const patient={id:"",name:group[0].patient,nameKeys,reviewKey,visits:group,operators,
         categories:unique(group.map(v=>v.category)),addresses:unique(group.map(v=>v.address)),phones:unique(group.map(v=>v.phone)),mobiles:unique(group.map(v=>v.mobile)),
         latestAddress:newestWith("address"),latestPhone:newestWith("phone"),latestMobile:newestWith("mobile"),
-        status:conflict?(decision==="approve"?"Unione confermata":decision==="split"?"Separazione manuale":"IDENTITÀ DA VERIFICARE"):"Raggruppato per nominativo"};
+        status:conflict?(decision==="approve"?"Merge confirmed":decision==="split"?"Manual split":"CHECK IDENTITY"):"Grouped by name"};
       patients.push(patient);
     }
   }

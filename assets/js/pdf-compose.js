@@ -292,7 +292,19 @@ const PdfCompose = (() => {
     const visible=()=>items.filter(i=>i.sheet===sheet);
     const select=i=>{current=i; if (i) sheet=i.sheet;};
 
+    // The standalone editor adds view-only interactions. Toolkit keeps the original controls.
+    const editor=window.createComposeInteractions?.({
+      canvas,controls,bounds,validate,refresh,draw,point,status,
+      state:()=>({width,height,sheet,sheets,items,current}),
+      restore:s=>{
+        ({width,height,sheet,sheets,items}=s);
+        current=items[s.index] || null;
+        el("Format").value=s.format;
+        refresh();
+      }
+    });
     function draw() {
+      editor?.render();
       ctx.setTransform(canvas.width/width,0,0,canvas.height/height,0,0);
       ctx.clearRect(0,0,width,height);
       for (const i of visible()) {
@@ -313,9 +325,11 @@ const PdfCompose = (() => {
     }
 
     function refresh() {
-      el("Summary").textContent="Sheet "+(sheet+1)+" of "+sheets+" | "+width+" x "+height+
+      const measure=value=>editor?value.toFixed(2):value;
+      el("Summary").textContent="Sheet "+(sheet+1)+" of "+sheets+" | "+measure(width)+" × "+measure(height)+
         " mm | "+visible().length+" items on sheet | "+items.length+" total.";
       drag=null;
+      editor?.hideGuides();
       const scale=1600/Math.max(width,height);
       const w=Math.round(width*scale), h=Math.round(height*scale);
       if (canvas.width!==w || canvas.height!==h) {
@@ -335,6 +349,7 @@ const PdfCompose = (() => {
       el("Delete").disabled=sheets===1 || visible().length>0;
       el("Export").disabled=!items.length;
       for (const key of fields) input(key).value=current ? round(current[key]) : "";
+      editor?.format();
       draw();
     }
 
@@ -342,7 +357,13 @@ const PdfCompose = (() => {
       el(id).addEventListener(event,()=>{
         if (controls.disabled) return;
         status("");
-        try { action(el(id)); }
+        if (editor && id==="Clear" && !window.confirm("Clear all sheets, files and undo history? This cannot be undone.")) return;
+        const before=editor?.snapshot();
+        try {
+          action(el(id));
+          if (id==="Clear") editor?.reset();
+          else editor?.record(before);
+        }
         catch (error) { status(error.message); }
         refresh();
       });
@@ -422,9 +443,11 @@ const PdfCompose = (() => {
         const total=Math.max(sheets,placed.at(-1).sheet+1);
         check(total<=maxItems,"Too many sheets.");
         sheets=total;
+        editor?.reset();
         items.push(...placed);
         select(placed[0]);
-        status(placed.length+" items added. Use Auto-layout all to regroup imports.");
+        status(placed.length+(placed.length===1?" item added.":" items added.")+
+          (editor?" Use Arrange automatically to regroup items.":" Use Auto-layout all to regroup imports."));
       });
     };
 
@@ -499,7 +522,7 @@ const PdfCompose = (() => {
     on("Remove",()=>{
       const {source}=current;
       items.splice(items.indexOf(current),1);
-      if (!items.some(i=>i.source===source)) source.canvas.width=0;
+      if (!editor && !items.some(i=>i.source===source)) source.canvas.width=0;
       select(visible().at(-1) || null);
     });
     on("Clear",()=>{
@@ -525,23 +548,29 @@ const PdfCompose = (() => {
         const c=Math.cos(radians(i)),s=Math.sin(radians(i));
         return Math.abs(dx*c+dy*s)<=i.w/2 && Math.abs(dy*c-dx*s)<=i.h/2;
       });
-      if (!hit) return;
+      if (!hit) { if(editor){select(null); refresh();} return; }
       select(hit);
       refresh();
       canvas.setPointerCapture?.(e.pointerId);
-      drag={id:e.pointerId,x:x-hit.x,y:y-hit.y};
+      drag={id:e.pointerId,x:x-hit.x,y:y-hit.y,before:editor?.snapshot()};
     };
     canvas.onpointermove=e=>{
       if (drag?.id!==e.pointerId) return;
       const [x,y]=point(e);
       current.x=Math.max(-current.w/2,Math.min(width-current.w/2,x-drag.x));
       current.y=Math.max(-current.h/2,Math.min(height-current.h/2,y-drag.y));
+      editor?.snap(e);
       el("X").value=round(current.x);
       el("Y").value=round(current.y);
+      editor?.format();
       draw();
     };
     canvas.onpointercancel=canvas.onpointerup=canvas.onlostpointercapture=e=>{
-      if (drag?.id===e.pointerId) drag=null;
+      if (drag?.id===e.pointerId) {
+        editor?.record(drag.before);
+        editor?.hideGuides();
+        drag=null;
+      }
     };
     controls.disabled=false;
     refresh();

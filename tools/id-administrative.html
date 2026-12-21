@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it" dir="ltr">
+<html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,11 +9,11 @@
       content="default-src 'self'; connect-src 'self' blob: data:; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self' data: blob:; object-src 'none'; form-action 'none'; base-uri 'none'"
     />
     <title>
-      ID &amp; Administrative Toolkit | Copie e codice fiscale | XAVERT
+      ID &amp; Administrative Toolkit | Copies and Italian tax codes | XAVERT
     </title>
     <meta
       name="description"
-      content="Prepara copie fronte e retro, oscura dati, leggi allegati con OCR e controlla codice fiscale e partita IVA in locale con XAVERT."
+      content="Prepare front and back copies, cover private details, recognise text and check Italian tax codes and VAT numbers locally."
     />
     <meta name="theme-color" content="#111827" />
     <link
@@ -23,7 +23,7 @@
     <meta property="og:url" content="https://xavert.com/tools/id-administrative.html" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="ID &amp; Administrative Toolkit | XAVERT" />
-    <meta property="og:description" content="Prepara copie, oscura dati e controlla gli identificativi fiscali in locale." />
+    <meta property="og:description" content="Prepare copies, hide private details and check Italian tax identifiers locally." />
     <meta property="og:image" content="https://xavert.com/assets/images/pwa-icon-512.png" />
     <script type="application/ld+json">
       {
@@ -31,7 +31,7 @@
         "@type": "WebApplication",
         "name": "XAVERT ID & Administrative Toolkit",
         "url": "https://xavert.com/tools/id-administrative.html",
-        "inLanguage": "it",
+        "inLanguage": "en",
         "operatingSystem": "Any",
         "applicationCategory": "UtilitiesApplication"
       }
@@ -60,32 +60,31 @@
   </head>
   <body data-tool="id-administrative" data-related-tools="pdf-toolkit,image-redact,zip-manager">
     <main class="admin">
-      <a class="back-link category-return" lang="it" href="/categorie/documenti.html" data-utilita="Utilità quotidiane">← Documenti e PDF</a>
+      <a class="back-link category-return" lang="en" href="/categorie/documenti.html" data-utilita="Everyday tools">← Documents and PDF</a>
       <h1>XAVERT ID &amp; Administrative Toolkit</h1>
       <p>
-        Prepara copie per uso amministrativo sul dispositivo. Nessun caricamento
-        dei documenti. <a href="#italia">Codice fiscale e partita IVA ↓</a>
+        Prepare document copies locally. Files stay on this device. <a href="#italia">Italian tax codes and VAT numbers ↓</a>
       </p>
       <form autocomplete="off" spellcheck="false" translate="no">
         <div class="bar">
-          <strong id="status" role="status">Pronto</strong
+          <strong id="status" role="status">Ready</strong
           ><button type="button" class="btn btn-secondary" id="clear">
-            Cancella sessione
+            Clear session
           </button>
         </div>
         <fieldset id="work">
           <section>
-            <h2>01 · Acquisizione</h2>
+            <h2>01 · Import</h2>
             <div class="row">
               <label
-                >Foto o PDF multipagina<input
+                >Photos or multi-page PDF<input
                   id="files"
                   type="file"
                   multiple
                   accept="image/jpeg,image/png,image/webp,application/pdf"
               /></label>
               <label
-                >Fotocamera<input
+                >Camera<input
                   id="camera"
                   type="file"
                   capture="environment"
@@ -93,37 +92,35 @@
               /></label>
             </div>
             <p>
-              JPG, PNG, WebP e PDF. Inserisci prima il fronte e poi il retro.
-              Fino a 12 facciate, 24 megapixel complessivi dopo la riduzione. La
-              fotocamera del sistema può conservare lo scatto.
+              Add the front first, then the back. JPG, PNG, WebP and PDF are supported. Up to 12 sides and 24 megapixels after resizing. Your camera may save the photo.
             </p>
             <ol id="list"></ol>
           </section>
           <div id="session" hidden>
             <section>
-              <h2 id="heading">02 · Preparazione</h2>
+              <h2 id="heading">02 · Prepare</h2>
               <div class="row">
-                <button id="prev">Sposta prima</button
-                ><button id="next">Sposta dopo</button
-                ><button id="remove">Rimuovi</button>
+                <button id="prev">Move earlier</button
+                ><button id="next">Move later</button
+                ><button id="remove">Remove</button>
               </div>
               <div class="columns">
                 <div>
                   <canvas
                     id="view"
-                    aria-label="Facciata in lavorazione"
+                    aria-label="Current side"
                   ></canvas>
                   <p id="hint"></p>
                 </div>
                 <div>
                   <fieldset id="geometry">
                     <div class="row">
-                      <button id="auto">Rileva bordi</button
-                      ><button id="full">Bordi interi</button
-                      ><button id="edit">Regola vertici</button>
+                      <button id="auto">Detect edges</button
+                      ><button id="full">Use full image</button
+                      ><button id="edit">Adjust corners</button>
                     </div>
                     <label
-                      >Inclinazione (°)<input
+                      >Rotation (°)<input
                         id="angle"
                         type="number"
                         min="-180"
@@ -131,7 +128,7 @@
                         step="0.1"
                     /></label>
                     <label
-                      >Contrasto (%)<input
+                      >Contrast (%)<input
                         id="contrast"
                         type="range"
                         min="70"
@@ -139,38 +136,36 @@
                     /></label>
                   </fieldset>
                   <div class="row">
-                    <button id="mask">Oscura area</button
-                    ><button id="undo">Annulla ultimo oscuramento</button>
+                    <button id="mask">Cover an area</button
+                    ><button id="undo">Undo last cover</button>
                   </div>
                   <p>
-                    Copri anche i margini, i codici a barre e gli eventuali dati
-                    ripetuti. Per cambiare geometria, annulla gli oscuramenti.
+                    Cover margins, barcodes and repeated data. Undo covers before changing the shape.
                   </p>
                   <div class="row">
                     <label
-                      >Formato<select id="preset">
-                        <option value="custom">Personalizzato</option>
-                        <option value="card">ID-1 · carta</option>
+                      >Size<select id="preset">
+                        <option value="custom">Custom</option>
+                        <option value="card">ID-1 · card</option>
                         <option value="a4">A4</option>
-                        <option value="source">Originale PDF</option>
+                        <option value="source">Original PDF</option>
                       </select></label
                     >
                     <label
-                      >Larghezza (mm)<input
+                      >Width (mm)<input
                         type="number"
                         id="mm"
                         step="any" /></label
                     ><label
-                      >Altezza (mm)<input type="number" id="height" step="any"
+                      >Height (mm)<input type="number" id="height" step="any"
                     /></label>
                   </div>
                   <p>
-                    Misura la copia e verifica le proporzioni. Le foto non
-                    indicano la scala reale.
+                    Measure the copy and check proportions. Photos do not define physical size.
                   </p>
-                  <button id="ocr">Leggi con OCR italiano</button>
+                  <button id="ocr">Recognise Italian text</button>
                   <label
-                    >Testo da rivedere · escluso dagli export<textarea
+                    >Review text · excluded from downloads<textarea
                       id="review"
                       rows="4"
                     ></textarea>
@@ -179,16 +174,16 @@
               </div>
             </section>
             <section>
-              <h2>03 · Allegati e stampa</h2>
+              <h2>03 · Download and print</h2>
               <div class="row">
                 <label
-                  >Composizione<select id="layout">
-                    <option value="1">Una facciata per A4</option>
-                    <option value="2">Fronte e retro sullo stesso A4</option>
+                  >Layout<select id="layout">
+                    <option value="1">One side per A4 sheet</option>
+                    <option value="2">Front and back on one A4 sheet</option>
                   </select></label
                 >
                 <label
-                  >Esporta<select id="format">
+                  >File format<select id="format">
                     <option>PDF</option>
                     <option>JPG</option>
                     <option>PNG</option>
@@ -196,121 +191,112 @@
                   </select></label
                 >
                 <label
-                  >Obiettivo totale (kB)<input
+                  >Total target size (kB)<input
                     type="number"
                     id="target"
                     min="1"
-                    placeholder="Facoltativo"
+                    placeholder="Optional"
                 /></label>
-                <button id="preview">Anteprima di stampa</button>
+                <button id="preview">Print preview</button>
                 <button class="btn btn-primary" id="export">
-                  Prepara copia
+                  Prepare copy
                 </button>
               </div>
               <p>
-                Stampa il PDF A4 al 100%, senza adattamento. JPG e PNG producono
-                fogli a 200 ppi nominali, raccolti in ZIP se multipli. ZIP
-                contiene JPG. PNG senza compressione a obiettivo.
+                Print A4 PDFs at 100% without scaling. JPG and PNG sheets use 200 pixels per inch. Multiple sheets are bundled in a ZIP file. ZIP output uses JPG. PNG does not support a target file size.
               </p>
               <div id="sheets"></div>
               <p id="result" role="status"></p>
-              <a id="save" hidden>Scarica copia</a>
+              <a id="save" hidden>Download copy</a>
             </section>
           </div>
         </fieldset>
         <section id="italia">
-          <h2>Italia · Identificativi fiscali</h2>
-          <h3>Calcolo teorico del codice fiscale</h3>
+          <h2>Italy · Tax identifiers</h2>
+          <h3>Estimate an Italian tax code</h3>
           <p>
-            Usa cognome di nascita, nomi come registrati e trascrizione latina
-            ufficiale. Controlla accenti, particelle e nomi composti. Per comuni
-            soppressi o Stati esteri cerca il codice valido alla nascita nell’<a
+            Use the surname at birth and registered given names in their official Latin spelling. Check accents and compound names. For former municipalities or foreign countries, check the code valid at birth in the <a
               target="_blank"
               rel="noopener noreferrer"
               href="https://arcom.agenziaentrate.gov.it/CitizenArCom/"
-              >Archivio Comuni e Stati Esteri</a
+              >official register of municipalities and countries</a
             >.
           </p>
           <div class="row">
-            <label>Cognome<input id="surname" /></label
-            ><label>Nome<input id="name" /></label
-            ><label>Nascita<input type="date" id="birth" /></label
+            <label>Surname<input id="surname" /></label
+            ><label>Given names<input id="name" /></label
+            ><label>Date of birth<input type="date" id="birth" /></label
             ><label
-              >Sesso<select id="sex">
+              >Registered sex<select id="sex">
                 <option value="">—</option>
                 <option>M</option>
                 <option>F</option>
               </select></label
             >
           </div>
-          <h3>Luogo di nascita</h3>
-          <p>Archivio locale del Ministero dell’Interno ·
+          <h3>Place of birth</h3>
+          <p>Local data from the Italian Ministry of the Interior ·
             <a href="https://github.com/italia/anpr" target="_blank" rel="noopener noreferrer">ANPR</a>
-            (estratto e adattato, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>).
-            Comuni fino a maggio 2023 · Stati esteri da tabella del 2019, senza storico attendibile.
-            Cerca la denominazione alla nascita o digita direttamente il codice.</p>
+            (adapted extract, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>). Municipalities through May 2023. Foreign countries use a 2019 list without reliable historical dates. Search the name at birth or enter the code directly.</p>
           <div class="row">
-            <label>Provincia alla nascita<select id="province"><option value="">Tutte · inclusi Stati esteri</option></select></label>
-            <label>Comune o Stato estero<input type="search" id="locality" autocomplete="off" placeholder="Es. Castro o Francia" /></label>
+            <label>Province at birth<select id="province"><option value="">All provinces and countries</option></select></label>
+            <label>Municipality or country<input type="search" id="locality" autocomplete="off" placeholder="For example, Castro or Francia" /></label>
           </div>
           <div id="places" class="row"></div>
           <p role="status" id="placeNote"></p>
           <div class="row">
             <label
-              >Codice catastale (modificabile)<input
+              >Place code (editable)<input
                 id="place"
                 maxlength="4"
                 placeholder="A000 / Z000"
             /></label>
             <label
-              >Omocodia (0–127)<input
+              >Duplicate code variant (0–127)<input
                 type="number"
                 id="variant"
                 value="0"
                 min="0"
                 max="127" /></label
-            ><button id="calculate">Calcola</button>
+            ><button id="calculate">Calculate</button>
           </div>
           <p>
-            0 indica il codice base. La variante simula sostituzioni numeriche,
-            senza stabilire quella assegnata. Il luogo non viene verificato.
+            0 gives the base code. Variants simulate digit substitutions without confirming the assigned code. The place is not verified.
           </p>
           <output id="theory"></output>
-          <h3>Validazione formale</h3>
+          <h3>Format checks</h3>
           <div class="row">
             <label
-              >Codice fiscale personale<input id="cf" maxlength="16" /></label
-            ><button id="validate">Controlla CF</button
+              >Personal tax code<input id="cf" maxlength="16" /></label
+            ><button id="validate">Check tax code</button
             ><output id="cfResult"></output>
           </div>
           <div class="row">
-            <label>Partita IVA italiana<input id="vat" maxlength="13" /></label
-            ><button id="checkVat">Controlla IVA</button
+            <label>Italian VAT number<input id="vat" maxlength="13" /></label
+            ><button id="checkVat">Check VAT number</button
             ><output id="vatResult"></output>
           </div>
-          <h3>Verifica ufficiale</h3>
+          <h3>Official verification</h3>
           <p>
-            Il controllo locale non dimostra attribuzione, identità o attività.
-            Apri il servizio dell’Agenzia delle Entrate e inserisci i dati
-            direttamente sul sito ufficiale.
+            Local checks cannot confirm assignment, identity or activity. Enter details directly on the Italian Revenue Agency website.
           </p>
           <div class="row">
             <a
               href="https://telematici.agenziaentrate.gov.it/VerificaCF/Scegli.jsp"
               target="_blank"
               rel="noopener noreferrer"
-              >Verifica codice fiscale ↗</a
+              >Verify tax code ↗</a
             ><a
               href="https://telemanagrafici.agenziaentrate.gov.it/VerificaPIVA/Scegli.jsp"
               target="_blank"
               rel="noopener noreferrer"
-              >Verifica partita IVA ↗</a
+              >Verify VAT number ↗</a
             >
           </div>
         </section>
       </form>
       <section class="info" aria-labelledby="related-tools-title" hidden>
-        <h2 id="related-tools-title">Strumenti correlati</h2>
+        <h2 id="related-tools-title">Related tools</h2>
         <div id="related-tools"></div>
       </section>
     </main>

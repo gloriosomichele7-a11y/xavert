@@ -6,10 +6,6 @@
   const sheet = get("cpSheet"), item = get("cpItem");
   const controls = get("composeControls");
   const pages = get("xeSheets"), items = get("xeItems");
-  const feedback = document.querySelector(".xe-feedback");
-  new ResizeObserver(() => {
-    get("composeTool").style.setProperty("--xe-feedback-height", feedback.offsetHeight+"px");
-  }).observe(feedback);
   function syncList(list, select, labels) {
     while (list.children.length > labels.length) list.lastChild.remove();
     labels.forEach((text, index) => {
@@ -23,6 +19,11 @@
         });
         list.append(button);
       }
+      if (list===items) {
+        button.title=text;
+        button.setAttribute("aria-label",text);
+        button.translate=false;
+      }
       if (button.textContent !== text) button.textContent = text;
       button.setAttribute("aria-pressed", String(index === select.selectedIndex));
     });
@@ -35,6 +36,9 @@
   }
   function update() {
     const labels = Array.from(item.options, option => option.text);
+    const filename=get("xeName");
+    filename.hidden=item.selectedIndex<0;
+    filename.textContent=labels[item.selectedIndex] || "";
     syncList(pages, sheet, Array.from(sheet.options, (_, i) => "Sheet " + (i+1)));
     const counts = Array(sheet.length).fill(0);
     for (const label of labels) {

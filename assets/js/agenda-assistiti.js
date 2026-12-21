@@ -13,7 +13,7 @@ async function getPdfjs(){
   if(!pdfjsReady)pdfjsReady=import("../js/vendor/pdfjs-dist/legacy/build/pdf.min.mjs").then(lib=>{
     lib.GlobalWorkerOptions.workerSrc=new URL("../js/vendor/pdfjs-dist/legacy/build/pdf.worker.min.mjs",import.meta.url).href;
     return lib;
-  }).catch(e=>{pdfjsReady=null;throw Error("PDF.js locale non trovato. Controlla assets/js/vendor/pdfjs-dist/legacy/build/. " + String(e?.message||""))});
+  }).catch(e=>{pdfjsReady=null;throw Error("Local PDF reader not found. Check assets/js/vendor/pdfjs-dist/legacy/build/. " + String(e?.message||""))});
   return pdfjsReady;
 }
 function status(s,type="normal") {const el=$("status");el.textContent=s;el.classList.toggle("is-error",type==="error");el.classList.toggle("is-success",type==="success");}
@@ -26,39 +26,39 @@ async function digest(bytes){
 }
 async function importPDFs(fileList){
   if(state.busy)return;const files=Array.from(fileList||[]);if(!files.length)return;
-  if(state.sources.length+files.length>MAX_FILES){status(`La sessione può contenere al massimo ${MAX_FILES} PDF. Rimuovi un file o salva una sessione JSON.`,"error");return;}
+  if(state.sources.length+files.length>MAX_FILES){status(`Session limit: ${MAX_FILES} PDFs. Remove a file or save a JSON session.`,"error");return;}
   busy(true);let successes=0,problems=[];
   for(const file of files){
     let task;
     try{
-      if(!/\.pdf$/i.test(file.name)||file.size>MAX_BYTES||!file.size)throw Error("Formato non PDF o dimensioni fuori limite (35 MB per file).");
-      status(`Lettura locale: ${file.name}…`);
+      if(!/\.pdf$/i.test(file.name)||file.size>MAX_BYTES||!file.size)throw Error("Choose a PDF up to 35 MB.");
+      status(`Reading locally: ${file.name}…`);
       const buffer=await file.arrayBuffer(),bytes=new Uint8Array(buffer);
-      if(String.fromCharCode(...bytes.slice(0,5))!=="%PDF-")throw Error("Il file non è un PDF valido.");
+      if(String.fromCharCode(...bytes.slice(0,5))!=="%PDF-")throw Error("Invalid PDF file.");
       const id=await digest(bytes);
-      if(state.sources.some(s=>s.id===id))throw Error("File già importato: non è stato aggiunto due volte.");
+      if(state.sources.some(s=>s.id===id))throw Error("File already imported. Duplicate skipped.");
       const pdfjs=await getPdfjs();
       task=pdfjs.getDocument({data:bytes,enableXfa:false,isEvalSupported:false,
         cMapUrl:new URL("../js/vendor/pdfjs-dist/cmaps/",import.meta.url).href,
         standardFontDataUrl:new URL("../js/vendor/pdfjs-dist/standard_fonts/",import.meta.url).href});
       const pdf=await task.promise;
-      if(pdf.numPages>MAX_PAGES)throw Error(`Documento con ${pdf.numPages} pagine (massimo ${MAX_PAGES}).`);
+      if(pdf.numPages>MAX_PAGES)throw Error(`Document has ${pdf.numPages} pages (limit ${MAX_PAGES}).`);
       const visits=[],warnings=[];let operator="";
       for(let i=1;i<=pdf.numPages;i++){
         const page=await pdf.getPage(i),tc=await page.getTextContent({normalizeWhitespace:true});
-        if(tc.items.length>50000)throw Error(`Pagina ${i} troppo complessa per una lettura sicura.`);
+        if(tc.items.length>50000)throw Error(`Page ${i} too complex to read safely.`);
         const r=parseAgendaTextItems(tc.items,page.view[3],file.name,i,id);
-        visits.push(...r.visits);warnings.push(...r.warnings);if(r.operator){if(operator&&normalizeName(operator)!==normalizeName(r.operator))warnings.push(`Pagina ${i}: operatore discordante (${r.operator}).`);else operator=r.operator;}
+        visits.push(...r.visits);warnings.push(...r.warnings);if(r.operator){if(operator&&normalizeName(operator)!==normalizeName(r.operator))warnings.push(`Page ${i}: conflicting staff name (${r.operator}).`);else operator=r.operator;}
       }
-      if(!visits.length)throw Error("Nessun accesso riconosciuto. Servono PDF testuali «Agenda per Operatore»; le scansioni richiedono OCR.");
-      if(!operator)warnings.push("Operatore non riconosciuto: inseriscilo manualmente.");
-      state.sources.push({id,fileName:file.name,operator:operator||"OPERATORE DA VERIFICARE",visits,warnings});
+      if(!visits.length)throw Error("No visits found. Use searchable Italian staff schedules. Run text recognition on scans first.");
+      if(!operator)warnings.push("Staff name missing. Enter it manually.");
+      state.sources.push({id,fileName:file.name,operator:operator||"CHECK STAFF NAME",visits,warnings});
       successes++;
-    }catch(e){problems.push(`${file.name}: ${e?.message||"lettura non riuscita"}`);}
+    }catch(e){problems.push(`${file.name}: ${e?.message||"could not read file"}`);}
     finally{try{await task?.destroy();}catch{};render();}
   }
   busy(false);render();
-  const summary=successes?`${successes} PDF importati. Verifica gli operatori, i casi dubbi e gli accessi prima dell'esportazione.`:"Nessun PDF aggiunto.";
+  const summary=successes?`${successes} PDFs imported. Check staff names, possible matches and visits before downloading.`:"No PDFs added.";
   status(problems.length?`${summary} ${problems.join(" | ")}`:summary,problems.length?"error":"success");
 }
 // Filters and tabs only change the view. Data mutations call render().
@@ -78,13 +78,13 @@ function render(){
   $("save-json").disabled=!state.sources.length||state.busy;
   $("reset").disabled=!state.sources.length||state.busy;
   $("export-xlsx").disabled=!state.sources.length||state.busy;
-  $("source-list").innerHTML=state.sources.map(s=>`<div class="source-line"><div><strong>${txt(s.fileName)}</strong><small>${s.visits.length} accessi · ${s.warnings.length} segnalazioni di lettura</small></div><label>Nome operatore<input data-source-id="${esc(s.id)}" value="${esc(s.operator)}" maxlength="90" /></label><button type="button" class="source-remove" data-remove-id="${esc(s.id)}">Rimuovi</button></div>`).join("");
+  $("source-list").innerHTML=state.sources.map(s=>`<div class="source-line"><div><strong>${txt(s.fileName)}</strong><small>${s.visits.length} visits · ${s.warnings.length} reading warnings</small></div><label>Staff name<input data-source-id="${esc(s.id)}" value="${esc(s.operator)}" maxlength="90" /></label><button type="button" class="source-remove" data-remove-id="${esc(s.id)}">Remove</button></div>`).join("");
   const ops=unique(m.relationships.map(x=>x.operator)).sort(compare),filter=$("operator-filter"),previous=filter.value;
-  filter.innerHTML='<option value="">Tutti gli operatori</option>'+ops.map(op=>`<option value="${esc(op)}">${txt(op)}</option>`).join("");
+  filter.innerHTML='<option value="">All staff</option>'+ops.map(op=>`<option value="${esc(op)}">${txt(op)}</option>`).join("");
   filter.value=ops.includes(previous)?previous:"";
   renderReviews(m);
   $("extraction-panel").hidden=!(sourceWarnings.length||m.duplicates.length);
-  $("extraction-list").innerHTML=sourceWarnings.map(s=>`<div class="agenda-quality-item">${txt(s)}</div>`).join("")+m.duplicates.map(d=>`<div class="agenda-quality-item"><strong>Accesso sovrapposto:</strong> ${txt(d.patient)}, ${txt(d.operator)}, ${txt(formatDate(d.date))} ${txt(d.time)}. Mantenuto ${txt(d.kept)}, escluso il doppione ${txt(d.skipped)} dal conteggio.</div>`).join("");
+  $("extraction-list").innerHTML=sourceWarnings.map(s=>`<div class="agenda-quality-item">${txt(s)}</div>`).join("")+m.duplicates.map(d=>`<div class="agenda-quality-item"><strong>Overlapping visit:</strong> ${txt(d.patient)}, ${txt(d.operator)}, ${txt(formatDate(d.date))} ${txt(d.time)}. Kept ${txt(d.kept)}, excluded duplicate ${txt(d.skipped)} from the total.</div>`).join("");
   renderTable(m);
 }
 function renderReviews(m){
@@ -92,17 +92,17 @@ function renderReviews(m){
   const allKeys=unique(m.visits.map(v=>normalizeName(v.patient))).sort(compare);
   const hasReview=!!(m.warnings.length||decisions.length||state.aliases.length||m.suggestions.length||allKeys.length>1);
   $("review-panel").hidden=!hasReview;$("review-count").textContent=m.warnings.length;
-  let blocks=m.warnings.map(w=>`<div class="agenda-issue"><div><strong>${txt(w.name)}</strong><p>${w.rows} accessi con informazioni differenti. Conferma l'identità oppure separa per dati compatibili.</p><small>Indirizzi: ${txt(w.addresses.join(" / "))}<br>Recapiti: ${txt(w.phones.join(" / "))}</small></div><div class="agenda-issue-actions"><button type="button" data-action="approve" data-review="${esc(w.key)}">Stessa persona</button><button type="button" class="quiet" data-action="split" data-review="${esc(w.key)}">Separa identità</button></div></div>`).join("");
-  blocks+=decisions.map(([key,decision])=>`<div class="agenda-issue"><div><strong>${txt(key.replace(/\|/g," / "))}</strong><p>Decisione attiva: ${decision==="approve"?"unione confermata":"separazione per dati"}.</p></div><div class="agenda-issue-actions"><button class="quiet" data-action="reset" data-review="${esc(key)}" type="button">Annulla scelta</button></div></div>`).join("");
-  $("review-list").innerHTML=blocks||'<div class="agenda-quality-item">Nessun conflitto di identità rilevato nei nominativi identici. Le identità restano comunque provvisorie senza un identificativo certo.</div>';
+  let blocks=m.warnings.map(w=>`<div class="agenda-issue"><div><strong>${txt(w.name)}</strong><p>${w.rows} visits with conflicting details. Confirm the identity or split by matching details.</p><small>Addresses: ${txt(w.addresses.join(" / "))}<br>Contact details: ${txt(w.phones.join(" / "))}</small></div><div class="agenda-issue-actions"><button type="button" data-action="approve" data-review="${esc(w.key)}">Same person</button><button type="button" class="quiet" data-action="split" data-review="${esc(w.key)}">Split identities</button></div></div>`).join("");
+  blocks+=decisions.map(([key,decision])=>`<div class="agenda-issue"><div><strong>${txt(key.replace(/\|/g," / "))}</strong><p>Current decision: ${decision==="approve"?"merge confirmed":"split by details"}.</p></div><div class="agenda-issue-actions"><button class="quiet" data-action="reset" data-review="${esc(key)}" type="button">Undo decision</button></div></div>`).join("");
+  $("review-list").innerHTML=blocks||'<div class="agenda-quality-item">No conflicting details found for matching names. Identities remain provisional without a unique identifier.</div>';
   const a=$("manual-a"),b=$("manual-b"),oldA=a.value,oldB=b.value;
-  const options='<option value="">Seleziona un nominativo</option>'+allKeys.map(n=>`<option value="${esc(n)}">${txt(n)}</option>`).join("");
+  const options='<option value="">Choose a name</option>'+allKeys.map(n=>`<option value="${esc(n)}">${txt(n)}</option>`).join("");
   a.innerHTML=options;b.innerHTML=options;a.value=allKeys.includes(oldA)?oldA:"";b.value=allKeys.includes(oldB)?oldB:"";
   $("manual-merge").disabled=allKeys.length<2;
-  $("alias-list").innerHTML=state.aliases.map(([x,y],i)=>`<span class="agenda-alias-tag">${txt(x)} ⇄ ${txt(y)} <button type="button" data-unalias="${i}" aria-label="Annulla abbinamento">Rimuovi ×</button></span>`).join("");
+  $("alias-list").innerHTML=state.aliases.map(([x,y],i)=>`<span class="agenda-alias-tag">${txt(x)} ⇄ ${txt(y)} <button type="button" data-unalias="${i}" aria-label="Undo match">Remove ×</button></span>`).join("");
   const shown=m.suggestions.filter(s=>!state.aliases.some(([a,b])=>(a===s.a&&b===s.b)||(a===s.b&&b===s.a)));
   $("suggestions-block").hidden=!shown.length;
-  $("suggestions-list").innerHTML=shown.slice(0,20).map(s=>`<div class="agenda-issue"><div><strong>${txt(s.a)} / ${txt(s.b)}</strong><p>${txt(s.reason)}. È soltanto un suggerimento: controlla l'identità.</p></div><div class="agenda-issue-actions"><button class="quiet" data-suggest-a="${esc(s.a)}" data-suggest-b="${esc(s.b)}">Seleziona per il confronto</button></div></div>`).join("");
+  $("suggestions-list").innerHTML=shown.slice(0,20).map(s=>`<div class="agenda-issue"><div><strong>${txt(s.a)} / ${txt(s.b)}</strong><p>${txt(s.reason)}. Suggested match only. Check both identities.</p></div><div class="agenda-issue-actions"><button class="quiet" data-suggest-a="${esc(s.a)}" data-suggest-b="${esc(s.b)}">Select to compare</button></div></div>`).join("");
 }
 function renderTable(m){
   const tab=state.currentView;
@@ -110,19 +110,19 @@ function renderTable(m){
   const term=normalizeName(state.search),filter=$("operator-filter").value;
   let headers=[],rows=[];
   if(tab==="byOperator"){
-    headers=["Operatore","Assistito","Identità","Accessi","Giorni","Assistenza","Ultimo indirizzo","Telefono","Cellulare","ID"];
+    headers=["Staff member","Recipient","Identity","Visits","Days","Care","Last address","Phone","Mobile","ID"];
     rows=m.relationships.filter(x=>(!filter||x.operator===filter)&&(!term||normalizeName(x.operator+" "+x.patient).includes(term))).map(x=>[x.operator,x.patient,x.status,x.visits,x.days,x.category,x.address,x.phone,x.mobile,x.patientId]);
   }else if(tab==="patients"){
-    headers=["ID","Assistito","Operatori","N. operatori","Accessi","Indirizzi","Telefoni","Cellulari","Identità"];
+    headers=["ID","Recipient","Staff","Staff count","Visits","Addresses","Phones","Mobile numbers","Identity"];
     rows=m.patients.filter(x=>(!filter||x.operators.includes(filter))&&(!term||normalizeName(x.name+" "+x.operators.join(" ")).includes(term))).map(x=>[x.id,x.name,x.operators.join(" | "),x.operators.length,x.visits.length,x.addresses.join(" | "),x.phones.join(" | "),x.mobiles.join(" | "),x.status]);
   }else{
-    headers=["Operatore","Data","Ora","Assistito","Assistenza","Eseguita (min)","Prevista (min)","Indirizzo","Origine"];
+    headers=["Staff member","Date","Time","Recipient","Care","Actual (min)","Planned (min)","Address","Source"];
     rows=m.visits.filter(x=>(!filter||x.operator===filter)&&(!term||normalizeName(x.patient+" "+x.operator).includes(term))).sort((a,b)=>compare(a.date,b.date)||compare(a.time,b.time)||compare(a.operator,b.operator)).map(x=>[x.operator,formatDate(x.date),x.time,x.patient,x.category,x.performed??"—",x.planned??"—",x.address,`${x.fileName}, p. ${x.page}`]);
   }
   $("table-head").innerHTML=`<tr>${headers.map(x=>`<th scope="col">${txt(x)}</th>`).join("")}</tr>`;
   const visible=rows.slice(0,2500);
-  $("table-body").innerHTML=visible.map(row=>`<tr>${row.map(v=>`<td>${txt(v)}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="${headers.length}">Nessun risultato.</td></tr>`;
-  $("table-count").textContent=`${rows.length} righe${rows.length>visible.length?" (mostrate le prime 2.500; Excel include tutte)":""}. L'Excel include tutti gli operatori, anche con filtri attivi.`;
+  $("table-body").innerHTML=visible.map(row=>`<tr>${row.map(v=>`<td>${txt(v)}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="${headers.length}">No results.</td></tr>`;
+  $("table-count").textContent=`${rows.length} rows${rows.length>visible.length?" (first 2,500 shown, all included in Excel)":""}. Excel includes all staff, even when filters are active.`;
 }
 function makeSheet(headers,rows,widths){
   const ws=window.XLSX.utils.aoa_to_sheet([headers,...rows.map(row=>row.map(xlsSafe))]);
@@ -131,63 +131,63 @@ function makeSheet(headers,rows,widths){
   return ws;
 }
 function exportExcel(){
-  if(!window.XLSX?.utils){status("Libreria Excel locale non caricata: verifica assets/js/vendor/xlsx.full.min.js.","error");return;}
+  if(!window.XLSX?.utils){status("Local Excel library unavailable. Check assets/js/vendor/xlsx.full.min.js.","error");return;}
   const m=model();if(!m.visits.length)return;const wb=window.XLSX.utils.book_new();
   const append=(name,head,rows,width)=>window.XLSX.utils.book_append_sheet(wb,makeSheet(head,rows,width),name);
-  append("Operatore-Assistiti",["OPERATORE","ASSISTITO","ID ASSISTITO","STATO IDENTITÀ","N. ACCESSI","GIORNI","TIPO ASSISTENZA","ULTIMO INDIRIZZO","TELEFONO","CELLULARE","TUTTI GLI INDIRIZZI"],m.relationships.map(x=>[x.operator,x.patient,x.patientId,x.status,x.visits,x.days,x.category,x.address,x.phone,x.mobile,x.allAddresses]),[25,32,18,29,14,32,28,44,21,21,58]);
-  append("Assistiti unici",["ID ASSISTITO","NOMINATIVO","OPERATORI","N. OPERATORI","N. ACCESSI","STATO IDENTITÀ","TIPO ASSISTENZA","ULTIMO INDIRIZZO","TUTTI GLI INDIRIZZI","TELEFONI","CELLULARI"],m.patients.map(p=>[p.id,p.name,p.operators.join(" | "),p.operators.length,p.visits.length,p.status,p.categories.join(" | "),p.latestAddress,p.addresses.join(" | "),p.phones.join(" | "),p.mobiles.join(" | ")]),[18,32,42,18,14,30,30,43,60,32,32]);
-  append("Accessi",["OPERATORE","DATA","ORA","ASSISTITO","TIPO ASSISTENZA","SERVIZIO","INDIRIZZO","TELEFONO","CELLULARE","ESEGUITA (MIN)","PREVISTA (MIN)","PDF ORIGINE","PAGINA"],m.visits.sort((a,b)=>compare(a.date,b.date)||compare(a.time,b.time)).map(v=>[v.operator,v.date,v.time,v.patient,v.category,v.service,v.address,v.phone,v.mobile,v.performed??"Non indicata",v.planned??"Non indicata",v.fileName,v.page]),[28,16,10,31,26,20,45,20,20,20,20,46,12]);
-  const reviews=m.warnings.map(w=>["IDENTITÀ DA VERIFICARE",w.name,"",w.rows,w.addresses.join(" | "),w.phones.join(" | "),"Confermare persona o separare"]);
-  for(const [k,d] of state.review)reviews.push(["DECISIONE MANUALE",k,"", "", "", "",d==="approve"?"Stessa persona confermata":"Separazione confermata"]);
-  for(const [a,b] of state.aliases)reviews.push(["ABBINAMENTO MANUALE",`${a} / ${b}`,"","","","","Stessa persona: grafie diverse"]);
-  for(const s of state.sources)for(const issue of s.warnings)reviews.push(["LETTURA PDF",s.fileName,"","","","",issue]);
-  for(const hint of m.suggestions)if(!state.aliases.some(([a,b])=>(a===hint.a&&b===hint.b)||(a===hint.b&&b===hint.a)))reviews.push(["POSSIBILE ABBINAMENTO",`${hint.a} / ${hint.b}`,"","","","",hint.reason]);
-  append("Verifiche",["TIPO","NOMINATIVO / FILE","OPERATORE","ACCESSI","INDIRIZZI","TELEFONI","NOTA"],reviews,[28,44,27,13,56,35,75]);
-  append("Duplicati",["OPERATORE","ASSISTITO","DATA","ORA","PDF MANTENUTO","PDF NON CONTEGGIATO","MOTIVO"],m.duplicates.map(d=>[d.operator,d.patient,d.date,d.time,d.kept,d.skipped,d.kind]),[27,34,16,10,46,46,45]);
-  append("Riepilogo",["INDICATORE","VALORE"],[
-    ["File PDF importati",state.sources.length],["Operatori distinti",unique(m.relationships.map(x=>x.operator)).length],
-    ["Assistiti distinti (identità provvisorie)",m.patients.length],["Abbinamenti operatore-assistito",m.relationships.length],
-    ["Accessi unici",m.visits.length],["Accessi sovrapposti esclusi",m.duplicates.length],
-    ["Casi di identità ancora da verificare",m.warnings.length],["Pagine/estrazioni da controllare",state.sources.reduce((n,s)=>n+s.warnings.length,0)],
-    ["Metodo","Identità provvisorie da nominativo; conflitti da verificare manualmente"],
-    ["Privacy","Elaborazione locale. Il file Excel contiene dati potenzialmente sanitari: proteggere e condividere soltanto se autorizzati."],
-    ["Origine","PDF testuali nel formato Agenda per Operatore: confrontare sempre con il PDF originale."]],[48,110]);
-  const name=`XAVERT-Agenda-Assistiti-${new Date().toISOString().slice(0,10)}.xlsx`;
-  try{const bytes=window.XLSX.write(wb,{bookType:"xlsx",type:"array",compression:true});downloadBytes(name,bytes,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");status(`Excel creato: ${m.patients.length} assistiti, ${m.relationships.length} abbinamenti e ${m.visits.length} accessi unici.`,"success");}
-  catch(e){status(`Esportazione Excel non riuscita: ${e.message}`,"error");}
+  append("Staff and recipients",["STAFF MEMBER","RECIPIENT","RECIPIENT ID","IDENTITY STATUS","VISIT COUNT","DAYS","CARE TYPE","LAST ADDRESS","PHONE","MOBILE","ALL ADDRESSES"],m.relationships.map(x=>[x.operator,x.patient,x.patientId,x.status,x.visits,x.days,x.category,x.address,x.phone,x.mobile,x.allAddresses]),[25,32,18,29,14,32,28,44,21,21,58]);
+  append("Unique recipients",["RECIPIENT ID","NAME","STAFF","STAFF COUNT","VISIT COUNT","IDENTITY STATUS","CARE TYPE","LAST ADDRESS","ALL ADDRESSES","PHONES","MOBILE NUMBERS"],m.patients.map(p=>[p.id,p.name,p.operators.join(" | "),p.operators.length,p.visits.length,p.status,p.categories.join(" | "),p.latestAddress,p.addresses.join(" | "),p.phones.join(" | "),p.mobiles.join(" | ")]),[18,32,42,18,14,30,30,43,60,32,32]);
+  append("Visits",["STAFF MEMBER","DATE","TIME","RECIPIENT","CARE TYPE","SERVICE","ADDRESS","PHONE","MOBILE","ACTUAL (MIN)","PLANNED (MIN)","SOURCE PDF","PAGE"],m.visits.sort((a,b)=>compare(a.date,b.date)||compare(a.time,b.time)).map(v=>[v.operator,v.date,v.time,v.patient,v.category,v.service,v.address,v.phone,v.mobile,v.performed??"Not specified",v.planned??"Not specified",v.fileName,v.page]),[28,16,10,31,26,20,45,20,20,20,20,46,12]);
+  const reviews=m.warnings.map(w=>["CHECK IDENTITY",w.name,"",w.rows,w.addresses.join(" | "),w.phones.join(" | "),"Confirm match or split records"]);
+  for(const [k,d] of state.review)reviews.push(["MANUAL DECISION",k,"", "", "", "",d==="approve"?"Same person confirmed":"Split confirmed"]);
+  for(const [a,b] of state.aliases)reviews.push(["MANUAL MATCH",`${a} / ${b}`,"","","","","Same person with different spellings"]);
+  for(const s of state.sources)for(const issue of s.warnings)reviews.push(["PDF IMPORT",s.fileName,"","","","",issue]);
+  for(const hint of m.suggestions)if(!state.aliases.some(([a,b])=>(a===hint.a&&b===hint.b)||(a===hint.b&&b===hint.a)))reviews.push(["POSSIBLE MATCH",`${hint.a} / ${hint.b}`,"","","","",hint.reason]);
+  append("Checks",["TYPE","NAME / FILE","STAFF MEMBER","VISITS","ADDRESSES","PHONES","NOTE"],reviews,[28,44,27,13,56,35,75]);
+  append("Duplicates",["STAFF MEMBER","RECIPIENT","DATE","TIME","PDF KEPT","PDF EXCLUDED","REASON"],m.duplicates.map(d=>[d.operator,d.patient,d.date,d.time,d.kept,d.skipped,d.kind]),[27,34,16,10,46,46,45]);
+  append("Summary",["METRIC","VALUE"],[
+    ["PDFs imported",state.sources.length],["Distinct staff",unique(m.relationships.map(x=>x.operator)).length],
+    ["Unique recipients (provisional)",m.patients.length],["Staff and recipient matches",m.relationships.length],
+    ["Unique visits",m.visits.length],["Overlapping visits excluded",m.duplicates.length],
+    ["Identities to review",m.warnings.length],["Pages and records to check",state.sources.reduce((n,s)=>n+s.warnings.length,0)],
+    ["Method","Provisional identities by name. Check conflicts manually."],
+    ["Privacy","Processed locally. This workbook may contain health data. Protect it and share only with authorisation."],
+    ["Source","Searchable Italian staff schedules. Always check the original PDF."]],[48,110]);
+  const name=`XAVERT-Care-Schedules-${new Date().toISOString().slice(0,10)}.xlsx`;
+  try{const bytes=window.XLSX.write(wb,{bookType:"xlsx",type:"array",compression:true});downloadBytes(name,bytes,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");status(`Workbook created: ${m.patients.length} recipients, ${m.relationships.length} matches and ${m.visits.length} unique visits.`,"success");}
+  catch(e){status(`Excel export failed: ${e.message}`,"error");}
 }
 function saveJSON(){
   if(!state.sources.length)return;
   const data={format:"xavert-agenda-session",version:1,created:new Date().toISOString(),sources:state.sources,review:[...state.review],aliases:state.aliases};
-  downloadText(`XAVERT-Agenda-Sessione-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(data,null,2),"application/json");
-  status("Sessione JSON salvata localmente. Contiene dati potenzialmente sanitari: custodiscila come un archivio riservato.","success");
+  downloadText(`XAVERT-Care-Session-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(data,null,2),"application/json");
+  status("JSON session saved locally. Keep it private as it may contain health data.","success");
 }
 function downloadBytes(name,data,mime){const url=URL.createObjectURL(new Blob([data],{type:mime}));const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);}
 function downloadText(name,data,mime){downloadBytes(name,data,mime); }
 async function loadJSON(file){
   if(state.busy)return;try{
-    if(file.size>MAX_SESSION_BYTES||!file.name.toLowerCase().endsWith(".json"))throw Error("Sessione JSON non valida o superiore a 12 MB.");
+    if(file.size>MAX_SESSION_BYTES||!file.name.toLowerCase().endsWith(".json"))throw Error("Invalid JSON session or file larger than 12 MB.");
     const parsed=JSON.parse(await file.text());
-    if(parsed?.format!=="xavert-agenda-session"||parsed?.version!==1||!Array.isArray(parsed.sources)||parsed.sources.length>MAX_FILES)throw Error("Formato della sessione non riconosciuto.");
+    if(parsed?.format!=="xavert-agenda-session"||parsed?.version!==1||!Array.isArray(parsed.sources)||parsed.sources.length>MAX_FILES)throw Error("Unknown session format.");
     const sources=parsed.sources.map(s=>{
-      if(typeof s.id!=="string"||typeof s.fileName!=="string"||typeof s.operator!=="string"||!Array.isArray(s.visits)||s.visits.length>10000||!Array.isArray(s.warnings))throw Error("Dati della sessione non validi.");
+      if(typeof s.id!=="string"||typeof s.fileName!=="string"||typeof s.operator!=="string"||!Array.isArray(s.visits)||s.visits.length>10000||!Array.isArray(s.warnings))throw Error("Invalid session data.");
       return {id:s.id.slice(0,140),fileName:s.fileName.slice(0,220),operator:s.operator.slice(0,90),warnings:s.warnings.slice(0,300).map(x=>String(x).slice(0,400)),visits:s.visits.map(v=>{
-        if(!v||typeof v.patient!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(v.date)||!/^\d{2}:\d{2}$/.test(v.time))throw Error("Una riga della sessione è danneggiata.");
+        if(!v||typeof v.patient!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(v.date)||!/^\d{2}:\d{2}$/.test(v.time))throw Error("Damaged row in session.");
         const day=new Date(v.date+"T00:00:00Z");
         if (!Number.isFinite(day.getTime()) || day.toISOString().slice(0,10)!==v.date ||
-            !/^([01]\d|2[0-3]):[0-5]\d$/.test(v.time)) throw Error("Data o orario non valido nella sessione.");
+            !/^([01]\d|2[0-3]):[0-5]\d$/.test(v.time)) throw Error("Invalid session date or time.");
         const out={};for(const k of ["date","time","patient","category","service","address","phone","mobile","fileName"] )out[k]=String(v[k]??"").slice(0,550);
         out.page=Number.isInteger(v.page)?v.page:0;out.performed=Number.isFinite(v.performed)?v.performed:null;out.planned=Number.isFinite(v.planned)?v.planned:null;return out;
       })};
     });
     if (new Set(sources.map(source=>source.id)).size!==sources.length)
-      throw Error("La sessione contiene identificativi PDF duplicati.");
+      throw Error("The session contains duplicate PDF identifiers.");
     const decisionPairs=Array.isArray(parsed.review)?parsed.review.filter(x=>Array.isArray(x)&&x.length===2&&typeof x[0]==="string"&&["approve","split"].includes(x[1])):[];
     const aliases=Array.isArray(parsed.aliases)?parsed.aliases.filter(x=>Array.isArray(x)&&x.length===2&&x.every(y=>typeof y==="string"&&y.length<=150)).slice(0,300):[];
-    if(state.sources.length && !confirm("Caricare la sessione salvata sostituendo i PDF attuali?"))return;
+    if(state.sources.length && !confirm("Replace the current PDFs with the saved session?"))return;
     state.sources=sources;state.review=new Map(decisionPairs);state.aliases=aliases;state.search="";$("search").value="";
-    render();status(`Sessione ripristinata: ${sources.length} PDF. Controlla gli abbinamenti prima di esportare.`,"success");
-  }catch(e){status(`Impossibile ripristinare: ${e.message}`,"error");}
+    render();status(`Session restored: ${sources.length} PDF. Check matches before downloading.`,"success");
+  }catch(e){status(`Could not restore session: ${e.message}`,"error");}
 }
 function init(){
   $("choose-files").addEventListener("click",e=>{e.stopPropagation();$("pdf-files").click()});
@@ -197,14 +197,14 @@ function init(){
   for(const name of ["dragleave","drop"])drop.addEventListener(name,e=>{e.preventDefault();drop.classList.remove("dragover")});
   drop.addEventListener("drop",e=>importPDFs(e.dataTransfer?.files));
   drop.addEventListener("click",e=>{if(e.target===drop||e.target.closest(".agenda-upload-icon")||e.target.tagName==="STRONG")$("pdf-files").click()});
-  $("source-list").addEventListener("change",e=>{const el=e.target.closest("[data-source-id]");if(!el)return;const s=state.sources.find(s=>s.id===el.dataset.sourceId);if(!s)return;const next=String(el.value).trim().replace(/\s+/g," ").toUpperCase();s.operator=next||"OPERATORE DA VERIFICARE";state.review.clear();render();});
-  $("source-list").addEventListener("click",e=>{const b=e.target.closest("[data-remove-id]");if(!b)return;state.sources=state.sources.filter(s=>s.id!==b.dataset.removeId);state.review.clear();render();status("PDF rimosso dalla memoria della sessione.","success")});
+  $("source-list").addEventListener("change",e=>{const el=e.target.closest("[data-source-id]");if(!el)return;const s=state.sources.find(s=>s.id===el.dataset.sourceId);if(!s)return;const next=String(el.value).trim().replace(/\s+/g," ").toUpperCase();s.operator=next||"CHECK STAFF NAME";state.review.clear();render();});
+  $("source-list").addEventListener("click",e=>{const b=e.target.closest("[data-remove-id]");if(!b)return;state.sources=state.sources.filter(s=>s.id!==b.dataset.removeId);state.review.clear();render();status("PDF removed from memory.","success")});
   $("review-list").addEventListener("click",e=>{const b=e.target.closest("button[data-action]");if(!b)return;const key=b.dataset.review;if(b.dataset.action==="reset")state.review.delete(key);else state.review.set(key,b.dataset.action);render()});
   $("manual-merge").addEventListener("click",()=>{const a=$("manual-a").value,b=$("manual-b").value;
-    if(!a||!b||a===b){status("Seleziona due nominativi diversi da confrontare.","error");return;}
-    if(state.aliases.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a))){status("Abbinamento già inserito.","error");return;}
-    if(!confirm(`Confermi che «${a}» e «${b}» identificano la STESSA persona? Questa scelta modifica il conteggio degli assistiti.`))return;
-    state.aliases.push([a,b]);state.review.clear();render();status("Nominativi collegati. Verifica anche eventuali differenze di indirizzo/telefono.","success");
+    if(!a||!b||a===b){status("Select two different names to compare.","error");return;}
+    if(state.aliases.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a))){status("Match already added.","error");return;}
+    if(!confirm(`Do «${a}» and «${b}» refer to the same person? This changes the recipient count.`))return;
+    state.aliases.push([a,b]);state.review.clear();render();status("Names linked. Check address and phone differences.","success");
   });
   $("alias-list").addEventListener("click",e=>{const b=e.target.closest("[data-unalias]");if(!b)return;state.aliases.splice(Number(b.dataset.unalias),1);state.review.clear();render()});
   $("suggestions-list").addEventListener("click",e=>{const b=e.target.closest("[data-suggest-a]");if(!b)return;$("manual-a").value=b.dataset.suggestA;$("manual-b").value=b.dataset.suggestB;$("manual-merge").focus()});
@@ -214,7 +214,7 @@ function init(){
   $("export-xlsx").addEventListener("click",exportExcel);
   $("save-json").addEventListener("click",saveJSON);
   $("session-file").addEventListener("change",e=>{const f=e.target.files?.[0];if(f)loadJSON(f);e.target.value=""});
-  $("reset").addEventListener("click",()=>{if(!confirm("Vuoi eliminare tutti i dati e le decisioni dalla memoria di questa pagina?"))return;state.sources=[];state.review.clear();state.aliases=[];state.search="";$("search").value="";render();status("Sessione svuotata. Nessun dato conservato da questo strumento.","success")});
+  $("reset").addEventListener("click",()=>{if(!confirm("Clear all data and decisions from memory?"))return;state.sources=[];state.review.clear();state.aliases=[];state.search="";$("search").value="";render();status("Session cleared. No records retained.","success")});
   render();
 }
 if(typeof document!=="undefined"){
