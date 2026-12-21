@@ -67,6 +67,8 @@ test("Every card links back to its own category and Workspace stays inside PDF n
   const catalog=require("../scripts/catalog.json");
   const tiles=Array.from(read("index.html").matchAll(/href="\/categorie\/(.+?)\.html"/g),m=>m[1]);
   assert.equal(tiles.length,7);
+  assert.equal([...read("index.html").matchAll(/<small>[^<]+<\/small>/g)].length,7);
+  assert.ok(read("index.html").includes(">Sviluppo e IA</strong>"));
   assert.equal(new Set(tiles).size,7);
   assert.deepEqual(Object.keys(catalog).sort(), fs.readdirSync("tools")
     .filter(f=>f.endsWith(".html")).map(f=>f.slice(0,-5)).sort());
@@ -77,7 +79,9 @@ test("Every card links back to its own category and Workspace stays inside PDF n
     assert.deepEqual(links.sort(), Object.keys(catalog).filter(k=>catalog[k].groups.includes(key)).sort());
   }
   for(const [slug,tool] of Object.entries(catalog)){
-    if(slug!=="pdf-workspace")assert.ok(read("tools/"+slug+".html").includes('../?category='+tool.legacy+'#services'),slug);
+    const back=read("tools/"+slug+".html").match(/<a [^>]*category-return[^>]*>/)?.[0];
+    assert.ok(back?.includes('href="/categorie/'+tool.groups[0]+'.html"'),slug);
+    for(const group of tool.groups.slice(1))assert.ok(back.includes('data-'+group+'="'),slug+" "+group);
     assert.ok(tool.groups.length);
     for(const group of tool.groups){
       assert.ok(tiles.includes(group));

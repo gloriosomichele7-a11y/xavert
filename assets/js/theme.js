@@ -32,6 +32,26 @@
       try { localStorage.setItem(key, preference); } catch { /* Session only */ }
       apply();
     });
+    const category = document.querySelector(".category-return");
+    if (category && document.referrer) {
+      const from = new URL(document.referrer);
+      const group = from.pathname.match(/^\/categorie\/([a-z]+)\.html$/)?.[1];
+      if (from.origin === location.origin && group && category.hasAttribute("data-" + group)) {
+        category.href = from.pathname;
+        category.textContent = "\u2190 " + category.dataset[group];
+      }
+    }
+    const about = document.querySelector(".about-card");
+    const heading = about?.querySelector("h2");
+    if (heading && !about.querySelector("details, input, button")) {
+      const details = document.createElement("details");
+      const summary = document.createElement("summary");
+      heading.replaceWith(details);
+      summary.append(heading);
+      details.append(summary);
+      while (details.nextSibling) details.append(details.nextSibling);
+      details.open = Boolean(location.hash && about.contains(document.getElementById(location.hash.slice(1))));
+    }
     const back = document.querySelector(".back-link");
     if (back) back.after(toggle);
     else document.querySelector("main").prepend(toggle);

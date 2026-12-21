@@ -222,7 +222,7 @@
     data-related-tools="barcode-generator,image-toolkit,text-toolkit,data-converter,color-toolkit"
   >
     <main class="container">
-      <a href="../?category=utilities#services" class="back-link">&larr; Utility Tools</a>
+      <a class="back-link category-return" lang="it" href="/categorie/utilita.html">← Utilità quotidiane</a>
 
       <section class="tool-hero" aria-labelledby="tool-title">
         <img
@@ -266,68 +266,71 @@
                 </select>
               </div>
 
-              <div class="form-group full-width">
-                <div class="qr-color-controls">
-                  <div class="qr-color-control">
-                    <label for="qrForeground">QR Color</label>
+              <details class="workspace-options full-width">
+                <summary>Colors and transparency</summary>
+                <div class="form-group full-width">
+                  <div class="qr-color-controls">
+                    <div class="qr-color-control">
+                      <label for="qrForeground">QR Color</label>
 
-                    <div class="qr-color-picker">
-                      <span class="qr-color-circle">
-                        <span
-                          id="qrForegroundSwatch"
-                          class="qr-color-swatch"
-                          style="background: #000000"
-                        ></span>
+                      <div class="qr-color-picker">
+                        <span class="qr-color-circle">
+                          <span
+                            id="qrForegroundSwatch"
+                            class="qr-color-swatch"
+                            style="background: #000000"
+                          ></span>
 
-                        <input
-                          id="qrForeground"
-                          type="color"
-                          value="#000000"
-                          aria-label="Choose QR foreground color"
-                        />
-                      </span>
+                          <input
+                            id="qrForeground"
+                            type="color"
+                            value="#000000"
+                            aria-label="Choose QR foreground color"
+                          />
+                        </span>
 
-                      <span id="qrForegroundValue" class="qr-color-value">
-                        #000000
-                      </span>
+                        <span id="qrForegroundValue" class="qr-color-value">
+                          #000000
+                        </span>
+                      </div>
                     </div>
-                  </div>
 
-                  <div class="qr-color-control">
-                    <label for="qrBackground">Background Color</label>
+                    <div class="qr-color-control">
+                      <label for="qrBackground">Background Color</label>
 
-                    <div class="qr-color-picker">
-                      <span class="qr-color-circle">
-                        <span
-                          id="qrBackgroundSwatch"
-                          class="qr-color-swatch"
-                          style="background: #ffffff"
-                        ></span>
+                      <div class="qr-color-picker">
+                        <span class="qr-color-circle">
+                          <span
+                            id="qrBackgroundSwatch"
+                            class="qr-color-swatch"
+                            style="background: #ffffff"
+                          ></span>
 
-                        <input
-                          id="qrBackground"
-                          type="color"
-                          value="#ffffff"
-                          aria-label="Choose QR background color"
-                        />
-                      </span>
+                          <input
+                            id="qrBackground"
+                            type="color"
+                            value="#ffffff"
+                            aria-label="Choose QR background color"
+                          />
+                        </span>
 
-                      <span id="qrBackgroundValue" class="qr-color-value">
-                        #FFFFFF
-                      </span>
+                        <span id="qrBackgroundValue" class="qr-color-value">
+                          #FFFFFF
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
 
-              <div class="form-group full-width">
-                <div class="qr-checkbox-row">
-                  <input id="transparentBackground" type="checkbox" />
-                  <label for="transparentBackground"
-                    >Transparent Background</label
-                  >
+                <div class="form-group full-width">
+                  <div class="qr-checkbox-row">
+                    <input id="transparentBackground" type="checkbox" />
+                    <label for="transparentBackground"
+                      >Transparent Background</label
+                    >
+                  </div>
                 </div>
-              </div>
+              </details>
             </div>
 
             <div id="section-text" class="qr-form-section">

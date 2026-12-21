@@ -36,9 +36,12 @@ for (const [group,slug,mode,name,subtitle,description,guide] of actions) {
     .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/,
       '<script type="application/ld+json">\n'+JSON.stringify(schema,null,2)+'\n    </script>')
     .replace(/(<h1[^>]*>)(.*?)<\/h1>[\s\S]*?(?=<\/section>)/,
-      '$1'+escape(name)+'</h1>\n        <p class="tool-route">'+escape(description)+'</p>\n        <p class="tool-route">'+escape(guide)+' <a href="'+parent+'">Open $2</a></p>\n      ')
+      '$1'+escape(name)+'</h1>\n        <p class="tool-route">'+escape(description)+'</p>\n        <details class="route-guide"><summary>Tips and related tools</summary><p class="tool-route">'+escape(guide)+' <a href="'+parent+'">Open $2</a></p></details>\n      ')
     .replace(/<section class="info about-card"[\s\S]*?<\/section>/,"")
     .replace('<option value="'+mode+'"','<option selected value="'+mode+'"');
+  if (slug==="image-redact-annotate") {
+    html = html.replace('href="/categorie/foto.html"', 'href="/categorie/foto.html" data-privacy="Privacy e sicurezza"');
+  }
   if (mode==="compare") {
     html = html.replace(/<section class="tool-card" aria-labelledby="workspace-title">[\s\S]*?<\/section>/,"")
       .replace(/.*src="[^"]*spreadsheet-toolkit.js".*\n/,"");

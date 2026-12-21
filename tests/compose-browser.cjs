@@ -14,12 +14,12 @@ const server=http.createServer((req,res)=>{
   }
   if (url.pathname==="/simulate-offline") {offline=true; res.end(); return;}
   const versionedIcon=url.search==="?v=20261106" &&
-    (url.pathname==="/site.webmanifest" || /^\/assets\/images\/(apple-touch-icon|pwa-icon[-a-z0-9]+)\.png$/.test(url.pathname));
+    (url.pathname==="/favicon.svg" || url.pathname==="/site.webmanifest" || /^\/assets\/images\/(apple-touch-icon|pwa-icon[-a-z0-9]+)\.png$/.test(url.pathname));
   if (req.method!=="GET" || (url.search && !["?tool=compose","?tool=redact","?tool=rename","?tool=zip"].includes(url.search) && !versionedIcon)) unexpected.push(req.method+" "+req.url);
   if (offline) return req.socket.destroy();
   const pathname=url.pathname.endsWith("/") ? url.pathname+"index.html" : url.pathname;
   const file=path.resolve("."+pathname);
-  if (!file.startsWith(process.cwd()+path.sep) || !/^\/(?:(assets|tools|tests)\/|(?:work\/|ai\/)?index\.html$|sw\.js$|offline\.html$|favicon\.svg$|logo-hero\.svg$|site\.webmanifest$)/.test(pathname)) {
+  if (!file.startsWith(process.cwd()+path.sep) || !/^\/(?:(assets|tools|tests|categorie)\/|(?:work\/|ai\/)?index\.html$|sw\.js$|offline\.html$|favicon\.svg$|logo-hero\.svg$|site\.webmanifest$)/.test(pathname)) {
     res.writeHead(404).end(); return;
   }
   const types={".html":"text/html",".js":"text/javascript",".mjs":"text/javascript",".css":"text/css",".wasm":"application/wasm"};
