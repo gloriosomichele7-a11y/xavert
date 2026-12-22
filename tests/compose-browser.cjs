@@ -4,6 +4,7 @@ const {spawn}=require("node:child_process");
 const profile=fs.mkdtempSync(path.join(require("node:os").tmpdir(),"xavert-test-"));
 let offline=false;
 const unexpected=[];
+const navigation=process.argv.includes("--navigation");
 const server=http.createServer((req,res)=>{
   const url=new URL(req.url,"http://localhost");
   if (url.pathname==="/result" && req.method==="POST") {
@@ -15,7 +16,8 @@ const server=http.createServer((req,res)=>{
   if (url.pathname==="/simulate-offline") {offline=true; res.end(); return;}
   const versionedIcon=url.search==="?v=20261106" &&
     (url.pathname==="/favicon.svg" || url.pathname==="/site.webmanifest" || /^\/assets\/images\/(apple-touch-icon|pwa-icon[-a-z0-9]+)\.png$/.test(url.pathname));
-  if (req.method!=="GET" || (url.search && !["?tool=compose","?tool=redact","?tool=rename","?tool=zip"].includes(url.search) && !versionedIcon)) unexpected.push(req.method+" "+req.url);
+  const testRoute=navigation && (req.url==="/assets/js/javascript-formatter-minifier.js?v=20261219-1" || /^\/tools\/[a-z-]+\.html$/.test(url.pathname) && /^\?tool=[a-z-]+$/.test(url.search));
+  if (req.method!=="GET" || (url.search && !["?tool=compose","?tool=redact","?tool=rename","?tool=zip"].includes(url.search) && !versionedIcon && !testRoute)) unexpected.push(req.method+" "+req.url);
   if (offline) return req.socket.destroy();
   const pathname=url.pathname.endsWith("/") ? url.pathname+"index.html" : url.pathname;
   const file=path.resolve("."+pathname);
@@ -31,7 +33,7 @@ const server=http.createServer((req,res)=>{
   });
 });
 let browser,finished=false;
-const timeout=setTimeout(()=>finish("Timeout"),60000);
+const timeout=setTimeout(()=>finish("Timeout"),navigation?150000:60000);
 function finish(report) {
   if (finished) return;
   finished=true;
@@ -45,7 +47,7 @@ function finish(report) {
 server.listen(0,"127.0.0.1",()=>{
   browser=spawn(process.env.CHROME || "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
     ["--headless=new","--no-first-run","--disable-background-networking","--disable-extensions",
-      "--user-data-dir="+profile,"http://127.0.0.1:"+server.address().port+(process.argv.includes("--editor")?"/tests/compose.html#editor":process.argv.includes("--id")?"/tests/id.html":process.argv.includes("--productivity")?"/tests/productivity.html":process.argv.includes("--compare")?"/tests/compare.html":"/tests/compose.html")],
+      "--user-data-dir="+profile,"http://127.0.0.1:"+server.address().port+(navigation?"/tests/navigation.html":process.argv.includes("--editor")?"/tests/compose.html#editor":process.argv.includes("--id")?"/tests/id.html":process.argv.includes("--productivity")?"/tests/productivity.html":process.argv.includes("--compare")?"/tests/compare.html":"/tests/compose.html")],
     {windowsHide:true,stdio:"ignore"});
   browser.on("error",err=>finish(String(err)));
   browser.on("exit",()=>finish("Browser closed early"));

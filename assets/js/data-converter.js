@@ -2142,8 +2142,8 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function attachSamples() {
-    const jsonLink = document.getElementById("loadJsonExampleLink");
-    const xmlLink = document.getElementById("loadXmlExampleLink");
+    const jsonLink = elements.workflowContent.querySelector("#loadJsonExampleLink");
+    const xmlLink = elements.workflowContent.querySelector("#loadXmlExampleLink");
 
     if (jsonLink) {
       jsonLink.addEventListener("click", (event) => {
@@ -2172,18 +2172,29 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  // Keep the original file inputs, selection and results while visiting another operation.
+  // Workflow field IDs are unique. Asynchronous readers can still finish in a hidden panel.
+  const workflows = new Map();
+  const host = elements.workflowContent;
   function renderWorkflow(mode) {
     const config = modeConfigs[mode];
     if (!config) {
       return;
     }
 
-    state.xlsxWorkbooks.clear();
-    state.xlsxLoadTokens.clear();
+    for (const [key,panel] of workflows) panel.hidden = key !== mode;
     state.activeMode = mode;
     elements.workflowTitle.textContent = config.title;
     elements.workflowDescription.textContent = config.description;
-    elements.workflowContent.innerHTML = config.body;
+    if (workflows.has(mode)) {
+      elements.workflowContent = workflows.get(mode);
+      return;
+    }
+    const panel = document.createElement("div");
+    panel.innerHTML = config.body;
+    workflows.set(mode,panel);
+    host.append(panel);
+    elements.workflowContent = panel;
 
     initializeMessageAreas();
     normalizeButtons();

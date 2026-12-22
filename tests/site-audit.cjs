@@ -190,6 +190,13 @@ async function inspect(pages,actions,online) {
     frame.width=375;
     const slug=p.split("/").pop().split(".")[0];
     const visible=e=>e&&!e.disabled&&e.getClientRects().length;
+    const picker=$(".op-menu");
+    if(visible(picker)){
+      const cards=all(".op-card");
+      if(cards.length<2 || !cards.every(c=>c.querySelector("svg path") && c.querySelector("strong") && c.querySelector("span")))row.alerts.push("operation cards");
+      cards[0].click();
+      if(visible(picker) || !visible($(".op-back")))row.alerts.push("operation navigation");
+    }
     const upload=(selector,data,name,type)=>{
       const dt=new w.DataTransfer();
       dt.items.add(new w.File([data],name,{type}));
@@ -286,6 +293,10 @@ async function inspect(pages,actions,online) {
     // Wait for synthetic image decoding before triggering generation.
     if(slug==="favicon-generator"){
       for(let n=0;n<100&&$("#generateBtn").disabled;n++)await sleep(50);
+    }
+    if(slug==="pdf-workspace"){
+      for(let n=0;n<100&&!visible($(".op-card"));n++)await sleep(30);
+      $(".op-card").click();
     }
     const primary=all("button[data-primary-action],#xw-apply,#export-xlsx").find(visible);
     const outputs=()=>JSON.stringify(all("textarea,input").map(e=>e.value))+d.body.innerText;

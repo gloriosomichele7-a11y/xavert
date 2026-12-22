@@ -12,7 +12,7 @@ Keep copy in the source template, catalog or a named set of messages. Use stable
 
 - **Directory** uses the XAVERT mark, search, quick actions and seven category cards. Each category links to named tasks with one concrete description. Use a single link for the card. Group long lists under descriptive headings.
 - **Single task** presents input, the primary action, feedback, result and download in reading order. Keep the action close to the fields. Avoid a sidebar for a short form.
-- **Toolkit** exposes a labelled operation selector and a single active panel. Preserve keyboard access and direct links. A dedicated operation page can omit the selector when it links back to the full toolkit.
+- **Toolkit** opens to a grouped operation menu made of full-width clickable cards. Every card has an icon, a plain-language name and a short description. Selecting a card opens the existing panel. The operation bar provides a clear return to all choices. Keep the original operation selector as a hidden, programmatic source for stable keys, deep links and existing handlers. Do not duplicate processing panels. Preserve inputs and results when switching. Confirm before discarding a result, and keep direct routes and fragments working.
 - **Editor** reserves a row for commands, a document list, a central preview and a property panel. On narrow screens wrap commands, use compact document navigation and collapsible properties. Scroll long panels inside their boundaries. Keep the preview independent of the output geometry. The standalone Compose PDF page is the reference.
 
 Provide a home link and a category return link. For tools in several categories prefer the referring local category if it is valid. Use the primary category for direct visits. Preserve public URLs, fragments, canonical links and structured data.
@@ -31,6 +31,14 @@ Use the system sans-serif stack. Keep body text near 16 px and compact labels at
 | Primary action | White on #174eae | White on #174eae |
 
 Use the shared theme tokens in `assets/css/theme.css`, directory styles in `assets/css/directory.css` and editor primitives in `assets/css/editor.css`. The editor uses a separate preview surface so white paper stays white in dark mode. Use text plus colour for warnings. Use secondary buttons for reversible changes and clear names for destructive commands.
+
+## Operation navigation
+
+Use stable operation IDs from the existing selector. Keep card titles and descriptions in the native English source. Group large menus by the task people want to complete. Pair a familiar line icon with every title and description. Make the whole card a button. Provide visible focus, a 44 px minimum target, arrow-key browsing through normal document navigation, and a labelled return action. Open the selected operation without another confirmation step. Back and forward browser navigation must restore the menu state.
+
+Do not clear one operation when opening another. Retain inputs, files and results for the current page view so the user can return and continue. Async work may finish while its panel is hidden. Ask before changing operation if the current result would be lost. Keep file size and page limits visible in the relevant operation.
+
+Toolkit mode panels and operation cards must remain one-to-one. Existing deep links such as `?tool=compose`, `?tool=redact`, `?tool=zip` and fragments such as `#compare` or `#workspace-title` should open the matching operation directly. Single-purpose pages should not show a menu. Secondary settings inside an operation stay native controls.
 
 ## Interaction and accessibility
 

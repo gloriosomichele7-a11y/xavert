@@ -561,7 +561,13 @@ See [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md) for the English interface, control patt
 
 Update category sections in `scripts/build-directory.py` and home metadata in `scripts/home.template`. Run `python scripts/build-directory.py` with Python 3.10 or later. Commit generated HTML with its source. Preserve existing links and update the sitemap for newly indexable pages.
 
-### Compose PDF
+### Toolkit navigation
+
+Multifunction tool pages use the full-card operation menu. The shared card, routing and state layer is in `assets/js/toolkit-navigation.js`, with responsive styles in `assets/css/toolkit-navigation.css`. Native selectors remain the stable source of mode IDs. Their existing processing panels are reused. `data-converter.js` keeps visited conversion panels, inputs and selected files in memory during the page session. See the interface rules in [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md).
+
+Use `node tests/compose-browser.cjs --navigation` to check card navigation, direct links, retained work and responsive layouts across 15 toolkits. Use `node scripts/screenshots.cjs --navigation` to update the light and dark captures for each toolkit.
+
+## Compose PDF
 
 The standalone editor uses `scripts/compose.template` and reuses the toolkit controls via `scripts/actions.cjs`. Its interaction layer is in `assets/js/compose-interactions.js`. The toolkit continues to use the original document geometry, import and export code without loading editor controls. Regenerate with `node scripts/actions.cjs` and check for drift with `node scripts/actions.cjs --check`.
 

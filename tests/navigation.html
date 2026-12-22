@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
+<title>Toolkit navigation tests</title>
+<iframe title="Test page" width="1366" height="920"></iframe>
+<script>
+"use strict";
+if(location.hostname!=="127.0.0.1")throw Error("Run the local test server.");
+const frame=document.querySelector("iframe");
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const counts={"pdf-toolkit":18,"image-toolkit":11,"spreadsheet-toolkit":2,"file-toolkit":3,
+  "word-toolkit":7,"data-converter":14,"password-toolkit":4,"color-toolkit":4,
+  "date-time-toolkit":6,"text-toolkit":9,"url-toolkit":4,"json-toolkit":3,
+  "javascript-formatter-minifier":2,"yaml-json-converter":2,"unix-timestamp-converter":2};
+let d,w,checks=0;
+function check(ok,message){
+  if(!ok)throw Error(frame.src+" "+message);
+  checks++;
+}
+const q=s=>d.querySelector(s), id=k=>d.getElementById(k);
+const visible=e=>!!e?.getClientRects().length;
+async function load(page,suffix=""){
+  await new Promise(resolve=>{frame.onload=resolve;frame.src="/tools/"+page+".html"+suffix;});
+  d=frame.contentDocument;w=frame.contentWindow;
+  await sleep(60);
+  w.confirm=()=>{throw Error("Unexpected confirmation");};
+}
+function openCard(key){
+  const button=q('[data-operation-key="'+key+'"]');
+  check(visible(button),"missing "+key);
+  button.querySelector("span").click();
+  check(visible(q(".op-back")) && !visible(button),"cannot open "+key);
+  check(d.activeElement===q(".op-back"),"focus after opening "+key);
+}
+function back(){
+  q(".op-back").click();
+  check(visible(q(".op-menu")) && d.activeElement.matches(".op-card"),"focus after returning");
+}
+async function run(){
+  for(const [page,count] of Object.entries(counts)){
+    await load(page);
+    const cards=[...d.querySelectorAll(".op-card")];
+    if(page==="word-toolkit"){
+      openCard("text");
+      const zip=new w.JSZip();
+      zip.file("[Content_Types].xml",'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+      zip.file("word/document.xml",'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Example</w:t></w:r></w:p></w:body></w:document>');
+      const dt=new w.DataTransfer();
+      dt.items.add(new w.File([await zip.generateAsync({type:"blob"})],"sample.docx",{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}));
+      id("docxInput").files=dt.files;
+      id("docxInput").dispatchEvent(new w.Event("change"));
+      id("processBtn").click();
+      for(let n=0;n<100 && !visible(id("textPanel"));n++)await sleep(35);
+      check(visible(id("textPanel")) && id("textOutput").value.includes("Example"),"Word output after processing");
+      back();
+    }
+    check(cards.length===count,"found "+cards.length+" cards");
+    check(new Set(cards.map(b=>b.dataset.operationKey)).size===count,"duplicate operation");
+    const selector=q("#toolSelector,#operationSelect,#fileMode,#conversionMode");
+    for(const width of [320,375,390,768,1024,1366,1920]){
+      frame.width=width;
+      for(const dark of [false,true]){
+        const theme=q(".theme-toggle");
+        if(theme.getAttribute("aria-pressed")!==String(dark))theme.click();
+        check(d.documentElement.scrollWidth<=width+1,"overflow "+width);
+        for(const b of cards){
+          check(b.clientHeight>=44 && b.scrollWidth<=b.clientWidth+1 && b.querySelector("svg path").getAttribute("d"),"card size or icon "+b.dataset.operationKey);
+        }
+      }
+    }
+    frame.width=1100;
+    for(const b of cards){
+      const key=b.dataset.operationKey;
+      openCard(key);
+      check(!visible(selector),"native picker exposed");
+      check(visible(q(".tool-card:not(.op-off):not([hidden])"))||[...d.querySelectorAll(".tool-card")].some(visible),"no workspace "+key);
+      if(selector)check(selector.value===(key==="open"?"zip":key),"operation value "+key);
+      if(page==="word-toolkit")check(visible(id(key+"Panel")) && id("textOutput").value.includes("Example"),"Word view "+key);
+      if(page==="file-toolkit")check(visible(id(key==="rename"?"renamePanel":key==="zip"?"zipCreate":"zipOpen")),key);
+      if(page==="spreadsheet-toolkit")check(visible(id(key==="compare"?"compare":"workspace-title")),key);
+      if(page==="json-toolkit")check(visible(id((key==="format"?"main":key)+"-workspace-title")),key);
+      if(page==="pdf-toolkit" || page==="text-toolkit")check(visible(id(key+"Tool")),"panel "+key);
+      back();
+      check(![...d.querySelectorAll(".tool-card")].some(visible),"visible form under chooser");
+    }
+    const ids=[...d.querySelectorAll("[id]")].map(e=>e.id);
+    check(new Set(ids).size===ids.length,"duplicate IDs after switches");
+  }
+  await load("data-converter");
+  openCard("csvxlsx");
+  const dt=new w.DataTransfer();
+  dt.items.add(new w.File(["a,b\n1,2"],"test.csv",{type:"text/csv"}));
+  id("csvXlsxFile").files=dt.files;
+  id("csvXlsxFile").dispatchEvent(new w.Event("change"));
+  back();openCard("jsonformat");
+  id("jsonFormatInput").value='{"a":1}';
+  back();openCard("csvxlsx");
+  check(id("csvXlsxFile").files[0]?.name==="test.csv","file lost");
+  back();openCard("jsonformat");
+  check(id("jsonFormatInput").value==='{"a":1}',"conversion input lost");
+  await load("pdf-toolkit","?tool=compose");
+  check(visible(id("composeTool")),"legacy compose");
+  back();openCard("watermark");
+  id("watermarkText").value="Test";
+  back();openCard("merge");back();openCard("watermark");
+  check(id("watermarkText").value==="Test","PDF state lost");
+  await load("spreadsheet-toolkit","#compare");
+  check(visible(id("compareOpen"))&&!visible(id("workspace-title")),"compare fragment");
+  back();openCard("edit");id("sampleBtn").click();back();openCard("compare");back();openCard("edit");
+  check(id("sheetSelector").options.length===2,"workbook lost");
+  await load("word-toolkit","?tool=markdown");
+  check(!id("markdownPanel").hidden&&visible(id("processBtn")),"Word deep link");
+  await load("text-toolkit","#slugInput");
+  check(visible(id("slugInput")),"legacy fragment");
+  await load("unit-converter");
+  check(!q(".op-card") && visible(id("inputValue")),"single tool blocked");
+  return "PASS "+checks+" checks across "+Object.keys(counts).length+" pickers";
+}
+run().catch(e=>e.stack).then(body=>fetch("/result",{method:"POST",body}));
+</script></html>

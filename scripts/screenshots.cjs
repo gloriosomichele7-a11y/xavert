@@ -46,10 +46,12 @@ server.listen(0,"127.0.0.1",async()=>{
     await call("Emulation.setLocaleOverride",{locale:"en_US"});
     fs.mkdirSync("screenshots",{recursive:true});
     const editor = process.argv.includes("--editor");
-    const tools = ["compose-pdf","unit-converter","json-toolkit","image-toolkit","agenda-assistiti","id-administrative","pdf-workspace"];
+    const navigation=process.argv.includes("--navigation");
+    const pickers=["pdf-toolkit","image-toolkit","spreadsheet-toolkit","word-toolkit","file-toolkit","text-toolkit","url-toolkit","color-toolkit","password-toolkit","date-time-toolkit","json-toolkit","data-converter","javascript-formatter-minifier","unix-timestamp-converter","yaml-json-converter"];
+    const tools = [...pickers,"compose-pdf","unit-converter","agenda-assistiti","id-administrative","pdf-workspace"];
     for(const [device,width,height,mobile] of [["desktop",1440,960,false],["tablet",820,1180,true],["mobile",390,844,true]]){
       await call("Emulation.setDeviceMetricsOverride",{width,height,mobile,deviceScaleFactor:1});
-      for(const page of editor||device==="tablet"?["compose-pdf"]:["home",...tools,...fs.readdirSync("categorie").map(f=>path.parse(f).name)]){
+      for(const page of navigation?pickers:editor?["compose-pdf"]:device==="tablet"?["compose-pdf",...pickers]:["home",...tools,...fs.readdirSync("categorie").map(f=>path.parse(f).name)]){
         const url="http://127.0.0.1:"+server.address().port+(page==="home"?"/":(tools.includes(page)?"/tools/":"/categorie/")+page+".html");
         const ready=new Promise(resolve=>loaded=resolve);
         await call("Page.navigate",{url});
@@ -81,7 +83,7 @@ server.listen(0,"127.0.0.1",async()=>{
                 throw Error(JSON.stringify({scrollHeight,clientHeight,scrollWidth,clientWidth}));
             }
             if(${page==="compose-pdf"})return ${height};
-            return Math.min(document.documentElement.scrollHeight, ${tools.includes(page)?height*2:16000});
+            return Math.min(document.documentElement.scrollHeight, ${tools.includes(page)&&!pickers.includes(page)?height*2:16000});
           })()`,awaitPromise:true,returnByValue:true});
           const {data}=await call("Page.captureScreenshot",{format:"png",captureBeyondViewport:true,clip:{x:0,y:0,width,height:result.value,scale:1}});
           fs.writeFileSync(`screenshots/${page}-${device}-${theme}.png`,Buffer.from(data,"base64"));
@@ -105,7 +107,7 @@ server.listen(0,"127.0.0.1",async()=>{
         }
       }
     }
-    if(editor)return;
+    if(editor||navigation)return;
     await call("Runtime.evaluate",{expression:"navigator.serviceWorker.ready.then(()=>true)",awaitPromise:true});
     await call("Network.enable");
     await call("Network.setCacheDisabled",{cacheDisabled:true});

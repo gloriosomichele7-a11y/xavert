@@ -2,7 +2,7 @@
 
 // XAVERT PWA: a page that is unavailable offline must not silently become
 // the home page. Keep assets fresh while preserving previously visited pages.
-const CACHE_NAME = "xavert-shell-20261221-v20";
+const CACHE_NAME = "xavert-shell-20261221-v21";
 const CACHE_PREFIX = "xavert-shell-";
 const OFFLINE_URL = "/offline.html";
 const CORE_ASSETS = [
@@ -51,6 +51,8 @@ const CORE_ASSETS = [
   "/categorie/privacy.html",
   "/categorie/sviluppo.html",
   "/assets/css/directory.css",
+  "/assets/css/toolkit-navigation.css",
+  "/assets/js/toolkit-navigation.js",
   "/assets/css/xavert-smart.css",
   "/assets/css/global.css",
   "/assets/css/theme.css",
