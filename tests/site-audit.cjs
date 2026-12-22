@@ -483,7 +483,7 @@ const server=http.createServer((req,res)=>{
 });
 server.listen(0,"127.0.0.1",()=>{
   child=spawn(process.env.CHROME||"C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-    ["--headless=new","--no-first-run","--disable-background-networking","--disable-extensions","--user-data-dir="+profile,
+    ["--headless=new","--disable-gpu","--no-first-run","--disable-background-networking","--disable-extensions","--user-data-dir="+profile,
       "http://127.0.0.1:"+server.address().port+"/audit"],{windowsHide:true,stdio:"ignore"});
   child.on("error",finish);
   child.on("exit",()=>finish("Browser closed early"));

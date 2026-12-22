@@ -15,7 +15,7 @@ const server = http.createServer((req,res)=>{
 });
 server.listen(0,"127.0.0.1",async()=>{
   const browser=spawn(process.env.CHROME||"C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-    ["--headless=new","--lang=en-US","--accept-lang=en-US","--no-first-run","--disable-background-networking","--disable-extensions","--user-data-dir="+profile,"--remote-debugging-pipe"],
+    ["--headless=new","--disable-gpu","--lang=en-US","--accept-lang=en-US","--no-first-run","--disable-background-networking","--disable-extensions","--user-data-dir="+profile,"--remote-debugging-pipe"],
     {windowsHide:true,stdio:["ignore","ignore","ignore","pipe","pipe"]});
   browser.on("close",()=>fs.rm(profile,{recursive:true,force:true,maxRetries:5},()=>{}));
   let id=0,sessionId,buffer="",loaded;

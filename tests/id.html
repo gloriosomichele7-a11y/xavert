@@ -51,7 +51,7 @@ async function test() {
     input("format", format);
     $("export").click();
     await ready(format);
-    assert(!$("save").hidden && $("save").download === "allegati." + ext, "download " + ext);
+    assert(!$("save").hidden && $("save").download === "attachments." + ext, "download " + ext);
     return (await fetch($("save").href)).blob();
   }
   const canvas = document.createElement("canvas");
