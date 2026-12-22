@@ -17,6 +17,14 @@ Keep copy in the source template, catalog or a named set of messages. Use stable
 
 Provide a home link and a category return link. For tools in several categories prefer the referring local category if it is valid. Use the primary category for direct visits. Preserve public URLs, fragments, canonical links and structured data.
 
+## Shared footer
+
+Every public XAVERT page, including the directory, categories, tools, editors, Work, AI and legal pages, ends with the same compact footer. It contains three link buttons: **Privacy**, **Terms** and **Contact**. Keep the existing privacy and terms destinations and the support email address. Pair each familiar line icon with visible text. Mark decorative icons as hidden from assistive technology.
+
+Use the shared `assets/css/site-footer.css` tokens and classes. Keep the footer in normal document flow, compact, responsive and theme-aware. Show a clear hover treatment and a high-contrast keyboard focus ring. Respect reduced motion and safe-area insets. Do not make the footer fixed or sticky, and do not let it cover editor controls or previews.
+
+Category tool cards use one consistent line icon, a short action-focused name and a concrete description. Keep card heights balanced within each group, allow text to wrap naturally and preserve generous touch targets. Choose icons by task and use the same icon for the same function wherever it appears.
+
 ## Visual primitives
 
 Use the system sans-serif stack. Keep body text near 16 px and compact labels at least 14 px where space permits. Use fluid headings, 8–16 px gaps and 16–24 px panel padding. Prefer whitespace and a single border to nested cards. Keep the brand mark in the header. Reserve icons for actions with familiar meanings and give icon-only buttons a text alternative. Avoid decorative badges and duplicate logos.

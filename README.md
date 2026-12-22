@@ -64,19 +64,19 @@ The standard tool structure is:
 
 ```text
 Back to Home
-    ↓
+    â†“
 Hero
-    ↓
+    â†“
 Tool Card / Workspace
-    ↓
+    â†“
 Result Area
-    ↓
+    â†“
 About
-    ↓
+    â†“
 Related Tools
-    ↓
+    â†“
 Powered by XAVERT
-    ↓
+    â†“
 Shared Toast
 ```
 
@@ -192,15 +192,15 @@ The About section follows a consistent structure:
 
 ```text
 About
-    ↓
+    â†“
 Intro
-    ↓
+    â†“
 Main Features
-    ↓
+    â†“
 Feature List
-    ↓
+    â†“
 Privacy First
-    ↓
+    â†“
 Privacy Description
 ```
 
@@ -302,23 +302,23 @@ A tool that downloads a library or model at runtime must not be described as com
 
 ```text
 Idea
-    ↓
+    â†“
 Planning
-    ↓
+    â†“
 Implementation
-    ↓
+    â†“
 Testing
-    ↓
+    â†“
 Architecture Review
-    ↓
+    â†“
 UI / UX Review
-    ↓
+    â†“
 Shared Core Review
-    ↓
+    â†“
 Certification
-    ↓
+    â†“
 Release
-    ↓
+    â†“
 Maintenance
 ```
 
@@ -515,7 +515,7 @@ node tests/site-audit.cjs
 
 See [SEO review and release checks](SEO-XAVERT.md). After editing the PDF, image, spreadsheet or file toolkit HTML, run `node scripts/actions.cjs` and commit the regenerated pages alongside the template. The static files work without a production build step. Run `node --test` to detect drift and `node tests/site-audit.cjs` to exercise new and legacy addresses.
 
-## Italia · luoghi di nascita e codice fiscale
+## Italia Â· luoghi di nascita e codice fiscale
 
 Nel toolkit ID inserisci la data, cerca il nome in uso alla nascita e, per gli
 omonimi, seleziona la provincia storica o uno dei suggerimenti. EE limita la
@@ -523,7 +523,7 @@ ricerca agli Stati esteri. Un solo risultato esatto valido compila il codice.
 Gli intervalli includono entrambi gli estremi. Il codice manuale sostituisce
 la ricerca e viene controllato solo nel formato. Il calcolo produce un codice
 teorico, anche con omocodia. La validazione formale resta indipendente
-dall'archivio. Solo l'Agenzia delle Entrate può confermare l'attribuzione.
+dall'archivio. Solo l'Agenzia delle Entrate puÃ² confermare l'attribuzione.
 Le ricerche avvengono in memoria. La cache offline contiene i dati pubblici
 e le risorse statiche. I collegamenti ufficiali sono facoltativi.
 
@@ -541,12 +541,12 @@ per il foglio degli Stati.
   (`work/anpr.csv`). File modificato il 03/10/2023, ultimo DATAULTIMOAGG
   16/05/2023. Dal 17/03/1861, 7.901 record attivi e 11.451 cessati,
   inclusi 28 con codice ND esclusi dal calcolo automatico. Le date riguardano
-  i singoli record amministrativi. Una cessazione può indicare anche una
+  i singoli record amministrativi. Una cessazione puÃ² indicare anche una
   variazione di nome o provincia. La fine 9999-12-31 indica un intervallo
   aperto. Non sono garantite completezza storica e variazioni successive.
 - [Stati esteri](https://github.com/italia/anpr/raw/649966b55cc1c4f808366198c96d1dce738e6358/src/_static/xlsx/tab_Stati_Esteri.xlsx)
   (`work/stati.xlsx`). File modificato l'11/03/2019. 196 righe con NASCITA=S
-  e CODAT presente. L'intervallo comune 1900–9999 è convenzionale. Per Stati
+  e CODAT presente. L'intervallo comune 1900â€“9999 Ã¨ convenzionale. Per Stati
   cessati, confini mutati o dubbi controllare l'archivio dell'Agenzia.
 
 Per rigenerare, salva i due file nei percorsi indicati e avvia
@@ -565,7 +565,7 @@ Update category sections in `scripts/build-directory.py` and home metadata in `s
 
 Multifunction tool pages use the full-card operation menu. The shared card, routing and state layer is in `assets/js/toolkit-navigation.js`, with responsive styles in `assets/css/toolkit-navigation.css`. Native selectors remain the stable source of mode IDs. Their existing processing panels are reused. `data-converter.js` keeps visited conversion panels, inputs and selected files in memory during the page session. See the interface rules in [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md).
 
-Use `node tests/compose-browser.cjs --navigation` to check card navigation, direct links, retained work and responsive layouts across 15 toolkits. Use `node scripts/screenshots.cjs --navigation` to update the light and dark captures for each toolkit.
+Use `node tests/compose-browser.cjs --navigation` to check card navigation, direct links, retained work and responsive layouts across 15 toolkits. Use `node scripts/screenshots.cjs --navigation` to update the light and dark captures for each toolkit. Use `node scripts/screenshots.cjs --footer` to update homepage, category, editor, Work, AI and legal footer captures. Run `node scripts/standardize-site-footer.cjs` after regenerating static pages.
 
 ## Compose PDF
 

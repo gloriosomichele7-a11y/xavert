@@ -6,7 +6,7 @@ const server = http.createServer((req,res)=>{
   if(offline)return req.socket.destroy();
   const p = new URL(req.url,"http://localhost").pathname;
   const file = p.slice(1)+(p.endsWith("/")?"index.html":"");
-  if (!/^(tools\/|work\/|ai\/|offline\.html$|assets\/|categorie\/|index\.html$|logo-hero\.svg$|favicon\.svg$|sw\.js$|site\.webmanifest$)/.test(file)) return res.writeHead(404).end();
+    if (!/^(tools\/|work\/|ai\/|offline\.html$|assets\/|categorie\/|index\.html$|privacy-policy\.html$|terms-of-use\.html$|logo-hero\.svg$|favicon\.svg$|sw\.js$|site\.webmanifest$)/.test(file)) return res.writeHead(404).end();
   fs.readFile(file,(err,b)=>{
     if(err)return res.writeHead(404).end();
     res.setHeader("Content-Type",({".css":"text/css",".html":"text/html",".js":"text/javascript",".svg":"image/svg+xml",".mjs":"text/javascript"})[path.extname(file)]||"application/octet-stream");
@@ -47,12 +47,15 @@ server.listen(0,"127.0.0.1",async()=>{
     fs.mkdirSync("screenshots",{recursive:true});
     const editor = process.argv.includes("--editor");
     const navigation=process.argv.includes("--navigation");
+    const footer=process.argv.includes("--footer");
     const pickers=["pdf-toolkit","image-toolkit","spreadsheet-toolkit","word-toolkit","file-toolkit","text-toolkit","url-toolkit","color-toolkit","password-toolkit","date-time-toolkit","json-toolkit","data-converter","javascript-formatter-minifier","unix-timestamp-converter","yaml-json-converter"];
     const tools = [...pickers,"compose-pdf","unit-converter","agenda-assistiti","id-administrative","pdf-workspace"];
+    const footerPages=["home",...fs.readdirSync("categorie").map(f=>path.parse(f).name),"pdf-toolkit","compose-pdf","work","ai","privacy-policy","terms-of-use"];
     for(const [device,width,height,mobile] of [["desktop",1440,960,false],["tablet",820,1180,true],["mobile",390,844,true]]){
       await call("Emulation.setDeviceMetricsOverride",{width,height,mobile,deviceScaleFactor:1});
-      for(const page of navigation?pickers:editor?["compose-pdf"]:device==="tablet"?["compose-pdf",...pickers]:["home",...tools,...fs.readdirSync("categorie").map(f=>path.parse(f).name)]){
-        const url="http://127.0.0.1:"+server.address().port+(page==="home"?"/":(tools.includes(page)?"/tools/":"/categorie/")+page+".html");
+      for(const page of footer?footerPages:navigation?pickers:editor?["compose-pdf"]:device==="tablet"?["compose-pdf",...pickers]:["home",...tools,...fs.readdirSync("categorie").map(f=>path.parse(f).name)]){
+        const pathName=page==="home"?"/":page==="work"?"/work/":page==="ai"?"/ai/":page==="privacy-policy"||page==="terms-of-use"?"/"+page+".html":(tools.includes(page)?"/tools/":"/categorie/")+page+".html";
+        const url="http://127.0.0.1:"+server.address().port+pathName;
         const ready=new Promise(resolve=>loaded=resolve);
         await call("Page.navigate",{url});
         await ready;
@@ -69,9 +72,14 @@ server.listen(0,"127.0.0.1",async()=>{
         for(const theme of ["light","dark"]){
           const {result}=await call("Runtime.evaluate",{expression:`(async()=>{
             const mode=()=>document.documentElement.dataset.homeTheme || document.documentElement.dataset.theme;
-            if(mode()!=="${theme}")document.querySelector(".theme-toggle").click();
+            if(mode()!=="${theme}"){
+              const toggle=document.querySelector(".theme-toggle");
+              if(toggle)toggle.click();else document.documentElement.dataset.theme="${theme}";
+            }
             await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
             if(mode()!=="${theme}" || document.documentElement.scrollWidth>${width})throw Error("layout or theme ${page}");
+            const footer=document.querySelector(".xavert-site-footer");
+            if(!footer || footer.scrollWidth>footer.clientWidth+1 || [...footer.querySelectorAll("a")].some(a=>a.getBoundingClientRect().height<44))throw Error("footer layout or targets ${page}");
             const title=document.querySelector(".tool-hero h1");
             if(title && title.clientWidth<180 && title.offsetHeight>110)throw Error("Narrow title ${page}");
             if(title){

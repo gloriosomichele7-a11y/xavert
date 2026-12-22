@@ -72,8 +72,63 @@ sections = {
 def icon(path):
     return f'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="{path}"/></svg>'
 
+def tool_icon(key):
+    groups = {
+        'pdf-toolkit': 'M5 3h9l5 5v13H5z M14 3v6h5 M8 14h8 M8 17h5',
+        'compose-pdf': 'M5 3h9l5 5v13H5z M14 3v6h5 M9 13h6 M9 17h6',
+        'pdf-workspace': 'M4 4h16v16H4z M8 8h8 M8 12h8 M8 16h5',
+        'word-toolkit': 'M4 4h16v16H4z M7 8h10 M7 12l2 5 3-7 3 7 2-5',
+        'image-toolkit': 'M3 4h18v16H3z M3 17l6-6 5 5 3-3 4 4 M16 8a1 1 0 1 0 .1 0',
+        'background-remover': 'M3 4h18v16H3z M3 17l6-6 5 5 3-3 4 4',
+        'spreadsheet-toolkit': 'M3 4h18v16H3z M3 10h18 M3 15h18 M10 10v10 M15 10v10',
+        'smart-spreadsheet-compare': 'M3 4h8v16H3z M13 4h8v16h-8z M11 8h2 M11 16h2',
+        'file-toolkit': 'M3 7h7l2 2h9v10H3z M3 11h18',
+        'zip-manager': 'M3 7h7l2 2h9v10H3z M12 9v10 M10 12h4 M10 15h4',
+        'password-toolkit': 'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3',
+        'hash-generator': 'M4 9h16 M4 15h16 M10 3 8 21 M16 3l-2 18',
+        'date-time-toolkit': 'M12 2a10 10 0 1 0 .1 0 M12 7v5l4 2',
+        'unit-converter': 'M4 7h16 M4 17h16 M8 4 4 7l4 3 M16 14l4 3-4 3',
+        'text-toolkit': 'M4 5h16 M12 5v14 M8 19h8 M7 9h10',
+        'json-toolkit': 'M8 4H6a2 2 0 0 0-2 2v3a3 3 0 0 1-2 3 3 3 0 0 1 2 3v3a2 2 0 0 0 2 2h2 M16 4h2a2 2 0 0 1 2 2v3a3 3 0 0 0 2 3 3 3 0 0 0-2 3v3a2 2 0 0 1-2 2h-2',
+        'url-toolkit': 'M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2 M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2',
+        'color-toolkit': 'M12 3a9 9 0 1 0 0 18h2a2 2 0 0 0 1-4 2 2 0 0 1 1-4h1a4 4 0 0 0 4-4 8 8 0 0 0-9-6z M7 11h.1 M11 7h.1 M16 9h.1',
+        'default': 'M4 5h16v14H4z M8 9h8 M8 13h8 M8 16h5'
+    }
+    if key in groups:
+        path = groups[key]
+    elif any(word in key for word in ('image','photo','color','favicon','svg','qr-','barcode')):
+        path = groups['image-toolkit']
+    elif any(word in key for word in ('spreadsheet','csv','excel','table')):
+        path = groups['spreadsheet-toolkit']
+    elif any(word in key for word in ('pdf','word','document','markdown','ocr')):
+        path = groups['pdf-toolkit']
+    elif any(word in key for word in ('zip','file','rename')):
+        path = groups['file-toolkit']
+    elif any(word in key for word in ('password','jwt','hash','security','token')):
+        path = groups['password-toolkit']
+    elif any(word in key for word in ('time','date','cron','unit')):
+        path = groups['date-time-toolkit']
+    elif any(word in key for word in ('json','xml','yaml','sql','base64','code','javascript','html','css')):
+        path = groups['json-toolkit']
+    elif any(word in key for word in ('text','word','case','diff','lorem')):
+        path = groups['text-toolkit']
+    elif 'url' in key or 'http' in key or 'user-agent' in key:
+        path = groups['url-toolkit']
+    else:
+        path = groups['default']
+    return f'<span class="tool-icon">{icon(path)}</span>'
+
+site_footer = '''<footer class="xavert-site-footer">
+<nav class="xavert-site-footer__links" aria-label="Site information">
+<a class="xavert-site-footer__link" href="/privacy-policy.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2l9 4v5q-1 7-9 11-8-4-9-11V6z M8 12l3 3 5-6"/></svg><span>Privacy</span></a>
+<a class="xavert-site-footer__link" href="/terms-of-use.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5z M14 3v6h5 M8 13h8 M8 17h8"/></svg><span>Terms</span></a>
+<a class="xavert-site-footer__link" href="mailto:support@xavert.com"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>Contact</span></a>
+</nav>
+</footer>'''
+
 header = f"""
 <link rel="stylesheet" href="/assets/css/directory.css">
+<link rel="stylesheet" href="/assets/css/site-footer.css">
 </head><body>
 <a class="skip" href="#main-content">Skip to content</a>
 <header id="top"><nav aria-label="Main">
@@ -86,8 +141,7 @@ header = f"""
 <main id="main-content">
 """
 footer = """
-</main><footer id="footer"><a href="/privacy-policy.html">Privacy</a>
-<a href="/terms-of-use.html">Terms</a><a href="mailto:support@xavert.com">Contact</a></footer>
+</main>"""+site_footer+"""
 <script defer src="/assets/js/home-i18n.js"></script>
 <script defer src="/assets/js/pwa-install.js"></script>
 """
@@ -121,7 +175,7 @@ for slug,name,path in groups:
     directory.append(f'<section class="tool-category" data-category="{slug}"><h2 class="category-title">{name}</h2>')
     for key,t in tools:
         title,desc = escape(t['title']),escape(t['en'])
-        cards[key] = f'<a class="tool" href="/tools/{key}.html"><strong>{title}</strong><span>{desc}</span></a>'
+        cards[key] = f'<a class="tool" href="/tools/{key}.html">{tool_icon(key)}<strong>{title}</strong><span>{desc}</span></a>'
         if t['groups'][0]==slug:
             directory.append(f'<a href="tools/{key}.html" class="card-link" data-legacy="{t["legacy"]}" data-it="{escape(t["it"])}"><h3>{title}</h3><p>{desc}</p></a>')
     directory.append('</section>')

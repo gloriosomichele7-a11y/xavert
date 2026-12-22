@@ -43,3 +43,23 @@ The card-based operation picker is captured in light and dark themes at desktop 
 | JavaScript | [Light](javascript-formatter-minifier-desktop-light.png) Â· [Dark](javascript-formatter-minifier-desktop-dark.png) | [Light](javascript-formatter-minifier-tablet-light.png) Â· [Dark](javascript-formatter-minifier-tablet-dark.png) | [Light](javascript-formatter-minifier-mobile-light.png) Â· [Dark](javascript-formatter-minifier-mobile-dark.png) |
 | Unix timestamp | [Light](unix-timestamp-converter-desktop-light.png) Â· [Dark](unix-timestamp-converter-desktop-dark.png) | [Light](unix-timestamp-converter-tablet-light.png) Â· [Dark](unix-timestamp-converter-tablet-dark.png) | [Light](unix-timestamp-converter-mobile-light.png) Â· [Dark](unix-timestamp-converter-mobile-dark.png) |
 | YAML and JSON | [Light](yaml-json-converter-desktop-light.png) Â· [Dark](yaml-json-converter-desktop-dark.png) | [Light](yaml-json-converter-tablet-light.png) Â· [Dark](yaml-json-converter-tablet-dark.png) | [Light](yaml-json-converter-mobile-light.png) Â· [Dark](yaml-json-converter-mobile-dark.png) |
+
+## Shared footer layouts
+
+Screenshots show the uniform footer in light and dark themes. Desktop uses 1440 px, tablet 820 px and smartphone 390 px widths.
+| Page | Desktop | Tablet | Smartphone |
+| --- | --- | --- | --- |
+| Home | [Light](home-desktop-light.png) · [Dark](home-desktop-dark.png) | [Light](home-tablet-light.png) · [Dark](home-tablet-dark.png) | [Light](home-mobile-light.png) · [Dark](home-mobile-dark.png) |
+| Documents and PDF | [Light](documenti-desktop-light.png) · [Dark](documenti-desktop-dark.png) | [Light](documenti-tablet-light.png) · [Dark](documenti-tablet-dark.png) | [Light](documenti-mobile-light.png) · [Dark](documenti-mobile-dark.png) |
+| Photos and video | [Light](foto-desktop-light.png) · [Dark](foto-desktop-dark.png) | [Light](foto-tablet-light.png) · [Dark](foto-tablet-dark.png) | [Light](foto-mobile-light.png) · [Dark](foto-mobile-dark.png) |
+| Files and storage | [Light](file-desktop-light.png) · [Dark](file-desktop-dark.png) | [Light](file-tablet-light.png) · [Dark](file-tablet-dark.png) | [Light](file-mobile-light.png) · [Dark](file-mobile-dark.png) |
+| Excel and data | [Light](dati-desktop-light.png) · [Dark](dati-desktop-dark.png) | [Light](dati-tablet-light.png) · [Dark](dati-tablet-dark.png) | [Light](dati-mobile-light.png) · [Dark](dati-mobile-dark.png) |
+| Everyday tools | [Light](utilita-desktop-light.png) · [Dark](utilita-desktop-dark.png) | [Light](utilita-tablet-light.png) · [Dark](utilita-tablet-dark.png) | [Light](utilita-mobile-light.png) · [Dark](utilita-mobile-dark.png) |
+| Privacy and security | [Light](privacy-desktop-light.png) · [Dark](privacy-desktop-dark.png) | [Light](privacy-tablet-light.png) · [Dark](privacy-tablet-dark.png) | [Light](privacy-mobile-light.png) · [Dark](privacy-mobile-dark.png) |
+| Development and AI | [Light](sviluppo-desktop-light.png) · [Dark](sviluppo-desktop-dark.png) | [Light](sviluppo-tablet-light.png) · [Dark](sviluppo-tablet-dark.png) | [Light](sviluppo-mobile-light.png) · [Dark](sviluppo-mobile-dark.png) |
+| PDF Toolkit | [Light](pdf-toolkit-desktop-light.png) · [Dark](pdf-toolkit-desktop-dark.png) | [Light](pdf-toolkit-tablet-light.png) · [Dark](pdf-toolkit-tablet-dark.png) | [Light](pdf-toolkit-mobile-light.png) · [Dark](pdf-toolkit-mobile-dark.png) |
+| Compose PDF | [Light](compose-pdf-desktop-light.png) · [Dark](compose-pdf-desktop-dark.png) | [Light](compose-pdf-tablet-light.png) · [Dark](compose-pdf-tablet-dark.png) | [Light](compose-pdf-mobile-light.png) · [Dark](compose-pdf-mobile-dark.png) |
+| Work | [Light](work-desktop-light.png) · [Dark](work-desktop-dark.png) | [Light](work-tablet-light.png) · [Dark](work-tablet-dark.png) | [Light](work-mobile-light.png) · [Dark](work-mobile-dark.png) |
+| AI | [Light](ai-desktop-light.png) · [Dark](ai-desktop-dark.png) | [Light](ai-tablet-light.png) · [Dark](ai-tablet-dark.png) | [Light](ai-mobile-light.png) · [Dark](ai-mobile-dark.png) |
+| Privacy Policy | [Light](privacy-policy-desktop-light.png) · [Dark](privacy-policy-desktop-dark.png) | [Light](privacy-policy-tablet-light.png) · [Dark](privacy-policy-tablet-dark.png) | [Light](privacy-policy-mobile-light.png) · [Dark](privacy-policy-mobile-dark.png) |
+| Terms of Use | [Light](terms-of-use-desktop-light.png) · [Dark](terms-of-use-desktop-dark.png) | [Light](terms-of-use-tablet-light.png) · [Dark](terms-of-use-tablet-dark.png) | [Light](terms-of-use-mobile-light.png) · [Dark](terms-of-use-mobile-dark.png) |
