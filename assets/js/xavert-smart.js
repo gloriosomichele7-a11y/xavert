@@ -195,5 +195,6 @@
   window.addEventListener("storage", (event) => {
     if (event.key === keyFavorites || event.key === keyRecents) renderSaved();
   });
+  window.addEventListener("pageshow", renderSaved);
   renderSaved();
 })();

@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
   if (offline) return req.socket.destroy();
   const pathname=url.pathname.endsWith("/") ? url.pathname+"index.html" : url.pathname;
   const file=path.resolve("."+pathname);
-  if (!file.startsWith(process.cwd()+path.sep) || !/^\/(?:(assets|tools|tests|categorie)\/|(?:work\/|ai\/)?index\.html$|sw\.js$|offline\.html$|favicon\.svg$|logo-hero\.svg$|site\.webmanifest$)/.test(pathname)) {
+  if (!file.startsWith(process.cwd()+path.sep) || !/^\/(?:(assets|tools|tests|categorie)\/|(?:work\/|ai\/)?index\.html$|sw\.js$|(?:offline|privacy-policy|terms-of-use)\.html$|favicon\.svg$|logo-hero\.svg$|site\.webmanifest$)/.test(pathname)) {
     res.writeHead(404).end(); return;
   }
   const types={".html":"text/html",".js":"text/javascript",".mjs":"text/javascript",".css":"text/css",".wasm":"application/wasm"};

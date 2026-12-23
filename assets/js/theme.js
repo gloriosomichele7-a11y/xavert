@@ -62,3 +62,4 @@
     apply();
   });
 })();
+import("/assets/js/mobile.js");

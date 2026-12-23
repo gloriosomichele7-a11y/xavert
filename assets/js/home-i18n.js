@@ -19,3 +19,4 @@
     save("xavert-home-theme-v1", theme);
   });
 })();
+import("/assets/js/mobile.js");
