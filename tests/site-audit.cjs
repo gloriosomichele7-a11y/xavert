@@ -150,6 +150,9 @@ async function inspect(pages,actions,online) {
     const sample=$(".xe-header h1, .tile.foto strong, .tool strong, .tool-hero h1, main h1");
     const leaf=sample && [...sample.childNodes].find(n=>n.nodeType===3 && n.textContent.trim());
     const saved=leaf?.textContent;
+    const footerLabels=all(".xavert-site-footer__link span");
+    const nativeLabels=footerLabels.map(label=>label.textContent);
+    const translatedLabels=["Informativa sulla privacy","Termini e condizioni di utilizzo","Kontaktaufnahme"];
     row.matrix=[];
     for(const dark of [false,true]){
       if(dark)mode.click();
@@ -158,6 +161,17 @@ async function inspect(pages,actions,online) {
         for(const extended of [false,true]){
           if(leaf)leaf.textContent=extended?saved+" · Translated heading with additional words":saved;
           const root=d.documentElement;
+          if(width<=768){
+            footerLabels.forEach((label,i)=>label.textContent=extended?translatedLabels[i]:nativeLabels[i]);
+            for(const label of footerLabels){
+              const link=label.closest("a"),icon=link.querySelector("svg");
+              const bounds=link.getBoundingClientRect();
+              if(bounds.width>link.parentElement.clientWidth+1 || link.scrollWidth>link.clientWidth+1 ||
+                 label.scrollWidth>label.clientWidth+1 || icon.getBoundingClientRect().width<17 ||
+                 (!label.textContent.includes(" ") && label.offsetHeight>parseFloat(w.getComputedStyle(label).lineHeight)+1))
+                row.alerts.push("footer "+width+" "+label.textContent);
+            }
+          }
           if(root.scrollWidth>width+2)row.widths.push([width,root.scrollWidth,dark,extended]);
           for(const el of all(".xe-header,.xe-bar,.xe-view,.xavert-site-header,.shortcuts")){
             if(!el.getClientRects().length)continue;
@@ -169,6 +183,7 @@ async function inspect(pages,actions,online) {
         }
       }
       if(leaf)leaf.textContent=saved;
+      footerLabels.forEach((label,i)=>label.textContent=nativeLabels[i]);
       if(dark)mode.click();
     }
     const badge=p==="/" ? $('.tile.foto strong') : $(".tool strong, .tool-hero h1");

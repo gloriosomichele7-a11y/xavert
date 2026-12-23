@@ -134,3 +134,117 @@ body .theme-toggle:not(#homeTheme)[aria-pressed=false] svg:first-of-type,
 body .theme-toggle:not(#homeTheme)[aria-pressed=true] svg:last-of-type {
   display:block!important;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round
 }
+
+/* Tool pages keep navigation above the working area. */
+body .xavert-site-header:has(> .category-return) {
+  grid-template-columns:auto minmax(0,1fr) auto;gap:8px;padding:5px 12px
+}
+body .xavert-site-header > .category-return {
+  margin:0;padding:4px 0;border:0;background:none;box-shadow:none;
+  font:600 13px/1.3 system-ui;color:var(--action);overflow-wrap:break-word
+}
+body .xavert-site-header .xavert-shell-brand {min-width:36px}
+body main.container:has(.tool-hero) {padding:10px 12px 0}
+body main.container > .back-link {margin:0 0 6px}
+body main .tool-hero {margin:0 0 10px;gap:6px}
+body main .tool-hero h1.tool-title {font-size:clamp(21px,5.9vw,26px);margin:0;line-height:1.2}
+body main .tool-hero .tool-route {font-size:14px;line-height:1.4;margin:0;text-align:start}
+body main .tool-sections {gap:12px;margin-top:0}
+body main .tool-card {padding:14px;border-radius:16px;margin-top:0;min-width:0}
+body main .tool-card-header {margin-bottom:10px}
+body main .tool-card-title {font-size:17px;line-height:1.3;margin:0}
+body main .tool-card-description {font-size:14px;line-height:1.4;margin:4px 0}
+body main .tool-card .form-grid {gap:10px}
+body main .tool-card .form-group {min-width:0;gap:5px}
+body main .tool-card .form-group label {margin-bottom:3px;line-height:1.35}
+body main .tool-card .button-grid {gap:8px;margin-block:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr))}
+body main .tool-card .btn {padding:10px 9px;white-space:normal;height:auto;font-size:14px}
+body main .button-grid > [data-primary-action]:not(.btn-secondary):first-child:nth-last-child(odd) {grid-column:1/-1}
+body main .tool-card .message:empty {min-height:0;margin:0;padding:0}
+body main .tool-card :is(.tool-card-result,.stats-grid) {margin-block:12px;gap:8px}
+body main .tool-card .stat-card {padding:10px}
+body main .tool-card textarea:not(.markdown-editor) {min-height:120px;height:clamp(120px,20dvh,200px)}
+body main .tool-card textarea[readonly] {min-height:96px;height:clamp(96px,15dvh,160px)}
+body main .tool-card :is(.pdf-drop-zone,.image-drop-zone,.json-drop-zone,.ocr-drop-zone) {min-height:82px;padding:14px 10px;margin-block:6px}
+body main :is(button,input,textarea,select,[role=status],.tool-card-result,.button-grid) {scroll-margin-block:12px}
+body main .mobile-options {grid-column:1/-1;min-width:0;margin:4px 0}
+body main .mobile-options > summary {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  min-height:44px;padding:6px 12px;border-radius:10px;cursor:pointer;
+  background:var(--tint);color:var(--action);font:600 14px/1.3 system-ui
+}
+.mobile-options > summary::-webkit-details-marker {display:none}
+.mobile-options > summary::after {content:"+";font-size:19px}
+.mobile-options[open] > summary::after {content:"\2212"}
+.mobile-options[open] > summary {margin-bottom:10px}
+body main .tool-card-header .mobile-options > summary {background:none;padding:0;justify-content:start}
+body main .op-menu {margin:6px 0 14px}
+body main .op-heading {margin-bottom:8px;font-size:16px}
+body main .op-bar {margin:0 0 10px;gap:4px 12px}
+body main .op-back {padding:7px 10px;font-size:14px}
+body main .op-current {font-size:18px;line-height:1.25}
+body main:has(.op-bar:not([hidden])) .tool-card-header .tool-card-title,
+body main .mobile-duplicate,
+body .tool-card:has(#favoriteConversion) .tool-card-title {
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap
+}
+body main .form-grid:has(#fromUnit),body main .form-grid:has(#passwordLength) {grid-template-columns:repeat(2,minmax(0,1fr))}
+.form-grid .form-group:has(#favoriteConversion,#inputValue) {grid-column:1/-1}
+body main .form-grid:has(#fromUnit) > .form-group:has(#category) {grid-column:1/-1}
+body main .form-grid:has(#fromUnit) select {padding-inline:8px}
+body main .xw-shell {gap:12px}
+body main .xw-card {padding:14px;border-radius:16px}
+body main .xw-drop {min-height:120px;padding:14px;gap:6px}
+body main .xw-intro {margin:8px 0;font-size:14px;text-align:start}
+body .agenda-hero,body .agenda-workspace {padding:16px;border-radius:16px;margin-block:10px}
+body .agenda-hero .agenda-chips,body .agenda-hero .agenda-eyebrow {display:none}
+body .agenda-hero h1 {font-size:23px;margin:0}
+body .agenda-hero p {margin:6px 0 0}
+body .agenda-workspace .agenda-drop {min-height:0;padding:14px;gap:6px}
+body main.admin {padding-top:10px}
+body main.admin h1 {font-size:22px;margin:10px 0}
+body .admin .bar {position:static;gap:8px;padding:10px}
+
+/* Only the operation heading is needed above a selected workflow. */
+body main:has(.op-bar:not([hidden])) :is(#renameTitle,#zipTitle,#workflowTitle,.tool-section-title),
+body main .mobile-options .jsfm-panel > #settings-title,
+body main:has(.op-bar:not([hidden])) .tool-card:has(#workflowContent,.tool-section-header,#color-workspace-title) > .tool-card-header {
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap
+}
+body main .workflow-shell {padding:0;margin:0;border:0;box-shadow:none;background:none}
+body main .workflow-header {margin:0 0 10px}
+body main .workflow-header p,body main #fileControls p {margin:6px 0;font-size:14px;line-height:1.4}
+body main #fileControls {margin:0;min-width:0;padding:0}
+body main #renamePanel .file-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+body main #renamePanel label:has(#renameFiles) {grid-column:1/-1}
+body main #renamePanel .file-fields label {min-width:0}
+body main #resizeOptions .form-grid {grid-template-columns:minmax(0,1fr)}
+body main #compareControls .sheet-actions:has(#oldFile) {grid-template-columns:minmax(0,1fr);margin:0}
+body main #compare .sheet-actions {gap:8px;margin:8px 0}
+body main #compareControls label:has(input[type=file]) {display:grid;gap:4px;min-width:0}
+body main #compareControls input[type=file] {width:100%}
+body main .brief-grid {gap:10px}
+body main .brief-grid .mobile-options .form-group {margin-top:12px}
+body main .privacy-strip {display:block;margin:8px 0;padding:10px;font-size:14px}
+body main .privacy-strip strong {margin-right:5px}
+body main .tool-card textarea:is(#briefGoal,#reviewTask) {height:120px}
+body main .env-helper {margin-bottom:8px}
+body main .form-group:has(#appName) > label {display:block;margin-top:10px}
+body main .tool-card :is(.json-actions,.html-actions) .btn:not(:first-child,.btn-secondary) {
+  color:var(--action);background:var(--tint);border:1px solid var(--edge)
+}
+body main .tool-card :is(.word-drop-zone,.sheet-drop-zone,.jsfm-drop-zone) {min-height:96px;padding:12px;gap:6px}
+body main .tool-card .markdown-editor {min-height:24dvh}
+body main .tool-card .jsfm-panel {padding:10px}
+body main .tool-card .form-group:has(> #jsonOutput,> #escapeOutput) {margin-top:12px}
+body main .tool-card .css-editor-panel {min-width:0}
+body main .tool-card .css-editor-grid {grid-template-columns:minmax(0,1fr)}
+body main .tool-card .button-grid > .btn:only-child {grid-column:1/-1}
+body main .info {margin-top:16px;padding:14px}
+body main .info h2 {font-size:18px}
+body main > .route-guide {margin:12px 0}
+body main .op-menu:has(input[type=search]) .op-heading {margin-bottom:6px}
+@media(max-width:359px){
+ body main #renamePanel .file-fields {grid-template-columns:minmax(0,1fr)}
+ body .xavert-site-header:has(> .category-return) {padding-inline:8px;gap:5px}
+}

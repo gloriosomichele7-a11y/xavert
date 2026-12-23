@@ -73,4 +73,10 @@ Hide the entire installation disclosure in standalone, minimal UI and window con
 
 Toolkits with at least five operations offer a local filter. Named groups use native disclosures and expand on matching searches. Compose PDF puts the sheet preview before the sheet list and keeps the existing collapsible property sections. Check both themes, long headings, landscape, touch dragging, keyboard focus and the offline shell before release.
 
-Run `node scripts/screenshots.cjs --mobile` for 390 × 844 viewport captures in both themes. Run `node scripts/screenshots.cjs --app` in current Edge to exercise the mobile views, simulated keyboard and standalone state, rotation, safe insets and reachability at the end of the page. Verify native keyboard dismissal, rotation and installed launches separately on physical iOS and Android devices.
+### Mobile workspaces
+
+Keep the category link in the shared header and the tool name above the work area. For simple tools, lead with the input and keep the main action close to it. Group optional settings in native disclosures. Keep required inputs visible. On toolkit pages, show the selected operation next to All operations and avoid repeating it inside the panel. Keep output, copy and download controls together. Preserve native focus order by moving existing controls and restoring their positions on exit from mobile layout.
+
+Give editors room for the preview and keep export actions in reach. File pickers that show filenames need a full row on small screens. Allow the footer to wrap whole buttons according to their translated content. Keep each icon next to its label and allow long phrases to wrap at spaces.
+
+Run `node scripts/screenshots.cjs --mobile` for all tool pages and `node scripts/screenshots.cjs --operations` for the first operation in each toolkit at 390 × 844 in both themes. Run `node scripts/screenshots.cjs --app` in current Edge to exercise the mobile views, footer, simulated keyboard and standalone state, rotation, safe insets and reachability at the end of the page. Verify native keyboard dismissal, translation, rotation and installed launches separately on physical iOS and Android devices.

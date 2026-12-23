@@ -145,10 +145,84 @@ function adjustViewport() {
   }
 }
 window.visualViewport?.addEventListener("resize", adjustViewport);
-document.addEventListener("focusin", adjustViewport);
+document.addEventListener("focusin", event => {
+  adjustViewport();
+  const control = event.target;
+  if (!small.matches || !control.closest("main") || !control.matches("input,textarea,select,button,a,summary")) return;
+  requestAnimationFrame(() => {
+    if (control !== document.activeElement || !nav.offsetHeight) return;
+    const rect = control.getBoundingClientRect();
+    const bottom = nav.getBoundingClientRect().top;
+    if (rect.height < bottom - 24 && rect.bottom > bottom - 8)
+      control.scrollIntoView({block:"center", behavior:"instant"});
+  });
+});
 document.addEventListener("focusout", () => requestAnimationFrame(adjustViewport));
 
+function toolLayout(main) {
+  const undo = [];
+  function moveBefore(node, target) {
+    if (!node || !target) return;
+    const marker = document.createComment("Original tool position");
+    node.before(marker);
+    target.before(node);
+    undo.push(() => marker.replaceWith(node));
+  }
+  const category = main.querySelector(":scope > .category-return");
+  const actions = find(".xavert-site-header .xavert-shell-actions");
+  moveBefore(category, actions);
+  moveBefore(main.querySelector(".tool-hero .route-guide"), main.querySelector(".about-card, .info[aria-labelledby=related-tools-title]"));
+  for (const result of main.querySelectorAll(".form-group:has(> #jsonOutput, > #escapeOutput)")) {
+    moveBefore(result, result.closest(".tool-card-body").querySelector(".json-result-actions"));
+  }
+  moveBefore(main.querySelector(".css-editor-panel:has(#outputCss)"), main.querySelector("#css-message"));
+
+  // Keep the original controls, event listeners and form values across rotations.
+  function disclosure(node, label, ...rest) {
+    const details = document.createElement("details");
+    details.className = "mobile-options";
+    const summary = document.createElement("summary");
+    summary.textContent = label;
+    node.before(details);
+    details.append(summary, node, ...rest);
+    details.addEventListener("invalid", () => { details.open = true; }, true);
+    undo.push(() => details.replaceWith(node, ...rest));
+  }
+  const optionalBrief = [...main.querySelectorAll(".brief-grid > .form-group:has(#briefContext), .brief-grid > .form-group:has(#briefContext) ~ .form-group")];
+  if (optionalBrief.length) {
+    const [context, ...fields] = optionalBrief;
+    disclosure(context, "Context, sources and preferences", ...fields);
+  }
+  const groups = [
+    [".form-group:has(> .password-checkbox-row)", "Character options"],
+    [".css-options, .diff-options, .sql-settings, .regex-options-grid", "Advanced settings"],
+    [".jsfm-top-grid > aside.jsfm-panel:has(#operationSelect)", "Processing settings"],
+    [".form-group:has(> #downloadFormat)", "Export format"],
+    [".fav-settings-grid, .bg-settings, .palette-settings", "Image settings"],
+    [".ocr-settings-grid", "Language and recognition settings"],
+    [".xw-intro", "How PDF Workspace works"]
+  ];
+  for (const [selector, label] of groups) {
+    for (const group of main.querySelectorAll(selector)) {
+      if (!group.closest("details") && !group.querySelector("input[type=file],[required]"))
+        disclosure(group, label);
+    }
+  }
+  for (const description of main.querySelectorAll(".tool-card-header > .tool-card-description")) {
+    if (description.textContent.trim().length > 105 && !description.children.length)
+      disclosure(description, "How it works");
+  }
+  const title = main.querySelector("h1");
+  for (const heading of main.querySelectorAll(".tool-card-title")) {
+    if (heading.textContent.trim() !== title?.textContent.trim()) continue;
+    heading.classList.add("mobile-duplicate");
+    undo.push(() => heading.classList.remove("mobile-duplicate"));
+  }
+  return () => undo.reverse().forEach(fn => fn());
+}
+
 const themeMarker = document.createComment("Theme control");
+let restoreTool;
 let restore;
 let editorSave;
 function layout() {
@@ -156,6 +230,8 @@ function layout() {
     if (!root.classList.contains('mobile-app')) return;
     if (editorSave) find('.xavert-shell-actions').append(editorSave);
     more.close();
+    restoreTool?.();
+    restoreTool = null;
     if (rail.isConnected) rail.replaceWith(shortcuts);
     if (themeMarker.isConnected) themeMarker.replaceWith(find(".theme-toggle"));
     root.classList.remove("keyboard-open");
@@ -192,6 +268,8 @@ function layout() {
   if (editorSave) find('.xe-header')?.append(editorSave);
   if (saved) find("#toolSearchCombobox").after(saved, empty);
   if (find(".op-menu")) restore = operations(find(".op-menu"));
+  const main = find("main:has(.tool-hero)");
+  if (main) restoreTool = toolLayout(main);
   route();
   adjustViewport();
 }

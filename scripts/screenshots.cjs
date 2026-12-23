@@ -47,24 +47,36 @@ server.listen(0,"127.0.0.1",async()=>{
     fs.mkdirSync("screenshots",{recursive:true});
     const app=process.argv.includes("--app");
     const mobileOnly=process.argv.includes("--mobile");
+    const operations=process.argv.includes("--operations");
     const editor = process.argv.includes("--editor");
     const navigation=process.argv.includes("--navigation");
     const footer=process.argv.includes("--footer");
     const pickers=["pdf-toolkit","image-toolkit","spreadsheet-toolkit","word-toolkit","file-toolkit","text-toolkit","url-toolkit","color-toolkit","password-toolkit","date-time-toolkit","json-toolkit","data-converter","javascript-formatter-minifier","unix-timestamp-converter","yaml-json-converter"];
-    const tools = [...pickers,"compose-pdf","unit-converter","agenda-assistiti","id-administrative","pdf-workspace"];
+    const tools = mobileOnly ? fs.readdirSync("tools").filter(f=>f.endsWith(".html")).map(f=>path.parse(f).name)
+      : [...pickers,"compose-pdf","unit-converter","agenda-assistiti","id-administrative","pdf-workspace"];
     const footerPages=["home",...fs.readdirSync("categorie").map(f=>path.parse(f).name),"pdf-toolkit","compose-pdf","work","ai","privacy-policy","terms-of-use"];
     for(const [device,width,height,mobile] of app?[["app",390,844,true]]:[["desktop",1440,960,false],["tablet",820,1180,true],["mobile",390,844,true]]){
-      if(mobileOnly && device!=="mobile")continue;
+      if((mobileOnly||operations) && device!=="mobile")continue;
       await call("Emulation.setDeviceMetricsOverride",{width,height,mobile,deviceScaleFactor:1});
-      for(const page of mobileOnly?new Set([...footerPages,...tools]):app?["home","documenti","pdf-toolkit","compose-pdf","saved","more","search"]:footer?footerPages:navigation?pickers:editor?["compose-pdf"]:device==="tablet"?["compose-pdf",...pickers]:["home",...tools,...fs.readdirSync("categorie").map(f=>path.parse(f).name)]){
+      for(const page of operations?pickers:mobileOnly?new Set([...footerPages,...tools]):app?["home","documenti","pdf-toolkit","compose-pdf","saved","more","search"]:footer?footerPages:navigation?pickers:editor?["compose-pdf"]:device==="tablet"?["compose-pdf",...pickers]:["home",...tools,...fs.readdirSync("categorie").map(f=>path.parse(f).name)]){
         const pathName=["home","more","saved","search"].includes(page)?"/":page==="work"?"/work/":page==="ai"?"/ai/":page==="privacy-policy"||page==="terms-of-use"?"/"+page+".html":(tools.includes(page)?"/tools/":"/categorie/")+page+".html";
         const url="http://127.0.0.1:"+server.address().port+pathName;
         const ready=new Promise(resolve=>loaded=resolve);
         await call("Page.navigate",{url});
         await ready;
-        if(app){
+        if(device==="mobile"||app){
           await call("Runtime.evaluate",{awaitPromise:true,expression:`(async()=>{
             for(let i=0;i<100 && !document.querySelector("#mobile-style")?.sheet;i++)await new Promise(r=>setTimeout(r,30));
+            if(!document.querySelector("#mobile-tabs")?.offsetHeight)throw Error("Missing dock ${page}");
+            if(${operations}){
+              document.querySelector(".op-card").click();
+              if(!document.querySelector(".op-bar")?.offsetHeight)throw Error("Missing operation ${page}");
+              window.scrollTo({top:0,behavior:"instant"});
+            }
+          })()`});
+        }
+        if(app){
+          await call("Runtime.evaluate",{awaitPromise:true,expression:`(async()=>{
             const nav=document.querySelector("#mobile-tabs");
             if(nav?.children.length!==4)throw Error("Missing tabs");
             if(${page==="home"}){
@@ -162,6 +174,34 @@ server.listen(0,"127.0.0.1",async()=>{
             await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
             if(mode()!=="${theme}" || document.documentElement.scrollWidth>${width})throw Error("layout or theme ${page}");
             const footer=document.querySelector(".xavert-site-footer");
+            if(${mobileOnly||app}){
+              const labels=[...footer.querySelectorAll("a span")];
+              const originals=labels.map(el=>el.textContent);
+              const check=()=>{
+                for(const label of labels){
+                  const link=label.closest("a");
+                  if(label.scrollWidth>label.clientWidth+1 || link.scrollWidth>link.clientWidth+1 ||
+                    (!label.textContent.includes(" ") && label.offsetHeight>parseFloat(getComputedStyle(label).lineHeight)+1))
+                    throw Error("Footer label ${page} "+label.textContent);
+                }
+              };
+              check();
+              const translations=["Informativa sulla riservatezza","Termini e condizioni di utilizzo","Kontaktaufnahme"];
+              labels.forEach((el,i)=>el.textContent=translations[i]);
+              check();
+              labels.forEach((el,i)=>el.textContent=originals[i]);
+              const dock=document.querySelector("#mobile-tabs");
+              const last=footer.getBoundingClientRect().bottom+scrollY;
+              if(document.documentElement.scrollHeight-last+1<dock.offsetHeight)
+                throw Error("Footer below dock at end of scroll ${page}");
+              for(const summary of document.querySelectorAll(".mobile-options > summary")){
+                if(!summary.offsetHeight)continue;
+                summary.click();
+                if(!summary.parentElement.open || document.documentElement.scrollWidth>innerWidth)
+                  throw Error("Settings layout ${page} "+summary.textContent);
+                summary.click();
+              }
+            }
             if(!footer || footer.scrollWidth>footer.clientWidth+1 || [...footer.querySelectorAll("a")].some(a=>a.getBoundingClientRect().height<44))throw Error("footer layout or targets ${page}");
             const title=document.querySelector(".tool-hero h1");
             if(title && title.clientWidth<180 && title.offsetHeight>110)throw Error("Narrow title ${page}");
@@ -178,7 +218,60 @@ server.listen(0,"127.0.0.1",async()=>{
             return Math.min(document.documentElement.scrollHeight, ${tools.includes(page)&&!pickers.includes(page)?height*2:16000});
           })()`,awaitPromise:true,returnByValue:true});
           const {data}=await call("Page.captureScreenshot",{format:"png",captureBeyondViewport:true,clip:{x:0,y:0,width,height:result.value,scale:1}});
-          fs.writeFileSync(`screenshots/${page}-${device}-${theme}.png`,Buffer.from(data,"base64"));
+          fs.writeFileSync(`screenshots/${page}-${operations?"operation":device}-${theme}.png`,Buffer.from(data,"base64"));
+          if(app && page==="home"){
+            await call("Runtime.evaluate",{expression:'window.scrollTo({top:document.documentElement.scrollHeight,behavior:"instant"})'});
+            const footerShot=await call("Page.captureScreenshot",{format:"png"});
+            fs.writeFileSync(`screenshots/footer-app-${theme}.png`,Buffer.from(footerShot.data,"base64"));
+            await call("Runtime.evaluate",{expression:`(()=>{
+              const labels=document.querySelectorAll(".xavert-site-footer__link span");
+              ["Informativa sulla privacy","Termini e condizioni di utilizzo","Contattaci"].forEach((text,i)=>{
+                labels[i].dataset.original=labels[i].textContent;
+                labels[i].textContent=text;
+                labels[i].style.fontSize="125%";
+              });
+              window.scrollTo({top:document.documentElement.scrollHeight,behavior:"instant"});
+              for(const label of labels){
+                if(label.scrollWidth>label.clientWidth+1 ||
+                   label.getBoundingClientRect().bottom>document.querySelector("#mobile-tabs").getBoundingClientRect().top)
+                  throw Error("Translated footer clipped");
+              }
+            })()`});
+            const translated=await call("Page.captureScreenshot",{format:"png"});
+            fs.writeFileSync(`screenshots/footer-translated-app-${theme}.png`,Buffer.from(translated.data,"base64"));
+            await call("Runtime.evaluate",{expression:`document.querySelectorAll(".xavert-site-footer__link span").forEach(label=>{
+              label.textContent=label.dataset.original;
+              delete label.dataset.original;
+              label.style.removeProperty("font-size");
+            })`});
+            await call("Runtime.evaluate",{expression:'window.scrollTo({top:0,behavior:"instant"})'});
+          }
+        }
+        if(operations){
+          await call("Runtime.evaluate",{expression:`(()=>{
+            const $=selector=>document.querySelector(selector);
+            if(${page==="json-toolkit"}){
+              $("#jsonInput").value='{"a":1}';
+              $("#formatBtn").click();
+              if(JSON.parse($("#jsonOutput").value).a!==1 || $("#copyMainBtn").disabled ||
+                $("#downloadMainBtn").disabled)throw Error("JSON result controls");
+            }
+            if(${page==="password-toolkit"}){
+              const input=$("#includeUppercase"), options=input.closest("details");
+              options.open=true;
+              input.click();
+              options.open=false;
+              $(".op-back").click();
+              $(".op-card").click();
+              if(input.checked)throw Error("Lost settings");
+            }
+            for(const control of document.querySelectorAll("main button,main textarea,main input,main a[download],main output")){
+              if(!control.checkVisibility({visibilityProperty:true}) || control.closest("details:not([open])") || control.offsetHeight<20)continue;
+              control.scrollIntoView({block:"end",behavior:"instant"});
+              if(control.getBoundingClientRect().bottom>$("#mobile-tabs").getBoundingClientRect().top+1)
+                throw Error("Dock overlap ${page} "+control.id);
+            }
+          })()`});
         }
         if(editor && mobile){
           await call("Emulation.setTouchEmulationEnabled",{enabled:true,maxTouchPoints:2});
@@ -199,7 +292,7 @@ server.listen(0,"127.0.0.1",async()=>{
         }
       }
     }
-    if(editor||navigation)return;
+    if(editor||navigation||operations)return;
     await call("Runtime.evaluate",{expression:"navigator.serviceWorker.ready.then(()=>true)",awaitPromise:true});
     await call("Network.enable");
     await call("Network.setCacheDisabled",{cacheDisabled:true});
