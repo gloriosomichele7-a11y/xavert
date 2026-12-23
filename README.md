@@ -591,3 +591,11 @@ node scripts/screenshots.cjs --editor
 ```
 
 The audit checks both themes, seven widths and expanded headings. The CDN flag allows the test server to include the configured CDN hosts in its security policy. The default run is local. [Screenshots](screenshots/README.md) include all categories and a sample of each tool pattern. The capture script also checks navigation after disconnecting its local HTTP server. Update `sw.js` when changing shell assets. Initial installation needs a connection. Additional tools and models can require a previous download.
+
+## Mobile and installed app
+
+The shared theme entry points load assets/js/mobile.js. At up to 768 CSS pixels, or in a short coarse-pointer landscape viewport, the app adds Home, Search, Saved and More. Home and Saved reuse the same local favorites and recent tools. Search uses the existing directory index. More includes the theme setting, Work, AI, Privacy, Terms and Contact.
+
+Open the site online first. The v23 service worker caches the mobile shell, categories and legal pages. Some tools, remote libraries and language models still require an initial download. Files and editor sessions are not stored by the navigation layer.
+
+Run `node scripts/screenshots.cjs --app` to capture seven views at 390 x 844 in both themes and check search, favorites and offline navigation. See [Home](screenshots/home-app-light.png), [Saved](screenshots/saved-app-light.png) and [Compose PDF](screenshots/compose-pdf-app-dark.png). The responsive audit includes 320, 375, 390, 430, 768, 1024, 1366 and 1920 px. Chromium emulation does not cover native iOS installation or keyboard behavior.

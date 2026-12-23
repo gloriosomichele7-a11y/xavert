@@ -45,20 +45,45 @@ server.listen(0,"127.0.0.1",async()=>{
     await call("Page.enable");
     await call("Emulation.setLocaleOverride",{locale:"en_US"});
     fs.mkdirSync("screenshots",{recursive:true});
+    const app=process.argv.includes("--app");
     const editor = process.argv.includes("--editor");
     const navigation=process.argv.includes("--navigation");
     const footer=process.argv.includes("--footer");
     const pickers=["pdf-toolkit","image-toolkit","spreadsheet-toolkit","word-toolkit","file-toolkit","text-toolkit","url-toolkit","color-toolkit","password-toolkit","date-time-toolkit","json-toolkit","data-converter","javascript-formatter-minifier","unix-timestamp-converter","yaml-json-converter"];
     const tools = [...pickers,"compose-pdf","unit-converter","agenda-assistiti","id-administrative","pdf-workspace"];
     const footerPages=["home",...fs.readdirSync("categorie").map(f=>path.parse(f).name),"pdf-toolkit","compose-pdf","work","ai","privacy-policy","terms-of-use"];
-    for(const [device,width,height,mobile] of [["desktop",1440,960,false],["tablet",820,1180,true],["mobile",390,844,true]]){
+    for(const [device,width,height,mobile] of app?[["app",390,844,true]]:[["desktop",1440,960,false],["tablet",820,1180,true],["mobile",390,844,true]]){
       await call("Emulation.setDeviceMetricsOverride",{width,height,mobile,deviceScaleFactor:1});
-      for(const page of footer?footerPages:navigation?pickers:editor?["compose-pdf"]:device==="tablet"?["compose-pdf",...pickers]:["home",...tools,...fs.readdirSync("categorie").map(f=>path.parse(f).name)]){
-        const pathName=page==="home"?"/":page==="work"?"/work/":page==="ai"?"/ai/":page==="privacy-policy"||page==="terms-of-use"?"/"+page+".html":(tools.includes(page)?"/tools/":"/categorie/")+page+".html";
+      for(const page of app?["home","documenti","pdf-toolkit","compose-pdf","saved","more","search"]:footer?footerPages:navigation?pickers:editor?["compose-pdf"]:device==="tablet"?["compose-pdf",...pickers]:["home",...tools,...fs.readdirSync("categorie").map(f=>path.parse(f).name)]){
+        const pathName=["home","more","saved","search"].includes(page)?"/":page==="work"?"/work/":page==="ai"?"/ai/":page==="privacy-policy"||page==="terms-of-use"?"/"+page+".html":(tools.includes(page)?"/tools/":"/categorie/")+page+".html";
         const url="http://127.0.0.1:"+server.address().port+pathName;
         const ready=new Promise(resolve=>loaded=resolve);
         await call("Page.navigate",{url});
         await ready;
+        if(app){
+          await call("Runtime.evaluate",{awaitPromise:true,expression:`(async()=>{
+            for(let i=0;i<100 && !document.querySelector("#mobile-style")?.sheet;i++)await new Promise(r=>setTimeout(r,30));
+            const nav=document.querySelector("#mobile-tabs");
+            if(nav?.children.length!==4)throw Error("Missing tabs");
+            if(${page==="pdf-toolkit"}){
+              const filter=document.querySelector(".op-menu input");
+              filter.value="rotate";
+              filter.dispatchEvent(new Event("input"));
+              if(document.querySelectorAll(".op-card:not([hidden])").length!==1)throw Error("Operation search");
+              filter.value="";
+              filter.dispatchEvent(new Event("input"));
+              const save=document.querySelector(".xavert-save-tool");
+              if(!save.offsetHeight)throw Error("Missing favorite control");
+              save.click();
+            }
+            if(${page==="more"})nav.lastChild.click();
+            if(${page==="saved"})nav.children[2].click();
+            if(${page==="search"}){
+              nav.children[1].click();
+
+            }
+          })()`});
+        }
         if(page==="compose-pdf"){
           const {result:empty}=await call("Runtime.evaluate",{expression:`(() => {
             const add=document.querySelector(".xe-import");
@@ -72,9 +97,16 @@ server.listen(0,"127.0.0.1",async()=>{
         for(const theme of ["light","dark"]){
           const {result}=await call("Runtime.evaluate",{expression:`(async()=>{
             const mode=()=>document.documentElement.dataset.homeTheme || document.documentElement.dataset.theme;
+            if(${app && page==="saved"} && !document.querySelector("#xsmart-favorites a")?.offsetHeight)throw Error("Missing favorite");
             if(mode()!=="${theme}"){
               const toggle=document.querySelector(".theme-toggle");
               if(toggle)toggle.click();else document.documentElement.dataset.theme="${theme}";
+            }
+            if(${app && page==="search"}){
+              const field=document.querySelector("#toolSearch");
+              field.value="pdf";
+              field.dispatchEvent(new Event("input"));
+              if(!document.querySelector(".search-result-item")?.offsetHeight)throw Error("Missing search results");
             }
             await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
             if(mode()!=="${theme}" || document.documentElement.scrollWidth>${width})throw Error("layout or theme ${page}");
@@ -90,7 +122,7 @@ server.listen(0,"127.0.0.1",async()=>{
               if(scrollHeight>clientHeight || scrollWidth>clientWidth)
                 throw Error(JSON.stringify({scrollHeight,clientHeight,scrollWidth,clientWidth}));
             }
-            if(${page==="compose-pdf"})return ${height};
+            if(${app||page==="compose-pdf"})return ${height};
             return Math.min(document.documentElement.scrollHeight, ${tools.includes(page)&&!pickers.includes(page)?height*2:16000});
           })()`,awaitPromise:true,returnByValue:true});
           const {data}=await call("Page.captureScreenshot",{format:"png",captureBeyondViewport:true,clip:{x:0,y:0,width,height:result.value,scale:1}});

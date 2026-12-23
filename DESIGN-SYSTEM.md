@@ -60,3 +60,11 @@ Toolkit mode panels and operation cards must remain one-to-one. Existing deep li
 ## Release checks
 
 Regenerate the directory with `python scripts/build-directory.py` and standalone operations with `node scripts/actions.cjs`. Update the shell cache version when assets change. Run the tests listed in the README. Check both themes at 320, 375, 390, 768, 1024, 1366 and 1920 CSS pixels. Exercise translated headings, scrolling, focus, touch, downloads, invalid input, cancellation and offline use. Automated checks supplement manual screen reader and device testing.
+
+## Mobile navigation and editing
+
+Use the shared mobile stylesheet only while the matching viewport is active. Restore the original document order and controls on exit. Keep existing category URLs, tool query parameters, canonical links and history behavior. Home fragments #search and #saved reuse the directory and browser storage. The More dialog uses native focus management and a visible Close button.
+
+Reserve 64 px plus the bottom safe inset for the dock. Hide it during text entry and allow the page to scroll to the final control. Prefer 44 px touch targets, 16 px focused fields and visible text beside action icons. Keep compact category tiles in two columns with the last tile spanning both columns. Use the existing category accent palette.
+
+Toolkits with at least five operations offer a local filter. Named groups use native disclosures and expand on matching searches. Compose PDF puts the sheet preview before the sheet list and keeps the existing collapsible property sections. Check both themes, long headings, landscape, touch dragging, keyboard focus and the offline shell before release.

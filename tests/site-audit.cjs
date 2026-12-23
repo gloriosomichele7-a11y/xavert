@@ -146,7 +146,7 @@ async function inspect(pages,actions,online) {
     row.widths=[];
     if(d.documentElement.lang!=="en")row.alerts.push("native language");
     const mode=$(".theme-toggle");
-    const widths=[320,375,390,768,1024,1366,1920];
+    const widths=[320,375,390,430,768,1024,1366,1920];
     const sample=$(".xe-header h1, .tile.foto strong, .tool strong, .tool-hero h1, main h1");
     const leaf=sample && [...sample.childNodes].find(n=>n.nodeType===3 && n.textContent.trim());
     const saved=leaf?.textContent;
