@@ -46,6 +46,7 @@ server.listen(0,"127.0.0.1",async()=>{
     await call("Emulation.setLocaleOverride",{locale:"en_US"});
     fs.mkdirSync("screenshots",{recursive:true});
     const app=process.argv.includes("--app");
+    const mobileOnly=process.argv.includes("--mobile");
     const editor = process.argv.includes("--editor");
     const navigation=process.argv.includes("--navigation");
     const footer=process.argv.includes("--footer");
@@ -53,8 +54,9 @@ server.listen(0,"127.0.0.1",async()=>{
     const tools = [...pickers,"compose-pdf","unit-converter","agenda-assistiti","id-administrative","pdf-workspace"];
     const footerPages=["home",...fs.readdirSync("categorie").map(f=>path.parse(f).name),"pdf-toolkit","compose-pdf","work","ai","privacy-policy","terms-of-use"];
     for(const [device,width,height,mobile] of app?[["app",390,844,true]]:[["desktop",1440,960,false],["tablet",820,1180,true],["mobile",390,844,true]]){
+      if(mobileOnly && device!=="mobile")continue;
       await call("Emulation.setDeviceMetricsOverride",{width,height,mobile,deviceScaleFactor:1});
-      for(const page of app?["home","documenti","pdf-toolkit","compose-pdf","saved","more","search"]:footer?footerPages:navigation?pickers:editor?["compose-pdf"]:device==="tablet"?["compose-pdf",...pickers]:["home",...tools,...fs.readdirSync("categorie").map(f=>path.parse(f).name)]){
+      for(const page of mobileOnly?new Set([...footerPages,...tools]):app?["home","documenti","pdf-toolkit","compose-pdf","saved","more","search"]:footer?footerPages:navigation?pickers:editor?["compose-pdf"]:device==="tablet"?["compose-pdf",...pickers]:["home",...tools,...fs.readdirSync("categorie").map(f=>path.parse(f).name)]){
         const pathName=["home","more","saved","search"].includes(page)?"/":page==="work"?"/work/":page==="ai"?"/ai/":page==="privacy-policy"||page==="terms-of-use"?"/"+page+".html":(tools.includes(page)?"/tools/":"/categorie/")+page+".html";
         const url="http://127.0.0.1:"+server.address().port+pathName;
         const ready=new Promise(resolve=>loaded=resolve);
@@ -65,6 +67,32 @@ server.listen(0,"127.0.0.1",async()=>{
             for(let i=0;i<100 && !document.querySelector("#mobile-style")?.sheet;i++)await new Promise(r=>setTimeout(r,30));
             const nav=document.querySelector("#mobile-tabs");
             if(nav?.children.length!==4)throw Error("Missing tabs");
+            if(${page==="home"}){
+              const rail=document.querySelector("#quick-start-title");
+              const next=rail.nextElementSibling;
+              await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+              if(next.disabled || !rail.previousElementSibling.disabled)throw Error("Shortcut limits");
+              next.click();
+              for(let i=0;i<50 && rail.scrollLeft===0;i++)await new Promise(r=>setTimeout(r,20));
+              if(!rail.scrollLeft)throw Error("Shortcut scrolling");
+              rail.scrollTo({left:0,behavior:"instant"});
+              const invite=document.querySelector(".install-card").closest("details");
+              Object.defineProperty(navigator,"standalone",{configurable:true,value:true});
+              dispatchEvent(new Event("pageshow"));
+              if(invite.offsetHeight)throw Error("Standalone invitation");
+              delete navigator.standalone;
+              dispatchEvent(new Event("pageshow"));
+              if(!invite.offsetHeight)throw Error("Browser invitation");
+              const field=document.querySelector("#toolSearch");
+              field.focus();
+              Object.defineProperty(visualViewport,"height",{configurable:true,value:420});
+              visualViewport.dispatchEvent(new Event("resize"));
+              if(nav.offsetHeight)throw Error("Keyboard overlap");
+              delete visualViewport.height;
+              visualViewport.dispatchEvent(new Event("resize"));
+              if(!nav.offsetHeight)throw Error("Dock not restored");
+              field.blur();
+            }
             if(${page==="pdf-toolkit"}){
               const filter=document.querySelector(".op-menu input");
               filter.value="rotate";
@@ -94,6 +122,29 @@ server.listen(0,"127.0.0.1",async()=>{
           if(!empty.value)throw Error("Empty editor or keyboard focus "+device);
           await call("Runtime.evaluate",{expression:"("+require("./editor-fixture.cjs")+")()",awaitPromise:true});
         }
+        if(app && ["home","pdf-toolkit","compose-pdf"].includes(page)){
+          await call("Emulation.setTouchEmulationEnabled",{enabled:true});
+          for(const [w,h] of [[844,390],[320,568],[width,height]]){
+            await call("Emulation.setDeviceMetricsOverride",{width:w,height:h,mobile:true,deviceScaleFactor:1});
+            const landscape=w>h;
+            await call("Emulation.setSafeAreaInsetsOverride",{insets:landscape?{left:44,right:44,bottom:21}:{}});
+            await call("Runtime.evaluate",{awaitPromise:true,expression:`(async()=>{
+              await new Promise(r=>setTimeout(r,150));
+              const dock=document.querySelector("#mobile-tabs");
+              if(!dock?.offsetHeight || document.documentElement.scrollWidth>innerWidth)throw Error("Rotation ${page} ${w}");
+              if(${landscape} && (dock.firstChild.getBoundingClientRect().left<44 ||
+                dock.lastChild.getBoundingClientRect().bottom>innerHeight-21 ||
+                document.querySelector("main").getBoundingClientRect().left<44))throw Error("Safe area ${page}");
+              window.scrollTo({top:document.documentElement.scrollHeight,behavior:"instant"});
+              const top=dock.getBoundingClientRect().top;
+              for(const el of document.querySelectorAll("main button,main input,main textarea,main output,main a,.xavert-site-footer a")){
+                if(el.checkVisibility({contentVisibilityAuto:true,visibilityProperty:true}) && !el.closest("details:not([open])") && el.getBoundingClientRect().bottom>top+1)throw Error("Dock overlap ${page} ${w} "+el.outerHTML.slice(0,100));
+              }
+              window.scrollTo({top:0,behavior:"instant"});
+            })()`});
+          }
+          await call("Emulation.setTouchEmulationEnabled",{enabled:false});
+        }
         for(const theme of ["light","dark"]){
           const {result}=await call("Runtime.evaluate",{expression:`(async()=>{
             const mode=()=>document.documentElement.dataset.homeTheme || document.documentElement.dataset.theme;
@@ -122,7 +173,8 @@ server.listen(0,"127.0.0.1",async()=>{
               if(scrollHeight>clientHeight || scrollWidth>clientWidth)
                 throw Error(JSON.stringify({scrollHeight,clientHeight,scrollWidth,clientWidth}));
             }
-            if(${app||page==="compose-pdf"})return ${height};
+            // A full-page clip would stamp the fixed dock across the middle of the document.
+            if(${app||device==="mobile"||page==="compose-pdf"})return ${height};
             return Math.min(document.documentElement.scrollHeight, ${tools.includes(page)&&!pickers.includes(page)?height*2:16000});
           })()`,awaitPromise:true,returnByValue:true});
           const {data}=await call("Page.captureScreenshot",{format:"png",captureBeyondViewport:true,clip:{x:0,y:0,width,height:result.value,scale:1}});

@@ -65,6 +65,12 @@ Regenerate the directory with `python scripts/build-directory.py` and standalone
 
 Use the shared mobile stylesheet only while the matching viewport is active. Restore the original document order and controls on exit. Keep existing category URLs, tool query parameters, canonical links and history behavior. Home fragments #search and #saved reuse the directory and browser storage. The More dialog uses native focus management and a visible Close button.
 
-Reserve 64 px plus the bottom safe inset for the dock. Hide it during text entry and allow the page to scroll to the final control. Prefer 44 px touch targets, 16 px focused fields and visible text beside action icons. Keep compact category tiles in two columns with the last tile spanning both columns. Use the existing category accent palette.
+Reserve 64 px plus the bottom safe inset for the dock and another 12 px of scroll padding for focus. Keep toasts above the dock. Respect top and side insets in landscape. Hide the dock when an editable field has focus and the visual viewport shrinks by more than 100 CSS pixels at normal scale. Restore it when the keyboard closes, even if focus stays in the field.
+
+Use 44 px touch targets, 16 px focused fields and visible text beside action icons. Place the moon/sun theme toggle next to Save tool where the shared header is present. Keep the accessible name and pressed state. Use tinted shortcuts with native horizontal scrolling, proximity snapping and labelled previous and next buttons. Disable arrows at the limits and hide both when all links fit. Respect reduced motion. Keep seven category tiles in two columns with the last tile spanning both columns and preserve category accents.
+
+Hide the entire installation disclosure in standalone, minimal UI and window controls overlay modes, on iOS standalone launches and after installation. Keep browser instructions available when a native prompt is unavailable.
 
 Toolkits with at least five operations offer a local filter. Named groups use native disclosures and expand on matching searches. Compose PDF puts the sheet preview before the sheet list and keeps the existing collapsible property sections. Check both themes, long headings, landscape, touch dragging, keyboard focus and the offline shell before release.
+
+Run `node scripts/screenshots.cjs --mobile` for 390 × 844 viewport captures in both themes. Run `node scripts/screenshots.cjs --app` in current Edge to exercise the mobile views, simulated keyboard and standalone state, rotation, safe insets and reachability at the end of the page. Verify native keyboard dismissal, rotation and installed launches separately on physical iOS and Android devices.

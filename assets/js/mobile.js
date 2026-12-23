@@ -47,7 +47,8 @@ function route() {
     else item.removeAttribute("aria-current");
   });
   root.classList.toggle("show-saved", section === 2);
-  if (section === 1) search.focus();
+  if (section === 1) search.focus({preventScroll:true});
+  else if (document.activeElement === search) search.blur();
   if (section) window.scrollTo(0, 0);
 }
 if (search) {
@@ -102,6 +103,52 @@ function operations(menu) {
   };
 }
 
+const shortcuts = find("#quick-start-title");
+const rail = document.createElement("div");
+rail.className = "shortcut-rail";
+if (shortcuts) {
+  function arrow(direction, label) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("aria-label", label);
+    button.setAttribute("aria-controls", shortcuts.id);
+    button.textContent = direction < 0 ? "\u2039" : "\u203a";
+    button.onclick = () => shortcuts.scrollBy({left: direction * shortcuts.clientWidth * .85});
+    return button;
+  }
+  const prev = arrow(-1, "Previous shortcuts");
+  const next = arrow(1, "Next shortcuts");
+  rail.append(prev, next);
+  function edges() {
+    if (!rail.isConnected || !rail.clientWidth) return;
+    const end = shortcuts.scrollWidth - shortcuts.clientWidth;
+    prev.disabled = shortcuts.scrollLeft <= 1;
+    next.disabled = shortcuts.scrollLeft >= end - 1;
+    rail.classList.toggle("fits", shortcuts.scrollWidth <= rail.clientWidth + 1);
+  }
+  shortcuts.addEventListener("scroll", edges, {passive:true});
+  // Changing arrow visibility also changes the available space for links.
+  new ResizeObserver(() => requestAnimationFrame(edges)).observe(rail);
+}
+
+function adjustViewport() {
+  const view = window.visualViewport;
+  const field = document.activeElement;
+  const typing = field.matches("textarea,input,[contenteditable=true]") && !field.readOnly;
+  const raised = small.matches && typing && view && view.scale === 1 &&
+    root.clientHeight - view.height > 100;
+  root.classList.toggle("keyboard-open", Boolean(raised));
+  if (raised) {
+    const rect = field.getBoundingClientRect();
+    if (rect.bottom > view.offsetTop + view.height || rect.top < view.offsetTop)
+      field.scrollIntoView({block:"center", behavior:"instant"});
+  }
+}
+window.visualViewport?.addEventListener("resize", adjustViewport);
+document.addEventListener("focusin", adjustViewport);
+document.addEventListener("focusout", () => requestAnimationFrame(adjustViewport));
+
+const themeMarker = document.createComment("Theme control");
 let restore;
 let editorSave;
 function layout() {
@@ -109,6 +156,9 @@ function layout() {
     if (!root.classList.contains('mobile-app')) return;
     if (editorSave) find('.xavert-shell-actions').append(editorSave);
     more.close();
+    if (rail.isConnected) rail.replaceWith(shortcuts);
+    if (themeMarker.isConnected) themeMarker.replaceWith(find(".theme-toggle"));
+    root.classList.remove("keyboard-open");
     find('#mobile-style')?.remove();
     nav.remove();
     more.remove();
@@ -128,11 +178,22 @@ function layout() {
   }
   root.classList.add("mobile-app");
   document.body.append(nav, more);
+  if (shortcuts) {
+    shortcuts.before(rail);
+    rail.lastChild.before(shortcuts);
+  }
+  const toggle = find(".theme-toggle");
+  const actions = find(".xavert-shell-actions, .agenda-header");
+  if (actions && toggle && !find(".xe-header")) {
+    toggle.before(themeMarker);
+    actions.append(toggle);
+  }
   editorSave = find('.xavert-shell-actions .xavert-save-tool');
   if (editorSave) find('.xe-header')?.append(editorSave);
   if (saved) find("#toolSearchCombobox").after(saved, empty);
   if (find(".op-menu")) restore = operations(find(".op-menu"));
   route();
+  adjustViewport();
 }
 small.addEventListener("change", layout);
 // Deferred tool scripts build their controls during DOMContentLoaded.

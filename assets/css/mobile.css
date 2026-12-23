@@ -1,7 +1,7 @@
 .mobile-app {
   --dock:calc(64px + env(safe-area-inset-bottom));
   --paper:#fff; --text:#122c50; --tint:#e7efff; --action:#174eae; --edge:#dae3f0;
-  scroll-padding-bottom:var(--dock)
+  scroll-padding-bottom:calc(var(--dock) + 12px)
 }
 .mobile-app:is([data-theme=dark],[data-home-theme=dark]) {
   --paper:#18263c; --text:#ecf3ff; --tint:#243e65; --action:#abceff; --edge:#394c67
@@ -21,7 +21,7 @@ body {padding-bottom:var(--dock)!important}
 #mobile-tabs svg {box-sizing:content-box;width:21px;height:21px;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;fill:none;border-radius:20px;padding:4px 16px}
 #mobile-tabs [aria-current] {color:var(--action)}
 #mobile-tabs [aria-current] svg {background:var(--tint)}
-body:has(:is(input:not([type=checkbox],[type=radio]),textarea,[contenteditable]):focus) #mobile-tabs {display:none}
+.keyboard-open #mobile-tabs {display:none}
 #mobile-more {box-sizing:border-box;width:min(92%,420px);max-height:85dvh;padding:14px 20px;border:1px solid var(--edge);border-radius:20px;background:var(--paper);color:var(--text);font:600 16px/1.35 system-ui}
 #mobile-more::backdrop {background:#06193688}
 #mobile-more form {display:flex;align-items:center;justify-content:space-between;margin:0;font-size:20px}
@@ -83,3 +83,54 @@ body .xavert-save-tool {min-height:44px}
 body .xe-header .xavert-save-tool {margin:0}
 body .xavert-site-header {grid-template-columns:1fr auto}
 body .xsmart-saved-item button {min-height:44px}
+
+.mobile-app {padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+body .xavert-toast {bottom:calc(var(--dock) + 12px)}
+#mobile-tabs {box-sizing:border-box}
+#mobile-tabs > * {min-width:0}
+body :focus-visible {outline:3px solid var(--action);outline-offset:2px}
+body :is(.xavert-shell-brand,.xe-header a,.back-link) {display:inline-flex;align-items:center;min-height:44px}
+body :is(.xavert-save-tool,.btn,.back-link,select) {border-radius:12px}
+body .tool-hero h1 {font-size:clamp(22px,6vw,26px);line-height:1.2;margin-block:12px}
+html.mobile-app body :is(.xavert-shell-actions,.xe-header,.agenda-header,main) .theme-toggle {
+  display:inline-grid;place-items:center;flex:none;width:44px;height:44px;padding:0;margin:0;
+  background:var(--paper);color:var(--text);border:1px solid var(--edge);border-radius:14px;font-size:0
+}
+body .agenda-header {gap:8px}
+.agenda-header .agenda-back {display:flex;align-items:center;min-height:44px;margin-left:auto}
+html.mobile-app body .admin .back-link + .theme-toggle {margin-inline-start:8px}
+@media(max-width:380px){
+ .agenda-header .agenda-brand {font-size:0;gap:0;letter-spacing:0}
+}
+body .theme-toggle::before {margin:0;font:22px/1 system-ui}
+body .xe-header {gap:4px 8px;padding:4px 0}
+body .xe-header h1 {order:0;font-size:19px;flex:1}
+body .xe-header .category-return {order:5;min-height:44px;flex:auto}
+body .xe-header a[href$="pdf-toolkit.html"] {order:6}
+body .xe-header .xavert-save-tool {order:2}
+.xe-layout .xe-board {height:clamp(220px,42dvh,560px)}
+#composeTool .xe-view button {min-width:44px}
+.shortcut-rail {display:flex;align-items:center;gap:6px;margin-bottom:14px}
+.shortcut-rail button {
+  flex:0 0 44px;padding:0;border:1px solid var(--edge);background:var(--paper);
+  color:var(--action);font:28px/1 system-ui;border-radius:14px
+}
+.shortcut-rail button:disabled {opacity:.45}
+.shortcut-rail.fits button {display:none}
+.shortcut-rail #quick-start-title {min-width:0;margin:0;scroll-snap-type:x proximity}
+.shortcut-rail #quick-start-title a {
+  display:inline-flex;align-items:center;background:var(--tint);color:var(--action);
+  border:1px solid var(--edge);font:650 14px/1.3 system-ui;scroll-snap-align:start
+}
+#quick-start-title a:focus-visible {outline-offset:-3px}
+@media(prefers-reduced-motion:no-preference){
+ .shortcut-rail #quick-start-title {scroll-behavior:smooth}
+}
+@media(max-height:500px){
+ .xe-layout .xe-board {height:65dvh;min-height:160px}
+}
+body .theme-toggle:not(#homeTheme)::before {content:none}
+body .theme-toggle:not(#homeTheme)[aria-pressed=false] svg:first-of-type,
+body .theme-toggle:not(#homeTheme)[aria-pressed=true] svg:last-of-type {
+  display:block!important;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round
+}

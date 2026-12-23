@@ -13,10 +13,23 @@ if ("serviceWorker" in navigator) {
 const installButton = document.getElementById("installAppButton");
 
 if (installButton) {
+  const invitation = installButton.closest(".install-card")?.closest("details");
+  const mode = matchMedia("(display-mode: standalone), (display-mode: minimal-ui), (display-mode: window-controls-overlay)");
+  let installed = false;
+  function syncInvitation() {
+    const hide = installed || mode.matches || navigator.standalone === true;
+    if (invitation) invitation.hidden = hide;
+    if (hide) installPromptEvent = null;
+    installButton.hidden = !installPromptEvent;
+  }
+  mode.addEventListener("change", syncInvitation);
+  window.addEventListener("pageshow", syncInvitation);
+  syncInvitation();
+
   window.addEventListener("beforeinstallprompt", (event) => {
     event.preventDefault();
     installPromptEvent = event;
-    installButton.hidden = false;
+    syncInvitation();
   });
 
   installButton.addEventListener("click", async () => {
@@ -30,7 +43,7 @@ if (installButton) {
   });
 
   window.addEventListener("appinstalled", () => {
-    installPromptEvent = null;
-    installButton.hidden = true;
+    installed = true;
+    syncInvitation();
   });
 }

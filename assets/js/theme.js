@@ -30,7 +30,9 @@
     toggle = document.createElement("button");
     toggle.type = "button";
     toggle.className = "theme-toggle";
-    toggle.textContent = "Dark theme";
+    toggle.innerHTML = `Dark theme
+      <svg width="20" height="20" style="display:none" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>
+      <svg width="20" height="20" style="display:none" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 .1 0 M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></svg>`;
     toggle.addEventListener("click", () => {
       preference = root.dataset.theme === "dark" ? "light" : "dark";
       try { localStorage.setItem(key, preference); } catch { /* Session only */ }
