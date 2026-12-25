@@ -10,18 +10,19 @@ module.exports = async function international({call, navigate, disconnect}) {
     await call("Emulation.setDeviceMetricsOverride",{width,height,mobile:width<1000,deviceScaleFactor:1});
   };
   const screenshot = async name => {
+    if(process.argv.includes("--check"))return;
     const {data}=await call("Page.captureScreenshot",{format:"png"});
     fs.writeFileSync("screenshots/"+name+".png",Buffer.from(data,"base64"));
   };
   // Seed the previous cache on a page without a registration script.
   await navigate("/favicon.svg");
-  await evaluate("caches.open('xavert-shell-20261223-v25').then(()=>true)");
+  await evaluate("caches.open('xavert-shell-20261225-v26').then(()=>true)");
   await navigate("/");
   await evaluate(`(async()=>{
     await navigator.serviceWorker.ready;
     for(let i=0;i<100 && !navigator.serviceWorker.controller;i++)await new Promise(r=>setTimeout(r,50));
     const keys=await caches.keys();
-    if(!keys.includes("xavert-shell-20261225-v26") || keys.includes("xavert-shell-20261223-v25"))throw Error("Cache update "+keys);
+    if(!keys.includes("xavert-shell-20261225-v27") || keys.includes("xavert-shell-20261225-v26"))throw Error("Cache update "+keys);
   })()`);
   const samples=[
     ["de","ltr","Datenschutz","Nutzungsbedingungen","Kontaktaufnahme"],
@@ -46,7 +47,10 @@ module.exports = async function international({call, navigate, disconnect}) {
             const root=document.documentElement;
             root.dir="${dir}";root.lang="${lang}";
             const words=${JSON.stringify(words)};
-            document.querySelectorAll(".xavert-site-footer__link span").forEach((el,i)=>el.textContent=words[i]);
+            document.querySelectorAll(".xavert-site-footer__link span").forEach((el,i)=>{
+              const outer=document.createElement("font"),inner=document.createElement("font");
+              inner.textContent=words[i];outer.append(inner);el.replaceChildren(outer);
+            });
             for(const el of document.querySelectorAll(".tile strong,.tool-title,main .form-group > label,main button.btn,.op-current,.op-back,.category-return")){
               if(el.children.length || !el.offsetWidth)continue;
               el.dataset.original??=el.textContent.trim();
@@ -78,6 +82,10 @@ module.exports = async function international({call, navigate, disconnect}) {
   for(const width of [390,1366]){
     await viewport(width,844);
     for(const [query,target,click] of [
+      ["JPG to PDF","pdf-toolkit.html?tool=images"],["JPEG to PDF","pdf-toolkit.html?tool=images"],
+      ["PNG to PDF","pdf-toolkit.html?tool=images"],["PDF to JPG","pdf-to-jpg.html"],
+      ["PDF to JPEG","pdf-to-jpg.html"],["PDF to PNG","pdf-toolkit.html?tool=png"],
+      ["Compare PDF files","pdf-toolkit.html?tool=compare"],
       ["merge pdf","merge-pdf.html"],["pdf merge","merge-pdf.html"],["unzip","file-toolkit.html?tool=open"],
       ["compare JSON","compare-json.html",true],["minify js","javascript-formatter-minifier.html?tool=minify"],
       ["yaml to json","yaml-json-converter.html?tool=yaml-json"],["unisci pdf","merge-pdf.html"]

@@ -24,9 +24,6 @@
 
       // Previous search names and keywords, keyed by the existing operation route.
       const operationAliases = {
-        "pdf-toolkit/pdfjpg": ["pdf to jpeg", "convert pdf to jpeg", "convert pdf to jpg"],
-        "pdf-toolkit/compare": ["compare pdf", "compare pdf files"],
-        "pdf-toolkit/images": ["jpg to pdf", "jpeg to pdf", "png to pdf", "photos to pdf"],
         "pdf-toolkit/merge": ["Merge PDF","unisci pdf","merge combine join multiple pdf documents"],
         "pdf-toolkit/split": ["Split PDF","dividi pdf","split separate divide pdf pages documents"],
         "pdf-toolkit/images": ["Images to PDF","immagini in pdf","images jpg jpeg png photos pictures to pdf"],
@@ -192,6 +189,12 @@
       });
 
       const synonyms = {
+        "pdf-toolkit/images": ["jpg to pdf", "jpeg to pdf", "png to pdf", "photos to pdf", "jpg in pdf", "jpeg in pdf", "png in pdf"],
+        "pdf-toolkit/pdfjpg": ["pdf to jpeg", "pdf in jpeg"],
+        "pdf-toolkit/compare": ["compare pdf", "compare pdf files", "compare pdf documents", "confronta file pdf"],
+
+        "pdf-toolkit/watermark": ["watermark"],
+        "image-toolkit/watermark": ["watermark"],
         "pdf-toolkit/merge": ["join pdf", "combine pdf", "merge pdf files"],
         "pdf-toolkit/ocr": ["pdf ocr", "ocr pdf", "extract text from pdf"],
         "pdf-toolkit/delete": ["remove pdf pages"],
@@ -223,7 +226,7 @@
         const id = slug + "/" + key;
         const [previous, alias, keywords] = operationAliases[id] || [];
         const category = parent?.title || slug.replaceAll("-", " ");
-        const names = [title, previous, alias, ...(synonyms[id] || [])].filter(Boolean).map(normalizeSearch);
+        const names = [title, category + " " + title, previous, alias, ...(synonyms[id] || [])].filter(Boolean).map(normalizeSearch);
         const published = tools.find(tool => tool.operation === id);
         if (published) {
           published.names.push(...names);
@@ -252,9 +255,10 @@
         const title = tool.names[0];
         const displayed = tool.heading && normalizeSearch(tool.heading.textContent);
         if (displayed === query) return 190;
-        if (displayed && displayed !== title && displayed.includes(query)) return 110;
+
         const terms = query.split(" ").filter(Boolean).filter(word => !["to", "a", "an", "the", "please", "how", "my", "for", "with"].includes(word));
-        if (tool.names.includes(query)) return tool.action ? 180 : 190;
+        if (tool.names.includes(query)) return 190;
+        if (displayed && displayed !== title && displayed.includes(query)) return 110;
         // A broad search like "pdf" should find the PDF Toolkit, rather than
         // flood the suggestions with 18 separate PDF operations.
         if (tool.action && !terms.some(word => !["pdf", "tool", "toolkit", "converter", "conversion", "image", "images", "text", "data", "file", "files", "document", "documents", "color", "date", "time", "url", "password"].includes(word))) return 0;
@@ -309,7 +313,7 @@
           confronta:"compare", confrontare:"compare", rimuovi:"remove", sfondo:"background",
           ridimensiona:"resize", genera:"generate", crea:"generate", pulisci:"clean"
         };
-        const english = query.split(" ").map(word => Object.hasOwn(aliases, word) ? aliases[word] : word).join(" ");
+        const english = query.replace(/^(?:convert|converti|convertire) (.+ (?:to|in) .+)$/, "$1").split(" ").map(word => Object.hasOwn(aliases, word) ? aliases[word] : word).join(" ");
 
         if (!query) {
           closeResults();
@@ -325,6 +329,10 @@
           .sort((a, b) => b.score - a.score || a.title.localeCompare(b.title))
           .slice(0, 8);
 
+        // Keep reverse conversions and loose keyword matches out of exact results.
+        if (visibleResults[0]?.score === 190) {
+          visibleResults = visibleResults.filter(tool => tool.score === 190);
+        }
         activeIndex = -1;
         toolSearch.removeAttribute("aria-activedescendant");
         searchResults.innerHTML = "";
@@ -399,7 +407,7 @@
           event.preventDefault();
           if (searchResults.hidden) renderResults();
           const [first, second] = visibleResults;
-          const unique = first && (!second || (first.score >= 155 && first.score > second.score));
+          const unique = first?.score >= 155 && (!second || first.score > second.score);
           const target = activeIndex >= 0 ? visibleResults[activeIndex] : unique ? first : null;
           if (target) window.location.assign(target.href);
           return;

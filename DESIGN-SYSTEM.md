@@ -93,7 +93,11 @@ Support a doubling of label length, compound words and scripts with different li
 
 The directory reads tool names from crawlable links. The homepage and toolkit menus share the operation catalog in `assets/js/toolkit-navigation.js`. Add operations there with a stable key, English name and description. Keep previous names and search terms in `assets/js/index.js`. Preserve existing standalone editors and use `?tool=` with the native key for selectable modes. Opening a result selects a panel without processing a file or executing a command.
 
-Typing updates the list only. A pointer selection or Arrow keys and Enter open the chosen destination. Enter alone accepts one result or one unambiguous exact match. Keep ambiguous choices visible, respect Escape and ignore composition events. Keep focus on the combobox and maintain its expanded and active option states. Search must work equally on desktop, touch and an installed app.
+Typing updates the list only. A pointer selection or Arrow keys and Enter open the chosen destination. Enter alone requires a unique exact name, alias or equivalent word order. A single partial match stays visible for selection. Keep ambiguous choices visible, respect Escape and ignore composition events. Keep focus on the combobox and maintain its expanded and active option states. Search must work equally on desktop, touch and an installed app.
+
+Keep conversion direction explicit. JPG, JPEG and PNG to PDF use Images to PDF. PDF to JPEG uses the published PDF to JPG page. Compare PDF files opens Compare PDFs. For repeated titles, include the parent name to select a specific operation, for example “PDF Workspace Rotate pages”. Define each route once per alias table. Run `node --test tests/search.test.cjs` after catalog changes.
+
+Size footer buttons from their labels and wrap whole buttons first. Allow phrases to break at spaces and keep translation wrappers inline. Check nested translation markup, RTL and enlarged text in both themes. Append `--check` to the screenshot commands to run assertions without replacing reference images. When updating the PWA shell, seed the preceding cache in the international fixture and verify its removal and offline navigation.
 
 ## Reusable components
 

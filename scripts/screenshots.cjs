@@ -230,12 +230,16 @@ server.listen(0,"127.0.0.1",async()=>{
             if(${app||device==="mobile"||page==="compose-pdf"})return ${height};
             return Math.min(document.documentElement.scrollHeight, ${tools.includes(page)&&!pickers.includes(page)?height*2:16000});
           })()`,awaitPromise:true,returnByValue:true});
-          const {data}=await call("Page.captureScreenshot",{format:"png",captureBeyondViewport:true,clip:{x:0,y:0,width,height:result.value,scale:1}});
-          fs.writeFileSync(`screenshots/${page}-${operations?"operation":device}-${theme}.png`,Buffer.from(data,"base64"));
+          if(!process.argv.includes("--check")){
+            const {data}=await call("Page.captureScreenshot",{format:"png",captureBeyondViewport:true,clip:{x:0,y:0,width,height:result.value,scale:1}});
+            fs.writeFileSync(`screenshots/${page}-${operations?"operation":device}-${theme}.png`,Buffer.from(data,"base64"));
+          }
           if(app && page==="home"){
             await call("Runtime.evaluate",{expression:'window.scrollTo({top:document.documentElement.scrollHeight,behavior:"instant"})'});
-            const footerShot=await call("Page.captureScreenshot",{format:"png"});
-            fs.writeFileSync(`screenshots/footer-app-${theme}.png`,Buffer.from(footerShot.data,"base64"));
+            if(!process.argv.includes("--check")){
+              const footerShot=await call("Page.captureScreenshot",{format:"png"});
+              fs.writeFileSync(`screenshots/footer-app-${theme}.png`,Buffer.from(footerShot.data,"base64"));
+            }
             await call("Runtime.evaluate",{expression:`(()=>{
               const labels=document.querySelectorAll(".xavert-site-footer__link span");
               ["Informativa sulla privacy","Termini e condizioni di utilizzo","Contattaci"].forEach((text,i)=>{
@@ -250,8 +254,10 @@ server.listen(0,"127.0.0.1",async()=>{
                   throw Error("Translated footer clipped");
               }
             })()`});
-            const translated=await call("Page.captureScreenshot",{format:"png"});
-            fs.writeFileSync(`screenshots/footer-translated-app-${theme}.png`,Buffer.from(translated.data,"base64"));
+            if(!process.argv.includes("--check")){
+              const translated=await call("Page.captureScreenshot",{format:"png"});
+              fs.writeFileSync(`screenshots/footer-translated-app-${theme}.png`,Buffer.from(translated.data,"base64"));
+            }
             await call("Runtime.evaluate",{expression:`document.querySelectorAll(".xavert-site-footer__link span").forEach(label=>{
               label.textContent=label.dataset.original;
               delete label.dataset.original;

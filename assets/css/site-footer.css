@@ -45,12 +45,24 @@
 
 /* Size each button from its translated label before wrapping the row. */
 .xavert-site-footer__link span {
+  flex: none;
+  inline-size: max-content;
+  max-inline-size: calc(100% - 25px);
   min-inline-size: min-content;
   white-space: normal;
   word-break: normal;
   overflow-wrap: normal;
   hyphens: manual;
   text-align: center;
+}
+
+/* Browser translation can insert nested font elements around words. */
+.xavert-site-footer__link span * {
+  display: inline;
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: normal;
+  hyphens: none;
 }
 
 .xavert-site-footer__link svg {
