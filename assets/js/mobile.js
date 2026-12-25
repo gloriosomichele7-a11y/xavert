@@ -4,6 +4,18 @@ const find = selector => document.querySelector(selector);
 const nav = document.createElement("nav");
 nav.id = "mobile-tabs";
 nav.setAttribute("aria-label", "App navigation");
+// Labels can grow under translation or text scaling. Always reserve the real dock height.
+new ResizeObserver(() => requestAnimationFrame(() => {
+  const height = nav.offsetHeight;
+  if (height && root.style.getPropertyValue("--measured-dock") !== height + "px")
+    root.style.setProperty("--measured-dock", height + "px");
+})).observe(nav);
+for (const token of document.querySelectorAll(".brand, .agenda-brand, .xavert-shell-brand span, code, kbd, samp")) {
+  token.translate = false;
+}
+for (const field of document.querySelectorAll("textarea:not([dir]), input[type=search]:not([dir])")) {
+  field.dir = "auto";
+}
 const tabs = [
   ["Home", "/", "M3 10l9-7 9 7v11h-7v-7h-4v7H3z"],
   ["Search", "/#search", "M10 3a7 7 0 1 0 .01 0M15 15l6 6"],
@@ -35,7 +47,7 @@ const saved = find("#xavert-my-tools");
 const search = find("#toolSearch");
 const marker = document.createComment("Saved tools");
 const empty = document.createElement("p");
-empty.textContent = "Open a tool to see it here. Tap Save tool to add a favorite.";
+empty.textContent = "Open a tool to see it here. Select Save tool to add a favorite.";
 empty.id = "mobile-empty";
 saved?.before(marker);
 
@@ -101,34 +113,6 @@ function operations(menu) {
       heading.hidden = false;
     }
   };
-}
-
-const shortcuts = find("#quick-start-title");
-const rail = document.createElement("div");
-rail.className = "shortcut-rail";
-if (shortcuts) {
-  function arrow(direction, label) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.setAttribute("aria-label", label);
-    button.setAttribute("aria-controls", shortcuts.id);
-    button.textContent = direction < 0 ? "\u2039" : "\u203a";
-    button.onclick = () => shortcuts.scrollBy({left: direction * shortcuts.clientWidth * .85});
-    return button;
-  }
-  const prev = arrow(-1, "Previous shortcuts");
-  const next = arrow(1, "Next shortcuts");
-  rail.append(prev, next);
-  function edges() {
-    if (!rail.isConnected || !rail.clientWidth) return;
-    const end = shortcuts.scrollWidth - shortcuts.clientWidth;
-    prev.disabled = shortcuts.scrollLeft <= 1;
-    next.disabled = shortcuts.scrollLeft >= end - 1;
-    rail.classList.toggle("fits", shortcuts.scrollWidth <= rail.clientWidth + 1);
-  }
-  shortcuts.addEventListener("scroll", edges, {passive:true});
-  // Changing arrow visibility also changes the available space for links.
-  new ResizeObserver(() => requestAnimationFrame(edges)).observe(rail);
 }
 
 function adjustViewport() {
@@ -232,11 +216,11 @@ function layout() {
     more.close();
     restoreTool?.();
     restoreTool = null;
-    if (rail.isConnected) rail.replaceWith(shortcuts);
     if (themeMarker.isConnected) themeMarker.replaceWith(find(".theme-toggle"));
     root.classList.remove("keyboard-open");
     find('#mobile-style')?.remove();
     nav.remove();
+    root.style.removeProperty("--measured-dock");
     more.remove();
     empty.remove();
     if (saved) marker.after(saved);
@@ -254,10 +238,6 @@ function layout() {
   }
   root.classList.add("mobile-app");
   document.body.append(nav, more);
-  if (shortcuts) {
-    shortcuts.before(rail);
-    rail.lastChild.before(shortcuts);
-  }
   const toggle = find(".theme-toggle");
   const actions = find(".xavert-shell-actions, .agenda-header");
   if (actions && toggle && !find(".xe-header")) {
@@ -266,7 +246,7 @@ function layout() {
   }
   editorSave = find('.xavert-shell-actions .xavert-save-tool');
   if (editorSave) find('.xe-header')?.append(editorSave);
-  if (saved) find("#toolSearchCombobox").after(saved, empty);
+  if (saved) find("#services").after(saved, empty);
   if (find(".op-menu")) restore = operations(find(".op-menu"));
   const main = find("main:has(.tool-hero)");
   if (main) restoreTool = toolLayout(main);

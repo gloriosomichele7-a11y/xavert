@@ -10,7 +10,7 @@ Keep copy in the source template, catalog or a named set of messages. Use stable
 
 ## Page patterns
 
-- **Directory** uses the XAVERT mark, search, quick actions and seven category cards. Each category links to named tasks with one concrete description. Use a single link for the card. Group long lists under descriptive headings.
+- **Directory** uses the XAVERT mark, central search, All tools and seven category cards. Each category links to named tasks with one concrete description. Use a single link for the card. Group long lists under descriptive headings.
 - **Single task** presents input, the primary action, feedback, result and download in reading order. Keep the action close to the fields. Avoid a sidebar for a short form.
 - **Toolkit** opens to a grouped operation menu made of full-width clickable cards. Every card has an icon, a plain-language name and a short description. Selecting a card opens the existing panel. The operation bar provides a clear return to all choices. Keep the original operation selector as a hidden, programmatic source for stable keys, deep links and existing handlers. Do not duplicate processing panels. Preserve inputs and results when switching. Confirm before discarding a result, and keep direct routes and fragments working.
 - **Editor** reserves a row for commands, a document list, a central preview and a property panel. On narrow screens wrap commands, use compact document navigation and collapsible properties. Scroll long panels inside their boundaries. Keep the preview independent of the output geometry. The standalone Compose PDF page is the reference.
@@ -22,6 +22,8 @@ Provide a home link and a category return link. For tools in several categories 
 Every public XAVERT page, including the directory, categories, tools, editors, Work, AI and legal pages, ends with the same compact footer. It contains three link buttons: **Privacy**, **Terms** and **Contact**. Keep the existing privacy and terms destinations and the support email address. Pair each familiar line icon with visible text. Mark decorative icons as hidden from assistive technology.
 
 Use the shared `assets/css/site-footer.css` tokens and classes. Keep the footer in normal document flow, compact, responsive and theme-aware. Show a clear hover treatment and a high-contrast keyboard focus ring. Respect reduced motion and safe-area insets. Do not make the footer fixed or sticky, and do not let it cover editor controls or previews.
+
+Size each footer button from its icon and label together. Use a wrapping row and nonshrinking items. Give the label its intrinsic minimum width and normal line breaking. Move the entire button to the next line before wrapping a phrase. Avoid inherited anywhere wrapping, letter splitting, fixed widths and ellipses.
 
 Category tool cards use one consistent line icon, a short action-focused name and a concrete description. Keep card heights balanced within each group, allow text to wrap naturally and preserve generous touch targets. Choose icons by task and use the same icon for the same function wherever it appears.
 
@@ -65,9 +67,9 @@ Regenerate the directory with `python scripts/build-directory.py` and standalone
 
 Use the shared mobile stylesheet only while the matching viewport is active. Restore the original document order and controls on exit. Keep existing category URLs, tool query parameters, canonical links and history behavior. Home fragments #search and #saved reuse the directory and browser storage. The More dialog uses native focus management and a visible Close button.
 
-Reserve 64 px plus the bottom safe inset for the dock and another 12 px of scroll padding for focus. Keep toasts above the dock. Respect top and side insets in landscape. Hide the dock when an editable field has focus and the visual viewport shrinks by more than 100 CSS pixels at normal scale. Restore it when the keyboard closes, even if focus stays in the field.
+Reserve the measured dock height including the bottom safe inset, with 64 px plus the inset as the initial fallback and another 12 px of scroll padding for focus. Keep toasts above the dock. Respect top and side insets in landscape. Hide the dock when an editable field has focus and the visual viewport shrinks by more than 100 CSS pixels at normal scale. Restore it when the keyboard closes, even if focus stays in the field.
 
-Use 44 px touch targets, 16 px focused fields and visible text beside action icons. Place the moon/sun theme toggle next to Save tool where the shared header is present. Keep the accessible name and pressed state. Use tinted shortcuts with native horizontal scrolling, proximity snapping and labelled previous and next buttons. Disable arrows at the limits and hide both when all links fit. Respect reduced motion. Keep seven category tiles in two columns with the last tile spanning both columns and preserve category accents.
+Use 44 px touch targets, 16 px focused fields and visible text beside action icons. Place the moon/sun theme toggle next to Save tool where the shared header is present. Keep the accessible name and pressed state. Respect reduced motion. Keep seven category tiles in two columns with the last tile spanning both columns and preserve category accents.
 
 Hide the entire installation disclosure in standalone, minimal UI and window controls overlay modes, on iOS standalone launches and after installation. Keep browser instructions available when a native prompt is unavailable.
 
@@ -80,3 +82,34 @@ Keep the category link in the shared header and the tool name above the work are
 Give editors room for the preview and keep export actions in reach. File pickers that show filenames need a full row on small screens. Allow the footer to wrap whole buttons according to their translated content. Keep each icon next to its label and allow long phrases to wrap at spaces.
 
 Run `node scripts/screenshots.cjs --mobile` for all tool pages and `node scripts/screenshots.cjs --operations` for the first operation in each toolkit at 390 × 844 in both themes. Run `node scripts/screenshots.cjs --app` in current Edge to exercise the mobile views, footer, simulated keyboard and standalone state, rotation, safe insets and reachability at the end of the page. Verify native keyboard dismissal, translation, rotation and installed launches separately on physical iOS and Android devices.
+
+## International use
+
+Use plain international English and sentence case for actions. Describe what happens and what the action affects. Prefer "Download text file" to a format abbreviation alone. Explain unfamiliar terms in nearby text. Keep instructions, errors, headings and button labels available to browser translation. Protect only exact tokens such as a brand, code fragment, keyboard combination, file identifier or technical format. Never disable translation on a form or page.
+
+Support a doubling of label length, compound words and scripts with different line breaking rules. Use logical margins, padding and alignment. Allow buttons and navigation rows to grow. Mirror directional navigation indicators in RTL, while keeping code, file bytes, formulas, numeric input contracts and image coordinates independent of reading direction. Use automatic direction for free text. Treat normalization as a search-only transformation. Format numbers for display with Intl when appropriate. Keep the underlying number, export precision and machine-readable syntax separate from that display string.
+
+## Direct navigation
+
+The directory reads tool names from crawlable links. The homepage and toolkit menus share the operation catalog in `assets/js/toolkit-navigation.js`. Add operations there with a stable key, English name and description. Keep previous names and search terms in `assets/js/index.js`. Preserve existing standalone editors and use `?tool=` with the native key for selectable modes. Opening a result selects a panel without processing a file or executing a command.
+
+Typing updates the list only. A pointer selection or Arrow keys and Enter open the chosen destination. Enter alone accepts one result or one unambiguous exact match. Keep ambiguous choices visible, respect Escape and ignore composition events. Keep focus on the combobox and maintain its expanded and active option states. Search must work equally on desktop, touch and an installed app.
+
+## Reusable components
+
+| Component | Source and integration contract |
+| --- | --- |
+| Search combobox and operation catalog | `index.js` and `toolkit-navigation.js` share stable destinations. Keep local metadata separate from the UI language and native selectors. |
+| Responsive navigation | `mobile.js` and `mobile.css` manage viewport changes, dock measurement, focus and reversible disclosure groups. Keep original input nodes and restore document order. |
+| Footer | `site-footer.css` and `scripts/standardize-site-footer.cjs` share accessible icon and label markup. Supply project links and theme tokens. |
+| Installation and offline navigation | `pwa-install.js` and `sw.js` use a versioned cache and a local offline page. Reuse a cached base page for a mode only when the query selects a client-side view of the same static HTML. Never store user inputs in search metadata or cache keys. |
+
+Keep these components in this project. Reuse their contracts and regression fixtures without introducing a framework or a remote translation service.
+
+### Direct access from search engines
+
+Give a task a permanent URL only when it provides a distinct workflow with useful guidance and working controls on entry. Keep spelling variants and synonyms in search. Preserve historical toolkit URLs and mode keys. Link the preferred page from the directory, category and parent toolkit with ordinary anchors. Include only the clean canonical URL in the sitemap for each published task.
+
+For new tasks set `operation` to the existing toolkit slug and mode key separated by a slash in `scripts/catalog.json`. Supply a unique English title, description and practical guide. Generate the directory and run `node scripts/actions.cjs` to reuse the parent controls and scripts. Update the offline shell and sitemap. Verify generation with `node scripts/actions.cjs --check`, run the SEO tests and check direct loads and legacy links in the browser audit.
+
+Run `node scripts/screenshots.cjs --international` in Edge with a fresh profile. Test both themes from 320 to 1920 CSS pixels including landscape, doubled labels, German compounds, Japanese, Arabic and Hebrew, direct navigation, cache replacement and offline operation selection. The fixture changes DOM text temporarily. Confirm browser translation and text scaling separately in Safari on a physical iPhone.

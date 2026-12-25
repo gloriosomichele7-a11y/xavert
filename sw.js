@@ -2,7 +2,7 @@
 
 // XAVERT PWA: a page that is unavailable offline must not silently become
 // the home page. Keep assets fresh while preserving previously visited pages.
-const CACHE_NAME = "xavert-shell-20261223-v25";
+const CACHE_NAME = "xavert-shell-20261225-v26";
 const CACHE_PREFIX = "xavert-shell-";
 const OFFLINE_URL = "/offline.html";
 const CORE_ASSETS = [
@@ -17,6 +17,26 @@ const CORE_ASSETS = [
   "/work/",
   "/ai/",
   OFFLINE_URL,
+  "/tools/merge-pdf.html",
+  "/tools/split-pdf.html",
+  "/tools/compress-pdf.html",
+  "/tools/pdf-to-jpg.html",
+  "/tools/resize-image.html",
+  "/tools/compress-image.html",
+  "/tools/convert-image.html",
+  "/tools/csv-to-excel.html",
+  "/tools/excel-to-csv.html",
+  "/tools/format-json.html",
+  "/tools/compare-json.html",
+  "/tools/password-generator.html",
+  "/tools/encode-url.html",
+  "/tools/decode-url.html",
+  "/tools/age-calculator.html",
+  "/assets/js/url-toolkit.js",
+  "/assets/js/json-toolkit.js",
+  "/assets/js/data-converter.js",
+  "/assets/js/date-time-toolkit.js",
+  "/assets/js/password-toolkit.js",
   "/tools/zip-manager.html",
   "/tools/bulk-rename.html",
   "/tools/image-redact-annotate.html",
@@ -132,6 +152,12 @@ async function networkFirst(request, event, fallbackNavigation = false, forceRev
   } catch {
     const saved = await cache.match(request);
     if (saved) return saved;
+    // Query parameters select a client-side operation on the same static tool.
+    const url = new URL(request.url);
+    if (fallbackNavigation && url.pathname.startsWith("/tools/") && url.searchParams.has("tool")) {
+      const tool = await cache.match(url.pathname, { ignoreSearch: true });
+      if (tool) return tool;
+    }
     if (fallbackNavigation) return (await cache.match(OFFLINE_URL)) || Response.error();
     return Response.error();
   }

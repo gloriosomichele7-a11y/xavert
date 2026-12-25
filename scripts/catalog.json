@@ -15,7 +15,8 @@
     "legacy": "documents",
     "groups": [
       "documenti"
-    ]
+    ],
+    "operation": "pdf-toolkit/compose"
   },
   "pdf-workspace": {
     "title": "PDF Workspace",
@@ -131,7 +132,8 @@
     "groups": [
       "foto",
       "privacy"
-    ]
+    ],
+    "operation": "image-toolkit/redact"
   },
   "image-metadata-exif-cleaner": {
     "title": "Image Metadata & EXIF Cleaner",
@@ -199,7 +201,8 @@
     "legacy": "developer",
     "groups": [
       "file"
-    ]
+    ],
+    "operation": "file-toolkit/zip"
   },
   "bulk-rename": {
     "title": "Bulk Rename",
@@ -208,7 +211,8 @@
     "legacy": "developer",
     "groups": [
       "file"
-    ]
+    ],
+    "operation": "file-toolkit/rename"
   },
   "file-hash-checker": {
     "title": "File Hash Checker",
@@ -246,7 +250,8 @@
     "legacy": "data",
     "groups": [
       "dati"
-    ]
+    ],
+    "operation": "spreadsheet-toolkit/compare"
   },
   "csv-viewer-editor": {
     "title": "CSV Viewer & Editor",
@@ -620,5 +625,160 @@
     "groups": [
       "sviluppo"
     ]
+  },
+  "merge-pdf": {
+    "title": "Merge PDF files",
+    "en": "Combine several PDFs into one document on your device. Check the file order before downloading the merged PDF.",
+    "legacy": "documents",
+    "groups": [
+      "documenti"
+    ],
+    "operation": "pdf-toolkit/merge",
+    "guide": "Select two or more PDF files in the order you want their pages to appear. Use the file list to check the sequence before merging."
+  },
+  "split-pdf": {
+    "title": "Split a PDF",
+    "en": "Save individual pages or page ranges from a PDF as separate files. Download the results together in a ZIP archive.",
+    "legacy": "documents",
+    "groups": [
+      "documenti"
+    ],
+    "operation": "pdf-toolkit/split",
+    "guide": "Use a range such as 2-5 for consecutive pages or enter a list such as 1,3,7 for individual pages. Check the page numbers before downloading."
+  },
+  "compress-pdf": {
+    "title": "Compress a PDF",
+    "en": "Choose a compression level to reduce the size of an image-heavy PDF. Keep the original if you need selectable text.",
+    "legacy": "documents",
+    "groups": [
+      "documenti"
+    ],
+    "operation": "pdf-toolkit/compress",
+    "guide": "Use higher quality for fine print. This process renders pages as images, so keep the original if you need searchable text or interactive content."
+  },
+  "pdf-to-jpg": {
+    "title": "PDF to JPG",
+    "en": "Convert each PDF page to a JPG image on your device and download the images together in a ZIP file.",
+    "legacy": "documents",
+    "groups": [
+      "documenti"
+    ],
+    "operation": "pdf-toolkit/pdfjpg",
+    "guide": "Extract the pages you need first if your document is large. JPG images preserve the appearance of a page but do not contain selectable text."
+  },
+  "resize-image": {
+    "title": "Resize an image",
+    "en": "Set an image width and height in pixels. Preview the resized image and download a separate copy.",
+    "legacy": "images",
+    "groups": [
+      "foto"
+    ],
+    "operation": "image-toolkit/resize",
+    "guide": "Enter one dimension to keep the original proportions. Enter both dimensions only when you need an exact width and height."
+  },
+  "compress-image": {
+    "title": "Compress an image",
+    "en": "Adjust compression quality in your browser and check the resulting image size before downloading a copy.",
+    "legacy": "images",
+    "groups": [
+      "foto"
+    ],
+    "operation": "image-toolkit/compress",
+    "guide": "Compare the preview with the original at full size. Fine text and sharp edges can lose detail when you reduce quality."
+  },
+  "convert-image": {
+    "title": "Convert an image",
+    "en": "Change an image file format and preview the converted copy before saving it locally.",
+    "legacy": "images",
+    "groups": [
+      "foto"
+    ],
+    "operation": "image-toolkit/convert",
+    "guide": "Use PNG if you need transparency. JPG does not preserve transparency and is usually more suitable for photographs."
+  },
+  "csv-to-excel": {
+    "title": "CSV to Excel",
+    "en": "Convert a CSV table to an Excel workbook. Check the column boundaries and download an XLSX file.",
+    "legacy": "data",
+    "groups": [
+      "dati",
+      "sviluppo"
+    ],
+    "operation": "data-converter/csvxlsx",
+    "guide": "The converter detects the field separator. Keep fields containing commas inside double quotes and check the first row in the exported workbook."
+  },
+  "excel-to-csv": {
+    "title": "Excel to CSV",
+    "en": "Export a worksheet from an Excel workbook as a CSV table without uploading your file.",
+    "legacy": "data",
+    "groups": [
+      "dati",
+      "sviluppo"
+    ],
+    "operation": "data-converter/xlsxcsv",
+    "guide": "CSV stores a single table. Choose the correct worksheet and keep the original workbook if you need formulas, formatting or multiple sheets."
+  },
+  "format-json": {
+    "title": "Format JSON",
+    "en": "Format, minify or validate JSON text in your browser. Paste data or select a JSON file and copy or download the result.",
+    "legacy": "developer",
+    "groups": [
+      "dati",
+      "sviluppo"
+    ],
+    "operation": "json-toolkit/format",
+    "guide": "Use validation to locate syntax errors. JSON requires double quotes around property names and does not allow trailing commas."
+  },
+  "compare-json": {
+    "title": "Compare JSON",
+    "en": "Compare two JSON documents and inspect differences in their structure and values locally.",
+    "legacy": "developer",
+    "groups": [
+      "dati",
+      "sviluppo"
+    ],
+    "operation": "json-toolkit/compare",
+    "guide": "Enter a complete JSON value on each side. Check quotation marks when a number and a string look identical."
+  },
+  "password-generator": {
+    "title": "Password generator",
+    "en": "Generate random passwords locally with a chosen length, quantity and set of characters.",
+    "legacy": "utilities",
+    "groups": [
+      "utilita",
+      "privacy"
+    ],
+    "operation": "password-toolkit/generator",
+    "guide": "Check the character requirements of the destination service. Use a different password for each account and keep exported passwords private."
+  },
+  "encode-url": {
+    "title": "Encode a URL",
+    "en": "Encode text for use in a URL. Copy or download the encoded result without sending it to a server.",
+    "legacy": "developer",
+    "groups": [
+      "sviluppo"
+    ],
+    "operation": "url-toolkit/encode",
+    "guide": "When a query parameter contains spaces or an ampersand, encode the parameter value separately to keep the address structure intact."
+  },
+  "decode-url": {
+    "title": "Decode a URL",
+    "en": "Read percent-encoded URL text and copy the decoded result locally without opening the address.",
+    "legacy": "developer",
+    "groups": [
+      "sviluppo"
+    ],
+    "operation": "url-toolkit/decode",
+    "guide": "Paste an encoded value such as a file name containing %20. Decoding shows the text but does not check whether a destination is safe."
+  },
+  "age-calculator": {
+    "title": "Age calculator",
+    "en": "Calculate your age today in calendar years, months and days from your date of birth. See the total number of days as well.",
+    "legacy": "utilities",
+    "groups": [
+      "utilita"
+    ],
+    "operation": "date-time-toolkit/age",
+    "guide": "Enter the date of birth using the date picker. Check that the month and day are in the order shown by your browser."
   }
 }

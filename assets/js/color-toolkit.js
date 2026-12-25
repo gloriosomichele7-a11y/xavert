@@ -56,21 +56,21 @@ document.addEventListener("DOMContentLoaded", () => {
   let savedPalettes = loadSavedPalettes();
 
   const modes = {
-    converter: ["Convert", "Copy HEX", "Copy RGB", "Copy HSL", "Load Example"],
+    converter: ["Convert", "Copy HEX", "Copy RGB", "Copy HSL", "Load example"],
     generator: ["Generate", "Similar", "Complementary", "Copy HEX", ""],
     contrast: [
       "Check Contrast",
       "Swap Colors",
       "Copy Ratio",
       "Copy Colors",
-      "Load Example",
+      "Load example",
     ],
     palette: [
       "Generate Palette",
       "Save Palette",
-      "Download TXT",
+      "Download text file",
       "Copy Palette",
-      "Load Example",
+      "Load example",
     ],
   };
 
@@ -676,7 +676,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     swatch.setAttribute("aria-label", `Copy ${color.hex}`);
 
-    label.textContent = "Copy Result";
+    label.textContent = "Copy result";
 
     meta.className = "palette-meta";
 

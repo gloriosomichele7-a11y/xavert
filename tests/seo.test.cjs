@@ -4,6 +4,32 @@ const fs = require("node:fs");
 const read = file => fs.readFileSync(file,"utf8");
 const config = JSON.parse(read("vercel.json"));
 const origin = "https://xavert.com";
+
+test("Each published operation has one crawlable destination and a working toolkit entry point",()=>{
+  const operations = new Set();
+  const home = read("index.html");
+  const categories = fs.readdirSync("categorie").filter(f=>f.endsWith(".html"))
+    .map(f=>read("categorie/"+f)).join("\n");
+  for (const [slug, item] of Object.entries(require("../scripts/catalog.json"))) {
+    if (!item.operation) continue;
+    assert.ok(!operations.has(item.operation),slug);
+    operations.add(item.operation);
+    const [parent, key] = item.operation.split("/");
+    const path = "tools/"+slug+".html";
+    const page = read(path);
+    assert.equal(urls.filter(u=>u===origin+"/"+path).length,1,slug);
+    assert.ok(home.includes('data-operation="'+item.operation+'"') && home.includes(path),slug);
+    assert.ok(categories.includes(path),slug);
+    assert.ok(read("tools/"+parent+".html").includes('data-mode-link="'+key+'" href="'+slug+'.html"'),slug);
+    assert.ok(page.includes('href="'+parent+'.html"'),slug);
+    if(item.guide) {
+      assert.ok(page.includes('data-start-operation="'+key+'"'),slug);
+      assert.ok(page.includes('src="../assets/js/'+parent+'.js"'),slug);
+      assert.ok(page.includes(item.guide.replaceAll("&","&amp;")),slug);
+    }
+  }
+  assert.ok(operations.size >= 20);
+});
 const urls = [...read("sitemap.xml").matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);
 
 test("Robots, error pages and browser fixtures stay outside the index where appropriate",()=>{

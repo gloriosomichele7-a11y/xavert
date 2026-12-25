@@ -214,7 +214,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     <label for="xmlJsonOutput">JSON Output</label>
                     <textarea id="xmlJsonOutput" readonly></textarea>
                     <div class="button-group">
-                        <button type="button" data-action="copy">Copy Result</button>
+                        <button type="button" data-action="copy">Copy result</button>
                         <button type="button" data-action="download">Download</button>
                     </div>
                     <div id="xmlJsonMessage" class="message"></div>
@@ -234,7 +234,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     <label for="jsonXmlOutput">XML Output</label>
                     <textarea id="jsonXmlOutput" readonly></textarea>
                     <div class="button-group">
-                        <button type="button" data-action="copy">Copy Result</button>
+                        <button type="button" data-action="copy">Copy result</button>
                         <button type="button" data-action="download">Download</button>
                     </div>
                     <div id="jsonXmlMessage" class="message"></div>
@@ -255,7 +255,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     <label for="jsonFormatOutput">Formatted JSON</label>
                     <textarea id="jsonFormatOutput" readonly></textarea>
                     <div class="button-group">
-                        <button type="button" data-action="copy">Copy Result</button>
+                        <button type="button" data-action="copy">Copy result</button>
                         <button type="button" data-action="download">Download</button>
                     </div>
                     <div id="jsonFormatMessage" class="message"></div>
@@ -276,7 +276,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     <label for="jsonMinifyOutput">Minified JSON</label>
                     <textarea id="jsonMinifyOutput" readonly></textarea>
                     <div class="button-group">
-                        <button type="button" data-action="copy">Copy Result</button>
+                        <button type="button" data-action="copy">Copy result</button>
                         <button type="button" data-action="download">Download</button>
                     </div>
                     <div id="jsonMinifyMessage" class="message"></div>
@@ -311,7 +311,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     <label for="xmlFormatOutput">Formatted XML</label>
                     <textarea id="xmlFormatOutput" readonly></textarea>
                     <div class="button-group">
-                        <button type="button" data-action="copy">Copy Result</button>
+                        <button type="button" data-action="copy">Copy result</button>
                         <button type="button" data-action="download">Download</button>
                     </div>
                     <div id="xmlFormatMessage" class="message"></div>
@@ -332,7 +332,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     <label for="xmlMinifyOutput">Minified XML</label>
                     <textarea id="xmlMinifyOutput" readonly></textarea>
                     <div class="button-group">
-                        <button type="button" data-action="copy">Copy Result</button>
+                        <button type="button" data-action="copy">Copy result</button>
                         <button type="button" data-action="download">Download</button>
                     </div>
                     <div id="xmlMinifyMessage" class="message"></div>

@@ -43,14 +43,14 @@
           <header class="tool-card-header"><h2 id="review-input-title" class="tool-card-title">Pause before you trust, publish or send</h2><p class="tool-card-description">Paste the request and the AI response. XAVERT highlights areas that deserve human verification; it does not decide whether the answer is true.</p></header>
           <div class="form-group"><label for="reviewTask">Original request or intended use</label><textarea id="reviewTask" placeholder="What did you ask, and how will the answer be used?"></textarea></div>
           <div class="form-group" style="margin-top:18px"><label for="reviewResponse">AI response</label><textarea id="reviewResponse" class="review-textarea" placeholder="Paste the response you want to review."></textarea></div>
-          <div class="button-group"><button class="btn" id="reviewBtn" data-primary-action>Review response</button><button class="btn btn-secondary" id="reviewExampleBtn">Load Example</button><button class="btn btn-neutral" id="reviewClearBtn" data-clear-action>Clear All</button></div>
+          <div class="button-group"><button class="btn" id="reviewBtn" data-primary-action>Review response</button><button class="btn btn-secondary" id="reviewExampleBtn">Load example</button><button class="btn btn-neutral" id="reviewClearBtn" data-clear-action>Clear all</button></div>
           <div id="reviewMessage" class="message" role="status" aria-live="polite"></div>
         </section>
         <section class="tool-card" aria-labelledby="review-results-title">
           <header class="tool-card-header"><h2 id="review-results-title" class="tool-card-title">Human verification plan</h2><p class="tool-card-description">The checks below are based on textual signals, not on an external fact-checking service.</p></header>
           <div id="reviewSummary" class="review-summary"></div>
           <div id="reviewResults" class="review-grid"><div class="review-item"><strong>Ready when you are</strong><p>Run the review to generate a practical verification checklist.</p></div></div>
-          <div class="button-group"><button class="btn" id="reviewCopyBtn">Copy Result</button><button class="btn btn-secondary" id="reviewDownloadBtn">Download TXT</button></div>
+          <div class="button-group"><button class="btn" id="reviewCopyBtn">Copy result</button><button class="btn btn-secondary" id="reviewDownloadBtn">Download text file</button></div>
         </section>
       </div>
       <section class="info about-card"><h2>About the AI Response Reviewer</h2><p class="about-intro">AI can produce useful work quickly, but fluent language is not evidence. This local tool helps identify claims, figures and sensitive content that should receive human attention.</p><h3>What it checks</h3><ul class="about-features"><li>Strong certainty and absolute wording.</li><li>Numbers, prices, percentages and dates.</li><li>Presence or absence of URLs and source-like references.</li><li>Possible email addresses and phone numbers.</li><li>Whether the response appears to include assumptions or uncertainty.</li></ul><p class="about-privacy">It does not prove accuracy and must not replace professional review for medical, legal, financial or safety-critical decisions.</p></section>

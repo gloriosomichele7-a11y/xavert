@@ -261,7 +261,8 @@
   }
 
   function resetOperationInputs() {
-    elements.operation.value = "rotate";
+    // Keep the operation selected through a deep link when loading a document.
+    if (!document.querySelector(".op-bar:not([hidden])")) elements.operation.value = "rotate";
     $("xw-rotation").value = "90";
     $("xw-page-list").value = "";
     $("xw-page-list-keep").value = "";

@@ -132,7 +132,7 @@
       <section class="tool-hero" aria-labelledby="tool-title">
         <img src="../logo-hero.svg" alt="XAVERT" class="tool-logo" width="210" height="210" fetchpriority="high" decoding="async" />
         <h1 id="tool-title" class="tool-title">Spreadsheet Toolkit</h1>
-        <p class="tool-route"><a href="smart-spreadsheet-compare.html">Smart Spreadsheet Compare</a> – Compare Excel and CSV files.</p>
+        <p class="tool-route"><a data-mode-link="compare" href="smart-spreadsheet-compare.html">Smart Spreadsheet Compare</a> – Compare Excel and CSV files.</p>
         <nav class="sheet-actions"><a class="btn btn-secondary" href="#workspace-title">Edit spreadsheet</a>
           <a class="btn" href="#compare">Smart Spreadsheet Compare</a></nav>
         <p class="tool-route">CSV exports prefix potential formulas with an apostrophe. Use XLSX to keep workbook formulas. CSV uses saved results only.</p>
@@ -154,8 +154,8 @@
           <input id="spreadsheetFile" type="file" accept=".xlsx,.xls,.ods,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" aria-label="Choose spreadsheet file" hidden />
 
           <div class="sheet-actions">
-            <button id="sampleBtn" class="btn btn-secondary" type="button">Load Example</button>
-            <button id="clearBtn" class="btn btn-secondary" type="button" data-clear-action>Clear All</button>
+            <button id="sampleBtn" class="btn btn-secondary" type="button">Load example</button>
+            <button id="clearBtn" class="btn btn-secondary" type="button" data-clear-action>Clear all</button>
           </div>
 
           <div id="workspace" hidden>

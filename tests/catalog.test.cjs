@@ -102,7 +102,8 @@ test("English is native across the site and Italian search aliases remain availa
   }
   const home=read("index.html");
   const catalog=require("../scripts/catalog.json");
-  assert.equal((home.match(/data-it="/g)||[]).length,Object.keys(catalog).length);
+  assert.equal((home.match(/data-it="/g)||[]).length,Object.values(catalog).filter(item=>item.it).length);
+  for(const item of Object.values(catalog))if(item.it)assert.ok(home.includes('data-it="'+item.it+'"'));
   assert.match(home,/data-it="Unisci, dividi e converti PDF"/);
   assert.ok(read("assets/js/index.js").includes("card.dataset.it"));
 });

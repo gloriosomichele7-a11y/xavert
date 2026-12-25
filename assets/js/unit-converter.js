@@ -290,6 +290,13 @@ function initUnitConverter() {
     return Number(value.toPrecision(12)).toString();
   }
 
+  // Localize display only. Keep the existing precision and portable copy format.
+  const displayNumber = new Intl.NumberFormat(undefined, { maximumSignificantDigits: 12 });
+  function displayValue(value, unit) {
+    const portable = formatNumber(value);
+    return (portable.includes("e") ? portable : displayNumber.format(Number(portable))) + " " + unit;
+  }
+
   function convertTemperature(value, from, to) {
     if (from === to) {
       return value;
@@ -416,8 +423,8 @@ function initUnitConverter() {
 
     lastResultText = `${sourceText} → ${targetText}`;
 
-    resultSource.textContent = sourceText;
-    resultTarget.textContent = targetText;
+    resultSource.textContent = displayValue(value, getUnitLabel(category.value, from));
+    resultTarget.textContent = displayValue(result, getUnitLabel(category.value, to));
 
     conversionHistory.unshift(lastResultText);
     conversionHistory = conversionHistory.slice(0, 15);

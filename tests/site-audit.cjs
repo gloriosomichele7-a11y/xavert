@@ -5,7 +5,11 @@ const os=require("node:os");
 const pages=["/",...fs.readdirSync("categorie").map(f=>"/categorie/"+f),"/work/","/ai/",...fs.readdirSync(".").filter(f=>f.endsWith(".html")&&f!=="index.html").map(f=>"/"+f),
   ...fs.readdirSync("tools").filter(f=>f.endsWith(".html")).map(f=>"/tools/"+f)];
 const source=fs.readFileSync("assets/js/index.js","utf8");
-const actions=JSON.parse(source.split("const actionIndex = ")[1].split("].map(")[0]+"]");
+const aliases=JSON.parse(source.split("const operationAliases = ")[1].split(/;\r?\n/)[0]);
+const actions=Object.entries(aliases).map(([id,[title,it]])=>{
+  const [slug,key]=id.split("/");
+  return {title,it,href:"tools/"+slug+".html?tool="+key};
+});
 const online=process.argv.includes("--cdn");
 const profile=fs.mkdtempSync(path.join(os.tmpdir(),"xavert-audit-"));
 const missing=new Set();
@@ -48,9 +52,26 @@ async function inspect(pages,actions,online) {
       "/tools/image-redact-annotate.html":"#redactOptions",
       "/tools/bulk-rename.html":"#renamePanel",
       "/tools/zip-manager.html":"#zipPanel",
-      "/tools/smart-spreadsheet-compare.html":"#compareOpen"
+      "/tools/smart-spreadsheet-compare.html":"#compareOpen",
+      "/tools/merge-pdf.html":"#mergeBtn",
+      "/tools/split-pdf.html":"#splitMode",
+      "/tools/compress-pdf.html":"#compressLevel",
+      "/tools/pdf-to-jpg.html":"#pdfToJpgBtn",
+      "/tools/resize-image.html":"#resizeWidth",
+      "/tools/compress-image.html":"#compressQuality",
+      "/tools/convert-image.html":"#outputFormat",
+      "/tools/csv-to-excel.html":"[data-input=csvXlsxFile]",
+      "/tools/excel-to-csv.html":"[data-input=xlsxCsvFile]",
+      "/tools/format-json.html":"#jsonInput",
+      "/tools/compare-json.html":"#compareA",
+      "/tools/age-calculator.html":"#birthDate",
+      "/tools/password-generator.html":"#passwordLength",
+      "/tools/encode-url.html":"#encodeInput",
+      "/tools/decode-url.html":"#decodeInput"
     }[p];
     if(direct && (!$(direct)?.getClientRects().length || w.problems.length))row.alerts.push("direct access "+direct);
+    if(d.body.dataset.startOperation && (!direct || !$(".op-menu")?.hidden || !$(".op-bar a")?.offsetHeight))
+      row.alerts.push("standalone operation");
     const ids=all("[id]").map(e=>e.id);
     row.ids=ids;
     const dup=ids.filter((id,i)=>ids.indexOf(id)!==i);
@@ -76,16 +97,19 @@ async function inspect(pages,actions,online) {
     }
     if(p==="/"){
       const cards=all(".card-link");
-      const sample=$("#xsmart-text");
-      sample.value="A,B,C\n1,2,3";
-      $("#xsmart-analyze").click();
-      if(!$("#xsmart-result a[href*=csv-viewer-editor]"))row.alerts.push("multi-column CSV");
-      const dt=new w.DataTransfer();
-      dt.items.add(new w.File([""],"example.constructor"));
-      $("#xsmart-file").files=dt.files;
-      $("#xsmart-file").dispatchEvent(new w.Event("change"));
-      if(!$("#xsmart-result a[href*=file-hash-checker]"))row.alerts.push("unknown file extension");
+      if($("#xavert-smart-start,#quick-start-title"))row.alerts.push("obsolete homepage section");
+      const operations=w.xavertOperations;
+      if(!operations?.length || new Set(operations.map(o=>o.slug)).size!==16)row.alerts.push("missing operation catalog");
+      const previous=actions.splice(0);
+      actions.push(...operations);
       const field=$("#toolSearch");
+      for(const query of ["pdf","image","convert","rotate pages"]){
+        field.value=query;
+        field.dispatchEvent(new w.Event("input"));
+        if(all(".search-result-item").length<2)search.push(query);
+        field.dispatchEvent(new w.KeyboardEvent("keydown",{key:"Enter",bubbles:true}));
+        if($("#searchResults").hidden)search.push("ambiguous "+query);
+      }
       field.focus();
       field.value="Compose PDF";
       field.dispatchEvent(new w.Event("input"));
@@ -94,16 +118,18 @@ async function inspect(pages,actions,online) {
       field.dispatchEvent(new w.KeyboardEvent("keydown",{key:"Escape",bubbles:true}));
       if(!$("#searchResults").hidden||field.getAttribute("aria-expanded")!=="false")row.alerts.push("Escape");
       row.cards=cards.map(a=>a.pathname);
-      for(const entry of [...cards.map(a=>({title:a.querySelector("h3").textContent.trim(),href:a.getAttribute("href")})),...actions,...actions.map(a=>({title:a.it,href:a.href}))]){
+      for(const entry of [...cards.map(a=>({title:a.querySelector("h3").textContent.trim(),href:a.getAttribute("href")})),...actions,...previous,...previous.map(a=>({title:a.it,href:a.href}))]){
         const field=$("#toolSearch");
         field.value=entry.title;
         field.dispatchEvent(new w.Event("input"));
-        if(!all(".search-result-item").some(a=>a.getAttribute("href")===entry.href))search.push(entry.title);
+        const route=entry.href.slice(6).replace(".html?tool=","/");
+        const destination=cards.find(card=>card.dataset.operation===route)?.getAttribute("href")||entry.href;
+        if(!all(".search-result-item").some(a=>a.getAttribute("href")===destination))search.push(entry.title);
       }
       $("#toolSearch").value="";
       $("#toolSearch").dispatchEvent(new w.Event("input"));
       if(all(".tile").length!==7)row.alerts.push("category links");
-      for(const [query,target] of [["unisci pdf","pdf-toolkit.html?tool=merge"],["rimuovi sfondo","background-remover.html"]]){
+      for(const [query,target] of [["unisci pdf","merge-pdf.html"],["rimuovi sfondo","background-remover.html"]]){
         field.value=query;
         field.dispatchEvent(new w.Event("input"));
         if(!all(".search-result-item").some(a=>a.href.endsWith(target)))search.push(query);
@@ -173,7 +199,7 @@ async function inspect(pages,actions,online) {
             }
           }
           if(root.scrollWidth>width+2)row.widths.push([width,root.scrollWidth,dark,extended]);
-          for(const el of all(".xe-header,.xe-bar,.xe-view,.xavert-site-header,.shortcuts")){
+          for(const el of all(".xe-header,.xe-bar,.xe-view,.xavert-site-header")){
             if(!el.getClientRects().length)continue;
             const boxes=[...el.children].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect());
             if(boxes.some((a,i)=>boxes.slice(i+1).some(b=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>2 &&
@@ -406,7 +432,14 @@ async function inspect(pages,actions,online) {
       if(!d.querySelector("#compare:target #compareOpen"))deep.push([entry.href,"missing compare target"]);
       continue;
     }
-    if(!selectors.some(s=>s.value===target))deep.push([entry.href,selectors.map(s=>s.id+"="+s.value)]);
+    const button=[...d.querySelectorAll(".op-card")].find(b=>b.dataset.operationKey===target);
+    const preferred=[...d.querySelectorAll("[data-mode-link]")].find(a=>a.dataset.modeLink===target);
+    if(preferred && d.querySelector("link[rel=canonical]").href!=="https://xavert.com"+preferred.pathname)
+      deep.push([entry.href,"wrong preferred URL"]);
+    if(!button || d.querySelector(".op-bar")?.hidden!==false ||
+      d.querySelector(".op-current")?.textContent!==button.querySelector("strong").textContent)
+      deep.push([entry.href,"wrong active operation"]);
+    if(selectors.length && !selectors.some(s=>s.value===target))deep.push([entry.href,selectors.map(s=>s.id+"="+s.value)]);
     const page=report[new URL(frame.src).pathname],w=frame.contentWindow;
     const visible=e=>!e.disabled&&e.getClientRects().length;
     const get=id=>d.getElementById(id);

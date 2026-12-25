@@ -33,9 +33,9 @@ html[data-theme="dark"] ::placeholder { color: #aab9cf; opacity: 1; }
   border: 1px solid var(--ui-line, #8491a4);
   cursor: pointer;
 }
-.theme-toggle::before { content: "\263e"; margin-right: 6px; }
+.theme-toggle::before { content: "\263e"; margin-inline-end: 6px; }
 .theme-toggle[aria-pressed=true]::before { content: "\2600"; }
-.back-link + .theme-toggle { display: inline-flex; margin-left: 8px; vertical-align: middle; }
+.back-link + .theme-toggle { display: inline-flex; margin-inline-start: 8px; vertical-align: middle; }
 .tool-route { max-width: 65ch; margin: 12px auto; color: var(--ui-muted, #475569); }
 .tool-hero > .tool-route {
   grid-column: 1 / -1;
@@ -67,7 +67,7 @@ body .category-return {
 body main .tool-hero {
   grid-template-columns:42px minmax(0,1fr); gap:8px 14px;
   min-height:0; margin:4px 0 18px; padding:0;
-  background:none; border:0; box-shadow:none; overflow:visible; text-align:left;
+  background:none; border:0; box-shadow:none; overflow:visible; text-align:start;
 }
 body .tool-hero::after { display:none }
 body .tool-hero .tool-logo { width:42px; grid-row:1; margin:0 }
@@ -87,7 +87,7 @@ body .tool-card-title { font-size:clamp(1.12rem,2vw,1.35rem) }
 body .tool-card-description { margin-top:5px; font-size:.96rem; line-height:1.5 }
 body .tool-card :is(textarea,select,input[type=file]) { max-width:100%; min-width:0; border-radius:10px }
 body input[type=file]::file-selector-button {
-  cursor:pointer; padding:10px 14px; margin-right:10px; white-space:normal;
+  cursor:pointer; padding:10px 14px; margin-inline-end:10px; white-space:normal;
   border-radius:8px; border:1px solid var(--ui-line,#acbdd7);
   color:var(--ui-link,#174eae); background:var(--ui-soft,#eff5ff); font-weight:600;
 }
@@ -104,7 +104,7 @@ body .agenda-hero em { margin-inline-start:.2em }
   body .tool-card .button-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr)) }
 }
 
-body main .tool-hero h1.tool-title { grid-column:2; grid-row:1; text-align:left; padding-block:4px; min-width:0 }
+body main .tool-hero h1.tool-title { grid-column:2; grid-row:1; text-align:start; padding-block:4px; min-width:0 }
 body main .tool-hero:not(:has(.tool-logo)) h1.tool-title { grid-column:1/-1 }
 .about-card summary h2 { display:inline; font-size:1.05rem }
 .workspace-options { grid-column:1/-1; min-width:0 }
@@ -153,3 +153,13 @@ body :is(.tool-card,.admin,.agenda-shell) :is(label,button,h1,h2,h3,p) {overflow
  body .xavert-shell-nav {gap:0}
  body .xavert-shell-nav a {padding:8px}
 }
+
+/* Allow translated controls to grow without changing the direction of code. */
+body main :is(button,.btn,summary,label,.back-link,.tool-title) {
+  max-inline-size:100%;white-space:normal;overflow-wrap:anywhere;hyphens:auto
+}
+body main :is(input,textarea,select) {min-inline-size:0;max-inline-size:100%}
+body :is(code,pre,kbd,samp,input[type=url],input[type=email]) {direction:ltr;unicode-bidi:isolate}
+body :is(.xavert-shell-actions,.xavert-shell-nav) {min-inline-size:0;flex-wrap:wrap}
+body .xavert-save-tool {white-space:normal;overflow-wrap:anywhere}
+:dir(rtl) .op-card::after {transform:rotate(225deg)}

@@ -1,0 +1,104 @@
+// Browser-only fixtures. Production UI strings and user data are never translated here.
+const fs = require("node:fs");
+module.exports = async function international({call, navigate, disconnect}) {
+  const evaluate = async expression => (await call("Runtime.evaluate", {
+    expression, awaitPromise:true, returnByValue:true
+  })).result.value;
+  const settle = () => evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))");
+  const viewport = async (width,height) => {
+    await call("Emulation.setTouchEmulationEnabled",{enabled:width<1000});
+    await call("Emulation.setDeviceMetricsOverride",{width,height,mobile:width<1000,deviceScaleFactor:1});
+  };
+  const screenshot = async name => {
+    const {data}=await call("Page.captureScreenshot",{format:"png"});
+    fs.writeFileSync("screenshots/"+name+".png",Buffer.from(data,"base64"));
+  };
+  // Seed the previous cache on a page without a registration script.
+  await navigate("/favicon.svg");
+  await evaluate("caches.open('xavert-shell-20261223-v25').then(()=>true)");
+  await navigate("/");
+  await evaluate(`(async()=>{
+    await navigator.serviceWorker.ready;
+    for(let i=0;i<100 && !navigator.serviceWorker.controller;i++)await new Promise(r=>setTimeout(r,50));
+    const keys=await caches.keys();
+    if(!keys.includes("xavert-shell-20261225-v26") || keys.includes("xavert-shell-20261223-v25"))throw Error("Cache update "+keys);
+  })()`);
+  const samples=[
+    ["de","ltr","Datenschutz","Nutzungsbedingungen","Kontaktaufnahme"],
+    ["ja","ltr","個人情報の保護","サービス利用規約","お問い合わせ"],
+    ["ar","rtl","سياسة الخصوصية","شروط الاستخدام","اتصل بنا"],
+    ["he","rtl","מדיניות פרטיות","תנאי שימוש","יצירת קשר"]
+  ];
+  for(const [width,height] of [[320,568],[375,812],[390,844],[430,932],[768,1024],[844,390],[1024,768],[1366,768],[1920,1080]]){
+    await viewport(width,height);
+    for(const path of ["/","/tools/unit-converter.html","/tools/merge-pdf.html"]){
+      await navigate(path);
+      await settle();
+      for(const theme of ["light","dark"]){
+        await evaluate(`(()=>{
+          const root=document.documentElement;
+          if((root.dataset.homeTheme||root.dataset.theme)!=="${theme}")document.querySelector(".theme-toggle").click();
+        })()`);
+        await settle();
+        if(path==="/" && [768,1366].includes(width))await screenshot("home-"+(width===768?"tablet":"desktop")+"-"+theme);
+        for(const [lang,dir,...words] of samples){
+          await evaluate(`(()=>{
+            const root=document.documentElement;
+            root.dir="${dir}";root.lang="${lang}";
+            const words=${JSON.stringify(words)};
+            document.querySelectorAll(".xavert-site-footer__link span").forEach((el,i)=>el.textContent=words[i]);
+            for(const el of document.querySelectorAll(".tile strong,.tool-title,main .form-group > label,main button.btn,.op-current,.op-back,.category-return")){
+              if(el.children.length || !el.offsetWidth)continue;
+              el.dataset.original??=el.textContent.trim();
+              el.textContent=el.dataset.original+" "+el.dataset.original;
+            }
+          })()`);
+          await settle();
+          await evaluate(`(()=>{
+            const root=document.documentElement;
+            const context="${path} ${width} ${theme} ${lang}";
+            if(root.scrollWidth>innerWidth+1)throw Error("Overflow "+context);
+            for(const el of document.querySelectorAll(".xavert-site-footer__link,.xavert-site-footer__link span,.tool-title,.op-current,.tile strong,main button.btn,.category-return")){
+              if(!el.offsetWidth)continue;
+              if(el.scrollWidth>el.clientWidth+2||el.scrollHeight>el.clientHeight+2)throw Error("Clipped "+context+" "+el.className);
+              if(el.matches(".xavert-site-footer__link span")&&!el.textContent.includes(" ")&&el.offsetHeight>parseFloat(getComputedStyle(el).lineHeight)+1)
+                throw Error("Split word "+context);
+            }
+          })()`);
+        }
+        await evaluate(`(()=>{
+          document.documentElement.dir="ltr"; document.documentElement.lang="en";
+          document.querySelectorAll("[data-original]").forEach(el=>el.textContent=el.dataset.original);
+          document.querySelectorAll(".xavert-site-footer__link span").forEach((el,i)=>el.textContent=["Privacy","Terms","Contact"][i]);
+        })()`);
+      }
+    }
+    console.log("International layouts",width,height);
+  }
+  for(const width of [390,1366]){
+    await viewport(width,844);
+    for(const [query,target,click] of [
+      ["merge pdf","merge-pdf.html"],["pdf merge","merge-pdf.html"],["unzip","file-toolkit.html?tool=open"],
+      ["compare JSON","compare-json.html",true],["minify js","javascript-formatter-minifier.html?tool=minify"],
+      ["yaml to json","yaml-json-converter.html?tool=yaml-json"],["unisci pdf","merge-pdf.html"]
+    ]){
+      await navigate("/");
+      await evaluate(`(()=>{
+        const input=document.querySelector("#toolSearch");
+        input.focus();
+        input.value=${JSON.stringify(query)};
+        input.dispatchEvent(new Event("input"));
+        input.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",isComposing:true}));
+      })()`);
+      await settle();
+      if(!await evaluate('location.pathname==="/" && !!document.querySelector(".search-result-item")'))throw Error("Premature navigation "+query);
+      await navigate(null,click?'document.querySelector(".search-result-item").click()':'document.querySelector("#toolSearch").dispatchEvent(new KeyboardEvent("keydown",{key:"Enter"}))');
+      if(!await evaluate(`location.href.endsWith("/tools/${target}") && !document.querySelector(".op-bar").hidden`))throw Error("Direct search "+query);
+    }
+    console.log("Direct search",width);
+  }
+  await disconnect();
+  await navigate("/tools/file-toolkit.html?tool=open");
+  if(!await evaluate('document.querySelector("#zipTask")?.value==="open" && !document.querySelector(".op-bar").hidden'))throw Error("Offline operation");
+  console.log("Cache update and offline operation OK");
+};

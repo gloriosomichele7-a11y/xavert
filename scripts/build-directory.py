@@ -23,7 +23,7 @@ groups = [
 
 summaries = {
     'documenti': 'Combine PDFs, extract text and edit documents.',
-    'foto': 'Remove backgrounds, enhance images and create colour palettes.',
+    'foto': 'Remove backgrounds, enhance images and create color palettes.',
     'file': 'Create ZIP archives, rename files and verify their contents.',
     'dati': 'Compare spreadsheets and convert tables and data.',
     'utilita': 'Calculate intervals, convert units and create QR codes.',
@@ -38,7 +38,7 @@ sections = {
     ],
     'foto': [
         ('Editing, privacy and text recognition', 'image-toolkit background-remover image-upscaler image-redact-annotate image-metadata-exif-cleaner image-to-text-ocr'),
-        ('Colour and graphics', 'color-palette-extractor color-toolkit favicon-generator svg-toolkit'),
+        ('Color and graphics', 'color-palette-extractor color-toolkit favicon-generator svg-toolkit'),
     ],
     'dati': [
         ('Spreadsheets and tables', 'spreadsheet-toolkit smart-spreadsheet-compare csv-viewer-editor agenda-assistiti'),
@@ -68,6 +68,17 @@ sections = {
         ('Security', 'hash-generator jwt-decoder jwt-generator http-header-analyzer'),
     ],
 }
+
+# Place published operations beside the parent toolkit, in the same categories.
+for slug, item in catalog.items():
+    if not item.get("guide"):
+        continue
+    parent = item["operation"].split("/")[0]
+    for group in item["groups"]:
+        for i, (label, names) in enumerate(sections[group]):
+            if parent in names.split():
+                sections[group][i] = (label, names + " " + slug)
+                break
 
 def icon(path):
     return f'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="{path}"/></svg>'
@@ -146,15 +157,11 @@ footer = """
 <script defer src="/assets/js/pwa-install.js"></script>
 """
 search = f"""
-<h1>Convert files, edit photos and organise data.</h1>
+<h1>Convert files, edit photos and organize data.</h1>
 <div class="search" id="toolSearchCombobox">{icon('M10 3a7 7 0 1 0 .1 0 M16 16l5 5')}
 <input type="search" id="toolSearch" role="combobox" aria-expanded="false" aria-controls="searchResults"
- aria-autocomplete="list" autocomplete="off" placeholder="Find a tool or task" aria-label="Search tools and tasks">
+ aria-autocomplete="list" autocomplete="off" placeholder="Search tools and operations" aria-label="Search tools and operations">
 <kbd>Ctrl K</kbd><div id="searchResults" role="listbox" aria-label="Results" hidden></div></div>
-<nav id="quick-start-title" class="shortcuts" aria-label="Quick access"><a href="/tools/agenda-assistiti.html">Care schedules</a>
-<a href="/tools/pdf-workspace.html">PDF Workspace</a>
-<a href="/tools/background-remover.html">Remove background</a>
-<a href="/tools/smart-spreadsheet-compare.html">Compare Excel files</a></nav>
 """
 # Keep bookmarks to the former category headings on the new tiles.
 bookmarks = dict(documenti="document-tools", foto="image-tools", dati="data-tools",
@@ -177,7 +184,9 @@ for slug,name,path in groups:
         title,desc = escape(t['title']),escape(t['en'])
         cards[key] = f'<a class="tool" href="/tools/{key}.html">{tool_icon(key)}<strong>{title}</strong><span>{desc}</span></a>'
         if t['groups'][0]==slug:
-            directory.append(f'<a href="tools/{key}.html" class="card-link" data-legacy="{t["legacy"]}" data-it="{escape(t["it"])}"><h3>{title}</h3><p>{desc}</p></a>')
+            route = f' data-operation="{t["operation"]}"' if "operation" in t else ""
+            alias = f' data-it="{escape(t["it"])}"' if t.get("it") else ""
+            directory.append(f'<a href="tools/{key}.html" class="card-link" data-legacy="{t["legacy"]}"{alias}{route}><h3>{title}</h3><p>{desc}</p></a>')
     directory.append('</section>')
     blocks = []
     for label, keys in sections.get(slug, [('', ' '.join(cards))]):
@@ -212,6 +221,7 @@ home = '<link rel="stylesheet" href="/assets/css/xavert-smart.css">'+header+sear
 home += '<section id="services"><div id="pathways-title" class="grid">'+'\n'.join(tiles)+'</div>'
 home += '<details id="directory"><summary>All tools</summary>'+'\n'.join(directory)+'</details></section>'
 write('index.html', read('scripts/home.template').replace('@HOME@',home)+footer+"""
+<script defer src="/assets/js/toolkit-navigation.js"></script>
 <script defer src="/assets/js/index.js"></script>
 <script defer src="/assets/js/xavert-smart.js"></script>
 </body></html>""")

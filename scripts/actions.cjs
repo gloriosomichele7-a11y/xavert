@@ -17,11 +17,45 @@ const actions = [
     "Work with up to 500 files and 64 MiB total. To share a folder of documents, check the list for private files before creating the archive. To unpack an existing ZIP, select only the entries you need. Compression does not encrypt your files."]
 ];
 const escape = s => s.replaceAll("&","&amp;");
+const catalog = require("./catalog.json");
+const published = Object.entries(catalog).filter(([,item])=>item.guide && item.operation);
+const check = process.argv.includes("--check");
+function output(file, html) {
+  const current=fs.existsSync(file)?fs.readFileSync(file,"utf8").replaceAll("\r\n","\n"):null;
+  if(current===html)return;
+  if(check)throw Error("Regenerate "+file);
+  fs.writeFileSync(file,html);
+}
+// Crawlable links also provide the mapping from historical ?tool= keys to preferred URLs.
+const related = new Map();
+for(const [slug,item] of Object.entries(catalog)){
+  if(!item.guide)continue;
+  const [parent,mode]=item.operation.split("/");
+  if(!related.has(parent))related.set(parent,[]);
+  related.get(parent).push('<a data-mode-link="'+mode+'" href="'+slug+'.html">'+escape(item.title)+'</a>');
+}
+for(const [parent,links] of related){
+  const file="tools/"+parent+".html";
+  const original=fs.readFileSync(file,"utf8").replaceAll("\r\n","\n");
+  const html=original.replace(/ *<nav class="operation-links"[\s\S]*?<\/nav>\n/,"")
+    .replace(/(<section class="info about-card"[^>]*>[\s\S]*?<h2[^>]*>[\s\S]*?<\/h2>)/,
+      '$1\n        <nav class="operation-links" aria-label="Direct links to operations">'+links.join(" ")+'</nav>');
+  if(!html.includes("data-mode-link"))throw Error("Missing links in "+file);
+  output(file,html);
+}
+for (const [slug,item] of published) {
+  const [parent,mode] = item.operation.split("/");
+  actions.push([parent,slug,mode,item.title,null,item.en,item.guide]);
+}
+const destinations = new Set();
 for (const [group,slug,mode,name,subtitle,description,guide] of actions) {
-  const parent = group+"-toolkit.html";
+  const standalone = !subtitle;
+  const parent = group+(standalone ? "" : "-toolkit")+".html";
+  if (destinations.has(parent+"?tool="+mode)) throw Error("Duplicate operation "+slug);
+  destinations.add(parent+"?tool="+mode);
   const file = "tools/"+slug+".html";
   const url = "https://xavert.com/"+file;
-  const title = escape(name+" – "+subtitle+" | XAVERT");
+  const title = escape(name+(subtitle ? " – "+subtitle : "")+" | XAVERT");
   const schema = {
     "@context":"https://schema.org", "@type":"WebApplication", name, url, description,
     applicationCategory:"UtilitiesApplication", operatingSystem:"Any", inLanguage:"en",
@@ -39,6 +73,26 @@ for (const [group,slug,mode,name,subtitle,description,guide] of actions) {
       '$1'+escape(name)+'</h1>\n        <p class="tool-route">'+escape(description)+'</p>\n        <details class="route-guide"><summary>Tips and related tools</summary><p class="tool-route">'+escape(guide)+' <a href="'+parent+'">Open $2</a></p></details>\n      ')
     .replace(/<section class="info about-card"[\s\S]*?<\/section>/,"")
     .replace('<option value="'+mode+'"','<option selected value="'+mode+'"');
+  if (standalone) {
+    // Keep engine dependencies in the DOM. Only the requested panel is visible on first paint.
+    html = html.replace(/<body\b/, '<body data-start-operation="'+mode+'"')
+      .replace(/<section class="tool-card" aria-labelledby="selector-title">/,'<section class="tool-card" aria-labelledby="selector-title" hidden>')
+      .replace(/<(section|div)\b[^>]*\bclass="(?:tool-card )?(pdf-tool-panel|image-option-section|url-tool-panel|tool-section(?: active)?)"[^>]*>/g, tag => {
+        const active = tag.includes('id="'+mode+'Tool"') || tag.includes('id="'+mode+'Panel"') || tag.includes('id="'+mode+'Options"');
+        return tag.replace(/\s+hidden\b/,"").replace(/>$/,active?">":" hidden>");
+      });
+    if(group==="json-toolkit"){
+      const selected=mode==="format"?"main":mode;
+      html=html.replace(/<section class="tool-card" aria-labelledby="(\w+)-workspace-title">/g,
+        (tag,key)=>key===selected?tag:tag.replace(">", " hidden>"));
+    }
+    if(group==="data-converter" && mode==="xlsxcsv"){
+      html=html.replace('id="workflowTitle">CSV to XLSX','id="workflowTitle">XLSX to CSV')
+        .replace(/(<p id="workflowDescription"[^>]*>)[\s\S]*?<\/p>/,'$1'+escape(description)+'</p>');
+    }
+    if (group!=="json-toolkit" && !html.includes('<option selected value="'+mode+'"'))
+      throw Error("Missing native operation "+slug);
+  }
   if (mode==="compose") {
     // Reuse the toolkit's native fields and option values unchanged.
     const fields = new Map();
@@ -70,12 +124,10 @@ for (const [group,slug,mode,name,subtitle,description,guide] of actions) {
   if (slug==="image-redact-annotate") {
     html = html.replace('href="/categorie/foto.html"', 'href="/categorie/foto.html" data-privacy="Privacy and security"');
   }
-  if (mode==="compare") {
+  if (mode==="compare" && group==="spreadsheet") {
     html = html.replace(/<section class="tool-card" aria-labelledby="workspace-title">[\s\S]*?<\/section>/,"")
       .replace(/.*src="[^"]*spreadsheet-toolkit.js".*\n/,"");
   }
   html = html.replace(/[ \t]+$/gm,"").replace(/\n{3,}/g,"\n\n");
-  if (process.argv.includes("--check")) {
-    require("node:assert").ok(fs.readFileSync(file,"utf8").replaceAll("\r\n","\n")===html,"Regenerate "+file);
-  } else fs.writeFileSync(file,html);
+  output(file,html);
 }

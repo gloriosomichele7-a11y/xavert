@@ -45,6 +45,26 @@ server.listen(0,"127.0.0.1",async()=>{
     await call("Page.enable");
     await call("Emulation.setLocaleOverride",{locale:"en_US"});
     fs.mkdirSync("screenshots",{recursive:true});
+    if(process.argv.includes("--international")){
+      const navigate=async(path,expression)=>{
+        let timer;
+        const ready=new Promise((resolve,reject)=>{
+          loaded=resolve;
+          timer=setTimeout(()=>reject(Error("Navigation timeout "+(path||expression))),15000);
+        });
+        try{
+          if(path)await call("Page.navigate",{url:"http://127.0.0.1:"+server.address().port+path});
+          else await call("Runtime.evaluate",{expression});
+          await ready;
+        }finally{clearTimeout(timer);}
+      };
+      await require("./international.cjs")({call,navigate,disconnect:async()=>{
+        await call("Network.enable");
+        await call("Network.setCacheDisabled",{cacheDisabled:true});
+        offline=true;
+      }});
+      return;
+    }
     const app=process.argv.includes("--app");
     const mobileOnly=process.argv.includes("--mobile");
     const operations=process.argv.includes("--operations");
@@ -80,14 +100,7 @@ server.listen(0,"127.0.0.1",async()=>{
             const nav=document.querySelector("#mobile-tabs");
             if(nav?.children.length!==4)throw Error("Missing tabs");
             if(${page==="home"}){
-              const rail=document.querySelector("#quick-start-title");
-              const next=rail.nextElementSibling;
-              await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-              if(next.disabled || !rail.previousElementSibling.disabled)throw Error("Shortcut limits");
-              next.click();
-              for(let i=0;i<50 && rail.scrollLeft===0;i++)await new Promise(r=>setTimeout(r,20));
-              if(!rail.scrollLeft)throw Error("Shortcut scrolling");
-              rail.scrollTo({left:0,behavior:"instant"});
+              if(document.querySelector("#quick-start-title,#xavert-smart-start"))throw Error("Obsolete homepage controls");
               const invite=document.querySelector(".install-card").closest("details");
               Object.defineProperty(navigator,"standalone",{configurable:true,value:true});
               dispatchEvent(new Event("pageshow"));

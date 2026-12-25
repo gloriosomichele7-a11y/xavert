@@ -1,4 +1,8 @@
 .xavert-site-footer {
+  display: block;
+  box-sizing: border-box;
+  overflow-wrap: normal;
+  word-break: normal;
   width: min(1180px, calc(100% - 32px));
   margin: 20px auto 0;
   padding: 12px 0 max(12px, env(safe-area-inset-bottom));
@@ -8,6 +12,8 @@
 
 .xavert-site-footer__links {
   display: flex;
+  inline-size: 100%;
+  min-inline-size: 0;
   justify-content: center;
   flex-wrap: wrap;
   gap: 8px;
@@ -18,13 +24,14 @@
 
 .xavert-site-footer__link {
   box-sizing: border-box;
-  max-width: 100%;
-  flex: 0 1 auto;
+  inline-size: max-content;
+  max-inline-size: 100%;
+  flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
-  min-height: 44px;
+  min-block-size: 44px;
   padding: 7px 12px;
   border: 1px solid var(--ui-line, #dce4ef);
   border-radius: 10px;
@@ -38,10 +45,10 @@
 
 /* Size each button from its translated label before wrapping the row. */
 .xavert-site-footer__link span {
-  min-width: 0;
+  min-inline-size: min-content;
   white-space: normal;
   word-break: normal;
-  overflow-wrap: break-word;
+  overflow-wrap: normal;
   hyphens: manual;
   text-align: center;
 }
@@ -77,7 +84,7 @@
   }
 
   .xavert-site-footer__links { gap: 6px; }
-  .xavert-site-footer__link { flex: 1 1 auto; padding-inline: 8px; }
+  .xavert-site-footer__link { padding-inline: 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

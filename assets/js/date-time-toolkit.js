@@ -127,7 +127,7 @@
     container,
     primaryText,
     details = [],
-    copyLabel = "Copy Result",
+    copyLabel = "Copy result",
     copyValue = primaryText,
   }) {
     container.replaceChildren();

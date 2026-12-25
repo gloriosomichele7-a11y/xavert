@@ -85,35 +85,10 @@
           }
         </script>
         @HOME@
-<details lang="en"><summary lang="en">Find tools from a file or text</summary><section class="xsmart-section" id="xavert-smart-start" aria-labelledby="xsmart-title">
-          <div class="xsmart-top">
-            <span class="section-kicker">SMART START</span>
-            <h2 id="xsmart-title" data-i18n="smartTitle">Start with your file or text.</h2>
-            <p data-i18n="smartText">Find a suitable XAVERT tool without guessing which one to open.</p>
-          </div>
-          <div class="xsmart-layout">
-            <div>
-              <input id="xsmart-file" type="file" hidden aria-label="Choose a file for tool suggestions" data-i18n-aria-label="smartFileAria" />
-              <button type="button" class="xsmart-drop" id="xsmart-drop" aria-describedby="xsmart-file-note">
-                <span class="xsmart-drop-icon" aria-hidden="true">&#8593;</span>
-                <strong data-i18n="smartDrop">Drop a file or choose one</strong>
-                <span id="xsmart-file-note" data-i18n="smartFormats">PDF, DOCX, XLSX, CSV, images, code and more</span>
-              </button>
-            </div>
-            <div class="xsmart-paste">
-              <label for="xsmart-text" data-i18n="smartPaste">Or paste text to identify it</label>
-              <textarea id="xsmart-text" rows="3" maxlength="20000" placeholder="Paste JSON, XML, SQL, code or plain text..." data-i18n-placeholder="smartPlaceholder"></textarea>
-              <button type="button" id="xsmart-analyze" class="xsmart-analyze" data-i18n="smartFind">Find matching tools</button>
-            </div>
-          </div>
-          <p id="xsmart-status" class="xsmart-status" role="status" aria-live="polite" data-i18n="smartStatus">File types and pasted text are examined locally. Nothing is uploaded.</p>
-          <div id="xsmart-result" class="xsmart-results" hidden></div>
-        </section>
-
-        </details><div lang="en"><section class="xsmart-saved-section" id="xavert-my-tools" aria-labelledby="xsmart-saved-title" hidden>
+<div lang="en"><section class="xsmart-saved-section" id="xavert-my-tools" aria-labelledby="xsmart-saved-title" hidden>
           <div class="xsmart-saved-header">
             <span class="section-kicker">MY XAVERT</span>
-            <h2 id="xsmart-saved-title" data-i18n="savedTitle">Your quick access.</h2>
+            <h2 id="xsmart-saved-title" data-i18n="savedTitle">Saved and recent tools</h2>
             <p class="xsmart-muted" data-i18n="savedText">Favorites and recently opened tools are stored only in this browser.</p>
           </div>
           <div class="xsmart-saved-columns">
@@ -132,7 +107,7 @@
         </div><details><summary>Install XAVERT</summary><div lang="en"><section class="install-card">
           <div>
             <span class="install-eyebrow" data-i18n="installEyebrow">XAVERT on every device</span>
-            <strong data-i18n="installTitle">Keep your workspace one tap away.</strong>
+            <strong data-i18n="installTitle">Open XAVERT from your home screen.</strong>
             <p data-i18n="installText">Add XAVERT to your phone or install it on your computer.</p>
           </div>
           <div class="install-actions">
@@ -144,7 +119,7 @@
                 <li data-i18n="installAndroid"><strong>Android:</strong> Open the browser menu and choose “Install app” or “Add to Home screen”.</li>
                 <li data-i18n="installComputer"><strong>Computer:</strong> In Chrome or Edge, use the install icon in the address bar or the browser menu.</li>
               </ul>
-              <p class="install-note" data-i18n="installNote">An internet connection is still required to use the tools.</p>
+              <p class="install-note" data-i18n="installNote">Some tools require an internet connection to load additional files.</p>
             </details>
           </div>
         </section>

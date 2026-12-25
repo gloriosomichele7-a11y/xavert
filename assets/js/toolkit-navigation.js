@@ -3,10 +3,11 @@
 (() => {
   const page = location.pathname.split("/").pop().replace(/\.html$/, "");
   const direct = {"image-redact-annotate":["image-toolkit","redact"],"bulk-rename":["file-toolkit","rename"],"zip-manager":["file-toolkit","zip"]};
-  const [name,initial] = direct[page] || [page,null];
+  const published = document.body?.dataset.startOperation;
+  const [name,initial] = published ? [document.body.dataset.tool,published] : direct[page] || [page,null];
   const catalog = {
     "pdf-toolkit": [
-      ["Organise pages",[
+      ["Organize pages",[
         ["merge","join","Merge PDFs","Combine several PDFs into one file."],
         ["split","split","Split a PDF","Save groups of pages as separate files."],
         ["extract","pages","Extract pages","Save selected pages in a new PDF."],
@@ -26,10 +27,10 @@
         ["images","photo","Images to PDF","Turn photos into pages of a PDF."],
         ["pdfjpg","photo","PDF to JPG","Save pages as JPG images."],
         ["png","photo","PDF to PNG","Save pages as lossless PNG images."],
-        ["ocr","text","Extract text","Read selectable text or recognise words in scans."]
+        ["ocr","text","Extract text","Read selectable text or recognize words in scans."]
       ]],
       ["Review and privacy",[
-        ["compare","compare","Compare PDFs","View pages side by side to spot changes."],
+        ["compare","compare","Compare PDFs","View pages side by side to identify changes."],
         ["redact","shield","Redact a PDF","Cover sensitive areas before sharing a copy."]
       ]]
     ],
@@ -43,7 +44,7 @@
       ["Appearance and privacy",[
         ["redact","pen","Cover details and annotate","Hide private information or highlight part of an image."],
         ["watermark","stamp","Add a watermark","Place your own text over the image."],
-        ["grayscale","contrast","Black and white","Convert colours to shades of grey."],
+        ["grayscale","contrast","Black and white","Convert colors to shades of gray."],
         ["metadata","shield","Remove metadata","Create a copy without embedded file details."]
       ]],
       ["Save and convert",[
@@ -64,9 +65,9 @@
         ["privacy","shield","Clean document properties","Remove common metadata from a copy of the Word file."]
       ]],
       ["Convert a Word document",[
-        ["text","text","Plain text","Copy or save the words without formatting."],
-        ["html","code","HTML","Save the document as a web page."],
-        ["markdown","code","Markdown","Keep headings, lists and links in a text file."]
+        ["text","text","Word to plain text","Copy or save the words without formatting."],
+        ["html","code","Word to HTML","Save the document as a web page."],
+        ["markdown","code","Word to Markdown","Keep headings, lists and links in a text file."]
       ]]
     ],
     "file-toolkit": [["",[
@@ -80,10 +81,10 @@
       ["compare","compare","Compare JSON","Find differences between two sets of data."]
     ]]],
     "color-toolkit": [["",[
-      ["converter","convert","Convert a colour","Find matching colour values in other formats."],
-      ["generator","shuffle","Random colour","Generate a colour and copy its values."],
+      ["converter","convert","Convert a color","Find matching color values in other formats."],
+      ["generator","shuffle","Random color","Generate a color and copy its values."],
       ["contrast","contrast","Check contrast","See how easily text can be read on a background."],
-      ["palette","palette","Create a palette","Find colours that work with your starting colour."]
+      ["palette","palette","Create a palette","Find colors that work with your starting color."]
     ]]],
     "password-toolkit": [["",[
       ["generator","key","Generate passwords","Choose the length and characters for new passwords."],
@@ -102,7 +103,7 @@
     "text-toolkit": [
       ["Review and edit",[
         ["counter","number","Count words and characters","Measure the length of your text."],
-        ["case","text","Change capitalisation","Switch between uppercase, lowercase and title styles."],
+        ["case","text","Change capitalization","Switch between uppercase, lowercase and title styles."],
         ["findreplace","search","Find and replace","Change matching words or phrases in one go."]
       ]],
       ["Clean up lists",[
@@ -111,7 +112,7 @@
         ["sort","sort","Sort lines","Arrange a list in alphabetical or reverse order."]
       ]],
       ["Prepare for the web",[
-        ["slug","link","Create a web address slug","Turn a title into a short, link-friendly phrase."],
+        ["slug","link","Create a URL slug","Turn a title into a short, link-friendly phrase."],
         ["url","link","URL encoding","Make text safe for a web address or restore it."],
         ["base64","code","Base64 encoding","Convert text to Base64 or read encoded text."]
       ]]
@@ -150,7 +151,7 @@
       ["json-yaml","code","JSON to YAML","Turn JSON data into an indented YAML document."]
     ]]],
     "unix-timestamp-converter":[["",[
-      ["timestamp-date","calendar","Timestamp to date","Read a Unix time as a date and time."],
+      ["timestamp-date","calendar","Timestamp to date","Display a Unix timestamp as a date and time."],
       ["date-timestamp","clock","Date to timestamp","Convert a calendar date into Unix time."]
     ]]],
     "pdf-workspace":[["Edit pages",[
@@ -164,6 +165,16 @@
       ["watermark","stamp","Watermark","Add text across pages."]
     ]]]
   };
+
+  // The directory and the tool pages use the same operation keys and names.
+  if (document.getElementById("toolSearch")) {
+    window.xavertOperations = Object.entries(catalog).flatMap(([slug, groups]) =>
+      groups.flatMap(([, entries]) => entries.map(([key, , title, description]) => ({
+        slug, key, title, description, href: "tools/" + slug + ".html?tool=" + key
+      })))
+    );
+    return;
+  }
 
   // A single, local set of line icons. Each is paired with an accessible text label.
   const paths = {
@@ -237,8 +248,9 @@
     menu.setAttribute("aria-labelledby",heading.id);
     menu.append(heading);
     const bar=node("div","op-bar");
-    const back=node("button","op-back","← All operations");
-    back.type="button";
+    const back=node(published?"a":"button","op-back","← All operations");
+    if (published) back.href=name+".html";
+    else back.type="button";
     const title=node("strong","op-current");
     bar.append(back,title);
     for(const [label,entries] of groups){
@@ -311,7 +323,14 @@
       field.value=value;
       field.dispatchEvent(new Event("change",{bubbles:true}));
     }
+    const canonical = document.querySelector('link[rel="canonical"]');
+    const baseUrl = canonical?.href;
     function show(key,focus){
+      if (canonical && !initial) {
+        const preferred = [...main.querySelectorAll("a[data-mode-link]")].find(a=>a.dataset.modeLink===key);
+        canonical.href = preferred ? new URL(preferred.getAttribute("href"),baseUrl).href : baseUrl;
+      }
+      if(published)key=initial;
       const choice=choices.get(key);
       menu.hidden=!!choice;
       if(!initial)hero.querySelectorAll(".tool-route:not(:has(a))").forEach(note=>note.classList.toggle("op-off",!choice));
@@ -353,7 +372,7 @@
       history.pushState({xavertOperation:key},"",url);
       show(key,true);
     }
-    back.onclick=()=>navigate(null);
+    if(!published)back.onclick=()=>navigate(null);
     menu.onclick=e=>{
       const button=e.target.closest(".op-card");
       if(button)navigate(button.dataset.operationKey);

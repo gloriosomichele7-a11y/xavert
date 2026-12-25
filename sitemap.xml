@@ -212,4 +212,49 @@
   <url><loc>https://xavert.com/categorie/utilita.html</loc></url>
   <url><loc>https://xavert.com/categorie/privacy.html</loc></url>
   <url><loc>https://xavert.com/categorie/sviluppo.html</loc></url>
+  <url>
+    <loc>https://xavert.com/tools/merge-pdf.html</loc>
+  </url>
+  <url>
+    <loc>https://xavert.com/tools/split-pdf.html</loc>
+  </url>
+  <url>
+    <loc>https://xavert.com/tools/compress-pdf.html</loc>
+  </url>
+  <url>
+    <loc>https://xavert.com/tools/pdf-to-jpg.html</loc>
+  </url>
+  <url>
+    <loc>https://xavert.com/tools/resize-image.html</loc>
+  </url>
+  <url>
+    <loc>https://xavert.com/tools/compress-image.html</loc>
+  </url>
+  <url>
+    <loc>https://xavert.com/tools/convert-image.html</loc>
+  </url>
+  <url>
+    <loc>https://xavert.com/tools/csv-to-excel.html</loc>
+  </url>
+  <url>
+    <loc>https://xavert.com/tools/excel-to-csv.html</loc>
+  </url>
+  <url>
+    <loc>https://xavert.com/tools/format-json.html</loc>
+  </url>
+  <url>
+    <loc>https://xavert.com/tools/compare-json.html</loc>
+  </url>
+  <url>
+    <loc>https://xavert.com/tools/password-generator.html</loc>
+  </url>
+  <url>
+    <loc>https://xavert.com/tools/encode-url.html</loc>
+  </url>
+  <url>
+    <loc>https://xavert.com/tools/decode-url.html</loc>
+  </url>
+  <url>
+    <loc>https://xavert.com/tools/age-calculator.html</loc>
+  </url>
 </urlset>
