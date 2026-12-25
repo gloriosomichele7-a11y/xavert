@@ -15,7 +15,8 @@ const server = http.createServer((req,res)=>{
 });
 server.listen(0,"127.0.0.1",async()=>{
   const browser=spawn(process.env.CHROME||"C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-    ["--headless=new","--disable-gpu","--lang=en-US","--accept-lang=en-US","--no-first-run","--disable-background-networking","--disable-extensions","--user-data-dir="+profile,"--remote-debugging-pipe"],
+    ["--headless=new","--disable-gpu","--lang=en-US","--accept-lang=en-US","--no-first-run","--disable-background-networking","--disable-extensions","--user-data-dir="+profile,"--remote-debugging-pipe",
+      ...(process.argv.includes("--storage") ? ["--js-flags=--max-old-space-size=64"] : [])],
     {windowsHide:true,stdio:["ignore","ignore","ignore","pipe","pipe"]});
   browser.on("close",()=>fs.rm(profile,{recursive:true,force:true,maxRetries:5},()=>{}));
   let id=0,sessionId,buffer="",loaded;
@@ -45,6 +46,9 @@ server.listen(0,"127.0.0.1",async()=>{
     await call("Page.enable");
     await call("Emulation.setLocaleOverride",{locale:"en_US"});
     fs.mkdirSync("screenshots",{recursive:true});
+    if(process.argv.includes("--storage")){
+      return await require("../tests/storage-browser.cjs")(call,server,()=>{ offline=true; });
+    }
     if(process.argv.includes("--international")){
       const navigate=async(path,expression)=>{
         let timer;

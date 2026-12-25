@@ -57,6 +57,10 @@
         "Preview, inspect and convert DOCX documents directly in your browser.",
     }),
 
+    "storage-cleaner": Object.freeze({
+      title: "Storage Cleaner",
+      description: "Find duplicate files, similar photos and large videos.",
+    }),
     "image-toolkit": Object.freeze({
       title: "Image Toolkit",
       description:

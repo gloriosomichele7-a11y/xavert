@@ -38,6 +38,7 @@ sections = {
     ],
     'foto': [
         ('Editing, privacy and text recognition', 'image-toolkit background-remover image-upscaler image-redact-annotate image-metadata-exif-cleaner image-to-text-ocr'),
+        ('Storage', 'storage-cleaner'),
         ('Color and graphics', 'color-palette-extractor color-toolkit favicon-generator svg-toolkit'),
     ],
     'dati': [

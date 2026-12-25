@@ -204,6 +204,13 @@
     ],
     "operation": "file-toolkit/zip"
   },
+  "storage-cleaner": {
+    "title": "Storage Cleaner",
+    "it": "Libera spazio e trova foto e file duplicati",
+    "en": "Find duplicate files, similar photos and large videos.",
+    "legacy": "developer",
+    "groups": ["file", "foto"]
+  },
   "bulk-rename": {
     "title": "Bulk Rename",
     "it": "Rinomina molti file insieme",

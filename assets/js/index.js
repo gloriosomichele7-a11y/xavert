@@ -130,6 +130,7 @@
         "compose-pdf.html": "compose arrange layout sheets pdf jpg png print millimetres",
         "smart-spreadsheet-compare.html": "compare spreadsheets excel xlsx csv diff differences rows keys confronto confronta fogli differenze",
         "image-redact-annotate.html": "blackout redact annotate privacy blur pixelate arrow highlight oscurare foto annotare",
+        "storage-cleaner.html": "free up space duplicate files similar photos large videos screenshots blurry images iphone android pc pulizia memoria foto simili video pesanti",
         "bulk-rename.html": "batch rename files prefix suffix numbering rinomina file multipli",
         "zip-manager.html": "zip archive unzip extract folder create compress files estrai cartelle archivio",
         "word-toolkit.html": "word docx document preview convert to html markdown txt extract text",
@@ -178,7 +179,8 @@
             title,
             operation: card.dataset.operation,
             heading: card.querySelector("h3"),
-            names: [title, card.dataset.it].map(normalizeSearch),
+            names: [title, card.dataset.it, ...(href === "tools/storage-cleaner.html"
+              ? ["duplicate files", "similar photos", "large videos", "foto duplicate", "libera spazio"] : [])].map(normalizeSearch),
             category: categoryTitle,
             href,
             searchable: normalizeSearch(
