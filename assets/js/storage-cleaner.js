@@ -11,7 +11,9 @@
     el.textContent = text;
     return el;
   };
-  const types = ["Images","Videos","Other"];
+  const types = ["image","video","other"];
+  const labels = ["Imported","Images","Videos","Other"];
+  let active, revision = 0;
   function classify(file) {
     if (/^image\//.test(file.type) || /\.(avif|heif|heic|jpe?g|png|gif|webp|bmp|tiff?|dng|raw|svg)$/i.test(file.name)) return types[0];
     if (/^video\//.test(file.type) || /\.(mp4|mov|avi|mkv|webm|m4v|3gp)$/i.test(file.name)) return types[1];
@@ -26,6 +28,10 @@
     return url;
   };
   function release() {
+    revision++;
+    $("zoom").close();
+    $("photos").replaceChildren();
+    $("exportStatus").textContent = "";
     $("list").replaceChildren();
     urls.forEach(url=>URL.revokeObjectURL(url));
     urls.clear();
@@ -43,7 +49,7 @@
     $("progress").hidden = $("cancel").hidden = $("reset").hidden = $("results").hidden = true;
     $("stats").textContent = $("summary").textContent = $("total").textContent = $("review").textContent = "";
     $("category").replaceChildren();
-    $("kind").selectedIndex = 0;
+    $("kind").value = "all";
     limit = 24;
   }
   function scan(files) {
@@ -91,6 +97,8 @@
   function cluster() {
     const tolerance = Number($("threshold").value);
     $("distance").textContent = tolerance+" / 64 bits";
+    $("threshold").setAttribute("aria-valuetext",tolerance+" of 64 bits");
+    $("preset").value = [0,6,12].includes(tolerance) ? String(tolerance) : "custom";
     similar = [];
     // One representative per byte group. Compare against a fixed anchor
     // to avoid linking unrelated shots through a chain of weak matches.
@@ -110,45 +118,108 @@
     }
     cluster();
     const extra = rows.filter(r=>r.group!==r.id);
-    $("summary").textContent = bytes(sum(extra))+" potentially recoverable from exact copies";
+    const amount = node("bdi",bytes(sum(extra)));
+    amount.translate = false;
+    $("summary").replaceChildren(amount," potentially recoverable from exact copies");
     $("stats").textContent = [rows,...types.map(type=>rows.filter(r=>r.type===type))]
-      .map((set,i)=>(types[i-1]||"Imported")+" "+set.length+" ("+bytes(sum(set))+")").join(" · ");
+      .map((set,i)=>(labels[i])+" "+set.length+" ("+bytes(sum(set))+")").join(" · ");
     const skipped = rows.filter(r=>r.issue||r.error).length;
     $("status").textContent = "Scan complete."+(skipped?" Incomplete checks for "+skipped+" files. See Unchecked.":"");
     render(true);
     $("summary").focus();
   }
-  const exact = "Exact duplicates", visual = "Similar photos", large = "Large files";
+  const titles = {
+    exact:"Exact duplicates", similar:"Similar photos", large:"Large files",
+    videos:"Large videos", screenshots:"Screenshots", blur:"Possibly blurry photos",
+    all:"All files", unchecked:"Unchecked"
+  };
   function categories() {
     const single = test=>rows.filter(test).map(r=>[r]);
+    const large = r=>r.file.size>=Math.max(0,Number($("minimum").value))*1e6;
     return {
-      [exact]:Array.from(groups.values()).filter(g=>g.length>1),
-      [visual]:similar,
-      [large]:single(r=>r.file.size>=Math.max(0,Number($("minimum").value))*1e6),
-      "Possible screenshots":single(r=>r.type==="Images" && /screen[\s_-]*(shot|capture)|schermata|captura de pantalla|bildschirmfoto/i.test(r.file.name)),
-      "Possible blur":single(r=>r.sharp<9),
-      "Unchecked":single(r=>r.issue||r.error),
-      "All files":single(()=>true)
+      exact:Array.from(groups.values()).filter(g=>g.length>1),
+      similar,
+      large:single(large),
+      videos:single(r=>r.type==="video" && large(r)),
+      screenshots:single(r=>r.type==="image" && /screen[\s_-]*(shot|capture)|schermata|captura de pantalla|bildschirmfoto/i.test(r.file.name)),
+      blur:single(r=>r.sharp<9),
+      unchecked:single(r=>r.issue||r.error),
+      all:single(()=>true)
     };
   }
   function updateSelection() {
     const chosen = Array.from(selected);
-    $("review").textContent = reviewing ? "Back to results" : "Review "+chosen.length+" selected · "+bytes(sum(chosen));
+    revision++;
+    $("exportStatus").textContent = "";
+    $("step").textContent = reviewing ? "3. Cleanup list" : "2. Review results";
+    $("review").textContent = reviewing ? "Back to results" : "Cleanup list · "+chosen.length+" selected · "+bytes(sum(chosen));
     $("review").disabled = $("clear").disabled = !chosen.length;
-    $("save").hidden = !reviewing || !chosen.length || !$("more").hidden;
-    $("total").textContent = reviewing ? chosen.length+" selected · "+bytes(sum(chosen))+" estimated" : "";
+    $("pdf").hidden = $("save").hidden = !reviewing || !chosen.length || !$("more").hidden;
+
     for (const box of $("list").querySelectorAll("input")) {
       const row = rows[box.value];
       box.checked = selected.has(row);
       const group = groups.get(row.group);
       box.disabled = !box.checked && group.length>1 && group.every(r=>r===row||selected.has(r));
-      box.nextSibling.textContent = box.disabled ? "Keep one copy" : "Add to list";
+      box.parentElement.querySelector("span").textContent = box.disabled ? "Keep one copy" : box.checked ? "On cleanup list" : "Add to list";
     }
   }
-  function card(row,best) {
+  function clearPhotos() {
+    for (const img of $("photos").querySelectorAll("img")) {
+      URL.revokeObjectURL(img.src);
+      urls.delete(img.src);
+    }
+    $("photos").replaceChildren();
+  }
+  function showPhotos(row,group) {
+    const photos = $("photos");
+    clearPhotos();
+    const others = group.filter(r=>r!==row && r.preview);
+    function pane(item) {
+      const figure = node("figure","");
+      const img = node("img","");
+      img.src = link(item.file);
+      img.alt = item.file.name;
+      const caption = node("bdi",item.file.name);
+      caption.translate = false;
+      figure.append(img,caption);
+      return figure;
+    }
+    photos.append(pane(row));
+    if (others.length) {
+      const picker = node("select","");
+      picker.setAttribute("aria-label","Compare with");
+      for (const other of others) {
+        const option = new Option("#"+(other.id+1)+" "+other.file.name,other.id);
+        option.translate = false;
+        picker.add(option);
+      }
+      const side = node("div","");
+      side.append(pane(others[0]),picker);
+      picker.onchange = ()=>{
+        const url = side.querySelector("img").src;
+        side.firstElementChild.replaceWith(pane(rows[picker.value]));
+        URL.revokeObjectURL(url);
+        urls.delete(url);
+      };
+      photos.append(side);
+    }
+    if (others.length) {
+      const toggle = node("button","Enlarge");
+      const side = photos.lastElementChild;
+      toggle.onclick = ()=>{
+        side.hidden = !side.hidden;
+        toggle.textContent = side.hidden ? "Compare" : "Enlarge";
+      };
+      photos.firstElementChild.append(toggle);
+    }
+    $("zoom").showModal();
+  }
+  $("zoom").onclose = ()=>{ if (!$("zoom").open) clearPhotos(); };
+  function card(row,best,group) {
     const {file,type,preview,width,height,sharp,id} = row;
     const el = node("article","");
-    if (preview || type==="Videos") {
+    if (preview || type==="video") {
       const media = node(preview?"img":"video","");
       if (preview) media.alt = file.name;
       else {
@@ -158,19 +229,27 @@
       }
       media.onerror = ()=>media.replaceWith(node("small","Preview unavailable"));
       media.src = link(preview||file);
-      el.append(media);
+      if (preview) {
+        const open = node("button","");
+        open.className = "preview";
+        open.append(media,node("span",group.length>1 ? "Compare" : "Enlarge"));
+        open.onclick = ()=>showPhotos(row,group);
+        el.append(open);
+      } else el.append(media);
     }
     const name = node("bdi",file.webkitRelativePath||file.name);
     name.dir = "auto";
+    name.translate = false;
     el.append(name,node("small","#"+(id+1)+" · "+bytes(file.size)+" · "+new Date(file.lastModified).toLocaleDateString()));
     if (preview) el.append(node("small",width+" × "+height+" · Detail "+Math.round(sharp)));
-    if (row===best) el.append(node("strong","Suggested keeper"));
+    if (row===best) el.prepend(node("strong","Recommended to keep"));
     for (const issue of [row.issue,row.error]) if (issue) el.append(node("small",issue));
     const label = node("label","");
     const box = node("input","");
     box.type = "checkbox";
     box.value = id;
-    box.setAttribute("aria-label","Select "+file.name+" #"+(id+1));
+    name.id = "file-"+id;
+    box.setAttribute("aria-describedby",name.id);
     box.onchange = ()=>{
       if (box.checked) selected.add(row);
       else selected.delete(row);
@@ -188,31 +267,45 @@
     const sets = categories();
     const menu = $("category");
     const kind = $("kind").value;
-    const previous = menu.value;
-    menu.replaceChildren();
+    if (initial) active = Object.keys(sets).find(key=>sets[key].length);
     for (const [key,set] of Object.entries(sets)) {
-      // Keep comparison groups intact even for mixed file extensions.
-      sets[key] = set.filter(g=>kind==="All types"||g.some(r=>r.type===kind));
-      menu.add(new Option(key+" ("+sets[key].flat().length+")",key));
+      // Preserve mixed groups for comparison.
+      sets[key] = set.filter(g=>kind==="all"||g.some(r=>r.type===kind));
+      if (key==="unchecked" && !set.length) continue;
+      const candidates = sets[key].flat();
+      let button = menu.querySelector('[data-category="'+key+'"]');
+      if (!button) {
+        button = node("button","");
+        button.dataset.category = key;
+        button.onclick = ()=>{
+          active = key;
+          limit = 24;
+          render();
+        };
+        menu.append(button);
+      }
+      button.setAttribute("aria-pressed",String(key===active));
+      const figures = node("small",candidates.length+" · "+bytes(sum(candidates)));
+      figures.translate = false;
+      button.replaceChildren(node("span",titles[key]),figures);
     }
-    menu.value = initial ? Object.keys(sets).find(key=>sets[key].length) : previous;
-    const key = menu.value;
+    const key = active;
     $("filters").hidden = reviewing;
     $("hint").textContent = reviewing
-      ? "Review every item before exporting. The text file includes names, relative paths when available, sizes and dates. Nothing will be deleted."
-      : key===exact ? "Verified byte for byte. At least one copy per group stays off the list."
-      : key===visual ? "Higher tolerance allows more differences. One example per exact set. Suggested keepers favor resolution and edge detail. Similarity and quality are estimates and can be wrong."
+      ? "Review every item before exporting. Documents may contain personal data, including names, paths, dates and photos. Nothing will be deleted."
+      : key==="exact" ? "Verified byte for byte. At least one copy per group stays off the list."
+      : key==="similar" ? "Flexible finds more matches. We show one photo per exact set and recommend keeping the one with more pixels and clearer detail. Check each suggestion."
       : "Screenshot names and low edge detail are clues only. Simple scenes can look blurry. Video previews depend on browser support.";
-    const order = $("order").selectedIndex;
-    const compare = (a,b)=>order===2 ? a.file.name.localeCompare(b.file.name) :
-      (order===0?-1:1)*(a.file.size-b.file.size);
+    const order = $("order").value;
+    const compare = (a,b)=>order==="name" ? a.file.name.localeCompare(b.file.name) :
+      (order==="desc"?-1:1)*(a.file.size-b.file.size);
     const setsToShow = reviewing ? Array.from(selected,r=>[r]) : sets[key];
     const sorted = setsToShow.map(g=>g.slice().sort(compare)).sort((a,b)=>compare(a[0],b[0]));
     const length = sorted.flat().length;
     limit = Math.min(limit, Math.max(1,Math.ceil(length/24))*24);
     let skip = limit-24;
     let count = 0;
-    const grouped = !reviewing && [visual,exact].includes(key);
+    const grouped = !reviewing && ["similar","exact"].includes(key);
     const list = $("list");
     list.className = grouped ? "" : "tiles";
     for (const [i,group] of sorted.entries()) {
@@ -221,7 +314,7 @@
         skip-=group.length;
         continue;
       }
-      const best = !reviewing && key===visual ? group.reduce((a,b)=>a.quality>=b.quality?a:b) : null;
+      const best = !reviewing && key==="similar" ? group.reduce((a,b)=>a.quality>=b.quality?a:b) : null;
       const grid = grouped ? node("div","") : list;
       if (grouped) {
         grid.className = "tiles";
@@ -229,7 +322,7 @@
       }
       for (const row of group.slice(skip)) {
         if (count>=24) break;
-        grid.append(card(row,best));
+        grid.append(card(row,best,group));
         count++;
       }
       skip = 0;
@@ -237,8 +330,9 @@
     $("previous").hidden = limit===24;
     $("more").hidden = limit>=length;
     updateSelection();
-    if (!count) $("total").textContent = "No files match these filters.";
-    else if (length>24) $("total").textContent += " Showing "+(limit-23)+"–"+(limit-24+count)+" of "+length;
+    const pageInfo = length>24 ? " Showing "+(limit-23)+"–"+(limit-24+count)+" of "+length : "";
+    const estimate = reviewing ? length+" selected · "+bytes(sum(Array.from(selected)))+" estimated" : "";
+    $("total").textContent = count ? estimate+pageInfo : "No files match these filters.";
   }
 
   for (const [button,input] of [["choose","files"],["folder","directory"]]) {
@@ -259,7 +353,8 @@
   $("reset").onclick = ()=>reset();
   $("cancel").onclick = ()=>reset("Scan canceled.");
   $("filters").onchange = e=>{
-    if (e.target===$("threshold")) cluster();
+    if (e.target===$("preset")) $("threshold").value = e.target.value;
+    if (["preset","threshold"].includes(e.target.id)) cluster();
     limit = 24;
     render();
   };
@@ -279,15 +374,78 @@
     $("review").focus();
   };
   $("save").onclick = ()=>{
-    if (!reviewing || !selected.size) return;
+    if (!reviewing || !selected.size || !$("more").hidden) return;
     const lines = Array.from(selected,({id,file})=>[
       "#"+(id+1),JSON.stringify(file.webkitRelativePath||file.name),file.size+" bytes",new Date(file.lastModified).toISOString()
     ].join("  "));
+    download(new Blob(["XAVERT | Manual review\n"+lines.join("\n")],{type:"text/plain;charset=utf-8"}),"txt");
+  };
+  function download(blob,extension) {
     const a = node("a","");
-    a.download = "xavert-cleanup.txt";
-    a.href = link(new Blob(["XAVERT | Manual review\n"+lines.join("\n")],{type:"text/plain;charset=utf-8"}));
+    a.download = "xavert-cleanup."+extension;
+    a.href = link(blob);
     a.click();
     setTimeout(()=>{ URL.revokeObjectURL(a.href); urls.delete(a.href); },30000);
+  }
+  $("pdf").onclick = async ()=>{
+    if (!reviewing || !selected.size || !$("more").hidden) return;
+    const start = revision;
+    $("pdf").disabled = true;
+    $("exportStatus").textContent = "Creating document…";
+    try {
+      const doc = new window.jspdf.jsPDF({unit:"pt",format:"a4"});
+      // Rasterize names with browser fonts for Unicode and bidirectional shaping.
+      const canvas = document.createElement("canvas");
+      canvas.width = 880;
+      canvas.height = 120;
+      const ctx = canvas.getContext("2d");
+      let i = 0;
+      for (const {file,id,preview} of selected) {
+        if (i%10===0) {
+          if (i) doc.addPage();
+          doc.text("XAVERT | Cleanup list",28,34);
+          await new Promise(resolve=>setTimeout(resolve,0));
+        }
+        if (start!==revision) return;
+        const y = 52+76*(i++%10);
+        if (preview) {
+          const data = new Uint8Array(await preview.arrayBuffer());
+          if (start!==revision) return;
+          const {width,height} = doc.getImageProperties(data);
+          const scale = 60/Math.max(width,height);
+          doc.addImage(data,"JPEG",28,y,width*scale,height*scale);
+        }
+        ctx.fillStyle = "white";
+        ctx.fillRect(0,0,880,120);
+        ctx.fillStyle = "#132844";
+        ctx.font = "24px sans-serif";
+        const path = file.webkitRelativePath||file.name;
+        const chars = Array.from(path);
+        let line = "";
+        for (const ch of chars) {
+          if (ctx.measureText(line+ch).width>860) break;
+          line+=ch;
+        }
+        ctx.fillText(line,4,30);
+        let tail = path.slice(line.length);
+        if (ctx.measureText(tail).width>860) {
+          tail = "";
+          for (const ch of chars.reverse()) {
+            if (ctx.measureText(ch+tail).width>820) break;
+            tail = ch+tail;
+          }
+          tail = "…"+tail;
+        }
+        ctx.fillText(tail,4,61);
+        ctx.font = "21px sans-serif";
+        ctx.fillText("#"+(id+1)+"   "+bytes(file.size)+"   "+new Date(file.lastModified).toLocaleDateString(),4,100);
+        doc.addImage(canvas.toDataURL("image/jpeg",.92),"JPEG",102,y,440,60);
+      }
+      download(doc.output("blob"),"pdf");
+      $("exportStatus").textContent = "Document ready.";
+    } catch {
+      if (start===revision) $("exportStatus").textContent = "Could not create document. Try a smaller list or export text.";
+    } finally { $("pdf").disabled = false; }
   };
   window.addEventListener("pagehide",()=>reset());
 })();

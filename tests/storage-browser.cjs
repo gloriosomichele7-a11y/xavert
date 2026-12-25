@@ -19,6 +19,7 @@ module.exports = async (call,server,disconnect)=>{
     const $=id=>document.getElementById(id);
     const check=(v,m)=>{if(!v)throw Error(m+" / "+$("status").textContent+" / "+$("category").textContent);};
     const choose=(id,value)=>{
+      if(id==="category") return document.querySelector('[data-category="'+value+'"]').click();
       $(id).value=value;
       $(id).dispatchEvent(new Event("change",{bubbles:true}));
     };
@@ -57,7 +58,7 @@ module.exports = async (call,server,disconnect)=>{
     const video=file(await recorded,"Movie.webm","video/webm");
     stream.getTracks().forEach(track=>track.stop());
     const flat=file(await new Promise(resolve=>canvas.toBlob(resolve)),"Plain.png","image/png");
-    const data=[a,file(a,"Lake copy.png","image/png"),await photo("Lake edit.png",0,12),
+    const data=[a,file(a,"Lake copy.png","image/png"),await photo("湖-אב-بحيرة-"+"ü".repeat(90)+".png",0,12),
       await photo("Lake rotated.png",Math.PI/2,0),file("abc","same"),file("def","same"),
       file("invalid","Screenshot.heic","image/heic"),file(new Uint8Array(1200000),"Clip.mp4","video/mp4")];
     const before=JSON.stringify(localStorage);
@@ -80,9 +81,9 @@ module.exports = async (call,server,disconnect)=>{
     $("files").files=transfer.files;
     $("files").dispatchEvent(new Event("change"));
     await finish();
-    choose("category","Possible blur");
+    choose("category","blur");
     check($("list").textContent.includes("Plain.png"),"flat false positive");
-    choose("category","All files");
+    choose("category","all");
     const player=$("list").querySelector("video");
     player.muted=true;
     await player.play();
@@ -104,12 +105,14 @@ module.exports = async (call,server,disconnect)=>{
     const scan=performance.now()-start;
     const boxes=()=>Array.from(document.querySelectorAll("#list input"));
     check(boxes().length===2 && $("stats").textContent.includes("Imported 8"),"exact only");
+    const exactCard=document.querySelector("[data-category=exact]");
+    check(exactCard.querySelector("small").textContent.startsWith("2 · ") && $("summary").textContent.startsWith((a.size/1000).toLocaleString("en-US",{maximumFractionDigits:2})+" KB"),"candidate count and recoverable size");
     boxes()[0].click();
     check(boxes()[1].disabled,"last copy");
     choose("minimum",0);
-    choose("category","Large files");
+    choose("category","large");
     check(boxes().length===8 && boxes().filter(b=>b.checked).length===1 && boxes().find(b=>b.value==="1").disabled,"overlap");
-    choose("kind","Videos");
+    choose("kind","video");
     check(boxes().length===1 && $("list").querySelector("video"),"video");
     boxes()[0].click();
     $("review").click();
@@ -118,22 +121,80 @@ module.exports = async (call,server,disconnect)=>{
     const click=HTMLAnchorElement.prototype.click;
     HTMLAnchorElement.prototype.click=function(){exported=this.href;};
     $("save").click();
+    const txt=exported;
+    exported=null;
+    $("pdf").click();
+    for(let i=0;i<100 && !exported;i++)await new Promise(r=>setTimeout(r,20));
+    check(exported,"PDF "+$("exportStatus").textContent);
+    const pdf=await (await fetch(exported)).text();
+    check(pdf.startsWith("%PDF") && (pdf.match(/\/Subtype \/Image/g)||[]).length===3,"two labels and one thumbnail");
+    exported=txt;
     HTMLAnchorElement.prototype.click=click;
     const content=await (await fetch(exported)).text();
     check(content.includes("Clip.mp4") && content.includes("Lake.png") && !content.includes("copy"),"export");
     $("clear").click();
-    choose("kind","All types");
-    choose("category","Unchecked");
+    choose("kind","all");
+    choose("category","unchecked");
     check(boxes().length===1,"decode fallback");
-    choose("category","Possible screenshots");
+    choose("category","screenshots");
     check(boxes().length===1,"name heuristic");
-    choose("category","Similar photos");
+    choose("category","similar");
     check(boxes().length===3 && $("list").querySelectorAll("strong").length===1,"rotation and edit");
+    document.querySelector(".preview").click();
+    check($("zoom").open && $("photos").querySelectorAll("img").length===2,"comparison");
+    check(document.activeElement===$("zoom").querySelector("button"),"dialog focus");
+    await Promise.all([...$("photos").querySelectorAll("img")].map(img=>img.decode()));
+    check($("photos").querySelector("img").naturalWidth===480,"original resolution");
+    $("photos").querySelector("button").click();
+    check($("photos").lastElementChild.hidden,"single enlarged photo");
+    $("zoom").close();
+    choose("preset","12");
+    check($("threshold").value==="12","flexible");
     choose("threshold",0);
     check($("distance").textContent==="0 / 64 bits" && boxes().length>=2,"rotation under strict threshold");
     choose("threshold",6);
     check(JSON.stringify(localStorage)===before,"storage");
     check(!performance.getEntriesByType("resource").some(r=>/^https?:/.test(r.name)&&!r.name.startsWith(location.origin+"/")),"remote request");
+    window.translateFixture=async(lang,label)=>{
+      document.documentElement.lang=lang;
+      document.documentElement.dir=["ar","he"].includes(lang)?"rtl":"ltr";
+      const rename=()=>{
+        for(const el of document.querySelectorAll("#cleaner :is(option,button,span,small,p,summary,h2,h3,label,strong),footer span")){
+          if(!el.translate) continue;
+          for(const text of el.childNodes)if(text.nodeType===3 && text.data.trim())text.data=label;
+        }
+      };
+      rename();
+      check($("kind").options[1].textContent===label && $("kind").options[1].value==="image",lang+" stable option");
+      const observer=new MutationObserver(rename);
+      observer.observe($("results"),{childList:true,subtree:true});
+      const tick=()=>new Promise(r=>setTimeout(r,0));
+      choose("category","videos");await tick();
+      check(boxes().length===1 && $("list").querySelector("video"),lang+" videos");
+      choose("kind","image");await tick();
+      check(!boxes().length,lang+" image");
+      choose("category","all");await tick();
+      check(boxes().length===5,lang+" all");
+      choose("order","name");await tick();
+      choose("category","exact");await tick();
+      boxes()[0].click();await tick();
+      check(boxes()[1].disabled && $("list").querySelector("bdi").textContent.includes("Lake"),lang+" protection");
+      $("review").click();await tick();
+      check(boxes().length===1 && !$("pdf").hidden,lang+" cleanup");
+      $("clear").click();await tick();
+      choose("kind","other");await tick();
+      choose("category","all");await tick();
+      check(boxes().length===2,lang+" other");
+      choose("kind","all");await tick();
+      choose("category","similar");await tick();
+      check(boxes().length===3 && document.querySelector("[data-category=similar]").ariaPressed==="true",lang+" similar");
+      observer.disconnect();
+      $("filters").querySelector("details").open=true;
+      for(const el of document.querySelectorAll("#cleaner, #category, #list, footer, #cleaner button, #cleaner article")){
+        check(el.scrollWidth<=el.clientWidth+2,lang+" overflow "+el.tagName+" "+el.id);
+      }
+      check(document.documentElement.scrollWidth<=innerWidth,lang+" page");
+    };
     return {elapsed,scan};
   };
   console.log("Offline checks passed (ms)",await evaluate("("+fixture+")()"));
@@ -147,6 +208,16 @@ module.exports = async (call,server,disconnect)=>{
       require("node:fs").writeFileSync("screenshots/storage-"+theme+".png",Buffer.from(shot.data,"base64"));
     }
   }
+  const samples={it:"Rivedi i risultati",fr:"Examiner les résultats",es:"Revisar resultados",de:"Speicherplatzüberprüfungsergebnisse",pt:"Rever resultados",zh:"查看检查结果",ja:"検査結果を確認する",ar:"مراجعة النتائج",he:"סקירת תוצאות"};
+  for(const [width,zoom] of [[1280,1],[320,1],[1280,2]]){
+    await call("Emulation.setDeviceMetricsOverride",{width,height:900,mobile:width<600,deviceScaleFactor:1});
+    await evaluate("document.body.style.zoom="+zoom);
+    for(const [lang,label] of Object.entries(samples)){
+      await evaluate("translateFixture("+JSON.stringify(lang)+","+JSON.stringify(label+" "+label)+")");
+    }
+  }
+  await evaluate("document.body.style.zoom=1");
+  await call("Emulation.setDeviceMetricsOverride",{width:320,height:720,mobile:true,deviceScaleFactor:1});
   await evaluate(`(async()=>{
     const url=document.querySelector("#list img").src;
     document.getElementById("reset").click();

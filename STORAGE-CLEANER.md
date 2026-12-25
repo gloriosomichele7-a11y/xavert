@@ -2,6 +2,16 @@
 
 Open [Storage Cleaner](tools/storage-cleaner.html) on HTTPS or localhost. Choose files, drop individual files or use the folder picker when offered. Each accepted batch replaces the previous session. Folder availability, returned names and relative paths depend on the browser and OS. The picker may fetch an original from the user's cloud provider or return a converted copy.
 
+## Import files → Review results → Cleanup list
+
+Choose a category card to review candidates. The count and total size reflect the file type filter, keeping mixed comparison groups together. A large video can appear under both Large files and Large videos. Never add the cards together. Unchecked appears only when a check failed or was skipped.
+
+Photo matching starts at Balanced (6). Strict (0) requires identical visual hashes and Flexible (12) allows more differences. Advanced settings expose the full 0–16 range and the shared size threshold for files and videos. A custom value changes the preset display. Neither setting changes the byte check.
+
+Compare opens two originals in a local dialog. Pick another member of the group or enlarge the first photo. Close the dialog with Close or Escape. Loading two originals can use more memory than the thumbnail grid. The recommendation is advisory. Nothing is selected automatically.
+
+Review the cleanup list through its last page to enable exports. Both formats may contain personal data. The local PDF uses the bundled jsPDF library, with up to ten entries per page and JPEG thumbnails only for successfully processed photos. Names and metadata are drawn using browser fonts. Very long paths are shortened in the middle and these labels are not searchable. Use the UTF-8 TXT for full paths and accessible text. Changing the list or resetting the session stops an unfinished PDF export.
+
 ## How to read results
 
 - The summary adds all but one file per verified byte group. Selected bytes are a separate estimate. Each imported index enters the selection once across all views. Selecting the same underlying file through multiple paths may inflate the estimate. The browser cannot measure physical allocation, library membership, cloud quotas, synced changes or trash retention.
@@ -24,7 +34,8 @@ Run from the repository root with Node 24 and Edge or set CHROME to Chromium. Us
 - Run `node --test tests/*.test.cjs` and `node tests/site-audit.cjs`. The latter checks local routing, SEO, controls and responsive layouts.
 - Run `node tests/compose-browser.cjs` once without arguments and separately with each of `--editor`, `--navigation`, `--id`, `--productivity`, `--compare`.
 - Run `node scripts/screenshots.cjs --storage` for the synthetic browser suite and [desktop light](screenshots/storage-light.png) and [mobile dark](screenshots/storage-dark.png) captures. The runner requests a 64 MiB V8 old-space limit. Browser, native decoder and buffer memory are outside that limit. The local server disconnects after the service worker is ready. Tests exercise offline reload, synthetic file input and drag events, a generated WebM, equal names with different bytes, duplicate bytes, edited and rotated PNGs, a uniform image, invalid HEIC, oversized PNG header, strict tolerance, pagination, cancellation, overlap, protection, text export contents, localStorage stability, resource origins, URL revocation, mobile navigation and RTL at 320 px.
-- Reference run on Windows in headless Edge recorded 88 ms for eight mixed files (about 1.28 MB) and 492 ms for a pair of identical 12 MiB files. Times include UI polling and rendering. These figures are single-run observations, not mobile benchmarks.
+- The Storage browser fixture also verifies candidate totals, presets, dialog focus, original image dimensions, PDF image objects and selection protection after relabeling. It replaces DOM labels after rendering and on subsequent updates with doubled samples in Italian, French, Spanish, German, Portuguese, Chinese, Japanese, Arabic and Hebrew. These are simulated translations in headless Edge, including RTL, synthetic Unicode names, desktop and narrow viewports and CSS zoom at 200%. This does not exercise a built-in translation service, native browser zoom, a screen reader or physical phones. Run `node scripts/screenshots.cjs --international --check` for the shared layout and cache tests.
+- Earlier reference run on Windows in headless Edge recorded 88 ms for eight mixed files (about 1.28 MB) and 492 ms for a pair of identical 12 MiB files. Times include UI polling and rendering. These figures are single-run observations, not mobile benchmarks.
 - Regenerate directory and operation pages with `python scripts/build-directory.py`, `node scripts/actions.cjs` and `node scripts/standardize-site-footer.cjs`. Preserve the additional photo category assignment and related links.
 
 ## Physical device checks still required

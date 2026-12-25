@@ -117,3 +117,9 @@ Give a task a permanent URL only when it provides a distinct workflow with usefu
 For new tasks set `operation` to the existing toolkit slug and mode key separated by a slash in `scripts/catalog.json`. Supply a unique English title, description and practical guide. Generate the directory and run `node scripts/actions.cjs` to reuse the parent controls and scripts. Update the offline shell and sitemap. Verify generation with `node scripts/actions.cjs --check`, run the SEO tests and check direct loads and legacy links in the browser audit.
 
 Run `node scripts/screenshots.cjs --international` in Edge with a fresh profile. Test both themes from 320 to 1920 CSS pixels including landscape, doubled labels, German compounds, Japanese, Arabic and Hebrew, direct navigation, cache replacement and offline operation selection. The fixture changes DOM text temporarily. Confirm browser translation and text scaling separately in Safari on a physical iPhone.
+
+## Storage Cleaner
+
+Use numbered headings for Import files, Review results and Cleanup list. Category buttons show a count and total size with a pressed state. Keep the potential savings estimate separate. Never sum overlapping categories. Keep advanced controls in a native disclosure and pair the recommended photo border with a visible text label.
+
+Use stable category keys and explicit option values, including file types and sort order. Keep native English labels translatable. Isolate filenames with bidirectional markup and preserve identifiers and technical units. Allow wrapped labels in both directions. Use a native dialog for local comparisons with keyboard focus and a visible close control. Check long translated samples, the footer, dark mode and narrow screens with the Storage browser fixture.

@@ -16,13 +16,13 @@ module.exports = async function international({call, navigate, disconnect}) {
   };
   // Seed the previous cache on a page without a registration script.
   await navigate("/favicon.svg");
-  await evaluate("caches.open('xavert-shell-20261225-v26').then(()=>true)");
+  await evaluate("caches.open('xavert-shell-20261225-v28').then(()=>true)");
   await navigate("/");
   await evaluate(`(async()=>{
     await navigator.serviceWorker.ready;
     for(let i=0;i<100 && !navigator.serviceWorker.controller;i++)await new Promise(r=>setTimeout(r,50));
     const keys=await caches.keys();
-    if(!keys.includes("xavert-shell-20261225-v27") || keys.includes("xavert-shell-20261225-v26"))throw Error("Cache update "+keys);
+    if(!keys.includes("xavert-shell-20261225-v29") || keys.includes("xavert-shell-20261225-v28"))throw Error("Cache update "+keys);
   })()`);
   const samples=[
     ["de","ltr","Datenschutz","Nutzungsbedingungen","Kontaktaufnahme"],

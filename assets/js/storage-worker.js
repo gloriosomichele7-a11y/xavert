@@ -92,7 +92,7 @@ self.onmessage = async ({data:items}) => {
         matches.set(key,bucket);
       } catch { result.error = "Could not verify bytes"; }
     }
-    if (type==="Images") {
+    if (type==="image") {
       try { Object.assign(result,await inspect(file)); }
       catch { result.issue = "Image unreadable or decoder unavailable"; }
     }

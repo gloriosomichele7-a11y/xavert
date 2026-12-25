@@ -79,6 +79,7 @@
     <script src="../assets/js/global.js" defer></script>
     <link rel="manifest" href="/site.webmanifest">
     <script src="../assets/js/pwa-install.js" defer></script>
+    <script defer src="../assets/js/vendor/jspdf@4.2.1/jspdf.umd.min.js"></script>
     <script src="../assets/js/storage-cleaner.js" defer></script>
     <link rel="stylesheet" href="../assets/css/theme.css" />
     <script src="../assets/js/theme.js"></script>
@@ -106,7 +107,7 @@
 
       <div id="cleaner">
         <section id="drop" class="panel">
-          <h2>Find files worth reviewing</h2>
+          <h2>1. Import files</h2>
           <p>Drop files here or choose up to 500 at once. Everything stays on this device.</p>
           <div class="row">
             <button class="primary" id="choose">Choose files</button>
@@ -120,28 +121,44 @@
           <progress hidden id="progress" aria-label="Files checked"></progress>
           <button hidden id="cancel">Cancel scan</button>
         </section>
-        <section hidden id="results" class="panel" aria-labelledby="summary">
-          <h2 id="summary" tabindex="-1"></h2>
+        <section hidden id="results" class="panel" aria-labelledby="step">
+          <h2 id="step"></h2>
+          <p id="summary" tabindex="-1"></p>
           <p id="stats"></p>
           <p>Estimates use imported sizes. Actual device savings and cloud quotas may differ. Repeated imports may represent the same original.</p>
           <div class="row">
             <button id="review" class="primary"></button>
             <button id="clear">Clear selection</button>
           </div>
-          <div id="filters" class="row">
-            <label>Show<select id="category"></select></label>
-            <label>Type<select id="kind"><option>All types</option><option>Images</option><option>Videos</option><option>Other</option></select></label>
-            <label>Order<select id="order"><option>Largest first</option><option>Smallest first</option><option>Name</option></select></label>
-            <label>Large files (MB)<input id="minimum" type="number" min="0" step="any" value="50"></label>
-            <label for="threshold">Similarity tolerance <span id="distance"></span><input id="threshold" type="range" min="0" max="16" value="6"></label>
+          <div id="filters">
+            <p>Categories may overlap. Sizes include all matching files. Only extra exact copies count toward potential savings.</p>
+            <div id="category" role="group" aria-label="Categories"></div>
+            <div class="row">
+              <label>File type<select id="kind"><option value="all">All types</option><option value="image">Images</option><option value="video">Videos</option><option value="other">Other</option></select></label>
+              <label>Order<select id="order"><option value="desc">Largest first</option><option value="asc">Smallest first</option><option value="name">Name</option></select></label>
+              <label>Photo matching<select id="preset"><option value="0">Strict</option><option selected value="6">Balanced</option><option value="12">Flexible</option><option disabled value="custom">Custom</option></select></label>
+            </div>
+            <details>
+              <summary>Advanced settings</summary>
+              <div class="row">
+                <label>Large files and videos from (<span translate="no">MB</span>)<input id="minimum" type="number" min="0" step="any" value="50"></label>
+                <label>Allowed differences <span id="distance"></span><input id="threshold" type="range" min="0" max="16" value="6"></label>
+              </div>
+            </details>
           </div>
+          <dialog id="zoom" aria-label="Photo comparison">
+            <form method="dialog"><button autofocus>Close</button></form>
+            <div id="photos"></div>
+          </dialog>
           <p id="hint"></p>
           <p id="total" role="status"></p>
           <div id="list"></div>
           <div class="row">
             <button id="previous">Previous page</button>
             <button id="more">Next page</button>
-            <button id="save" class="primary">Export cleanup list (.txt)</button>
+            <button id="save" class="primary">Export <span translate="no">TXT</span></button>
+            <button id="pdf">Export <span translate="no">PDF</span> with thumbnails</button>
+            <span id="exportStatus" role="status"></span>
           </div>
         </section>
         <section class="panel">
