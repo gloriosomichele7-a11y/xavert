@@ -2,7 +2,7 @@
 
 ## Directory and tool copy
 
-Use short English verbs for tasks. The search prompt is "Find a tool". Use "Enlarge images with AI" for the visible heading and keep "AI Image Upscaler" searchable. In scripts/catalog.json, use title for the visible name, previous for a historical name, summary for the short card description and en for the full search text. Keep existing aliases, route keys and metadata. Describe the result or the next choice in a sentence. Match button labels in instructions and name the action that failed in error messages.
+Use short English verbs for tasks. The search prompt is "Find a tool or task". Use "Enlarge images with AI" for the visible heading and keep "AI Image Upscaler" searchable. In scripts/catalog.json, use title for the visible name, previous for a historical name, summary for the short card description and en for the full search text. Keep existing aliases, route keys and metadata. Describe the result or the next choice in a sentence. Match button labels in instructions and name the action that failed in error messages.
 
 Define a dedicated 24 by 24 SVG path for each tool in scripts/build-directory.py. Directory and category cards share the same decorative icon and use the title as the accessible name of the task. Use rounded strokes, logical spacing, wrapping headings and a 16 px card radius. Let advanced editors keep their workspace widths.
 
@@ -14,7 +14,7 @@ Run node scripts/screenshots.cjs --landing to check fresh navigation, desktop CS
 
 Load `assets/js/theme.js` in the head on every page. It loads `assets/css/site-header.css`, applies the stored preference before paint and mounts one `#top.site-header` in normal flow. Directory pages keep only the static brand link for the initial HTML. Keep the 36 px mark on the inline start of the centered 92% rail (maximum 1112 px). The minimum row height is 70 px on desktop and 56 px on mobile. Let translations wrap. The brand stays untranslated.
 
-Use 44 px square actions with 14 px corners, a single border, an accessible name, a tooltip and a visible focus ring. Home appears on internal pages. The moon/sun button reports dark mode with `aria-pressed`. The star reuses the saved tool handler in `global.js`. Keep category and editor links with their content. Use only the brand and these icon actions. Keep the seven category tiles on the homepage and omit sibling category lists on internal pages. Preserve the tool return link to its category. Keep Work and AI URLs available without linking to those hubs. List their tools in categories and direct search. Keep Home, Search, Saved and More in the mobile dock. More offers settings and the three footer links. Never pin the header over the workspace.
+Use 44 px square actions with 14 px corners, a single border, an accessible name, a tooltip and a visible focus ring. Internal pages show Home, Search and Theme in that order. The moon/sun button reports dark mode with `aria-pressed`. The star reuses the saved tool handler in `global.js`. Keep category and editor links with their content. Use only the brand and these icon actions. Keep the seven category tiles on the homepage and omit sibling category lists on internal pages. Preserve the tool return link to its category. Keep Work and AI URLs available without linking to those hubs. List their tools in categories and direct search. Keep Home, Search, Saved and More in the mobile dock. More offers settings and the three footer links. Never pin the header over the workspace.
 
 Use `xavert-home-theme-v1` for both directory and tool views. Without a stored choice follow the system setting. Run `node scripts/screenshots.cjs --headers` for the desktop/mobile sweep and six screenshots, and `node scripts/screenshots.cjs --international --check` for translation, RTL and offline checks.
 
@@ -111,6 +111,10 @@ Support a doubling of label length, compound words and scripts with different li
 ## Direct navigation
 
 The directory reads tool names from crawlable links. The homepage and toolkit menus share the operation catalog in `assets/js/toolkit-navigation.js`. Add operations there with a stable key, English name and description. Keep previous names and search terms in `assets/js/index.js`. Preserve existing standalone editors and use `?tool=` with the native key for selectable modes. Opening a result selects a panel without processing a file or executing a command.
+
+Keep one inline combobox on the homepage. Omit the visible shortcut hint. Ctrl+K, Command+K and / outside text entry reach search. On internal pages the magnifier and mobile Search tab open the same native dialog above the current workspace. Escape restores focus. Use a 520 px maximum panel width, 16 px padding and 44 px controls. Keep the results scrollable, allow translated titles to wrap and use automatic input direction.
+
+On first use, `header-search.js` reads the cached directory links and shares the homepage engine and operation catalog. Keep these assets in the PWA shell. Confirm before leaving a tool after edits or file input. Cancel preserves the workspace. Run `node scripts/screenshots.cjs --search` to check keyboard, direct routes, edits, RTL and offline search and refresh the dialog captures.
 
 Typing updates the list only. A pointer selection or Arrow keys and Enter open the chosen destination. Enter alone requires a unique exact name, alias or equivalent word order. A single partial match stays visible for selection. Keep ambiguous choices visible, respect Escape and ignore composition events. Keep focus on the combobox and maintain its expanded and active option states. Search must work equally on desktop, touch and an installed app.
 

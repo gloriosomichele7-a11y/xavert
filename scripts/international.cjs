@@ -16,7 +16,7 @@ module.exports = async function international({call, navigate, disconnect}) {
   };
   // Seed the previous cache on a page without a registration script.
   await navigate("/favicon.svg");
-  await evaluate("caches.open('xavert-shell-20261226-v33').then(()=>true)");
+  await evaluate("caches.open('xavert-shell-20261226-v35').then(()=>true)");
   await navigate("/");
   // Only probe installed browser models. Never download a language pack or send page data.
   const translations = await evaluate(`(async()=>{
@@ -40,7 +40,7 @@ module.exports = async function international({call, navigate, disconnect}) {
     await navigator.serviceWorker.ready;
     for(let i=0;i<100 && !navigator.serviceWorker.controller;i++)await new Promise(r=>setTimeout(r,50));
     const keys=await caches.keys();
-    if(!keys.includes("xavert-shell-20261226-v34") || keys.includes("xavert-shell-20261226-v33"))throw Error("Cache update "+keys);
+    if(!keys.includes("xavert-shell-20261226-v36") || keys.includes("xavert-shell-20261226-v35"))throw Error("Cache update "+keys);
   })()`);
   const samples=[
     ["it","ltr","Informativa sulla privacy","Condizioni di utilizzo","Contatti"],

@@ -232,7 +232,14 @@ module.exports = async (call,server,disconnect)=>{
     document.querySelector("#mobile-more form button").click();
     document.querySelector('#mobile-tabs a[href="/#search"]').click();
   })()`);
-  await new Promise(resolve=>setTimeout(resolve,900));
-  if(!await evaluate('location.hash==="#search" && !!document.getElementById("toolSearch")')) throw Error("offline mobile search");
+  if(!await evaluate(`(async()=>{
+    const field=document.querySelector("#universal-search[open] input");
+    if(!field || document.activeElement!==field || !location.pathname.endsWith("/storage-cleaner.html"))return false;
+    field.value="duplicate files";
+    field.dispatchEvent(new Event("input",{bubbles:true}));
+    for(let i=0;i<100&&!document.querySelector("#header-results a");i++)
+      await new Promise(resolve=>setTimeout(resolve,50));
+    return document.querySelector("#header-results a")?.pathname===location.pathname;
+  })()`)) throw Error("offline mobile search");
   console.log("PASS storage");
 };

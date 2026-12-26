@@ -167,14 +167,13 @@
   };
 
   // The directory and the tool pages use the same operation keys and names.
-  if (document.getElementById("toolSearch")) {
-    window.xavertOperations = Object.entries(catalog).flatMap(([slug, groups]) =>
+  window.xavertOperations = Object.entries(catalog).flatMap(([slug, groups]) =>
       groups.flatMap(([, entries]) => entries.map(([key, , title, description]) => ({
         slug, key, title, description, href: "tools/" + slug + ".html?tool=" + key
       })))
     );
-    return;
-  }
+  // A module import requests only the catalog, without mounting a second toolkit.
+  if (!document.currentScript || document.getElementById("toolSearch")) return;
 
   // A single, local set of line icons. Each is paired with an accessible text label.
   const paths = {

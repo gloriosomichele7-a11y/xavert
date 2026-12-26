@@ -41,6 +41,7 @@
       <a class="brand" translate="no" href="/"><img src="/favicon.svg" width="36" height="36" alt="">XAVERT</a>
       <div class="xavert-shell-actions">
         ${home ? "" : '<a href="/" title="Home" aria-label="Home"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v11h-7v-7h-4v7H3z"/></svg></a>'}
+        ${home ? "" : '<button type="button" id="header-search" title="Search" aria-label="Search" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>'}
         <button type="button" class="theme-toggle" aria-label="Dark theme">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>
           <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></svg>
@@ -51,7 +52,8 @@
       if (skip) skip.after(header);
       else document.body.prepend(header);
     }
-    toggle = header.querySelector("button");
+    toggle = header.querySelector(".theme-toggle");
+    if (!home) import("/assets/js/header-search.js");
     toggle.addEventListener("click", () => {
       preference = root.dataset.theme === "dark" ? "light" : "dark";
       try { localStorage.setItem(key, preference); } catch { /* Session only */ }

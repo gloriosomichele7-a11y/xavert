@@ -200,7 +200,7 @@ search = f"""
 <div class="search" id="toolSearchCombobox">{icon('M10 3a7 7 0 1 0 .1 0 M16 16l5 5')}
 <input type="search" id="toolSearch" role="combobox" aria-expanded="false" aria-controls="searchResults"
  aria-autocomplete="list" autocomplete="off" placeholder="Find a tool or task" aria-label="Find a tool or task">
-<kbd>Ctrl K</kbd><div id="searchResults" role="listbox" aria-label="Results" hidden></div></div>
+<div id="searchResults" role="listbox" aria-label="Results" hidden></div></div>
 """
 # Keep bookmarks to the former category headings on the new tiles.
 bookmarks = dict(documenti="document-tools", foto="image-tools", dati="data-tools",

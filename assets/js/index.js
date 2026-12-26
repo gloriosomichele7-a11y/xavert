@@ -1,26 +1,9 @@
-    "use strict";
+"use strict";
 
-    (() => {
-      const toolSearch = document.getElementById("toolSearch");
-      const searchResults = document.getElementById("searchResults");
-      const categories = Array.from(document.querySelectorAll(".tool-category"));
-      const getCards = group => Array.from(group.querySelectorAll(".card-link"));
-      const legacy = new URLSearchParams(location.search).get("category");
-      const directory = document.getElementById("directory");
-      const links = Array.from(directory.querySelectorAll(".card-link"));
-      if (links.some(link => link.dataset.legacy === legacy)) {
-        directory.open = true;
-        for (const link of links) link.hidden = link.dataset.legacy !== legacy;
-        for (const group of categories) group.hidden = !getCards(group).some(link => !link.hidden);
-        directory.querySelector("summary").textContent = "Previous selection · Close to show all tools";
-        directory.addEventListener("toggle", () => {
-          if (directory.open) return;
-          for (const item of [...links, ...categories]) item.hidden = false;
-          directory.querySelector("summary").textContent = "All tools";
-          history.replaceState(null, "", "/#services");
-        });
-        directory.scrollIntoView();
-      }
+(() => {
+    const getCards = group => Array.from(group.querySelectorAll(".card-link"));
+    function setupSearch(source, toolSearch, searchResults, navigate) {
+      const categories = Array.from(source.querySelectorAll(".tool-category"));
 
       // Previous search names and keywords, keyed by the existing operation route.
       const operationAliases = {
@@ -343,13 +326,15 @@
         if (!visibleResults.length) {
           const empty = document.createElement("div");
           empty.className = "search-empty";
+          empty.setAttribute("role", "status");
           empty.textContent = "No tools found. Try another tool name or task.";
           searchResults.appendChild(empty);
         } else {
           visibleResults.forEach((tool, index) => {
             const link = document.createElement("a");
             link.className = "search-result-item";
-            link.href = tool.href;
+            link.href = source === document ? tool.href : "/" + tool.href;
+            link.tabIndex = -1;
             link.id = `search-result-${index}`;
             link.setAttribute("role", "option");
             link.setAttribute("aria-selected", "false");
@@ -367,29 +352,12 @@
           });
         }
 
+        searchResults.scrollTop = 0;
         searchResults.hidden = false;
         toolSearch.setAttribute("aria-expanded", "true");
       }
 
       toolSearch.addEventListener("input", renderResults);
-
-      document.addEventListener("keydown", (event) => {
-        const target = event.target;
-        const isTyping =
-          target instanceof HTMLInputElement ||
-          target instanceof HTMLTextAreaElement ||
-          target instanceof HTMLSelectElement ||
-          target?.isContentEditable;
-
-        if (
-          (!isTyping && event.key === "/") ||
-          ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k")
-        ) {
-          event.preventDefault();
-          toolSearch.focus();
-          toolSearch.select();
-        }
-      });
 
       toolSearch.addEventListener("focus", () => {
         if (toolSearch.value.trim()) {
@@ -412,7 +380,7 @@
           const [first, second] = visibleResults;
           const unique = first?.score >= 155 && (!second || first.score > second.score);
           const target = activeIndex >= 0 ? visibleResults[activeIndex] : unique ? first : null;
-          if (target) window.location.assign(target.href);
+          if (target) navigate(target.href);
           return;
         }
         if (searchResults.hidden || !visibleResults.length) return;
@@ -433,10 +401,59 @@
 
       });
 
+      return { renderResults, closeResults };
+    }
+
+    function setupDirectory() {
+      const toolSearch = document.getElementById("toolSearch");
+      const searchResults = document.getElementById("searchResults");
+      const categories = Array.from(document.querySelectorAll(".tool-category"));
+      const legacy = new URLSearchParams(location.search).get("category");
+      const directory = document.getElementById("directory");
+      const links = Array.from(directory.querySelectorAll(".card-link"));
+      if (links.some(link => link.dataset.legacy === legacy)) {
+        directory.open = true;
+        for (const link of links) link.hidden = link.dataset.legacy !== legacy;
+        for (const group of categories) group.hidden = !getCards(group).some(link => !link.hidden);
+        directory.querySelector("summary").textContent = "Previous selection · Close to show all tools";
+        directory.addEventListener("toggle", () => {
+          if (directory.open) return;
+          for (const item of [...links, ...categories]) item.hidden = false;
+          directory.querySelector("summary").textContent = "All tools";
+          history.replaceState(null, "", "/#services");
+        });
+        directory.scrollIntoView();
+      }
+
+      const {closeResults} = setupSearch(document, toolSearch, searchResults, href => window.location.assign(href));
+      document.addEventListener("keydown", (event) => {
+        if (event.defaultPrevented || event.isComposing || event.altKey || document.querySelector("dialog[open]")) return;
+        const target = event.target;
+        const isTyping =
+          target instanceof HTMLInputElement ||
+          target instanceof HTMLTextAreaElement ||
+          target instanceof HTMLSelectElement ||
+          target?.isContentEditable;
+
+        if (
+          (!isTyping && event.key === "/") ||
+          ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k")
+        ) {
+          event.preventDefault();
+          if (document.documentElement.classList.contains("show-saved")) location.hash = "search";
+          toolSearch.focus();
+          toolSearch.select();
+        }
+      });
+
       document.addEventListener("click", (event) => {
         if (event.target !== toolSearch && !searchResults.contains(event.target)) {
           closeResults();
         }
       });
 
-    })();
+    }
+
+    if (document.getElementById("toolSearch")) setupDirectory();
+    else window.xavertSearch = setupSearch;
+})();

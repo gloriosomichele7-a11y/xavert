@@ -23,6 +23,9 @@ module.exports = async function headers(call,navigate) {
         if("${previous}"!=="undefined" && root.dataset.theme!=="${previous}")issues.push("persistence");
         if(document.querySelectorAll(".theme-toggle").length!==1 || toggle.textContent.trim())issues.push("theme");
         if(!!bar.querySelector('[aria-label=Home]')!==(location.pathname!=="/"))issues.push("home");
+        const search=bar.querySelector("#header-search");
+        if(location.pathname==="/" ? search || document.querySelector(".search kbd") :
+          search?.previousElementSibling?.ariaLabel!=="Home" || search.nextElementSibling!==toggle)issues.push("search");
         const logo=bar.querySelector("img").getBoundingClientRect();
         const rail=bar.clientWidth;
         if(Math.abs(logo.left-(rail-Math.min(1112,rail*.92))/2)>1 ||

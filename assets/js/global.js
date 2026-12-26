@@ -5,7 +5,8 @@
 "use strict";
 
 (function () {
-  function clearPersistentSuccess() {
+  function clearPersistentSuccess(event) {
+    if (event.target.closest?.("#universal-search")) return;
     if (typeof window.clearPersistentSuccessMessages === "function") {
       window.clearPersistentSuccessMessages();
       return;
@@ -299,6 +300,9 @@
       if (!(target instanceof HTMLElement)) {
         return;
       }
+
+      // Enter belongs to the search combobox even during the capture phase.
+      if (target.closest("#universal-search")) return;
 
       /*
        * XAVERT keyboard standard:
