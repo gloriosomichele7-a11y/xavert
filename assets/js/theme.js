@@ -80,4 +80,5 @@
     apply();
   });
 })();
+import("/assets/js/contact.js");
 import("/assets/js/mobile.js");

@@ -148,3 +148,13 @@ Run `node --test tests/terminology.test.cjs tests/search.test.cjs` after copy ch
 Use numbered headings for Import files, Review results and Files to review. Category buttons show a count and total size with a pressed state. Show the estimated space users could free up separately. Never sum overlapping categories. Keep advanced controls in a native disclosure and pair the recommended photo border with a visible text label.
 
 Use stable category keys and explicit option values, including file types and sort order. Keep native English labels translatable. Isolate filenames with bidirectional markup and preserve identifiers and technical units. Allow wrapped labels in both directions. Use a native dialog for local comparisons with keyboard focus and a visible close control. Check long translated samples, the footer, dark mode and narrow screens with the Storage browser fixture.
+
+## Contact XAVERT
+
+Use the support mailto link in every site footer and in More. The shared theme loader imports `assets/js/contact.js`. Keep the modal rules in `assets/css/site-footer.css` and both files in the service worker shell. Without JavaScript the footer still opens the mail link.
+
+Use a native modal dialog with a labelled close button. Close More first and return focus to its button on dismissal. Keep the address selectable, left to right and excluded from translation. Allow translated labels to wrap between words. Use the shared light and dark colors, visible keyboard focus and a scrollable panel at high zoom.
+
+Announce copy results in a status region. Select the address for manual copying when clipboard access fails. Keep the dialog available after Open email app because browsers cannot reliably confirm that a mail handler opened. Offline users can read or copy the address. The site never sends or queues email.
+
+Run `node scripts/screenshots.cjs --contact` to refresh desktop and mobile captures in both themes. Add `--check` to skip writing images.

@@ -18,6 +18,7 @@ test("every public page uses the shared accessible footer and destinations", () 
     assert.match(html, /href="mailto:support@xavert\.com"[^>]*>[\s\S]*?<span>Contact<\/span>/, `${file} contact`);
     assert.equal((html.match(/<svg aria-hidden="true"/g) || []).length >= 3, true, `${file} footer icons`);
     assert.match(html, /site-footer\.css/, `${file} footer styles`);
+    assert.match(html, /<script[^>]+src="[^"]*\/theme\.js"/, `${file} shared Contact loader`);
   }
 });
 

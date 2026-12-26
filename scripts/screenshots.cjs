@@ -67,7 +67,7 @@ server.listen(0,"127.0.0.1",async()=>{
     if(process.argv.includes("--storage")){
       return await require("../tests/storage-browser.cjs")(call,server,()=>{ offline=true; });
     }
-    if(process.argv.includes("--international") || process.argv.includes("--headers") || process.argv.includes("--landing")){
+    if(process.argv.includes("--contact") || process.argv.includes("--international") || process.argv.includes("--headers") || process.argv.includes("--landing")){
       const navigate=async(path,expression)=>{
         let timer;
         const ready=new Promise((resolve,reject)=>{
@@ -80,6 +80,7 @@ server.listen(0,"127.0.0.1",async()=>{
           await ready;
         }finally{clearTimeout(timer);}
       };
+      if(process.argv.includes("--contact"))return await require("../tests/contact-browser.cjs")(call,navigate,()=>{ offline=true; });
       if(process.argv.includes("--landing"))return await require("../tests/landing-browser.cjs")(call,navigate);
       if(process.argv.includes("--headers"))return await require("../tests/header-browser.cjs")(call,navigate);
       await require("./international.cjs")({call,navigate,disconnect:async()=>{

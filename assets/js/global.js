@@ -219,6 +219,7 @@
       terms.dataset.shellKey = "terms";
       links.append(privacy, terms);
       const support = element("a", "xavert-footer-support", "support@xavert.com");
+      support.translate = false;
       support.href = "mailto:support@xavert.com";
       support.setAttribute("aria-label", "Email XAVERT support");
       footer.append(links, support);
