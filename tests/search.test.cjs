@@ -39,6 +39,23 @@ function fixture() {
   return {search, operations: window.xavertOperations};
 }
 
+test("legacy Work and AI tools remain in categories and direct search", () => {
+  const {search} = fixture();
+  for (const hub of ["work", "ai"]) {
+    const html = fs.readFileSync(hub + "/index.html", "utf8");
+    const links = [...html.matchAll(/href="\.\.\/tools\/([\w-]+)\.html(?:\?tool=([\w-]+))?"/g)];
+    assert.ok(links.length, hub);
+    for (const [, slug, operation] of links) {
+      const card = cards[slug];
+      const href = "tools/" + slug + ".html";
+      const category = fs.readFileSync("categorie/" + card.groups[0] + ".html", "utf8");
+      assert.ok(category.includes('href="/' + href + '"'), slug);
+      assert.equal(search(card.title).destination, href, slug);
+      if (operation === "sign") assert.equal(search("Sign a PDF").destination, href + "?tool=sign");
+    }
+  }
+});
+
 test("every operation opens by qualified title and every alias has a live route", () => {
   const {search, operations} = fixture();
   const routes = new Map();

@@ -188,7 +188,6 @@ header = f"""
 <a class="skip" href="#main-content">Skip to content</a>
 <header id="top"><nav aria-label="Main">
 <a class="brand" href="/"><img src="/favicon.svg" width="36" height="36" alt="">XAVERT</a>
-<a id="work" href="/work/">Work</a><a id="ai" href="/ai/">AI</a>
 </nav></header>
 <main id="main-content">
 """
@@ -238,7 +237,6 @@ for slug,name,path in groups:
         blocks.append(f'<div class="grid">{content}</div>')
     if cards:
         raise ValueError(f'Unassigned tools in {slug}: {list(cards)}')
-    links = ' '.join(f'<a href="{s}.html">{n}</a>' for s,n,_ in groups if s!=slug)
     description = escape(f'{name} in your browser. '+summaries[slug])
     schema = {'@context':'https://schema.org','@type':'CollectionPage','url':canonical,'name':name}
     write(url[1:],f"""<!doctype html>
@@ -256,7 +254,6 @@ for slug,name,path in groups:
 <a class="back" href="/#services">← All categories</a>
 <div class="{slug}"><h1>{badge}{name}</h1>
 {chr(10).join(blocks)}</div>
-<nav class="related" aria-label="Other categories">{links}</nav>
 {footer}</body></html>""")
 
 home = '<link rel="stylesheet" href="/assets/css/xavert-smart.css">'+header+search

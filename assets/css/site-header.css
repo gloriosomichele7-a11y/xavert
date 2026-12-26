@@ -88,7 +88,6 @@ html {scrollbar-gutter:stable}
 @media(max-width:768px),(pointer:coarse) and (max-height:540px) {
   #top.site-header nav {min-height:56px;gap:6px}
   #top.site-header .brand {font-size:17px}
-  #top.site-header .site-section {display:none}
   #top.site-header .xavert-shell-actions {gap:5px}
 }
 @media(max-width:340px) {

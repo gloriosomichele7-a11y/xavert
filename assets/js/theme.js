@@ -39,7 +39,6 @@
     header.className = "site-header";
     header.innerHTML = `<nav aria-label="Main">
       <a class="brand" translate="no" href="/"><img src="/favicon.svg" width="36" height="36" alt="">XAVERT</a>
-      <a class="site-section" href="/work/">Work</a><a class="site-section" href="/ai/">AI</a>
       <div class="xavert-shell-actions">
         ${home ? "" : '<a href="/" title="Home" aria-label="Home"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v11h-7v-7h-4v7H3z"/></svg></a>'}
         <button type="button" class="theme-toggle" aria-label="Dark theme">

@@ -163,6 +163,10 @@
   gap: 14px;
 }
 
+.hub-grid--pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .hub-card {
   position: relative;
   display: flex;

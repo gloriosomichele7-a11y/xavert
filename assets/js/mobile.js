@@ -32,7 +32,6 @@ const more = document.createElement("dialog");
 more.id = "mobile-more";
 more.setAttribute("aria-label", "More");
 more.innerHTML = `<form method="dialog"><strong>More</strong><button>Close</button></form>
-  <a href="/work/">Work</a><a href="/ai/">AI</a>
   <details><summary>Settings</summary><button type="button">Switch theme</button></details>
   <a href="/privacy-policy.html">Privacy</a><a href="/terms-of-use.html">Terms</a>
   <a href="mailto:support@xavert.com">Contact</a>`;

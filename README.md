@@ -594,7 +594,7 @@ The audit checks both themes, seven widths and expanded headings. The CDN flag a
 
 ## Mobile and installed app
 
-The shared theme entry points load assets/js/mobile.js. At up to 768 CSS pixels, or in a short coarse-pointer landscape viewport, the app adds Home, Search, Saved and More. Home and Saved reuse the same local favorites and recent tools. Search uses the existing directory index. More includes the theme setting, Work, AI, Privacy, Terms and Contact.
+The shared theme entry points load assets/js/mobile.js. At up to 768 CSS pixels, or in a short coarse-pointer landscape viewport, the app adds Home, Search, Saved and More. Home and Saved reuse the same local favorites and recent tools. Search uses the existing directory index. More includes the theme setting, Privacy, Terms and Contact. The legacy Work and AI pages remain available by URL. Their tools appear in the seven homepage categories and in search.
 
 Open the site online first. The v23 service worker caches the mobile shell, categories and legal pages. Some tools, remote libraries and language models still require an initial download. Files and editor sessions are not stored by the navigation layer.
 

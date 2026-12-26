@@ -18,6 +18,7 @@ module.exports = async function headers(call,navigate) {
         const bar=document.querySelector("#top.site-header"), root=document.documentElement;
         const issues=[];
         if (!bar) return ["missing header"];
+        if(document.querySelector('a[href$="/work/"],a[href$="/ai/"],nav.related'))issues.push("redundant navigation");
         const toggle=bar.querySelector(".theme-toggle");
         if("${previous}"!=="undefined" && root.dataset.theme!=="${previous}")issues.push("persistence");
         if(document.querySelectorAll(".theme-toggle").length!==1 || toggle.textContent.trim())issues.push("theme");
