@@ -21,7 +21,7 @@ function initTextToolkit() {
     !message ||
     Object.values(panels).some((panel) => !panel)
   ) {
-    console.error("Text Toolkit: HTML and JS do not match.");
+    console.error("Text tools: HTML and JS do not match.");
     return;
   }
 

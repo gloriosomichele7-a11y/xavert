@@ -62,7 +62,7 @@ document.addEventListener("DOMContentLoaded", () => {
     .map(([name]) => name);
 
   if (missing.length) {
-    console.error("SVG Toolkit initialization failed:", missing);
+    console.error("SVG tools initialization failed:", missing);
     return;
   }
 
@@ -1250,7 +1250,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function loadSample() {
     const sample = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
-  <title>XAVERT SVG Toolkit Sample</title>
+  <title>XAVERT SVG tools Sample</title>
   <desc>Sample vector artwork with gradients, shapes, text and reusable symbols.</desc>
   <defs>
     <linearGradient id="sampleGradient" x1="0" y1="0" x2="1" y2="1">
@@ -1265,7 +1265,7 @@ document.addEventListener("DOMContentLoaded", () => {
   <circle cx="180" cy="180" r="110" fill="url(#sampleGradient)"/>
   <use href="#spark" x="130" y="130" width="100" height="100"/>
   <g fill="#111827">
-    <text x="330" y="155" font-family="Arial, sans-serif" font-size="42" font-weight="700">SVG Toolkit</text>
+    <text x="330" y="155" font-family="Arial, sans-serif" font-size="42" font-weight="700">SVG tools</text>
     <text x="330" y="205" font-family="Arial, sans-serif" font-size="22">Sanitize · Optimize · Export</text>
   </g>
   <path d="M330 235h220" stroke="#dc2626" stroke-width="8" stroke-linecap="round"/>

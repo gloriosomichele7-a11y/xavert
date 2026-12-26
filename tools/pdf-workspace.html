@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PDF Workspace | XAVERT</title>
+    <title>PDF page editor | XAVERT</title>
     <meta name="description" content="Edit PDFs locally in your browser: rotate, delete, keep, reorder and append pages, add page numbers or watermarks, and download the result." />
     <meta name="robots" content="noindex, follow" />
     <meta name="theme-color" content="#111827" />
@@ -64,17 +64,17 @@
     <a class="xavert-skip-link" href="#xavert-main-content">Skip to main content</a>
     <main class="container" id="xavert-main-content" tabindex="-1">
       <a class="back-link category-return" lang="en" href="/categorie/documenti.html">← Documents and PDF</a>
-      <a href="pdf-toolkit.html" class="back-link">← Back to PDF Toolkit</a>
+      <a href="pdf-toolkit.html" class="back-link">← Back to PDF tools</a>
       <section class="tool-hero" aria-labelledby="tool-title">
         <img src="../logo-hero.svg" alt="XAVERT" class="tool-logo" width="210" height="210" decoding="async" />
-        <h1 id="tool-title" class="tool-title">PDF Workspace</h1>
+        <h1 id="tool-title" class="tool-title">PDF page editor</h1>
       </section>
       <p class="xw-intro">Edit one PDF across multiple steps. Upload it once, make changes, undo if needed, and download the final document. No account or file upload to a server.</p>
       <div class="xw-shell">
         <section class="xw-card" aria-labelledby="upload-heading">
           <span class="xw-eyebrow">Step 1 · Your document</span>
           <h2 class="xw-heading" id="upload-heading">Choose a PDF</h2>
-          <p class="xw-help">Your file stays on your device in this browser session. Maximum supported size: 50 MB. Password-protected PDFs, digitally signed PDFs and interactive forms cannot be edited in this workspace.</p>
+          <p class="xw-help">Your file stays on your device in this browser session. Maximum supported size: 50 MB. Password-protected PDFs, digitally signed PDFs and interactive forms cannot be edited here.</p>
           <label class="xw-drop" id="xw-drop">
             <span class="xw-upload-button">Select PDF file</span>
             <strong>or drag and drop a PDF here</strong>
@@ -82,7 +82,7 @@
             <input id="xw-file" class="xw-file-input" type="file" accept=".pdf,application/pdf" />
           </label>
         </section>
-        <section id="xw-workspace" hidden aria-label="PDF editing workspace">
+        <section id="xw-workspace" hidden aria-label="PDF page editor">
           <div class="xw-card xw-toolbar" style="margin-bottom:20px">
             <div>
               <div id="xw-name" class="xw-file-title">document.pdf</div>
@@ -146,7 +146,7 @@
               </div>
               <div class="xw-actions-bottom">
                 <button id="xw-apply" type="button" class="xw-btn xw-btn-main">Apply operation</button>
-                <button id="xw-reset" type="button" class="xw-btn">Clear workspace</button>
+                <button id="xw-reset" type="button" class="xw-btn">Close PDF</button>
               </div>
               <h3 style="font-size:16px;margin:24px 0 8px">Applied operations</h3>
               <ol class="xw-history" id="xw-history" aria-label="Operations completed"></ol>

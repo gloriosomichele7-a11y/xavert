@@ -343,7 +343,7 @@
         if (!visibleResults.length) {
           const empty = document.createElement("div");
           empty.className = "search-empty";
-          empty.textContent = "No matches. Try a different name or task.";
+          empty.textContent = "No tools found. Try another tool name or task.";
           searchResults.appendChild(empty);
         } else {
           visibleResults.forEach((tool, index) => {

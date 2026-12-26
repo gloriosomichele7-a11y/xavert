@@ -244,7 +244,7 @@
           return pdfjsLib;
         })
         .catch((error) => {
-          console.error("PDF Toolkit: PDF.js failed to load.", error);
+          console.error("PDF tools: PDF.js failed to load.", error);
           return null;
         });
     </script>
@@ -312,7 +312,7 @@
         />
         <h1 id="tool-title" class="tool-title">Merge PDF files</h1>
         <p class="tool-route">Combine several PDFs into one document on your device. Check the file order before downloading the merged PDF.</p>
-        <details class="route-guide"><summary>Tips and related tools</summary><p class="tool-route">Select two or more PDF files in the order you want their pages to appear. Use the file list to check the sequence before merging. <a href="pdf-toolkit.html">Open PDF Toolkit</a></p></details>
+        <details class="route-guide"><summary>Tips and related tools</summary><p class="tool-route">Select two or more PDF files in the order you want their pages to appear. Use the file list to check the sequence before merging. <a href="pdf-toolkit.html">Open PDF tools</a></p></details>
       </section>
 
       <div class="tool-sections">
@@ -340,13 +340,13 @@
                 <option value="ocr">PDF OCR &amp; Text Extraction</option>
                 <option value="compare">Compare PDFs</option>
                 <option value="redact">Redact PDF</option>
-                <option value="compose">Compose PDF</option>
+                <option value="compose">Arrange PDF pages and images</option>
                 <option value="crop">Crop PDF</option>
               </select>
             </div>
             <p class="pdf-note" style="margin:16px 0 0">
               Need to edit the same PDF in several steps?
-              <a href="pdf-workspace.html">Open PDF Workspace</a>.
+              <a href="pdf-workspace.html">Open the PDF page editor</a>.
             </p>
           </div>
         </section>
@@ -800,7 +800,7 @@
 
         <section id="composeTool" class="tool-card pdf-tool-panel" aria-labelledby="compose-title" hidden>
           <header class="tool-card-header">
-            <h2 id="compose-title" class="tool-card-title">Compose PDF</h2>
+            <h2 id="compose-title" class="tool-card-title">Arrange PDF pages and images</h2>
             <p class="tool-card-description">Arrange PDF pages and images on printable sheets. Files stay on this device.</p>
           </header>
           <div class="tool-card-body">

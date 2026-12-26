@@ -131,7 +131,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // Show a recovery link only for images that Image Toolkit can actually accept.
+  // Show a recovery link only for images that Image tools can actually accept.
   // Its 25 MB upload limit is intentionally unchanged.
   function showImageToolkitRecovery(file, errorText, action, dimensions = null) {
     const imageToolkitLimit = 25 * 1024 * 1024;
@@ -143,7 +143,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const supportedType = /^image\/(?:png|jpe?g|webp|avif|gif|bmp|x-ms-bmp|heic|heif|heic-sequence|heif-sequence)$/.test(type);
     if (!supportedName && !supportedType) return;
 
-    // Image Toolkit itself has canvas safety limits; don't offer an unusable fix.
+    // Image tools itself has canvas safety limits; don't offer an unusable fix.
     if (dimensions && (dimensions.width > 16384 || dimensions.height > 16384 ||
         dimensions.width * dimensions.height > 100_000_000)) return;
 
@@ -151,8 +151,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const link = document.createElement("a");
     link.href = `image-toolkit.html?tool=${tool}`;
     link.textContent = tool === "compress"
-      ? "Compress with Image Toolkit"
-      : "Resize with Image Toolkit";
+      ? "Compress with Image tools"
+      : "Resize with Image tools";
     link.style.display = "inline-block";
     link.style.marginInlineStart = "0.5rem";
     link.style.fontWeight = "700";

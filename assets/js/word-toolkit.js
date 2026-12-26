@@ -60,7 +60,7 @@ document.addEventListener("DOMContentLoaded", () => {
     .map(([name]) => name);
 
   if (missing.length) {
-    console.error("Word Toolkit initialization failed. Missing elements:", missing);
+    console.error("Word tools initialization failed. Missing elements:", missing);
     return;
   }
 
@@ -422,7 +422,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
       } catch (error) {
         state.warnings.push("Core document metadata could not be read.");
-        console.warn("Word Toolkit metadata warning:", error);
+        console.warn("Word tools metadata warning:", error);
       }
     }
 
@@ -449,7 +449,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
       } catch (error) {
         state.warnings.push("Application metadata could not be read.");
-        console.warn("Word Toolkit app metadata warning:", error);
+        console.warn("Word tools app metadata warning:", error);
       }
     }
 
@@ -887,7 +887,7 @@ document.addEventListener("DOMContentLoaded", () => {
         );
       } catch (error) {
         state.warnings.push("Footnote structure could not be inspected.");
-        console.warn("Word Toolkit footnote inspection warning:", error);
+        console.warn("Word tools footnote inspection warning:", error);
       }
     }
 
@@ -900,7 +900,7 @@ document.addEventListener("DOMContentLoaded", () => {
         );
       } catch (error) {
         state.warnings.push("Endnote structure could not be inspected.");
-        console.warn("Word Toolkit endnote inspection warning:", error);
+        console.warn("Word tools endnote inspection warning:", error);
       }
     }
 
@@ -913,7 +913,7 @@ document.addEventListener("DOMContentLoaded", () => {
         );
       } catch (error) {
         state.warnings.push("Comment structure could not be inspected.");
-        console.warn("Word Toolkit comment inspection warning:", error);
+        console.warn("Word tools comment inspection warning:", error);
       }
     }
 
@@ -926,7 +926,7 @@ document.addEventListener("DOMContentLoaded", () => {
         );
       } catch (error) {
         state.warnings.push("Custom properties could not be inspected.");
-        console.warn("Word Toolkit custom property warning:", error);
+        console.warn("Word tools custom property warning:", error);
       }
     }
 
@@ -975,7 +975,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
       } catch (error) {
         state.warnings.push("Hyperlink relationships could not be inspected.");
-        console.warn("Word Toolkit relationship warning:", error);
+        console.warn("Word tools relationship warning:", error);
       }
     }
 
@@ -1190,7 +1190,7 @@ document.addEventListener("DOMContentLoaded", () => {
         notify("Media download started.", "success");
       }
     } catch (error) {
-      console.error("Word Toolkit media download failed:", error);
+      console.error("Word tools media download failed:", error);
       notify("The media file could not be downloaded.", "error");
     }
   }
@@ -1305,7 +1305,7 @@ document.addEventListener("DOMContentLoaded", () => {
         notify("Metadata-cleaned DOCX download started.", "success");
       }
     } catch (error) {
-      console.error("Word Toolkit metadata cleaning failed:", error);
+      console.error("Word tools metadata cleaning failed:", error);
       notify("The metadata-cleaned DOCX could not be created.", "error");
     } finally {
       hideProgress();
@@ -1508,7 +1508,7 @@ ${bodyHtml}
       elements.resultSection.scrollIntoView({ behavior: "smooth", block: "start" });
       notify("DOCX processed successfully.", "success");
     } catch (error) {
-      console.error("Word Toolkit processing failed:", error);
+      console.error("Word tools processing failed:", error);
 
       if (token === state.operationToken) {
         resetOutputs();
@@ -1569,7 +1569,7 @@ ${bodyHtml}
         notify("Images ZIP download started.", "success");
       }
     } catch (error) {
-      console.error("Word Toolkit image extraction failed:", error);
+      console.error("Word tools image extraction failed:", error);
       notify("The embedded images could not be exported.", "error");
     }
   }

@@ -4,11 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title>Storage Cleaner – Find Duplicate Files and Similar Photos | XAVERT</title>
+    <title>Free up storage space – Find Duplicate Files and Similar Photos | XAVERT</title>
 
     <meta
       name="description"
-      content="Review duplicate files, similar photos and large videos on iPhone, Android or PC. Estimate potential savings privately in your browser."
+      content="Review duplicate files, similar photos and large videos on iPhone, Android or PC. Check privately in your browser to see how much space you could free up."
     />
     <meta name="robots" content="index, follow" />
     <meta name="author" content="XAVERT" />
@@ -25,10 +25,10 @@
     <link rel="stylesheet" href="../assets/css/responsive.css" />
 
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Storage Cleaner – Find Duplicate Files and Similar Photos | XAVERT" />
+    <meta property="og:title" content="Free up storage space – Find Duplicate Files and Similar Photos | XAVERT" />
     <meta
       property="og:description"
-      content="Review duplicate files, similar photos and large videos on iPhone, Android or PC. Estimate potential savings privately in your browser."
+      content="Review duplicate files, similar photos and large videos on iPhone, Android or PC. Check privately in your browser to see how much space you could free up."
     />
     <meta
       property="og:url"
@@ -41,10 +41,10 @@
     <meta property="og:site_name" content="XAVERT" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Storage Cleaner – Find Duplicate Files and Similar Photos | XAVERT" />
+    <meta name="twitter:title" content="Free up storage space – Find Duplicate Files and Similar Photos | XAVERT" />
     <meta
       name="twitter:description"
-      content="Review duplicate files, similar photos and large videos on iPhone, Android or PC. Estimate potential savings privately in your browser."
+      content="Review duplicate files, similar photos and large videos on iPhone, Android or PC. Check privately in your browser to see how much space you could free up."
     />
     <meta
       name="twitter:image"
@@ -55,13 +55,13 @@
       {
         "@context": "https://schema.org",
         "@type": "WebApplication",
-        "name": "Storage Cleaner",
+        "name": "Free up storage space",
         "alternateName": "XAVERT Storage Cleaner",
         "applicationCategory": "UtilitiesApplication",
         "operatingSystem": "Any",
         "browserRequirements": "Requires JavaScript and Web Crypto",
         "url": "https://xavert.com/tools/storage-cleaner.html",
-        "description": "Review duplicate files, similar photos and large videos on iPhone, Android or PC. Estimate potential savings privately in your browser.",
+        "description": "Review duplicate files, similar photos and large videos on iPhone, Android or PC. Check privately in your browser to see how much space you could free up.",
         "inLanguage": "en",
         "isAccessibleForFree": true,
         "offers": {
@@ -102,7 +102,7 @@
           decoding="async"
         />
 
-        <h1 id="tool-title" class="tool-title">Storage Cleaner</h1>
+        <h1 id="tool-title" class="tool-title">Free up storage space</h1>
       </section>
 
       <div id="cleaner">
@@ -116,7 +116,7 @@
             <input hidden multiple type="file" id="files" aria-label="Choose files">
             <input hidden multiple type="file" webkitdirectory id="directory" aria-label="Choose folder">
           </div>
-          <small>Each import replaces this session. Nothing is uploaded or deleted.</small>
+          <small>Importing files replaces the current list. XAVERT does not upload or delete your files.</small>
           <p role="status" id="status"></p>
           <progress hidden id="progress" aria-label="Files checked"></progress>
           <button hidden id="cancel">Cancel scan</button>
@@ -125,13 +125,13 @@
           <h2 id="step"></h2>
           <p id="summary" tabindex="-1"></p>
           <p id="stats"></p>
-          <p>Estimates use imported sizes. Actual device savings and cloud quotas may differ. Repeated imports may represent the same original.</p>
+          <p>Estimates use imported sizes. The space you free up on your device or in the cloud may differ. Repeated imports may represent the same original.</p>
           <div class="row">
             <button id="review" class="primary"></button>
             <button id="clear">Clear selection</button>
           </div>
           <div id="filters">
-            <p>Categories may overlap. Sizes include all matching files. Only extra exact copies count toward potential savings.</p>
+            <p>Categories may overlap. Sizes include all matching files. Only extra exact copies count toward the estimated space you can free up.</p>
             <div id="category" role="group" aria-label="Categories"></div>
             <div class="row">
               <label>File type<select id="kind"><option value="all">All types</option><option value="image">Images</option><option value="video">Videos</option><option value="other">Other</option></select></label>
@@ -141,7 +141,7 @@
             <details>
               <summary>Advanced settings</summary>
               <div class="row">
-                <label>Large files and videos from (<span translate="no">MB</span>)<input id="minimum" type="number" min="0" step="any" value="50"></label>
+                <label>Minimum size for large files and videos (<span translate="no">MB</span>)<input id="minimum" type="number" min="0" step="any" value="50"></label>
                 <label>Allowed differences <span id="distance"></span><input id="threshold" type="range" min="0" max="16" value="6"></label>
               </div>
             </details>

@@ -180,7 +180,7 @@ function toolLayout(main) {
     [".form-group:has(> #downloadFormat)", "Export format"],
     [".fav-settings-grid, .bg-settings, .palette-settings", "Image settings"],
     [".ocr-settings-grid", "Language and recognition settings"],
-    [".xw-intro", "How PDF Workspace works"]
+    [".xw-intro", "How the PDF page editor works"]
   ];
   for (const [selector, label] of groups) {
     for (const group of main.querySelectorAll(selector)) {

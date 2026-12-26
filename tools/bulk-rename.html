@@ -106,16 +106,16 @@
         <img src="../logo-hero.svg" alt="XAVERT" class="tool-logo" width="210" height="210" />
         <h1 class="tool-title" id="fileTitle">Rename multiple files</h1>
         <p class="tool-route">Add prefixes, suffixes or numbering to filenames in batches. Check the preview and download renamed copies without changing your originals.</p>
-        <details class="route-guide"><summary>Tips and related tools</summary><p class="tool-route">Work with up to 500 files and 64 MiB total. For a photo sequence, use a shared prefix and padded numbers so files sort in order. Check for duplicate names and confirm that extensions still match the original formats. <a href="file-toolkit.html">Open File Toolkit</a></p></details>
+        <details class="route-guide"><summary>Tips and related tools</summary><p class="tool-route">Work with up to 500 files and 64 MiB total. For a photo sequence, use a shared prefix and padded numbers so files sort in order. Check for duplicate names and confirm that extensions still match the original formats. <a href="file-toolkit.html">Open File tools</a></p></details>
       </section>
-      <section class="tool-card" aria-label="File workspace">
+      <section class="tool-card" aria-label="File tools">
         <div class="tool-card-body">
           <div class="file-actions"><span role="status" id="fileStatus"></span>
             <button class="btn btn-secondary" hidden id="fileCancel">Cancel operation</button>
           </div>
           <fieldset id="fileControls">
             <div class="file-fields">
-              <label>Operation<select id="fileMode"><option selected value="rename">Bulk Rename</option><option value="zip">ZIP Manager</option></select></label>
+              <label>Operation<select id="fileMode"><option selected value="rename">Bulk Rename</option><option value="zip">ZIP file tools</option></select></label>
             </div>
             <section id="renamePanel" aria-labelledby="renameTitle">
               <h2 id="renameTitle">Bulk Rename</h2>
@@ -137,7 +137,7 @@
               <button class="btn" id="renameSave" disabled>Download renamed ZIP</button>
             </section>
             <section id="zipPanel" aria-labelledby="zipTitle" hidden>
-              <h2 id="zipTitle">ZIP Manager</h2>
+              <h2 id="zipTitle">ZIP file tools</h2>
               <div class="file-fields">
                 <label>Task<select id="zipTask"><option value="create">Create ZIP</option><option value="open">Inspect and extract</option></select></label>
               </div>
@@ -172,7 +172,7 @@
                 </div>
               </div>
             </section>
-            <div class="file-actions"><button class="btn btn-secondary" id="fileReset">Reset workspace</button></div>
+            <div class="file-actions"><button class="btn btn-secondary" id="fileReset">Reset file selection</button></div>
           </fieldset>
         </div>
       </section>

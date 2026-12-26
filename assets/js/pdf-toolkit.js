@@ -35,12 +35,12 @@ async function initPdfToolkit() {
   };
 
   if (!toolSelector || Object.values(panels).some((panel) => !panel)) {
-    console.error("PDF Toolkit: HTML and JS do not match.");
+    console.error("PDF tools: HTML and JS do not match.");
     return;
   }
 
   if (Object.values(requiredLibraries).some((library) => !library)) {
-    console.error("PDF Toolkit: one or more PDF libraries failed to load.");
+    console.error("PDF tools: one or more PDF libraries failed to load.");
 
     // Keep the toolkit navigable and explain the failure to visitors instead
     // of leaving a silently inactive selector and processing buttons.
@@ -2069,11 +2069,11 @@ async function initPdfToolkit() {
   updateSignatureMethod();
   switchTool();
   try {
-    if (!window.PdfCompose) throw new Error("Missing Compose PDF module.");
+    if (!window.PdfCompose) throw new Error("Missing PDF editor module.");
     window.PdfCompose.init(pdfjsLib, downloadBlob);
   } catch {
     document.getElementById("cpStatus").textContent =
-      "Compose PDF could not start. Reload the page or try a current browser.";
+      "The PDF editor could not start. Reload the page or try a current browser.";
   }
 }
 

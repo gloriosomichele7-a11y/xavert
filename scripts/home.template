@@ -97,7 +97,7 @@
               <div id="xsmart-favorites" class="xsmart-saved-list"></div>
             </div>
             <div id="xsmart-recent-area" class="xsmart-area" hidden>
-              <h3><span data-i18n="savedRecent">Recently used</span> <button type="button" id="xsmart-clear-recent" class="xsmart-clear" data-i18n="savedClear">Clear history</button></h3>
+              <h3><span data-i18n="savedRecent">Recently used</span> <button type="button" id="xsmart-clear-recent" class="xsmart-clear" data-i18n="savedClear">Clear recent tools</button></h3>
               <div id="xsmart-recents" class="xsmart-saved-list"></div>
             </div>
           </div>
@@ -113,7 +113,7 @@
           <div class="install-actions">
             <button class="install-app-button" id="installAppButton" type="button" hidden data-i18n="installButton">Install XAVERT</button>
             <details class="install-guide">
-              <summary data-i18n="installGuide">How to add it</summary>
+              <summary data-i18n="installGuide">How to install XAVERT</summary>
               <ul>
                 <li data-i18n="installIos"><strong>iPhone or iPad:</strong> In Safari, tap Share, then “Add to Home Screen”. In Chrome, tap Share beside the address bar, then “Add to Home Screen”.</li>
                 <li data-i18n="installAndroid"><strong>Android:</strong> Open the browser menu and choose “Install app” or “Add to Home screen”.</li>

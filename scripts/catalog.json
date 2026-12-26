@@ -1,55 +1,61 @@
 {
   "pdf-toolkit": {
-    "title": "PDF Toolkit",
+    "title": "PDF tools",
     "it": "Unisci, dividi e converti PDF",
     "en": "Compose, merge, split, compare, crop, redact, convert or compress PDF documents and extract text with OCR.",
     "legacy": "documents",
     "groups": [
       "documenti"
     ],
-    "summary": "Combine, split, edit and convert PDFs or extract text with OCR."
+    "summary": "Combine, split, edit and convert PDFs or extract text with OCR.",
+    "previous": "PDF Toolkit"
   },
   "compose-pdf": {
-    "title": "Compose PDF",
+    "title": "Arrange PDF pages and images",
     "it": "Combina e riordina pagine PDF e immagini",
     "en": "Arrange PDF pages and images.",
     "legacy": "documents",
     "groups": [
       "documenti"
     ],
-    "operation": "pdf-toolkit/compose"
+    "operation": "pdf-toolkit/compose",
+    "previous": "Compose PDF",
+    "summary": "Place pages and images on sheets and save a new PDF."
   },
   "pdf-workspace": {
-    "title": "PDF Workspace",
+    "title": "PDF page editor",
     "it": "Organizza le pagine di un PDF",
     "en": "Organize and edit PDF pages",
     "legacy": "documents",
     "groups": [
       "documenti"
-    ]
+    ],
+    "previous": "PDF Workspace"
   },
   "word-toolkit": {
-    "title": "Word Toolkit",
+    "title": "Word tools",
     "it": "Apri e converti documenti Word DOCX",
     "en": "Preview, inspect and convert DOCX documents to text, HTML and Markdown directly in your browser.",
     "legacy": "documents",
     "groups": [
       "documenti"
     ],
-    "summary": "Preview DOCX files and convert them to text, HTML or Markdown."
+    "summary": "Preview DOCX files and convert them to text, HTML or Markdown.",
+    "previous": "Word Toolkit"
   },
   "id-administrative": {
-    "title": "ID & Administrative Toolkit",
+    "title": "ID and tax tools",
     "it": "Crea copie di documenti e verifica codice fiscale e partita IVA",
     "en": "Identity cards, front and back copies, tax code and VAT number.",
     "legacy": "documents",
     "groups": [
       "documenti",
       "utilita"
-    ]
+    ],
+    "previous": "ID & Administrative Toolkit"
   },
   "agenda-assistiti": {
-    "title": "Care Schedule Toolkit (Beta)",
+    "title": "Care scheduling tools (Beta)",
     "it": "Organizza assistiti e turni da PDF ed esporta in Excel",
     "en": "Combine care schedules from Italian PDF reports, review duplicates and download an Excel workbook.",
     "legacy": "documents",
@@ -58,7 +64,8 @@
       "dati",
       "utilita"
     ],
-    "summary": "Combine Italian care reports, check duplicates and export to Excel."
+    "summary": "Combine Italian care reports, check duplicates and export to Excel.",
+    "previous": "Care Schedule Toolkit (Beta)"
   },
   "image-to-text-ocr": {
     "title": "Extract text from images",
@@ -95,7 +102,7 @@
     "summary": "Check length, sentence count and estimated reading time."
   },
   "text-toolkit": {
-    "title": "Text Toolkit",
+    "title": "Text tools",
     "it": "Pulisci e trasforma testo",
     "en": "Edit, format, clean, convert and analyze text with fast browser-based utilities for everyday work.",
     "legacy": "utilities",
@@ -103,17 +110,19 @@
       "documenti",
       "utilita"
     ],
-    "summary": "Clean, format, convert and analyze text."
+    "summary": "Clean, format, convert and analyze text.",
+    "previous": "Text Toolkit"
   },
   "image-toolkit": {
-    "title": "Image Toolkit",
+    "title": "Image tools",
     "it": "Ridimensiona, comprimi e converti foto",
     "en": "Resize, crop, compress and convert images including HEIC/HEIF, PNG, JPEG, WebP, AVIF, GIF and BMP in your browser.",
     "legacy": "images",
     "groups": [
       "foto"
     ],
-    "summary": "Resize, crop, compress or convert images, including HEIC and AVIF."
+    "summary": "Resize, crop, compress or convert images, including HEIC and AVIF.",
+    "previous": "Image Toolkit"
   },
   "background-remover": {
     "title": "Remove image backgrounds",
@@ -174,7 +183,7 @@
     "summary": "Save the main colors of a picture as a palette."
   },
   "color-toolkit": {
-    "title": "Color Toolkit",
+    "title": "Color tools",
     "it": "Converti e confronta colori",
     "en": "Convert color formats, create palettes and check accessibility with professional color tools.",
     "legacy": "images",
@@ -182,7 +191,8 @@
       "foto",
       "sviluppo"
     ],
-    "summary": "Convert colors, build palettes and check contrast."
+    "summary": "Convert colors, build palettes and check contrast.",
+    "previous": "Color Toolkit"
   },
   "favicon-generator": {
     "title": "Create a favicon",
@@ -197,7 +207,7 @@
     "summary": "Turn one image into ICO, PNG, Apple touch and PWA icons."
   },
   "svg-toolkit": {
-    "title": "SVG Toolkit",
+    "title": "SVG tools",
     "it": "Modifica grafica vettoriale SVG",
     "en": "Inspect, sanitize, optimize and convert SVG graphics with safe browser-based processing and PNG export.",
     "legacy": "images",
@@ -205,36 +215,40 @@
       "foto",
       "sviluppo"
     ],
-    "summary": "Inspect, clean and optimize SVG files or export them as PNG."
+    "summary": "Inspect, clean and optimize SVG files or export them as PNG.",
+    "previous": "SVG Toolkit"
   },
   "file-toolkit": {
-    "title": "File Toolkit",
+    "title": "File tools",
     "it": "Rinomina file e gestisci archivi ZIP",
     "en": "Rename files in bulk, create ZIP archives and extract selected files locally.",
     "legacy": "developer",
     "groups": [
       "file"
-    ]
+    ],
+    "previous": "File Toolkit"
   },
   "zip-manager": {
-    "title": "ZIP Manager",
+    "title": "ZIP file tools",
     "it": "Crea ed estrai archivi ZIP",
     "en": "Create and extract ZIP files.",
     "legacy": "developer",
     "groups": [
       "file"
     ],
-    "operation": "file-toolkit/zip"
+    "operation": "file-toolkit/zip",
+    "previous": "ZIP Manager"
   },
   "storage-cleaner": {
-    "title": "Storage Cleaner",
+    "title": "Free up storage space",
     "it": "Libera spazio e trova foto e file duplicati",
     "en": "Find duplicate files, similar photos and large videos.",
     "legacy": "developer",
     "groups": [
       "file",
       "foto"
-    ]
+    ],
+    "previous": "Storage Cleaner"
   },
   "bulk-rename": {
     "title": "Rename multiple files",
@@ -260,7 +274,7 @@
     "summary": "Verify file integrity with SHA-256, SHA-384 or SHA-512."
   },
   "base64-toolkit": {
-    "title": "Base64 Toolkit",
+    "title": "Base64 tools",
     "it": "Codifica e decodifica in Base64",
     "en": "Encode and decode Base64 text instantly with UTF-8 support and local processing.",
     "legacy": "developer",
@@ -268,17 +282,19 @@
       "file",
       "sviluppo"
     ],
-    "summary": "Encode and decode UTF-8 text with Base64."
+    "summary": "Encode and decode UTF-8 text with Base64.",
+    "previous": "Base64 Toolkit"
   },
   "spreadsheet-toolkit": {
-    "title": "Spreadsheet Toolkit",
+    "title": "Spreadsheet tools",
     "it": "Apri e converti fogli di calcolo Excel",
     "en": "Open, edit, clean, merge and export XLSX, XLS, ODS and CSV spreadsheet data directly in your browser.",
     "legacy": "data",
     "groups": [
       "dati"
     ],
-    "summary": "Edit, clean and combine XLSX, XLS, ODS and CSV files."
+    "summary": "Edit, clean and combine XLSX, XLS, ODS and CSV files.",
+    "previous": "Spreadsheet Toolkit"
   },
   "smart-spreadsheet-compare": {
     "title": "Compare spreadsheets",
@@ -315,7 +331,7 @@
     "summary": "Convert files between CSV, XLSX, JSON and XML."
   },
   "json-toolkit": {
-    "title": "JSON Toolkit Pro",
+    "title": "JSON tools",
     "it": "Formatta, valida e confronta dati JSON",
     "en": "Format, validate, minify, escape, unescape and compare JSON data directly in your browser.",
     "legacy": "developer",
@@ -323,7 +339,8 @@
       "dati",
       "sviluppo"
     ],
-    "summary": "Format, validate, minify and compare JSON."
+    "summary": "Format, validate, minify and compare JSON.",
+    "previous": "JSON Toolkit Pro"
   },
   "xml-json-converter": {
     "title": "Convert between XML and JSON",
@@ -374,14 +391,15 @@
     "summary": "Remove comments, extra spaces and line breaks."
   },
   "date-time-toolkit": {
-    "title": "Date & Time Toolkit",
+    "title": "Date and time tools",
     "it": "Calcola intervalli tra date e orari",
     "en": "Calculate dates, ages, countdowns, timestamps and time differences with accurate browser-based tools.",
     "legacy": "utilities",
     "groups": [
       "utilita"
     ],
-    "summary": "Calculate ages, countdowns and differences between dates."
+    "summary": "Calculate ages, countdowns and differences between dates.",
+    "previous": "Date & Time Toolkit"
   },
   "unit-converter": {
     "title": "Unit Converter",
@@ -427,9 +445,9 @@
     "summary": "Make barcodes for products and inventory."
   },
   "case-converter": {
-    "title": "Change text case",
+    "title": "Change capitalization",
     "it": "Trasforma maiuscole e minuscole",
-    "en": "Convert text to uppercase, lowercase, title case, camelCase, snake_case, kebab-case and other common formats.",
+    "en": "Convert text to uppercase, lowercase, title case, camelCase, snake_case, kebab-case and other common formats. Change text case.",
     "legacy": "utilities",
     "groups": [
       "utilita"
@@ -450,7 +468,7 @@
     "summary": "See additions and deletions side by side."
   },
   "password-toolkit": {
-    "title": "Password Toolkit",
+    "title": "Password tools",
     "it": "Genera password sicure",
     "en": "Generate strong passwords, secure passphrases and cryptographic hashes to improve account security.",
     "legacy": "utilities",
@@ -458,7 +476,8 @@
       "utilita",
       "privacy"
     ],
-    "summary": "Create passwords, passphrases and hashes."
+    "summary": "Create passwords, passphrases and hashes.",
+    "previous": "Password Toolkit"
   },
   "lorem-ipsum-generator": {
     "title": "Generate sample text",
@@ -707,14 +726,15 @@
     "summary": "Create version 4 or version 7 identifiers."
   },
   "url-toolkit": {
-    "title": "URL Toolkit",
+    "title": "URL tools",
     "it": "Analizza e codifica indirizzi web",
     "en": "Encode, decode, inspect and build URLs, query strings and UTM parameters with browser-based tools.",
     "legacy": "developer",
     "groups": [
       "sviluppo"
     ],
-    "summary": "Inspect links, encode text and add query or UTM parameters."
+    "summary": "Inspect links, encode text and add query or UTM parameters.",
+    "previous": "URL Toolkit"
   },
   "user-agent-parser": {
     "title": "Read a user agent string",

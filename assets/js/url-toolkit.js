@@ -32,7 +32,7 @@ function initUrlToolkit() {
   ];
 
   if (required.some((element) => !element)) {
-    console.error("URL Toolkit: HTML and JS do not match.");
+    console.error("URL tools: HTML and JS do not match.");
     return;
   }
 

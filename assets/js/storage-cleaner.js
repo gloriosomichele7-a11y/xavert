@@ -55,7 +55,7 @@
   function scan(files) {
     if (!files.length) return;
     if (files.length>500) {
-      $("status").textContent = "Choose a smaller batch (500 files maximum).";
+      $("status").textContent = "Choose up to 500 files at a time.";
       return;
     }
     reset("Starting scan…");
@@ -120,18 +120,18 @@
     const extra = rows.filter(r=>r.group!==r.id);
     const amount = node("bdi",bytes(sum(extra)));
     amount.translate = false;
-    $("summary").replaceChildren(amount," potentially recoverable from exact copies");
+    $("summary").replaceChildren(amount," of space could be freed by removing duplicate files");
     $("stats").textContent = [rows,...types.map(type=>rows.filter(r=>r.type===type))]
       .map((set,i)=>(labels[i])+" "+set.length+" ("+bytes(sum(set))+")").join(" · ");
     const skipped = rows.filter(r=>r.issue||r.error).length;
-    $("status").textContent = "Scan complete."+(skipped?" Incomplete checks for "+skipped+" files. See Unchecked.":"");
+    $("status").textContent = "Scan complete."+(skipped?" Incomplete checks for "+skipped+" files. Open “Files with incomplete checks” for details.":"");
     render(true);
     $("summary").focus();
   }
   const titles = {
     exact:"Exact duplicates", similar:"Similar photos", large:"Large files",
     videos:"Large videos", screenshots:"Screenshots", blur:"Possibly blurry photos",
-    all:"All files", unchecked:"Unchecked"
+    all:"All files", unchecked:"Files with incomplete checks"
   };
   function categories() {
     const single = test=>rows.filter(test).map(r=>[r]);
@@ -151,8 +151,8 @@
     const chosen = Array.from(selected);
     revision++;
     $("exportStatus").textContent = "";
-    $("step").textContent = reviewing ? "3. Cleanup list" : "2. Review results";
-    $("review").textContent = reviewing ? "Back to results" : "Cleanup list · "+chosen.length+" selected · "+bytes(sum(chosen));
+    $("step").textContent = reviewing ? "3. Files to review" : "2. Review results";
+    $("review").textContent = reviewing ? "Back to results" : "Files to review · "+chosen.length+" selected · "+bytes(sum(chosen));
     $("review").disabled = $("clear").disabled = !chosen.length;
     $("pdf").hidden = $("save").hidden = !reviewing || !chosen.length || !$("more").hidden;
 
@@ -161,7 +161,7 @@
       box.checked = selected.has(row);
       const group = groups.get(row.group);
       box.disabled = !box.checked && group.length>1 && group.every(r=>r===row||selected.has(r));
-      box.parentElement.querySelector("span").textContent = box.disabled ? "Keep one copy" : box.checked ? "On cleanup list" : "Add to list";
+      box.parentElement.querySelector("span").textContent = box.disabled ? "Keep one copy" : box.checked ? "On review list" : "Add to review list";
     }
   }
   function clearPhotos() {
@@ -301,7 +301,7 @@
     $("filters").hidden = reviewing;
     $("hint").textContent = reviewing
       ? "Review every item before exporting. Documents may contain personal data, including names, paths, dates and photos. Nothing will be deleted."
-      : key==="exact" ? "Verified byte for byte. At least one copy per group stays off the list."
+      : key==="exact" ? "These files have identical contents. At least one copy in each group stays off the review list."
       : key==="similar" ? "Flexible finds more matches. We show one photo per exact set and recommend keeping the one with more pixels and clearer detail. Check each suggestion."
       : "Screenshot names and low edge detail are clues only. Simple scenes can look blurry. Video previews depend on browser support.";
     const order = $("order").value;
@@ -411,7 +411,7 @@
       for (const {file,id,preview} of selected) {
         if (i%10===0) {
           if (i) doc.addPage();
-          doc.text("XAVERT | Cleanup list",28,34);
+          doc.text("XAVERT | Files to review",28,34);
           await new Promise(resolve=>setTimeout(resolve,0));
         }
         if (start!==revision) return;

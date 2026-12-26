@@ -1273,7 +1273,7 @@
 
     if (missingElements.length > 0) {
       console.error(
-        "Date & Time Toolkit initialization stopped. " +
+        "Date and time tools initialization stopped. " +
           `Missing elements: ${missingElements.join(", ")}`,
       );
 

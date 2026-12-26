@@ -14,7 +14,7 @@
     Array.from(document.querySelectorAll("#services a.card-link[href^='tools/']"))
       .map((link) => [link.getAttribute("href"), link.querySelector("h3")?.textContent?.trim() || "Tool"]),
   );
-  toolMap.set("tools/file-toolkit.html?tool=zip","ZIP Manager");
+  toolMap.set("tools/file-toolkit.html?tool=zip","ZIP file tools");
   function readList(key) {
     try {
       const value = JSON.parse(localStorage.getItem(key) || "[]");

@@ -137,8 +137,14 @@ For new tasks set `operation` to the existing toolkit slug and mode key separate
 
 Run `node scripts/screenshots.cjs --international` in Edge with a fresh profile. Test both themes from 320 to 1920 CSS pixels including landscape, doubled labels, German compounds, Japanese, Arabic and Hebrew, direct navigation, cache replacement and offline operation selection. The fixture changes DOM text temporarily. Confirm browser translation and text scaling separately in Safari on a physical iPhone.
 
-## Storage Cleaner
+## International English
 
-Use numbered headings for Import files, Review results and Cleanup list. Category buttons show a count and total size with a pressed state. Keep the potential savings estimate separate. Never sum overlapping categories. Keep advanced controls in a native disclosure and pair the recommended photo border with a visible text label.
+Use the [permanent glossary](GLOSSARY.md) for all new interface copy. Write complete messages with a clear action and object. Keep headings, accessible names, search, favorites, metadata, generated pages and dynamic states consistent. Preserve identifiers, file extensions, URL keys and legacy search names.
+
+Run `node --test tests/terminology.test.cjs tests/search.test.cjs` after copy changes. Regenerate the directory and action pages from their sources. Update the shell cache and its migration fixture together. Run `node scripts/screenshots.cjs --international --check` and `node scripts/screenshots.cjs --storage --check`. Record real page translations separately from installed browser model output, DOM substitutions and layout tests.
+
+## Free up storage space
+
+Use numbered headings for Import files, Review results and Files to review. Category buttons show a count and total size with a pressed state. Show the estimated space users could free up separately. Never sum overlapping categories. Keep advanced controls in a native disclosure and pair the recommended photo border with a visible text label.
 
 Use stable category keys and explicit option values, including file types and sort order. Keep native English labels translatable. Isolate filenames with bidirectional markup and preserve identifiers and technical units. Allow wrapped labels in both directions. Use a native dialog for local comparisons with keyboard focus and a visible close control. Check long translated samples, the footer, dark mode and narrow screens with the Storage browser fixture.

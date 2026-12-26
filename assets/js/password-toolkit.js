@@ -250,7 +250,7 @@ function initPasswordToolkit() {
   ];
 
   if (required.some((element) => !element)) {
-    console.error("Password Toolkit: HTML and JS do not match.");
+    console.error("Password tools: HTML and JS do not match.");
     return;
   }
 

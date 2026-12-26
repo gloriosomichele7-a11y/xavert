@@ -80,7 +80,7 @@ document.addEventListener("DOMContentLoaded", () => {
   ];
 
   if (required.some((element) => !element)) {
-    console.error("JSON Toolkit initialization failed.");
+    console.error("JSON tools initialization failed.");
     return;
   }
 
@@ -358,7 +358,7 @@ document.addEventListener("DOMContentLoaded", () => {
     jsonInput.value = JSON.stringify(
       {
         name: "XAVERT",
-        type: "JSON Toolkit",
+        type: "JSON tools",
         version: 1,
         features: ["format", "minify", "validate", "compare"],
         active: true,

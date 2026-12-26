@@ -75,7 +75,7 @@ document.addEventListener("DOMContentLoaded", () => {
     .map(([name]) => name);
 
   if (missingElements.length) {
-    console.error("Image Toolkit initialization failed.", missingElements);
+    console.error("Image tools initialization failed.", missingElements);
     return;
   }
 

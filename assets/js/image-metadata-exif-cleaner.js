@@ -1305,7 +1305,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function buildMetadataExport() {
     return {
-      tool: "XAVERT Image Metadata & EXIF Cleaner",
+      tool: "XAVERT image metadata removal",
       source: {
         fileName: state.file?.name || null,
         fileSize: state.file?.size || 0,

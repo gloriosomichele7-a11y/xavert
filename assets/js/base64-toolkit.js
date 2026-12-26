@@ -53,7 +53,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   if (missingElements.length > 0) {
     console.error(
-      "Base64 Toolkit initialization failed. Missing elements:",
+      "Base64 tools initialization failed. Missing elements:",
       missingElements,
     );
 

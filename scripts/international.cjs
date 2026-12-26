@@ -16,15 +16,40 @@ module.exports = async function international({call, navigate, disconnect}) {
   };
   // Seed the previous cache on a page without a registration script.
   await navigate("/favicon.svg");
-  await evaluate("caches.open('xavert-shell-20261226-v31').then(()=>true)");
+  await evaluate("caches.open('xavert-shell-20261226-v32').then(()=>true)");
   await navigate("/");
+  // Only probe installed browser models. Never download a language pack or send page data.
+  const translations = await evaluate(`(async()=>{
+    if (!globalThis.Translator?.availability) return "Translator API unavailable";
+    const results = {};
+    for (const targetLanguage of ["it","fr","es","de","pt","ar","zh","ja","hi","ru"]) {
+      const options = {sourceLanguage:"en", targetLanguage};
+      try {
+        const status = await Translator.availability(options);
+        results[targetLanguage] = status;
+        if (status !== "available") continue;
+        const model = await Translator.create(options);
+        try { results[targetLanguage] = await model.translate("Free up storage space"); }
+        finally { model.destroy(); }
+      } catch (error) { results[targetLanguage] = error.name; }
+    }
+    return results;
+  })()`);
+  console.log("Browser language models (separate from page translation)", translations);
   await evaluate(`(async()=>{
     await navigator.serviceWorker.ready;
     for(let i=0;i<100 && !navigator.serviceWorker.controller;i++)await new Promise(r=>setTimeout(r,50));
     const keys=await caches.keys();
-    if(!keys.includes("xavert-shell-20261226-v32") || keys.includes("xavert-shell-20261226-v31"))throw Error("Cache update "+keys);
+    if(!keys.includes("xavert-shell-20261226-v33") || keys.includes("xavert-shell-20261226-v32"))throw Error("Cache update "+keys);
   })()`);
   const samples=[
+    ["it","ltr","Informativa sulla privacy","Condizioni di utilizzo","Contatti"],
+    ["fr","ltr","Confidentialité","Conditions d’utilisation","Contact"],
+    ["es","ltr","Privacidad","Condiciones de uso","Contacto"],
+    ["pt","ltr","Privacidade","Termos de utilização","Contato"],
+    ["zh","ltr","隐私政策","使用条款","联系我们"],
+    ["hi","ltr","गोपनीयता नीति","उपयोग की शर्तें","संपर्क करें"],
+    ["ru","ltr","Конфиденциальность","Условия использования","Контакты"],
     ["de","ltr","Datenschutz","Nutzungsbedingungen","Kontaktaufnahme"],
     ["ja","ltr","個人情報の保護","サービス利用規約","お問い合わせ"],
     ["ar","rtl","سياسة الخصوصية","شروط الاستخدام","اتصل بنا"],

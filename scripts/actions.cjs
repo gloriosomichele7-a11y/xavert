@@ -1,8 +1,8 @@
 const fs = require("node:fs");
 const actions = [
-  ["pdf","compose-pdf","compose","Compose PDF","Arrange PDF pages and images",
+  ["pdf","compose-pdf","compose","Arrange PDF pages and images","Create a printable PDF",
     "Place PDF pages, JPGs and PNGs on printable sheets. Adjust size and position in millimetres and export a new PDF locally.",
-    "For a contact sheet, add several images to one sheet. Leave a margin for your printer and check the preview before exporting. For a simple sequence of whole pages, use Merge PDF in the toolkit."],
+    "For a contact sheet, add several images to one sheet. Leave a margin for your printer and check the preview before exporting. For a simple sequence of whole pages, use Merge PDF in PDF tools."],
   ["spreadsheet","smart-spreadsheet-compare","compare","Smart Spreadsheet Compare","Compare Excel and CSV files",
     "Match rows in two XLSX or CSV files by key, review added, removed and changed records and export the differences.",
     "Choose a stable key such as a product code. If a code occurs in several stores, include the store column too. Check duplicate keys before treating unmatched rows as new records."],
@@ -12,7 +12,7 @@ const actions = [
   ["file","bulk-rename","rename","Bulk Rename","Rename multiple files at once",
     "Add prefixes, suffixes or numbering to filenames in batches. Check the preview and download renamed copies without changing your originals.",
     "Work with up to 500 files and 64 MiB total. For a photo sequence, use a shared prefix and padded numbers so files sort in order. Check for duplicate names and confirm that extensions still match the original formats."],
-  ["file","zip-manager","zip","ZIP Manager","Create and extract ZIP files",
+  ["file","zip-manager","zip","ZIP file tools","Create and extract ZIP files",
     "Build a ZIP archive or extract selected entries locally. Review filenames before downloading the files you need.",
     "Work with up to 500 files and 64 MiB total. To share a folder of documents, check the list for private files before creating the archive. To unpack an existing ZIP, select only the entries you need. Compression does not encrypt your files."]
 ];
@@ -119,7 +119,7 @@ for (const [group,slug,mode,name,subtitle,description,guide] of actions) {
         `<header class="xe-header">
           <a class="back-link category-return" href="/categorie/documenti.html">&larr; Documents and PDF</a>
           <h1 id="tool-title">${escape(heading)}</h1>
-          <a href="pdf-toolkit.html">PDF Toolkit</a>
+          <a href="pdf-toolkit.html">PDF tools</a>
         </header>`);
   }
   if (slug==="image-redact-annotate") {

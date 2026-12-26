@@ -213,7 +213,7 @@ module.exports = async (call,server,disconnect)=>{
       require("node:fs").writeFileSync("screenshots/storage-"+theme+".png",Buffer.from(shot.data,"base64"));
     }
   }
-  const samples={it:"Rivedi i risultati",fr:"Examiner les résultats",es:"Revisar resultados",de:"Speicherplatzüberprüfungsergebnisse",pt:"Rever resultados",zh:"查看检查结果",ja:"検査結果を確認する",ar:"مراجعة النتائج",he:"סקירת תוצאות"};
+  const samples={hi:"परिणामों की समीक्षा करें",ru:"Проверить результаты",it:"Rivedi i risultati",fr:"Examiner les résultats",es:"Revisar resultados",de:"Speicherplatzüberprüfungsergebnisse",pt:"Rever resultados",zh:"查看检查结果",ja:"検査結果を確認する",ar:"مراجعة النتائج",he:"סקירת תוצאות"};
   for(const [width,zoom] of [[1280,1],[320,1],[1280,2]]){
     await call("Emulation.setDeviceMetricsOverride",{width,height:900,mobile:width<600,deviceScaleFactor:1});
     await evaluate("document.body.style.zoom="+zoom);

@@ -107,7 +107,7 @@ test("direction, legacy names, weak matches and ambiguous queries", () => {
     assert.equal(search(query).destination, "tools/pdf-to-jpg.html", query);
   assert.equal(search("Compare PDF files").destination, "tools/pdf-toolkit.html?tool=compare");
   assert.equal(search("pdf merge").destination, "tools/merge-pdf.html");
-  for (const query of ["Storage Cleaner","duplicate files","similar photos","large videos","foto duplicate","libera spazio"])
+  for (const query of ["Free up storage space","Storage Cleaner","duplicate files","similar photos","large videos","foto duplicate","libera spazio"])
     assert.equal(search(query).destination, "tools/storage-cleaner.html");
   for (const query of ["pdf","image","convert","compare","jpg","rotate pages","watermark","add a watermark","unzi","csv json","toString"])
     assert.equal(search(query).destination, undefined, query);

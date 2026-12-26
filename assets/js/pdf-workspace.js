@@ -39,7 +39,7 @@
   function guardFile(file) {
     if (!file) throw new Error("Choose a PDF file first.");
     if (file.size === 0) throw new Error("This file is empty.");
-    if (file.size > MAX_FILE_BYTES) throw new Error("This file exceeds the 50 MB limit for the browser workspace.");
+    if (file.size > MAX_FILE_BYTES) throw new Error("Choose a PDF no larger than 50 MB.");
     if (!/\.pdf$/i.test(file.name) && file.type !== "application/pdf") {
       throw new Error("Please choose a PDF file.");
     }
@@ -63,7 +63,7 @@
     if (hasCatalogEntry("OpenAction") || hasCatalogEntry("AA") ||
         hasCatalogEntry("Collection") || hasCatalogEntry("AF") ||
         hasCatalogEntry("Dests")) {
-      throw new Error("This PDF contains automatic actions, portfolios, associated files or internal destinations. These advanced features cannot be safely preserved in this workspace.");
+      throw new Error("This PDF contains automatic actions, portfolios, associated files or internal destinations. These advanced features cannot be safely preserved in this editor.");
     }
 
     // Signatures may exist outside AcroForm, or live in an indirect dictionary.
@@ -81,7 +81,7 @@
         const fieldsRef = acro.get(name("Fields"));
         const fields = fieldsRef ? context.lookup(fieldsRef, PDFArray) : null;
         if (acro.has(name("XFA")) || (fields && fields.size() > 0)) {
-          throw new Error("This PDF has fillable form fields or XFA content. Editing could remove form data, so it is blocked in this workspace.");
+          throw new Error("This PDF has fillable form fields or XFA content. Editing could remove form data, so it is blocked in this editor.");
         }
       }
     }
@@ -96,7 +96,7 @@
       const names = context.lookup(namesRef, PDFDict);
       if (names && (names.has(name("EmbeddedFiles")) || names.has(name("JavaScript")) ||
           names.has(name("Dests")))) {
-        throw new Error("This PDF contains embedded files, document scripts or named destinations. Editing is not supported in this workspace.");
+        throw new Error("This PDF contains embedded files, document scripts or named destinations. This editor cannot preserve those features.");
       }
     }
 
@@ -112,7 +112,7 @@
     ]);
     for (const page of pdf.getPages()) {
       if (page.node.has(name("AA")) || page.node.has(name("AF"))) {
-        throw new Error("This PDF contains page-level actions or attachments that cannot be safely preserved in this workspace.");
+        throw new Error("This PDF contains page-level actions or attachments that cannot be safely preserved in this editor.");
       }
       const annotationsRef = page.node.get(name("Annots"));
       if (!annotationsRef) continue;
@@ -452,7 +452,7 @@
       const output = new Uint8Array(await result.document.save({ useObjectStreams: true }));
       // Browsers need room for the previous file and the edited file at the same time.
       if (output.byteLength > MAX_FILE_BYTES) {
-        throw new Error("Result exceeds the workspace's 50 MB memory-safety limit.");
+        throw new Error("The edited PDF exceeds the 50 MB limit.");
       }
       undoStack.push({ bytes: workingBytes, pageCount, log: [...log] });
       if (undoStack.length > (workingBytes.byteLength > 20 * 1024 * 1024 ? 1 : MAX_UNDO_STEPS)) {
@@ -530,7 +530,7 @@
     restoreHistory();
     displayPreview();
     refreshUi();
-    setStatus("Workspace cleared. No PDF is selected or loaded. Choose a new file to continue.");
+    setStatus("PDF closed. Choose another file to continue.");
   }
 
   elements.file.addEventListener("change", () => openFile(elements.file.files?.[0]));

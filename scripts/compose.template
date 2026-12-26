@@ -93,8 +93,8 @@
           <p>With the preview focused, use arrow keys to move by 1 mm or Shift and arrows for 0.1 mm. Use arrow keys on a corner to resize or on the rotation handle to turn by 1°. Undo and redo cover the last 50 edits since import.</p>
           <p>Drag an item or set X and Y in millimetres. Sheet edges clip overflow. PDF annotations and forms are excluded.</p>
           <p>Large embedded images may be missing from the preview. Check the exported PDF before printing.</p>
-          <p>For a contact sheet, add several images and use automatic layout. For a sequence of whole pages, use Merge PDF in <a href="pdf-toolkit.html">PDF Toolkit</a>.</p>
-          <a href="pdf-workspace.html">Open PDF Workspace</a>
+          <p>For a contact sheet, add several images and use automatic layout. For a sequence of whole pages, use Merge PDF in <a href="pdf-toolkit.html">PDF tools</a>.</p>
+          <a href="pdf-workspace.html">Open the PDF page editor</a>
         </details>
         <a class="xe-return" href="#xeCommands">Back to commands</a>
       </aside>

@@ -41,7 +41,7 @@ function pixels(bitmap, size) {
 
 async function inspect(file) {
   if (file.size > 32*chunk || /svg/i.test(file.type) || /\.svgz?$/i.test(file.name))
-    return {issue:"Visual check skipped (format or over 32 MiB)"};
+    return {issue:"Image not checked. The format is unsupported or the file exceeds 32 MiB."};
   const header = new DataView(await file.slice(0,24).arrayBuffer());
   if (header.byteLength===24 && header.getUint32(0)===0x89504e47 &&
       header.getUint32(16)*header.getUint32(20)>32000000) return {issue:"Over 32 MP"};
@@ -94,7 +94,7 @@ self.onmessage = async ({data:items}) => {
     }
     if (type==="image") {
       try { Object.assign(result,await inspect(file)); }
-      catch { result.issue = "Image unreadable or decoder unavailable"; }
+      catch { result.issue = "The browser could not read this image."; }
     }
     self.postMessage(result);
   }

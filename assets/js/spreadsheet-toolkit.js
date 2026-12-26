@@ -38,7 +38,7 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   if (Object.values(elements).some((element) => !element)) {
-    console.error("Spreadsheet Toolkit is missing required page elements.", elements);
+    console.error("Spreadsheet tools is missing required page elements.", elements);
     return;
   }
 

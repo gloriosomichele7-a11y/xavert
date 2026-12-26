@@ -124,7 +124,7 @@ test("directory cards keep distinct decorative icons and historical search names
   const home=read("index.html");
   const entries=Object.entries(require("../scripts/catalog.json"));
   const icons=new Set();
-  assert.ok(home.includes('placeholder="Find a tool" aria-label="Find a tool"'));
+  assert.ok(home.includes('placeholder="Find a tool or task" aria-label="Find a tool or task"'));
   for(const [slug,item] of entries){
     const row=home.split("\n").find(line=>line.startsWith('<a href="tools/'+slug+'.html" class="card-link"'));
     assert.ok(row,slug);

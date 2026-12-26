@@ -16,7 +16,7 @@
         ["rotate","rotate","Rotate pages","Turn pages to the correct orientation."]
       ]],
       ["Layout and finishing",[
-        ["compose","layout","Compose PDF","Arrange PDF pages and photos on printable sheets."],
+        ["compose","layout","Arrange PDF pages and images","Place pages and photos on sheets for printing."],
         ["crop","crop","Crop pages","Adjust the visible margins of each page."],
         ["numbers","number","Add page numbers","Place a running number on each page."],
         ["watermark","stamp","Add a watermark","Add a text label across the pages."],

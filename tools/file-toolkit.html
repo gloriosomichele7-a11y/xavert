@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title>File Toolkit - Bulk Rename and ZIP Manager | XAVERT</title>
+    <title>File tools - Bulk Rename and ZIP file tools | XAVERT</title>
 
     <meta
       name="description"
@@ -25,7 +25,7 @@
     <link rel="stylesheet" href="../assets/css/responsive.css" />
 
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="File Toolkit - Bulk Rename and ZIP Manager | XAVERT" />
+    <meta property="og:title" content="File tools - Bulk Rename and ZIP file tools | XAVERT" />
     <meta
       property="og:description"
       content="Rename files in bulk, create ZIP archives and extract selected files locally."
@@ -41,7 +41,7 @@
     <meta property="og:site_name" content="XAVERT" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="File Toolkit - Bulk Rename and ZIP Manager | XAVERT" />
+    <meta name="twitter:title" content="File tools - Bulk Rename and ZIP file tools | XAVERT" />
     <meta
       name="twitter:description"
       content="Rename files in bulk, create ZIP archives and extract selected files locally."
@@ -55,8 +55,8 @@
       {
         "@context": "https://schema.org",
         "@type": "WebApplication",
-        "name": "File Toolkit",
-        "alternateName": "XAVERT File Toolkit",
+        "name": "File tools",
+        "alternateName": "XAVERT File tools",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "Any",
         "browserRequirements": "Requires JavaScript and Web Workers",
@@ -108,19 +108,19 @@
       <a class="back-link category-return" lang="en" href="/categorie/file.html">← Files and storage</a>
       <section class="tool-hero" aria-labelledby="fileTitle">
         <img src="../logo-hero.svg" alt="XAVERT" class="tool-logo" width="210" height="210" />
-        <h1 class="tool-title" id="fileTitle">File Toolkit</h1>
-        <p class="tool-route"><a data-mode-link="zip" href="zip-manager.html">ZIP Manager</a> – Create and extract ZIP files.</p>
+        <h1 class="tool-title" id="fileTitle">File tools</h1>
+        <p class="tool-route"><a data-mode-link="zip" href="zip-manager.html">ZIP file tools</a> – Create and extract ZIP files.</p>
         <p class="tool-route"><a data-mode-link="rename" href="bulk-rename.html">Bulk Rename</a> – Rename multiple files at once.</p>
         <p class="tool-route">Work locally with up to 500 files and 64 MiB total. Your originals stay untouched.</p>
       </section>
-      <section class="tool-card" aria-label="File workspace">
+      <section class="tool-card" aria-label="File tools">
         <div class="tool-card-body">
           <div class="file-actions"><span role="status" id="fileStatus"></span>
             <button class="btn btn-secondary" hidden id="fileCancel">Cancel operation</button>
           </div>
           <fieldset id="fileControls">
             <div class="file-fields">
-              <label>Operation<select id="fileMode"><option value="rename">Bulk Rename</option><option value="zip">ZIP Manager</option></select></label>
+              <label>Operation<select id="fileMode"><option value="rename">Bulk Rename</option><option value="zip">ZIP file tools</option></select></label>
             </div>
             <section id="renamePanel" aria-labelledby="renameTitle">
               <h2 id="renameTitle">Bulk Rename</h2>
@@ -142,7 +142,7 @@
               <button class="btn" id="renameSave" disabled>Download renamed ZIP</button>
             </section>
             <section id="zipPanel" aria-labelledby="zipTitle" hidden>
-              <h2 id="zipTitle">ZIP Manager</h2>
+              <h2 id="zipTitle">ZIP file tools</h2>
               <div class="file-fields">
                 <label>Task<select id="zipTask"><option value="create">Create ZIP</option><option value="open">Inspect and extract</option></select></label>
               </div>
@@ -177,7 +177,7 @@
                 </div>
               </div>
             </section>
-            <div class="file-actions"><button class="btn btn-secondary" id="fileReset">Reset workspace</button></div>
+            <div class="file-actions"><button class="btn btn-secondary" id="fileReset">Reset file selection</button></div>
           </fieldset>
         </div>
       </section>

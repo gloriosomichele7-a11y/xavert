@@ -40,7 +40,7 @@ function initCaseConverter() {
   ];
 
   if (required.some((element) => !element)) {
-    console.error("Case Converter: HTML and JS do not match.");
+    console.error("Text capitalization: HTML and JS do not match.");
     return;
   }
 

@@ -5,7 +5,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title>ZIP Manager – Create and extract ZIP files | XAVERT</title>
+    <title>ZIP file tools – Create and extract ZIP files | XAVERT</title>
 
     <meta
       name="description"
@@ -26,7 +26,7 @@
     <link rel="stylesheet" href="../assets/css/responsive.css" />
 
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="ZIP Manager – Create and extract ZIP files | XAVERT" />
+    <meta property="og:title" content="ZIP file tools – Create and extract ZIP files | XAVERT" />
     <meta
       property="og:description"
       content="Build a ZIP archive or extract selected entries locally. Review filenames before downloading the files you need."
@@ -42,7 +42,7 @@
     <meta property="og:site_name" content="XAVERT" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="ZIP Manager – Create and extract ZIP files | XAVERT" />
+    <meta name="twitter:title" content="ZIP file tools – Create and extract ZIP files | XAVERT" />
     <meta
       name="twitter:description"
       content="Build a ZIP archive or extract selected entries locally. Review filenames before downloading the files you need."
@@ -56,7 +56,7 @@
 {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  "name": "ZIP Manager",
+  "name": "ZIP file tools",
   "url": "https://xavert.com/tools/zip-manager.html",
   "description": "Build a ZIP archive or extract selected entries locally. Review filenames before downloading the files you need.",
   "applicationCategory": "UtilitiesApplication",
@@ -103,18 +103,18 @@
       <a class="back-link category-return" lang="en" href="/categorie/file.html">← Files and storage</a>
       <section class="tool-hero" aria-labelledby="fileTitle">
         <img src="../logo-hero.svg" alt="XAVERT" class="tool-logo" width="210" height="210" />
-        <h1 class="tool-title" id="fileTitle">ZIP Manager</h1>
+        <h1 class="tool-title" id="fileTitle">ZIP file tools</h1>
         <p class="tool-route">Build a ZIP archive or extract selected entries locally. Review filenames before downloading the files you need.</p>
-        <details class="route-guide"><summary>Tips and related tools</summary><p class="tool-route">Work with up to 500 files and 64 MiB total. To share a folder of documents, check the list for private files before creating the archive. To unpack an existing ZIP, select only the entries you need. Compression does not encrypt your files. <a href="file-toolkit.html">Open File Toolkit</a></p></details>
+        <details class="route-guide"><summary>Tips and related tools</summary><p class="tool-route">Work with up to 500 files and 64 MiB total. To share a folder of documents, check the list for private files before creating the archive. To unpack an existing ZIP, select only the entries you need. Compression does not encrypt your files. <a href="file-toolkit.html">Open File tools</a></p></details>
       </section>
-      <section class="tool-card" aria-label="File workspace">
+      <section class="tool-card" aria-label="File tools">
         <div class="tool-card-body">
           <div class="file-actions"><span role="status" id="fileStatus"></span>
             <button class="btn btn-secondary" hidden id="fileCancel">Cancel operation</button>
           </div>
           <fieldset id="fileControls">
             <div class="file-fields">
-              <label>Operation<select id="fileMode"><option value="rename">Bulk Rename</option><option selected value="zip">ZIP Manager</option></select></label>
+              <label>Operation<select id="fileMode"><option value="rename">Bulk Rename</option><option selected value="zip">ZIP file tools</option></select></label>
             </div>
             <section id="renamePanel" aria-labelledby="renameTitle">
               <h2 id="renameTitle">Bulk Rename</h2>
@@ -136,7 +136,7 @@
               <button class="btn" id="renameSave" disabled>Download renamed ZIP</button>
             </section>
             <section id="zipPanel" aria-labelledby="zipTitle" hidden>
-              <h2 id="zipTitle">ZIP Manager</h2>
+              <h2 id="zipTitle">ZIP file tools</h2>
               <div class="file-fields">
                 <label>Task<select id="zipTask"><option value="create">Create ZIP</option><option value="open">Inspect and extract</option></select></label>
               </div>
@@ -171,7 +171,7 @@
                 </div>
               </div>
             </section>
-            <div class="file-actions"><button class="btn btn-secondary" id="fileReset">Reset workspace</button></div>
+            <div class="file-actions"><button class="btn btn-secondary" id="fileReset">Reset file selection</button></div>
           </fieldset>
         </div>
       </section>

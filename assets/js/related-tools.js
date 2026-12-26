@@ -13,16 +13,16 @@
 
   const TOOL_CATALOG = Object.freeze({
     "zip-manager": Object.freeze({
-      title: "ZIP Manager",
+      title: "ZIP file tools",
       description: "Create or extract ZIP archives locally.",
       path: "zip-manager.html",
     }),
     "spreadsheet-toolkit": Object.freeze({
-      title: "Spreadsheet Toolkit",
+      title: "Spreadsheet tools",
       description: "Edit and compare spreadsheets locally.",
     }),
     "file-toolkit": Object.freeze({
-      title: "File Toolkit",
+      title: "File tools",
       description: "Rename files, create ZIP archives and extract selected entries.",
     }),
     "image-redact": Object.freeze({
@@ -46,23 +46,23 @@
     }),
 
     "pdf-toolkit": Object.freeze({
-      title: "PDF Toolkit",
+      title: "PDF tools",
       description:
         "Compose, merge, split, crop and convert PDFs in your browser.",
     }),
 
     "word-toolkit": Object.freeze({
-      title: "Word Toolkit",
+      title: "Word tools",
       description:
         "Preview, inspect and convert DOCX documents directly in your browser.",
     }),
 
     "storage-cleaner": Object.freeze({
-      title: "Storage Cleaner",
+      title: "Free up storage space",
       description: "Find duplicate files, similar photos and large videos.",
     }),
     "image-toolkit": Object.freeze({
-      title: "Image Toolkit",
+      title: "Image tools",
       description:
         "Convert, resize and optimize images directly in your browser.",
     }),
@@ -86,7 +86,7 @@
     }),
 
     "svg-toolkit": Object.freeze({
-      title: "SVG Toolkit",
+      title: "SVG tools",
       description:
         "Inspect, sanitize, optimize and convert SVG graphics in your browser.",
     }),
@@ -103,13 +103,13 @@
     }),
 
     "text-toolkit": Object.freeze({
-      title: "Text Toolkit",
+      title: "Text tools",
       description:
         "Clean, transform and analyze text with practical utilities.",
     }),
 
     "password-toolkit": Object.freeze({
-      title: "Password Toolkit",
+      title: "Password tools",
       description: "Generate and evaluate strong passwords locally.",
     }),
 
@@ -119,7 +119,7 @@
     }),
 
     "color-toolkit": Object.freeze({
-      title: "Color Toolkit",
+      title: "Color tools",
       description: "Convert and inspect digital color values.",
     }),
 
@@ -130,7 +130,7 @@
     }),
 
     "date-time-toolkit": Object.freeze({
-      title: "Date & Time Toolkit",
+      title: "Date and time tools",
       description: "Calculate and convert dates, times and durations.",
     }),
 
@@ -172,7 +172,7 @@
     }),
 
     "base64-toolkit": Object.freeze({
-      title: "Base64 Toolkit",
+      title: "Base64 tools",
       description: "Encode and decode Base64 text directly in your browser.",
     }),
 
@@ -199,7 +199,7 @@
     }),
 
     "json-toolkit": Object.freeze({
-      title: "JSON Toolkit",
+      title: "JSON tools",
       description: "Format, validate and process JSON data in your browser.",
     }),
 
@@ -268,7 +268,7 @@
     }),
 
     "url-toolkit": Object.freeze({
-      title: "URL Toolkit",
+      title: "URL tools",
       description:
         "Encode, decode, parse and build URLs directly in your browser.",
     }),
@@ -292,7 +292,7 @@
     }),
 
     "case-converter": Object.freeze({
-      title: "Change text case",
+      title: "Change capitalization",
       description:
         "Convert text between uppercase, lowercase and programming case styles.",
     }),

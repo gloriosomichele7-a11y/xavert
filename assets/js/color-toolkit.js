@@ -40,7 +40,7 @@ document.addEventListener("DOMContentLoaded", () => {
     .map(([name]) => name);
 
   if (missingElements.length) {
-    console.error("Color Toolkit initialization failed.", missingElements);
+    console.error("Color tools initialization failed.", missingElements);
     return;
   }
 
