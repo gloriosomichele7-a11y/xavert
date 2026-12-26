@@ -155,6 +155,6 @@ Use the support mailto link in every site footer and in More. The shared theme l
 
 Use a native modal dialog with a labelled close button. Close More first and return focus to its button on dismissal. Keep the address selectable, left to right and excluded from translation. Allow translated labels to wrap between words. Use the shared light and dark colors, visible keyboard focus and a scrollable panel at high zoom.
 
-Announce copy results in a status region. Select the address for manual copying when clipboard access fails. Keep the dialog available after Open email app because browsers cannot reliably confirm that a mail handler opened. Offline users can read or copy the address. The site never sends or queues email.
+Announce copy results in a status region. Select the address for manual copying when clipboard access fails. Keep **Copy email** as the only action beside Close. Omit mail app instructions. Leave 16px above the address and 10px below it. Add 10px above the status only when it contains feedback. Offline users can read or copy the address. The site never sends or queues email.
 
 Run `node scripts/screenshots.cjs --contact` to refresh desktop and mobile captures in both themes. Add `--check` to skip writing images.

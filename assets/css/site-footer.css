@@ -160,10 +160,9 @@ html:has(#xavert-contact[open]) { overflow: hidden; }
   fill: none;
 }
 #xavert-contact .contact-heading > svg { width: 34px; height: 34px; }
-#xavert-contact h2 { font: 700 1.5rem/1.25 system-ui; margin: 12px 0 6px; color: inherit; }
+#xavert-contact h2 { font: 700 1.5rem/1.25 system-ui; margin: 8px 0 6px; color: inherit; }
 #xavert-contact p { margin: 0; color: var(--ui-muted, #475569); font: inherit; }
-#xavert-contact p:last-child { margin-top: 16px; font-size: .875rem; }
-#xavert-contact input, #xavert-contact button, #xavert-contact a {
+#xavert-contact input, #xavert-contact button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -182,14 +181,13 @@ html:has(#xavert-contact[open]) { overflow: hidden; }
   cursor: pointer;
 }
 #xavert-contact input {
-  margin: 20px 0 12px;
+  margin: 16px 0 10px;
   cursor: text;
   background: var(--ui-soft, #f1f6fc);
   user-select: text;
 }
 #xavert-contact .contact-heading button { width: 46px; }
 #xavert-contact > button { background: #155ac4; color: white; border-color: transparent; flex-wrap: wrap; }
-#xavert-contact a { margin-top: 10px; color: var(--ui-link, #155ac4); }
-#xavert-contact :is(button,a):hover { box-shadow: inset 0 0 0 2px currentColor; }
+#xavert-contact button:hover { box-shadow: inset 0 0 0 2px currentColor; }
 #xavert-contact :focus-visible { outline: 3px solid var(--ui-link, #155ac4); outline-offset: 2px; }
 #xavert-contact [role=status]:not(:empty) { margin-top: 10px; color: var(--ui-success, #08694c); }

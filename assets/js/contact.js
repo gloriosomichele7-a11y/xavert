@@ -16,9 +16,7 @@ dialog.innerHTML = `
     <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></svg>
     <span>Copy email</span>
   </button>
-  <p role="status"></p>
-  <a href="mailto:${email}">Open email app</a>
-  <p>If no app opens, copy the address and use your email service.</p>`;
+  <p role="status"></p>`;
 
 const [close, copy] = dialog.querySelectorAll("button");
 const address = dialog.querySelector("input");
