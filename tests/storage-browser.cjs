@@ -136,6 +136,11 @@ module.exports = async (call,server,disconnect)=>{
     choose("kind","all");
     choose("category","unchecked");
     check(boxes().length===1,"decode fallback");
+    choose("kind","video");
+    check(!document.querySelector('[data-category="unchecked"]') &&
+      document.querySelector('[data-category="all"][aria-pressed=true]'),"clear filtered unchecked card");
+    choose("kind","all");
+    check(document.querySelector('[data-category="unchecked"] small').textContent.startsWith("1 "), "restore unchecked count");
     choose("category","screenshots");
     check(boxes().length===1,"name heuristic");
     choose("category","similar");

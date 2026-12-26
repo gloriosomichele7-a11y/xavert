@@ -152,9 +152,6 @@ function toolLayout(main) {
     target.before(node);
     undo.push(() => marker.replaceWith(node));
   }
-  const category = main.querySelector(":scope > .category-return");
-  const actions = find(".xavert-site-header .xavert-shell-actions");
-  moveBefore(category, actions);
   moveBefore(main.querySelector(".tool-hero .route-guide"), main.querySelector(".about-card, .info[aria-labelledby=related-tools-title]"));
   for (const result of main.querySelectorAll(".form-group:has(> #jsonOutput, > #escapeOutput)")) {
     moveBefore(result, result.closest(".tool-card-body").querySelector(".json-result-actions"));
@@ -205,18 +202,14 @@ function toolLayout(main) {
   return () => undo.reverse().forEach(fn => fn());
 }
 
-const themeMarker = document.createComment("Theme control");
 let restoreTool;
 let restore;
-let editorSave;
 function layout() {
   if (!small.matches) {
     if (!root.classList.contains('mobile-app')) return;
-    if (editorSave) find('.xavert-shell-actions').append(editorSave);
     more.close();
     restoreTool?.();
     restoreTool = null;
-    if (themeMarker.isConnected) themeMarker.replaceWith(find(".theme-toggle"));
     root.classList.remove("keyboard-open");
     find('#mobile-style')?.remove();
     nav.remove();
@@ -238,14 +231,6 @@ function layout() {
   }
   root.classList.add("mobile-app");
   document.body.append(nav, more);
-  const toggle = find(".theme-toggle");
-  const actions = find(".xavert-shell-actions, .agenda-header");
-  if (actions && toggle && !find(".xe-header")) {
-    toggle.before(themeMarker);
-    actions.append(toggle);
-  }
-  editorSave = find('.xavert-shell-actions .xavert-save-tool');
-  if (editorSave) find('.xe-header')?.append(editorSave);
   if (saved) find("#services").after(saved, empty);
   if (find(".op-menu")) restore = operations(find(".op-menu"));
   const main = find("main:has(.tool-hero)");

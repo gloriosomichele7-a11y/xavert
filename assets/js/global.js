@@ -194,43 +194,6 @@
   }
 
   function buildSiteChrome() {
-    if (document.querySelector(".xavert-site-header")) return;
-
-    const header = element("header", "xavert-site-header");
-    const brand = element("a", "xavert-shell-brand");
-    brand.href = "../";
-    brand.setAttribute("aria-label", "XAVERT home");
-    const brandIcon = document.createElement("img");
-    brandIcon.src = "../favicon.svg";
-    brandIcon.alt = "";
-    brandIcon.width = 34;
-    brandIcon.height = 34;
-    brand.append(brandIcon, element("span", "", "XAVERT"));
-
-    const nav = element("nav", "xavert-shell-nav");
-    nav.setAttribute("aria-label", "XAVERT");
-    const navItems = [
-      ["../#services", "tools"],
-      ["../work/", "work"],
-      ["../ai/", "ai"],
-    ];
-    navItems.forEach(([href, key]) => {
-      const link = element("a", "", shellCopy.en[key]);
-      link.href = href;
-      link.dataset.shellKey = key;
-      if (new URL(link.href).pathname === window.location.pathname) {
-        link.setAttribute("aria-current", "page");
-      }
-      nav.appendChild(link);
-    });
-
-    const actions = element("div", "xavert-shell-actions");
-    const home = element("a", "xavert-shell-home", "Home");
-    home.href = "../";
-    home.dataset.shellKey = "home";
-    actions.append(home);
-    header.append(brand, nav, actions);
-
     const main = document.querySelector("main");
     if (main) {
       main.id ||= "xavert-main-content";
@@ -239,10 +202,9 @@
         const skipLink = element("a", "xavert-skip-link", shellCopy.en.skip);
         skipLink.href = `#${main.id}`;
         skipLink.dataset.shellKey = "skip";
-        document.body.insertBefore(skipLink, main);
+        document.querySelector(".site-header").before(skipLink);
       }
     }
-    document.body.insertBefore(header, main || document.body.firstChild);
 
     const footer = document.querySelector(".xavert-footer-note");
     if (footer) {
@@ -432,10 +394,11 @@
     const save = document.createElement("button");
     save.className = "xavert-save-tool";
     save.type = "button";
+    save.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3l2.9 5.9 6.5 1-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5-4.7-4.6 6.5-1z"/></svg>';
     function refresh() {
       const active = read(keyFavs).includes(href);
       save.setAttribute("aria-pressed", String(active));
-      save.textContent = active ? "\u2605 Saved" : "\u2606 Save tool";
+      save.setAttribute("aria-label", "Save tool");
       save.title = active ? "Remove from favorites" : "Add to favorites";
     }
     save.addEventListener("click", () => {

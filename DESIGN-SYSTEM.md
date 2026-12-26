@@ -1,5 +1,14 @@
 # XAVERT design system
 
+## Shared site header
+
+Load `assets/js/theme.js` in the head on every page. It loads `assets/css/site-header.css`, applies the stored preference before paint and mounts one `#top.site-header` in normal flow. Directory pages keep static brand and navigation links for the initial HTML. Keep the 36 px mark on the inline start of the centered 92% rail (maximum 1112 px). The minimum row height is 70 px on desktop and 56 px on mobile. Let translations wrap. The brand stays untranslated.
+
+Use 44 px square actions with 14 px corners, a single border, an accessible name, a tooltip and a visible focus ring. Home appears on internal pages. The moon/sun button reports dark mode with `aria-pressed`. The star reuses the saved tool handler in `global.js`. Keep category and editor links with their content. On small screens Work and AI remain in More. Never pin the header over the workspace.
+
+Use `xavert-home-theme-v1` for both directory and tool views. Without a stored choice follow the system setting. Run `node scripts/screenshots.cjs --headers` for the desktop/mobile sweep and six screenshots, and `node scripts/screenshots.cjs --international --check` for translation, RTL and offline checks.
+
+
 ## Language and content
 
 Write the interface, errors, accessible names, titles, metadata and generated report headings in English. Use `lang="en"`. The search index may include aliases in other languages. Keep data such as filenames, OCR output, official names, file formats and imported text unchanged. A source document may have a required language or format. Describe it explicitly.

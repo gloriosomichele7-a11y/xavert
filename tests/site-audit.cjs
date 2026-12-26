@@ -135,9 +135,9 @@ async function inspect(pages,actions,online) {
         if(!all(".search-result-item").some(a=>a.href.endsWith(target)))search.push(query);
       }
       field.dispatchEvent(new w.KeyboardEvent("keydown",{key:"Escape"}));
-      $("#homeTheme").click();
+      $(".theme-toggle").click();
       if(d.documentElement.dataset.homeTheme!=="dark")row.alerts.push("theme");
-      $("#homeTheme").click();
+      $(".theme-toggle").click();
     }
     row.contrast=[];
     const toggle=$(".theme-toggle");
@@ -199,7 +199,7 @@ async function inspect(pages,actions,online) {
             }
           }
           if(root.scrollWidth>width+2)row.widths.push([width,root.scrollWidth,dark,extended]);
-          for(const el of all(".xe-header,.xe-bar,.xe-view,.xavert-site-header")){
+          for(const el of all(".xe-header,.xe-bar,.xe-view,.site-header")){
             if(!el.getClientRects().length)continue;
             const boxes=[...el.children].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect());
             if(boxes.some((a,i)=>boxes.slice(i+1).some(b=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>2 &&
@@ -349,11 +349,15 @@ async function inspect(pages,actions,online) {
       row.changed=outputs()!==before;
     }
     if(slug==="javascript-formatter-minifier"){
+      const waitForWorker=async()=>{
+        for(let n=0;n<100 && $("#processBtn").disabled;n++)await sleep(50);
+      };
+      await waitForWorker();
       if(!$("#outputCode").value.trim().includes("\n"))row.alerts.push("JS beautify");
       $("#operationSelect").value="minify";
       $("#operationSelect").dispatchEvent(new w.Event("change"));
       $("#processBtn").click();
-      await sleep(1200);
+      await waitForWorker();
       if(!$("#outputCode").value.trim()||$("#outputCode").value.trim().includes("\n"))row.alerts.push("JS minify");
     }
     if(slug==="favicon-generator"){

@@ -1,0 +1,96 @@
+html {scrollbar-gutter:stable}
+#top.site-header {
+  --bar-line:#dce4ef;
+  --bar-soft:#f6f8fc;
+  background:#fff;
+  color:#112b55;
+  position:static;
+  margin:0;
+  padding:0;
+  width:100%;
+  border:0;
+  border-bottom:1px solid var(--bar-line);
+  font:600 16px/1.45 system-ui,sans-serif;
+}
+[data-theme=dark] #top.site-header {
+  --bar-line:#465875;
+  --bar-soft:#111a2a;
+  background:#1c2940;
+  color:#f2f6ff;
+}
+#top.site-header nav {
+  display:flex;
+  align-items:center;
+  gap:28px;
+  flex-wrap:wrap;
+  width:min(1112px,92%);
+  margin:auto;
+  padding:6px 0;
+  min-height:70px;
+  box-sizing:border-box;
+}
+#top.site-header a {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  color:inherit;
+  text-decoration:none;
+  padding:0;
+  overflow-wrap:anywhere;
+}
+#top.site-header .brand {
+  margin-inline-end:auto;
+  gap:7px;
+  font:800 20px/1 system-ui,sans-serif;
+  letter-spacing:.04em;
+}
+#top.site-header img {width:36px;height:36px;margin:0}
+#top.site-header .xavert-shell-actions {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  max-inline-size:none;
+  margin:0;
+}
+#top.site-header .xavert-shell-actions > :is(a,button) {
+  box-sizing:border-box;
+  display:grid;
+  place-items:center;
+  width:44px;
+  height:44px;
+  min-width:44px;
+  margin:0;
+  padding:0;
+  border:1px solid var(--bar-line);
+  border-radius:14px;
+  background:var(--bar-soft);
+  color:inherit;
+  cursor:pointer;
+  box-shadow:none;
+}
+#top.site-header button::before {content:none}
+#top.site-header svg {
+  display:block;
+  width:23px;
+  height:23px;
+  stroke:currentColor;
+  fill:none;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+#top.site-header [aria-pressed=false] svg+svg,
+#top.site-header .theme-toggle[aria-pressed=true] svg:first-child {display:none}
+#top.site-header .xavert-save-tool[aria-pressed=true] svg {fill:currentColor}
+#top.site-header :is(a,button):focus-visible {outline:3px solid currentColor;outline-offset:2px}
+#top.site-header nav > a:hover {text-decoration:underline}
+#top.site-header .xavert-shell-actions > :is(a,button):hover {border-color:currentColor}
+@media(max-width:768px),(pointer:coarse) and (max-height:540px) {
+  #top.site-header nav {min-height:56px;gap:6px}
+  #top.site-header .brand {font-size:17px}
+  #top.site-header .site-section {display:none}
+  #top.site-header .xavert-shell-actions {gap:5px}
+}
+@media(max-width:340px) {
+  #top.site-header .brand {font-size:15px;gap:4px}
+}

@@ -267,13 +267,21 @@
     const sets = categories();
     const menu = $("category");
     const kind = $("kind").value;
-    if (initial) active = Object.keys(sets).find(key=>sets[key].length);
-    for (const [key,set] of Object.entries(sets)) {
-      // Preserve mixed groups for comparison.
-      sets[key] = set.filter(g=>kind==="all"||g.some(r=>r.type===kind));
-      if (key==="unchecked" && !set.length) continue;
-      const candidates = sets[key].flat();
+    // Keep mixed groups intact and use the same filtered sets for selection and counts.
+    if (kind !== "all") {
+      for (const [key,groups] of Object.entries(sets)) {
+        sets[key] = groups.filter(group=>group.some(row=>row.type===kind));
+      }
+    }
+    if (initial) active = Object.keys(sets).find(key=>sets[key].length) || "all";
+    if (active==="unchecked" && !sets.unchecked.length) active = "all";
+    for (const [key,groups] of Object.entries(sets)) {
+      const candidates = groups.flat();
       let button = menu.querySelector('[data-category="'+key+'"]');
+      if (key==="unchecked" && !candidates.length) {
+        button?.remove();
+        continue;
+      }
       if (!button) {
         button = node("button","");
         button.dataset.category = key;

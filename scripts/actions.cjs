@@ -115,7 +115,6 @@ for (const [group,slug,mode,name,subtitle,description,guide] of actions) {
       .replace("</head>", '<link rel="stylesheet" href="../assets/css/editor.css" />\n    <script defer src="../assets/js/compose-editor.js"></script>\n  </head>')
       .replace(/<a class="back-link category-return"[\s\S]*?<\/section>/,
         `<header class="xe-header">
-          <a href="/" aria-label="XAVERT home"><img src="../favicon.svg" width="32" height="32" alt=""></a>
           <a class="back-link category-return" href="/categorie/documenti.html">&larr; Documents and PDF</a>
           <h1 id="tool-title">${escape(name)}</h1>
           <a href="pdf-toolkit.html">PDF Toolkit</a>

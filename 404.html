@@ -21,8 +21,8 @@
         min-height: 100vh;
         margin: 0;
         display: grid;
-        place-items: center;
-        padding: 24px;
+        place-items: center; grid-template-rows: auto 1fr auto;
+        padding: 0;
         box-sizing: border-box;
       }
 
@@ -30,7 +30,7 @@
         box-sizing: border-box;
         min-width: 0;
         overflow-wrap: anywhere;
-        width: min(100%, 620px);
+        width: min(92%, 620px);
         padding: clamp(28px, 6vw, 56px);
         border: 1px solid var(--ui-line, #e5e7eb);
         border-radius: 24px;
@@ -39,13 +39,6 @@
         text-align: center;
       }
 
-      .brand {
-        margin: 0 0 24px;
-        color: var(--ui-danger, #dc2626);
-        font-size: 20px;
-        font-weight: 900;
-        letter-spacing: 0.14em;
-      }
 
       h1 {
         margin: 0;
@@ -60,7 +53,7 @@
         line-height: 1.6;
       }
 
-      a {
+      main a {
         box-sizing: border-box;
         max-width: 100%;
         display: inline-flex;
@@ -75,8 +68,8 @@
         text-decoration: none;
       }
 
-      a:hover,
-      a:focus-visible {
+      main a:hover,
+      main a:focus-visible {
         background: #b91c1c;
       }
     </style>
@@ -86,7 +79,6 @@
 </head>
   <body>
     <main>
-      <p class="brand">XAVERT</p>
       <h1>404</h1>
       <p>The page you requested could not be found.</p>
       <a href="/">Back to XAVERT Home</a>

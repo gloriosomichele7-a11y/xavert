@@ -140,21 +140,18 @@ site_footer = '''<footer class="xavert-site-footer">
 
 header = f"""
 <link rel="stylesheet" href="/assets/css/directory.css">
+<script src="/assets/js/theme.js"></script>
 <link rel="stylesheet" href="/assets/css/site-footer.css">
 </head><body>
 <a class="skip" href="#main-content">Skip to content</a>
 <header id="top"><nav aria-label="Main">
 <a class="brand" href="/"><img src="/favicon.svg" width="36" height="36" alt="">XAVERT</a>
 <a id="work" href="/work/">Work</a><a id="ai" href="/ai/">AI</a>
-<button id="homeTheme" class="theme-toggle" aria-label="Dark theme" aria-pressed="false">
-{icon('M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z')}
-{icon('M12 7a5 5 0 1 0 .1 0 M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1')}
-</button></nav></header>
+</nav></header>
 <main id="main-content">
 """
 footer = """
 </main>"""+site_footer+"""
-<script defer src="/assets/js/home-i18n.js"></script>
 <script defer src="/assets/js/pwa-install.js"></script>
 """
 search = f"""

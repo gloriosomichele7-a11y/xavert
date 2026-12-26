@@ -1,0 +1,57 @@
+const fs = require("node:fs");
+module.exports = async function headers(call,navigate) {
+  const pages = ["/","/ai/","/work/", ...["","categorie/","tools/"].flatMap(dir =>
+    fs.readdirSync(dir || ".").filter(f=>f.endsWith(".html") && f!=="index.html").map(f=>"/"+dir+f))];
+  const errors = [];
+  let previous;
+  for (const width of [1366,320]) {
+    await call("Emulation.setDeviceMetricsOverride",{width,height:800,mobile:width<768,deviceScaleFactor:1});
+    for (const path of pages) {
+      await navigate(path);
+      const {result} = await call("Runtime.evaluate",{expression:`(async()=>{
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        const bar=document.querySelector("#top.site-header"), root=document.documentElement;
+        const issues=[];
+        if (!bar) return ["missing header"];
+        const toggle=bar.querySelector(".theme-toggle");
+        if("${previous}"!=="undefined" && root.dataset.theme!=="${previous}")issues.push("persistence");
+        if(document.querySelectorAll(".theme-toggle").length!==1 || toggle.textContent.trim())issues.push("theme");
+        if(!!bar.querySelector('[aria-label=Home]')!==(location.pathname!=="/"))issues.push("home");
+        const logo=bar.querySelector("img").getBoundingClientRect();
+        const rail=bar.clientWidth;
+        if(Math.abs(logo.left-(rail-Math.min(1112,rail*.92))/2)>1 ||
+          Math.abs(logo.top-(innerWidth<769?10:17))>1)issues.push(["logo",logo.left,logo.top]);
+        if(innerWidth<769 && !document.querySelector("#mobile-tabs"))issues.push("tabs");
+        for(const el of bar.querySelectorAll(".xavert-shell-actions > *")){
+          if(!el.title || !el.ariaLabel || el.offsetWidth!==44 || el.offsetHeight!==44)issues.push(el.outerHTML.slice(0,100));
+        }
+        const star=bar.querySelector(".xavert-save-tool");
+        if(location.pathname==="/tools/storage-cleaner.html"){
+          if(!star)issues.push("missing favorite");
+          else {
+            const saved=star.ariaPressed;
+            star.click();
+            if(saved===star.ariaPressed)issues.push("save");
+            star.click();
+            if(saved!==star.ariaPressed)issues.push("restore");
+          }
+        }
+        for(const mode of ["dark","light"]){
+          if(root.dataset.theme!==mode)toggle.click();
+          if([...toggle.querySelectorAll("svg")].filter(e=>e.getClientRects().length).length!==1 ||
+             toggle.ariaPressed!==String(mode==="dark"))issues.push(mode);
+        }
+        if(${width}===320)toggle.click();
+        return issues;
+      })()`,awaitPromise:true,returnByValue:true});
+      previous=width===320?"dark":"light";
+      if(result.value.length)errors.push([width,path,result.value]);
+      if(!process.argv.includes("--check") && ["/","/tools/storage-cleaner.html","/tools/compose-pdf.html"].includes(path)){
+        const {data}=await call("Page.captureScreenshot",{format:"png"});
+        fs.writeFileSync("screenshots/header-"+(path.split("/").pop().split(".")[0]||"home")+"-"+width+".png",Buffer.from(data,"base64"));
+      }
+    }
+    console.log("Headers",width,pages.length,errors.length);
+  }
+  if(errors.length)throw Error(JSON.stringify(errors.slice(0,15)));
+};

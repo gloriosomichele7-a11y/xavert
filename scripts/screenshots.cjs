@@ -6,7 +6,7 @@ const server = http.createServer((req,res)=>{
   if(offline)return req.socket.destroy();
   const p = new URL(req.url,"http://localhost").pathname;
   const file = p.slice(1)+(p.endsWith("/")?"index.html":"");
-    if (!/^(tools\/|work\/|ai\/|offline\.html$|assets\/|categorie\/|index\.html$|privacy-policy\.html$|terms-of-use\.html$|logo-hero\.svg$|favicon\.svg$|sw\.js$|site\.webmanifest$)/.test(file)) return res.writeHead(404).end();
+    if (!/^(tools\/|work\/|ai\/|404\.html$|offline\.html$|assets\/|categorie\/|index\.html$|privacy-policy\.html$|terms-of-use\.html$|logo-hero\.svg$|favicon\.svg$|sw\.js$|site\.webmanifest$)/.test(file)) return res.writeHead(404).end();
   fs.readFile(file,(err,b)=>{
     if(err)return res.writeHead(404).end();
     res.setHeader("Content-Type",({".css":"text/css",".html":"text/html",".js":"text/javascript",".svg":"image/svg+xml",".mjs":"text/javascript"})[path.extname(file)]||"application/octet-stream");
@@ -49,7 +49,7 @@ server.listen(0,"127.0.0.1",async()=>{
     if(process.argv.includes("--storage")){
       return await require("../tests/storage-browser.cjs")(call,server,()=>{ offline=true; });
     }
-    if(process.argv.includes("--international")){
+    if(process.argv.includes("--international") || process.argv.includes("--headers")){
       const navigate=async(path,expression)=>{
         let timer;
         const ready=new Promise((resolve,reject)=>{
@@ -62,6 +62,7 @@ server.listen(0,"127.0.0.1",async()=>{
           await ready;
         }finally{clearTimeout(timer);}
       };
+      if(process.argv.includes("--headers"))return await require("../tests/header-browser.cjs")(call,navigate);
       await require("./international.cjs")({call,navigate,disconnect:async()=>{
         await call("Network.enable");
         await call("Network.setCacheDisabled",{cacheDisabled:true});

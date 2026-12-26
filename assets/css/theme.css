@@ -20,22 +20,6 @@ html[data-theme="dark"] :is(select, textarea, input:not([type=color],[type=range
   border-color: #74849c;
 }
 html[data-theme="dark"] ::placeholder { color: #aab9cf; opacity: 1; }
-.theme-toggle {
-  display: block;
-  width: fit-content;
-  min-height: 40px;
-  margin: 0 0 12px auto;
-  font: 600 14px/1.35 system-ui, sans-serif;
-  padding: 8px 14px;
-  border-radius: 22px;
-  color: var(--ui-ink, #172033);
-  background: var(--ui-surface, white);
-  border: 1px solid var(--ui-line, #8491a4);
-  cursor: pointer;
-}
-.theme-toggle::before { content: "\263e"; margin-inline-end: 6px; }
-.theme-toggle[aria-pressed=true]::before { content: "\2600"; }
-.back-link + .theme-toggle { display: inline-flex; margin-inline-start: 8px; vertical-align: middle; }
 .tool-route { max-width: 65ch; margin: 12px auto; color: var(--ui-muted, #475569); }
 .tool-hero > .tool-route {
   grid-column: 1 / -1;
@@ -116,17 +100,6 @@ html[data-theme=light] {
   --ui-ink:#112b55; --ui-soft:#f6f8fc; --ui-muted:#50617a;
   --ui-link:#174eae; --ui-surface:#fff; --ui-line:#dce4ef;
 }
-body .xavert-site-header {
-  position:relative; top:auto; margin:0 auto 12px; width:100%;
-  padding:8px max(3%,calc((100% - 1180px)/2)); border:0;
-  border-bottom:1px solid var(--ui-line); border-radius:0; box-shadow:none;
-  background:var(--ui-surface); color:var(--ui-ink); min-height:60px;
-}
-body .xavert-shell-nav { background:none; border:none; flex-wrap:wrap }
-body .xavert-shell-nav a { color:var(--ui-ink); min-height:40px }
-body .xavert-shell-nav a:hover {color:var(--ui-link);background:var(--ui-soft)}
-body .xavert-shell-home { display:none }
-body .xavert-shell-brand { color:var(--ui-ink) }
 body .tool-hero .tool-logo { display:none }
 body main .tool-hero h1.tool-title { grid-column:1/-1 }
 body .tool-card :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),textarea,select) {
@@ -149,7 +122,6 @@ body .tool-card .btn:disabled { cursor:not-allowed }
 body .tool-card details summary { min-height:44px; overflow-wrap:anywhere; cursor:pointer }
 body :is(.tool-card,.admin,.agenda-shell) :is(label,button,h1,h2,h3,p) {overflow-wrap:anywhere}
 @media(max-width:600px){
- body .xavert-site-header {padding:6px 10px}
  body .xavert-shell-nav {gap:0}
  body .xavert-shell-nav a {padding:8px}
 }

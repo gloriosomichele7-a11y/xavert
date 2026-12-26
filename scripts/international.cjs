@@ -16,13 +16,13 @@ module.exports = async function international({call, navigate, disconnect}) {
   };
   // Seed the previous cache on a page without a registration script.
   await navigate("/favicon.svg");
-  await evaluate("caches.open('xavert-shell-20261225-v28').then(()=>true)");
+  await evaluate("caches.open('xavert-shell-20261225-v29').then(()=>true)");
   await navigate("/");
   await evaluate(`(async()=>{
     await navigator.serviceWorker.ready;
     for(let i=0;i<100 && !navigator.serviceWorker.controller;i++)await new Promise(r=>setTimeout(r,50));
     const keys=await caches.keys();
-    if(!keys.includes("xavert-shell-20261225-v29") || keys.includes("xavert-shell-20261225-v28"))throw Error("Cache update "+keys);
+    if(!keys.includes("xavert-shell-20261225-v30") || keys.includes("xavert-shell-20261225-v29"))throw Error("Cache update "+keys);
   })()`);
   const samples=[
     ["de","ltr","Datenschutz","Nutzungsbedingungen","Kontaktaufnahme"],
@@ -51,6 +51,11 @@ module.exports = async function international({call, navigate, disconnect}) {
               const outer=document.createElement("font"),inner=document.createElement("font");
               inner.textContent=words[i];outer.append(inner);el.replaceChildren(outer);
             });
+            for(const link of document.querySelectorAll("#top .site-section")){
+              const translated=document.createElement("font");
+              translated.textContent=words[0]+" "+words[1]+" "+words[2];
+              link.replaceChildren(translated);
+            }
             for(const el of document.querySelectorAll(".tile strong,.tool-title,main .form-group > label,main button.btn,.op-current,.op-back,.category-return")){
               if(el.children.length || !el.offsetWidth)continue;
               el.dataset.original??=el.textContent.trim();
@@ -62,7 +67,7 @@ module.exports = async function international({call, navigate, disconnect}) {
             const root=document.documentElement;
             const context="${path} ${width} ${theme} ${lang}";
             if(root.scrollWidth>innerWidth+1)throw Error("Overflow "+context);
-            for(const el of document.querySelectorAll(".xavert-site-footer__link,.xavert-site-footer__link span,.tool-title,.op-current,.tile strong,main button.btn,.category-return")){
+            for(const el of document.querySelectorAll("#top nav,#top nav > a,#top .xavert-shell-actions,.xavert-site-footer__link,.xavert-site-footer__link span,.tool-title,.op-current,.tile strong,main button.btn,.category-return")){
               if(!el.offsetWidth)continue;
               if(el.scrollWidth>el.clientWidth+2||el.scrollHeight>el.clientHeight+2)throw Error("Clipped "+context+" "+el.className);
               if(el.matches(".xavert-site-footer__link span")&&!el.textContent.includes(" ")&&el.offsetHeight>parseFloat(getComputedStyle(el).lineHeight)+1)
