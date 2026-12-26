@@ -26,12 +26,12 @@
       description: "Rename files, create ZIP archives and extract selected entries.",
     }),
     "image-redact": Object.freeze({
-      title: "Image Redact & Annotate",
+      title: "Hide details and annotate images",
       description: "Black out sensitive pixels and annotate images.",
       path: "image-redact-annotate.html",
     }),
     "spreadsheet-compare": Object.freeze({
-      title: "Smart Spreadsheet Compare",
+      title: "Compare spreadsheets",
       description: "Compare XLSX and CSV rows by key and export changes.",
       path: "smart-spreadsheet-compare.html",
     }),
@@ -41,7 +41,7 @@
     }),
 
     "barcode-generator": Object.freeze({
-      title: "Barcode Generator",
+      title: "Create a barcode",
       description: "Generate downloadable barcodes directly in your browser.",
     }),
 
@@ -68,19 +68,19 @@
     }),
 
     "background-remover": Object.freeze({
-      title: "Background Remover",
+      title: "Remove image backgrounds",
       description:
         "Remove image backgrounds automatically with browser-based AI.",
     }),
 
     "image-to-text-ocr": Object.freeze({
-      title: "Image to Text OCR",
+      title: "Extract text from images",
       description:
         "Extract editable text from images with multilingual browser-based OCR.",
     }),
 
     "image-metadata-exif-cleaner": Object.freeze({
-      title: "Image Metadata & EXIF Cleaner",
+      title: "Remove image metadata",
       description:
         "Inspect image metadata and create a privacy-clean copy of supported images.",
     }),
@@ -92,9 +92,9 @@
     }),
 
     "image-upscaler": Object.freeze({
-      title: "AI Image Upscaler",
+      title: "Enlarge images with AI",
       description:
-        "Upscale images with browser-based ESRGAN super resolution.",
+        "Compare the enlarged image with the original.",
     }),
 
     "data-converter": Object.freeze({
@@ -124,7 +124,7 @@
     }),
 
     "color-palette-extractor": Object.freeze({
-      title: "Color Palette Extractor",
+      title: "Extract colors from images",
       description:
         "Extract dominant colors from images and export ready-to-use palettes.",
     }),
@@ -135,39 +135,39 @@
     }),
 
     "file-hash-checker": Object.freeze({
-      title: "File Hash Checker",
+      title: "Check file hashes",
       description: "Calculate file hashes locally for integrity verification.",
     }),
 
     "hash-generator": Object.freeze({
-      title: "Hash Generator",
+      title: "Generate hashes",
       description: "Generate text hashes locally using MD5 and SHA algorithms.",
     }),
 
     "htaccess-generator": Object.freeze({
-      title: "HTACCESS Generator",
+      title: "Create an .htaccess file",
       description:
         "Generate common Apache .htaccess rules directly in your browser.",
     }),
 
     "html-entity-encoder-decoder": Object.freeze({
-      title: "HTML Entity Encoder / Decoder",
+      title: "Encode and decode HTML entities",
       description: "Encode and decode HTML entities directly in your browser.",
     }),
     "env-generator": Object.freeze({
-      title: ".ENV Generator",
+      title: "Create an .env file",
       description:
         "Generate .env files and secure keys directly in your browser.",
     }),
 
     "csv-viewer-editor": Object.freeze({
-      title: "CSV Viewer & Editor",
+      title: "View and edit CSV files",
       description:
         "Inspect, edit and export CSV data directly in your browser.",
     }),
 
     "uuid-generator": Object.freeze({
-      title: "UUID Generator",
+      title: "Generate UUIDs",
       description: "Generate UUID v4 and UUID v7 identifiers instantly.",
     }),
 
@@ -177,12 +177,12 @@
     }),
 
     "regex-tester": Object.freeze({
-      title: "Regex Tester",
+      title: "Test regular expressions",
       description: "Test regular expressions and inspect matches in real time.",
     }),
 
     "cron-expression-generator": Object.freeze({
-      title: "Cron Expression Generator",
+      title: "Create a cron expression",
       description: "Build, validate and understand standard cron schedules.",
     }),
 
@@ -193,7 +193,7 @@
     }),
 
     "text-diff-checker": Object.freeze({
-      title: "Text Diff Checker",
+      title: "Compare text",
       description: "Compare two text versions and identify their differences.",
       path: "diff-checker.html",
     }),
@@ -209,24 +209,24 @@
     }),
 
     "http-header-analyzer": Object.freeze({
-      title: "HTTP Header Analyzer",
+      title: "Analyze HTTP headers",
       description:
         "Analyze HTTP response headers, security policies, caching rules and server information.",
     }),
 
     "jwt-decoder": Object.freeze({
-      title: "JWT Decoder",
+      title: "Decode a JWT",
       description:
         "Decode and inspect JSON Web Tokens directly in your browser.",
     }),
 
     "jwt-generator": Object.freeze({
-      title: "JWT Generator",
+      title: "Create a JWT",
       description: "Generate HS256 JSON Web Tokens directly in your browser.",
     }),
 
     "lorem-ipsum-generator": Object.freeze({
-      title: "Lorem Ipsum Generator",
+      title: "Generate sample text",
       description:
         "Generate customizable placeholder text directly in your browser.",
     }),
@@ -237,33 +237,33 @@
     }),
 
     "meta-tag-generator": Object.freeze({
-      title: "Meta Tag Generator",
+      title: "Create meta tags",
       description: "Create common SEO meta tags for web pages.",
     }),
 
     "open-graph-generator": Object.freeze({
-      title: "Open Graph Generator",
+      title: "Create Open Graph tags",
       description: "Generate Open Graph metadata for social sharing.",
     }),
 
     "robots-generator": Object.freeze({
-      title: "Robots.txt Generator",
+      title: "Create a robots.txt file",
       description: "Create robots.txt directives for search engine crawlers.",
     }),
 
     "sitemap-generator": Object.freeze({
-      title: "Sitemap Generator",
+      title: "Create a sitemap",
       description:
         "Generate XML sitemaps for websites directly in your browser.",
     }),
 
     "sql-formatter": Object.freeze({
-      title: "SQL Formatter",
+      title: "Format SQL",
       description: "Format and beautify SQL queries directly in your browser.",
     }),
 
     "sql-minifier": Object.freeze({
-      title: "SQL Minifier",
+      title: "Minify SQL",
       description: "Minify SQL while preserving quoted content.",
     }),
 
@@ -274,31 +274,31 @@
     }),
 
     "user-agent-parser": Object.freeze({
-      title: "User-Agent Parser",
+      title: "Read a user agent string",
       description:
         "Analyze browser, operating system, device and bot information from User-Agent strings.",
     }),
 
     "unix-timestamp-converter": Object.freeze({
-      title: "Unix Timestamp Converter",
+      title: "Convert Unix timestamps",
       description:
         "Convert Unix timestamps and readable dates directly in your browser.",
     }),
 
     "word-character-counter": Object.freeze({
-      title: "Word & Character Counter",
+      title: "Count words and characters",
       description:
         "Count words, characters, sentences, paragraphs and reading time.",
     }),
 
     "case-converter": Object.freeze({
-      title: "Case Converter",
+      title: "Change text case",
       description:
         "Convert text between uppercase, lowercase and programming case styles.",
     }),
 
     "xml-formatter-validator": Object.freeze({
-      title: "XML Formatter & Validator",
+      title: "Format and validate XML",
       description: "Format, minify and validate XML directly in your browser.",
     }),
 
@@ -315,7 +315,7 @@
     }),
 
     "favicon-generator": Object.freeze({
-      title: "Favicon Generator",
+      title: "Create a favicon",
       description:
         "Create favicon, Apple touch and PWA icon assets from one image.",
     }),
@@ -327,25 +327,25 @@
     }),
 
     "javascript-formatter-minifier": Object.freeze({
-      title: "JavaScript Formatter & Minifier",
+      title: "Format and minify JavaScript",
       description:
         "Format, validate and minify JavaScript directly in your browser.",
     }),
 
     "qr-code-scanner-reader": Object.freeze({
-      title: "QR Code Scanner & Reader",
+      title: "Scan a QR code",
       description:
         "Scan and decode QR codes from images, clipboard content or a camera.",
     }),
 
     "ai-brief-builder": Object.freeze({
-      title: "AI Task Brief Builder",
+      title: "Write instructions for AI",
       description:
         "Turn a goal, source material and constraints into a reviewable AI instruction.",
     }),
 
     "ai-response-reviewer": Object.freeze({
-      title: "AI Response Reviewer",
+      title: "Review AI responses",
       description:
         "Identify claims, figures and uncertainty that deserve human verification.",
     }),

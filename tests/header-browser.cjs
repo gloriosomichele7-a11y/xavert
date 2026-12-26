@@ -10,6 +10,11 @@ module.exports = async function headers(call,navigate) {
       await navigate(path);
       const {result} = await call("Runtime.evaluate",{expression:`(async()=>{
         await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        // theme.js imports the mobile navigation asynchronously after parsing.
+        if(innerWidth<769){
+          for(let i=0;i<100 && !document.querySelector("#mobile-tabs");i++)
+            await new Promise(resolve=>setTimeout(resolve,30));
+        }
         const bar=document.querySelector("#top.site-header"), root=document.documentElement;
         const issues=[];
         if (!bar) return ["missing header"];

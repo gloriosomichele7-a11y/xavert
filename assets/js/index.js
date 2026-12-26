@@ -177,14 +177,15 @@
           const keywords = extraSearchTerms[href.slice(6)] || "";
           return {
             title,
+            previous: card.dataset.previous,
             operation: card.dataset.operation,
             heading: card.querySelector("h3"),
-            names: [title, card.dataset.it, ...(href === "tools/storage-cleaner.html"
+            names: [title, card.dataset.previous, card.dataset.it, ...(href === "tools/storage-cleaner.html"
               ? ["duplicate files", "similar photos", "large videos", "foto duplicate", "libera spazio"] : [])].map(normalizeSearch),
             category: categoryTitle,
             href,
             searchable: normalizeSearch(
-              `${title} ${description} ${categoryTitle} ${card.dataset.it || ""} ${keywords}`
+              `${title} ${card.dataset.previous || ""} ${description} ${card.dataset.terms || ""} ${categoryTitle} ${card.dataset.it || ""} ${keywords}`
             ),
           };
         });
@@ -228,7 +229,7 @@
         const id = slug + "/" + key;
         const [previous, alias, keywords] = operationAliases[id] || [];
         const category = parent?.title || slug.replaceAll("-", " ");
-        const names = [title, category + " " + title, previous, alias, ...(synonyms[id] || [])].filter(Boolean).map(normalizeSearch);
+        const names = [title, category + " " + title, parent?.previous && parent.previous + " " + title, previous, alias, ...(synonyms[id] || [])].filter(Boolean).map(normalizeSearch);
         const published = tools.find(tool => tool.operation === id);
         if (published) {
           published.names.push(...names);

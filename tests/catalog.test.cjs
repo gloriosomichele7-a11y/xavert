@@ -119,3 +119,19 @@ test("The standalone editor uses the shared engine without loading editor contro
   assert.match(dedicated,/Horizontal position – X \(mm\)/);
   assert.match(dedicated,/Download PDF/);
 });
+
+test("directory cards keep distinct decorative icons and historical search names",()=>{
+  const home=read("index.html");
+  const entries=Object.entries(require("../scripts/catalog.json"));
+  const icons=new Set();
+  assert.ok(home.includes('placeholder="Find a tool" aria-label="Find a tool"'));
+  for(const [slug,item] of entries){
+    const row=home.split("\n").find(line=>line.startsWith('<a href="tools/'+slug+'.html" class="card-link"'));
+    assert.ok(row,slug);
+    const icon=row.match(/<svg aria-hidden="true" viewBox="0 0 24 24"><path d="([^"]+)"/);
+    assert.ok(icon,slug);
+    icons.add(icon[1]);
+    if(item.previous)assert.ok(row.includes('data-previous="'+item.previous.replaceAll("&","&amp;")+'"'),slug);
+  }
+  assert.equal(icons.size,entries.length);
+});

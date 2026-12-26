@@ -678,7 +678,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (sample) {
         showSampleSuccess("Sample image loaded.");
       } else {
-        setInlineMessage("Image selected. Choose AI settings and upscale.", "info");
+        setInlineMessage("Choose your settings, then select Enlarge image.", "info");
       }
     } catch (error) {
       console.error("Image selection failed:", error);
@@ -889,7 +889,7 @@ document.addEventListener("DOMContentLoaded", () => {
       setProcessing(false);
       hideProgress();
 
-      showActionSuccess("Image upscaled successfully.");
+      showActionSuccess("Image enlarged.");
 
       elements.resultSection.scrollIntoView({
         behavior: "smooth",
@@ -907,14 +907,14 @@ document.addEventListener("DOMContentLoaded", () => {
       hideProgress();
 
       if (error?.name === "AbortError") {
-        setInlineMessage("AI upscaling cancelled.", "info");
+        setInlineMessage("Image enlargement canceled.", "info");
         return;
       }
 
       notify(
         error instanceof Error && error.message
           ? error.message
-          : "AI upscaling failed.",
+          : "Could not enlarge the image.",
         "error",
       );
     }
@@ -974,7 +974,7 @@ document.addEventListener("DOMContentLoaded", () => {
     state.abortController = null;
     setProcessing(false);
     hideProgress();
-    setInlineMessage("AI upscaling cancelled.", "info");
+    setInlineMessage("Image enlargement canceled.", "info");
   }
 
   function updateExportUi() {
@@ -1001,7 +1001,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function buildExportCanvas() {
     if (!state.outputCanvas) {
-      throw new Error("Upscale an image first.");
+      throw new Error("Enlarge an image first.");
     }
 
     const canvas = document.createElement("canvas");
@@ -1068,7 +1068,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function downloadResult() {
     if (!state.outputCanvas) {
-      notify("Upscale an image first.", "error");
+      notify("Enlarge an image first.", "error");
       return;
     }
 
@@ -1092,7 +1092,7 @@ document.addEventListener("DOMContentLoaded", () => {
         blob,
         `${safeBaseName()}-upscaled-${state.outputWidth}x${state.outputHeight}.${extension}`,
       );
-      showDownloadSuccess("Upscaled image download started.");
+      showDownloadSuccess("Download started.");
     } catch (error) {
       notify(
         error instanceof Error ? error.message : "Image download failed.",
@@ -1103,7 +1103,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function copyPng() {
     if (!state.outputCanvas) {
-      notify("Upscale an image first.", "error");
+      notify("Enlarge an image first.", "error");
       return;
     }
 
@@ -1118,7 +1118,7 @@ document.addEventListener("DOMContentLoaded", () => {
       await navigator.clipboard.write([
         new ClipboardItem({ "image/png": blob }),
       ]);
-      showCopySuccess("Upscaled PNG copied.");
+      showCopySuccess("PNG copied.");
     } catch (error) {
       console.warn("Image clipboard write failed:", error);
       notify("PNG clipboard writing failed.", "error");

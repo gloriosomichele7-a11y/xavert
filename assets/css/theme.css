@@ -135,3 +135,14 @@ body :is(code,pre,kbd,samp,input[type=url],input[type=email]) {direction:ltr;uni
 body :is(.xavert-shell-actions,.xavert-shell-nav) {min-inline-size:0;flex-wrap:wrap}
 body .xavert-save-tool {white-space:normal;overflow-wrap:anywhere}
 :dir(rtl) .op-card::after {transform:rotate(225deg)}
+
+body main .tool-hero h1.tool-title {
+  line-height: 1.22;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+body main .tool-card-header {
+  gap: 12px;
+  align-items: center;
+}
+body main .tool-card-title { margin-block: 0; overflow-wrap: anywhere; }

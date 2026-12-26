@@ -604,16 +604,16 @@
           fetchpriority="high"
           decoding="async"
         />
-        <h1 id="tool-title" class="tool-title">AI Image Upscaler</h1>
+        <h1 id="tool-title" class="tool-title">Enlarge images with AI</h1>
       </section>
 
       <section class="tool-card" aria-labelledby="workspace-title">
         <header class="tool-card-header">
           <h2 id="workspace-title" class="tool-card-title">
-            Upscaling Workspace
+            Image settings
           </h2>
           <p class="tool-card-description">
-            Increase image resolution with browser-based ESRGAN super resolution.
+            Choose 2&times;, 3&times; or 4&times; and compare the result with your original.
           </p>
         </header>
 
@@ -628,7 +628,7 @@
           <span>
             <span class="up-drop-title">Choose or drop an image</span>
             <span class="up-drop-help">
-              JPG, PNG or WebP. AI runtime and model files load only when needed.
+              JPG, PNG or WebP. AI files download when needed.
             </span>
             <span id="fileInfo" class="up-file-info">No image selected.</span>
           </span>
@@ -657,7 +657,7 @@
               <img
                 id="sourceImage"
                 class="up-source-image"
-                alt="Image selected for upscaling"
+                alt="Original image"
               />
             </div>
           </div>
@@ -700,8 +700,8 @@
               </div>
 
               <div class="form-group">
-                <label>Upscale Factor</label>
-                <div class="up-scale-options" role="radiogroup" aria-label="Upscale factor">
+                <label>Scale factor</label>
+                <div class="up-scale-options" role="radiogroup" aria-label="Scale factor">
                   <label class="up-scale-option">
                     <input type="radio" name="scaleFactor" value="2" checked />
                     2×
@@ -767,7 +767,7 @@
             data-primary-action
             disabled
           >
-            Upscale Image
+            Enlarge image
           </button>
           <button id="cancelBtn" class="btn btn-secondary" type="button" hidden>
             Cancel
@@ -801,10 +801,8 @@
         ></div>
 
         <p class="up-note">
-          AI super resolution can generate plausible texture rather than recover
-          information that was never present in the original. Very large images,
-          higher scales and the Quality model can require substantial GPU memory and
-          processing time.
+          AI can add details that were missing from the original. Large images,
+          higher scale factors and the Quality model may need more time and GPU memory.
         </p>
 
         <section
@@ -813,7 +811,7 @@
           aria-labelledby="result-title"
           hidden
         >
-          <h2 id="result-title">Upscaled Result</h2>
+          <h2 id="result-title">Enlarged image</h2>
 
           <div class="stats-grid up-stats">
             <div class="stat-card">
@@ -858,7 +856,7 @@
                 <img
                   id="compareAfter"
                   class="up-compare-after"
-                  alt="AI upscaled image"
+                  alt="Image enlarged with AI"
                 />
               </div>
 

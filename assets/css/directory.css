@@ -81,3 +81,17 @@ main>div>.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr)
 
 .search + #services {margin-block-start:20px}
 :dir(rtl) .tile::after {transform:scaleX(-1)}
+
+#directory .card-link {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  gap:4px 12px;
+  align-items:start;
+  border-radius:12px;
+}
+#directory .card-link[hidden] {display:none}
+#directory .tool-icon {grid-row:1 / 3}
+#directory .card-link p {grid-column:2}
+.tool,.tile {border-radius:16px}
+.tool strong,.tile strong,.card-link h3 {overflow-wrap:anywhere;line-height:1.3}
+:dir(rtl) .tool::after {transform:scaleX(-1)}

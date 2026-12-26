@@ -102,3 +102,13 @@
 @media (prefers-reduced-motion: reduce) {
   .xavert-site-footer__link { transition: none; }
 }
+
+/* Directory pages also use data-home-theme. Keep the link pair opaque. */
+html:is([data-theme=dark],[data-home-theme=dark]) .xavert-site-footer {
+  --ui-ink: #edf4ff;
+  --ui-link: #b7d6ff;
+  --ui-line: #506887;
+  --ui-surface: #1b293e;
+  --ui-soft: #253953;
+}
+.xavert-site-footer__link span { overflow-wrap: anywhere; }

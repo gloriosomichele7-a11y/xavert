@@ -1,5 +1,15 @@
 # XAVERT design system
 
+## Directory and tool copy
+
+Use short English verbs for tasks. The search prompt is "Find a tool". Use "Enlarge images with AI" for the visible heading and keep "AI Image Upscaler" searchable. In scripts/catalog.json, use title for the visible name, previous for a historical name, summary for the short card description and en for the full search text. Keep existing aliases, route keys and metadata. Describe the result or the next choice in a sentence. Match button labels in instructions and name the action that failed in error messages.
+
+Define a dedicated 24 by 24 SVG path for each tool in scripts/build-directory.py. Directory and category cards share the same decorative icon and use the title as the accessible name of the task. Use rounded strokes, logical spacing, wrapping headings and a 16 px card radius. Let advanced editors keep their workspace widths.
+
+## Browser verification
+
+Run node scripts/screenshots.cjs --landing to check fresh navigation, desktop CSS zoom at 200% and dark footer text contrast after transitions. Keep the link background opaque with a text contrast ratio of at least 4.5 to 1. Leave section anchors and history restoration to the browser. The screenshot runner waits for fonts, animation frames and active CSS transitions before capture. Run the mobile, app, operations, footer, headers and international modes alongside the default capture.
+
 ## Shared site header
 
 Load `assets/js/theme.js` in the head on every page. It loads `assets/css/site-header.css`, applies the stored preference before paint and mounts one `#top.site-header` in normal flow. Directory pages keep static brand and navigation links for the initial HTML. Keep the 36 px mark on the inline start of the centered 92% rail (maximum 1112 px). The minimum row height is 70 px on desktop and 56 px on mobile. Let translations wrap. The brand stays untranslated.

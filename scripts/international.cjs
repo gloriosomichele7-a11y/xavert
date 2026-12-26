@@ -16,13 +16,13 @@ module.exports = async function international({call, navigate, disconnect}) {
   };
   // Seed the previous cache on a page without a registration script.
   await navigate("/favicon.svg");
-  await evaluate("caches.open('xavert-shell-20261225-v29').then(()=>true)");
+  await evaluate("caches.open('xavert-shell-20261225-v30').then(()=>true)");
   await navigate("/");
   await evaluate(`(async()=>{
     await navigator.serviceWorker.ready;
     for(let i=0;i<100 && !navigator.serviceWorker.controller;i++)await new Promise(r=>setTimeout(r,50));
     const keys=await caches.keys();
-    if(!keys.includes("xavert-shell-20261225-v30") || keys.includes("xavert-shell-20261225-v29"))throw Error("Cache update "+keys);
+    if(!keys.includes("xavert-shell-20261226-v31") || keys.includes("xavert-shell-20261225-v30"))throw Error("Cache update "+keys);
   })()`);
   const samples=[
     ["de","ltr","Datenschutz","Nutzungsbedingungen","Kontaktaufnahme"],
@@ -110,6 +110,31 @@ module.exports = async function international({call, navigate, disconnect}) {
     }
     console.log("Direct search",width);
   }
+  await navigate("/tools/image-upscaler.html#upscaleBtn");
+  await settle();
+  await evaluate(`(async()=>{
+    // Fragment navigation and history restoration can both scroll smoothly.
+    async function settledScroll(){
+      let last=scrollY, stable=0;
+      for(let i=0;i<100 && stable<5;i++){
+        await new Promise(resolve=>setTimeout(resolve,30));
+        stable=last===scrollY ? stable+1 : 0;
+        last=scrollY;
+      }
+      if(stable<5)throw Error("Scroll did not settle");
+    }
+    await settledScroll();
+    const button=document.getElementById("upscaleBtn");
+    if(!scrollY || button.getBoundingClientRect().top>=innerHeight)throw Error("Section link");
+    const previous=scrollY;
+    history.pushState(null,"",location.pathname);
+    scrollTo({top:0,behavior:"instant"});
+    const restored=new Promise(resolve=>addEventListener("popstate",resolve,{once:true}));
+    history.back();
+    await restored;
+    await settledScroll();
+    if(Math.abs(scrollY-previous)>1)throw Error("History scroll restoration "+previous+" to "+scrollY);
+  })()`);
   await disconnect();
   await navigate("/tools/file-toolkit.html?tool=open");
   if(!await evaluate('document.querySelector("#zipTask")?.value==="open" && !document.querySelector(".op-bar").hidden'))throw Error("Offline operation");

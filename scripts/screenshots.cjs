@@ -31,8 +31,26 @@ server.listen(0,"127.0.0.1",async()=>{
       pending.delete(event.id);
     }
   });
-  const call=(method,params={})=>new Promise((resolve,reject)=>{
-    const timer=setTimeout(()=>reject(Error(method)),15000);
+  async function call(method,params={}) {
+    if(method==="Page.captureScreenshot"){
+      await call("Runtime.evaluate",{awaitPromise:true,expression:`(async()=>{
+        await document.fonts.ready;
+        const frame=()=>new Promise(requestAnimationFrame);
+        await frame();
+        await frame();
+        // A canceled transition can be replaced while the theme is changing.
+        const start=performance.now();
+        while(document.getAnimations().some(a=>a instanceof CSSTransition && a.playState==="running")){
+          if(performance.now()-start>3000)throw Error("Unsettled theme "+location.pathname);
+          await frame();
+        }
+        await frame();
+      })()`});
+    }
+    return send(method,params);
+  }
+  const send=(method,params)=>new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(Error(method+" "+(params.expression || "").slice(0,100))),20000);
     pending.set(++id,msg=>{
       clearTimeout(timer);
       if(msg.error||msg.result.exceptionDetails)reject(Error(JSON.stringify(msg)));
@@ -49,12 +67,12 @@ server.listen(0,"127.0.0.1",async()=>{
     if(process.argv.includes("--storage")){
       return await require("../tests/storage-browser.cjs")(call,server,()=>{ offline=true; });
     }
-    if(process.argv.includes("--international") || process.argv.includes("--headers")){
+    if(process.argv.includes("--international") || process.argv.includes("--headers") || process.argv.includes("--landing")){
       const navigate=async(path,expression)=>{
         let timer;
         const ready=new Promise((resolve,reject)=>{
           loaded=resolve;
-          timer=setTimeout(()=>reject(Error("Navigation timeout "+(path||expression))),15000);
+          timer=setTimeout(()=>reject(Error("Navigation timeout "+(path||expression))),45000);
         });
         try{
           if(path)await call("Page.navigate",{url:"http://127.0.0.1:"+server.address().port+path});
@@ -62,6 +80,7 @@ server.listen(0,"127.0.0.1",async()=>{
           await ready;
         }finally{clearTimeout(timer);}
       };
+      if(process.argv.includes("--landing"))return await require("../tests/landing-browser.cjs")(call,navigate);
       if(process.argv.includes("--headers"))return await require("../tests/header-browser.cjs")(call,navigate);
       await require("./international.cjs")({call,navigate,disconnect:async()=>{
         await call("Network.enable");

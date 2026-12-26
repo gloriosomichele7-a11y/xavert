@@ -13,9 +13,9 @@ function fixture() {
     addEventListener(type, handler) { this[type] = handler; }
   });
   const links = Object.entries(cards).map(([slug, card]) => ({
-    dataset: card,
+    dataset: {...card, terms:card.en},
     getAttribute: () => "tools/" + slug + ".html",
-    querySelector: tag => ({textContent: tag === "h3" ? card.title : card.en})
+    querySelector: tag => ({textContent: tag === "h3" ? card.title : card.summary || card.en})
   }));
   const directory = {querySelectorAll: () => links, querySelector: () => null};
   const toolSearch = element();
@@ -50,6 +50,7 @@ test("every operation opens by qualified title and every alias has a live route"
   }
   for (const [slug, card] of Object.entries(cards)) {
     add(card.title, "tools/"+slug+".html");
+    if (card.previous) add(card.previous, "tools/"+slug+".html");
     if (card.it) add(card.it, "tools/"+slug+".html");
   }
   for (const op of operations) {
@@ -60,6 +61,10 @@ test("every operation opens by qualified title and every alias has a live route"
     add(op.title, href);
     const query = cards[op.slug].title + " " + op.title;
     assert.equal(search(query).destination, href, query);
+    if (cards[op.slug].previous) {
+      const oldQuery = cards[op.slug].previous + " " + op.title;
+      assert.equal(search(oldQuery).destination, href, oldQuery);
+    }
   }
   for (const table of ["operationAliases", "synonyms"]) {
     const raw = source.split("const " + table + " = ")[1].split(";")[0];

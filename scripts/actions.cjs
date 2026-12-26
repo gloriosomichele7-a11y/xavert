@@ -56,8 +56,10 @@ for (const [group,slug,mode,name,subtitle,description,guide] of actions) {
   const file = "tools/"+slug+".html";
   const url = "https://xavert.com/"+file;
   const title = escape(name+(subtitle ? " – "+subtitle : "")+" | XAVERT");
+  const heading = catalog[slug]?.title || name;
   const schema = {
-    "@context":"https://schema.org", "@type":"WebApplication", name, url, description,
+    "@context":"https://schema.org", "@type":"WebApplication", name:heading, url, description,
+    ...(heading !== name ? {alternateName:name} : {}),
     applicationCategory:"UtilitiesApplication", operatingSystem:"Any", inLanguage:"en",
     isAccessibleForFree:true, offers:{"@type":"Offer",price:"0",priceCurrency:"USD"}
   };
@@ -70,7 +72,7 @@ for (const [group,slug,mode,name,subtitle,description,guide] of actions) {
     .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/,
       '<script type="application/ld+json">\n'+JSON.stringify(schema,null,2)+'\n    </script>')
     .replace(/(<h1[^>]*>)(.*?)<\/h1>[\s\S]*?(?=<\/section>)/,
-      '$1'+escape(name)+'</h1>\n        <p class="tool-route">'+escape(description)+'</p>\n        <details class="route-guide"><summary>Tips and related tools</summary><p class="tool-route">'+escape(guide)+' <a href="'+parent+'">Open $2</a></p></details>\n      ')
+      '$1'+escape(heading)+'</h1>\n        <p class="tool-route">'+escape(description)+'</p>\n        <details class="route-guide"><summary>Tips and related tools</summary><p class="tool-route">'+escape(guide)+' <a href="'+parent+'">Open $2</a></p></details>\n      ')
     .replace(/<section class="info about-card"[\s\S]*?<\/section>/,"")
     .replace('<option value="'+mode+'"','<option selected value="'+mode+'"');
   if (standalone) {
@@ -116,7 +118,7 @@ for (const [group,slug,mode,name,subtitle,description,guide] of actions) {
       .replace(/<a class="back-link category-return"[\s\S]*?<\/section>/,
         `<header class="xe-header">
           <a class="back-link category-return" href="/categorie/documenti.html">&larr; Documents and PDF</a>
-          <h1 id="tool-title">${escape(name)}</h1>
+          <h1 id="tool-title">${escape(heading)}</h1>
           <a href="pdf-toolkit.html">PDF Toolkit</a>
         </header>`);
   }
