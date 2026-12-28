@@ -151,12 +151,10 @@ server.listen(0,"127.0.0.1",async()=>{
               if(document.querySelectorAll(".op-card:not([hidden])").length!==1)throw Error("Operation search");
               filter.value="";
               filter.dispatchEvent(new Event("input"));
+              await window.savedTools;
               const save=document.querySelector(".xavert-save-tool");
-              const more=document.querySelector("#mobile-more");
-              if(more)document.querySelector("#mobile-tabs button").click();
               if(!save.offsetHeight)throw Error("Missing favorite control");
               save.click();
-              more?.close();
             }
             if(${page==="more"})nav.lastChild.click();
             if(${page==="saved"})nav.children[2].click();

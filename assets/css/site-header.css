@@ -103,12 +103,10 @@ body nav.xavert-shell-actions svg {
 }
 body nav.xavert-shell-actions [aria-pressed=false] svg+svg,
 body nav.xavert-shell-actions .theme-toggle[aria-pressed=true] svg:first-child {display:none}
-body nav.xavert-shell-actions .xavert-save-tool[aria-pressed=true] svg {fill:currentColor}
 body nav.xavert-shell-actions :is(a,button):focus-visible {outline:3px solid currentColor;outline-offset:2px}
 #top.site-header nav > a:hover {text-decoration:underline}
 body nav.xavert-shell-actions > :is(a,button):hover {border-color:currentColor}
 body nav.xavert-shell-actions > [aria-current=page] {background:#155ac4;color:white;border-color:#155ac4}
-body nav.xavert-shell-actions > [aria-pressed=true].xavert-save-tool {color:#b45309;background:#fff7dc}
 @media(max-width:768px),(pointer:coarse) and (max-height:540px) {
   html {padding-inline-start:0}
   nav.xavert-shell-actions {display:none}

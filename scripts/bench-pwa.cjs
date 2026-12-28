@@ -10,9 +10,9 @@ const previous = new Map();
 if (before) {
   const git = (...args) => require("node:child_process").execFileSync("git", args,
     {maxBuffer:16000000, windowsHide:true, stdio:["ignore","pipe","ignore"]});
-  const names = git("diff","--name-only","--diff-filter=M","e1f6c38","--",
+  const names = git("diff","--name-only","--diff-filter=M","7184566","--",
     "tools","assets","index.html","offline.html","sw.js").toString().trim().split(/\r?\n/);
-  for (const name of names.filter(Boolean)) previous.set(name,git("show","e1f6c38:"+name));
+  for (const name of names.filter(Boolean)) previous.set(name,git("show","7184566:"+name));
 }
 let offline=false, delay=process.argv.includes("--slow")?150:0, bytes=0, requests=0;
 const server = http.createServer((req,res)=>{

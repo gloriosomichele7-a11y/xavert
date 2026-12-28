@@ -2,6 +2,15 @@
 document.title = Project.brand;
 AppShell.identify(document, Project);
 const actions = AppShell.navigation(document.querySelector("header"), Project, "#", true);
+const star = document.createElement("button");
+star.textContent = "☆ Favorite";
+document.querySelector("header").append(star);
+const saved = AppShell.savedTools(actions, {
+  catalog: new Map(Project.catalog.map(({id,title}) => [id, {title, href:"#"+encodeURIComponent(id)}])),
+  favorites: Project.themeKey + "-favorites", recents: Project.themeKey + "-recent",
+  star, current: location.hash.slice(1)
+});
+window.addEventListener("hashchange", () => saved.visit(location.hash.slice(1)));
 const toggle = actions.querySelector(".theme-toggle");
 toggle.id = "theme";
 AppShell.theme(Project)(toggle);

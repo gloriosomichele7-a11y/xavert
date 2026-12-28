@@ -1,6 +1,6 @@
 {
   "count": 475,
-  "bytes": 22635573,
+  "bytes": 22637507,
   "files": [
     {
       "name": "404.html",
@@ -54,8 +54,8 @@
     },
     {
       "name": "assets/css/mobile.css",
-      "bytes": 13958,
-      "sha256": "1c20eefc3d416891991dae02d9b16f4689d8f49c7623e7dc7ee6a4149957365d"
+      "bytes": 12540,
+      "sha256": "57aa7d2aa49096f052251613b787b74ae89bf01da73bfa685ca2cd39cf6e6d08"
     },
     {
       "name": "assets/css/pdf-compose.css",
@@ -74,8 +74,8 @@
     },
     {
       "name": "assets/css/site-header.css",
-      "bytes": 5318,
-      "sha256": "8e43cd7d63b357dfdacf5f6d9e3af9a7a00404b55d58b48c1a2bec8bcf405bd6"
+      "bytes": 5123,
+      "sha256": "72fa004e70f06b9ada94d34dc974e294bfe3e1ea5634a94a5b5325cabae9d1f8"
     },
     {
       "name": "assets/css/storage-cleaner.css",
@@ -94,8 +94,8 @@
     },
     {
       "name": "assets/css/xavert-smart.css",
-      "bytes": 2650,
-      "sha256": "f086c7b436f98e24787186e28bf205027ecc9fa0b645d6c21f16bdec564ca47b"
+      "bytes": 2240,
+      "sha256": "65ad6182092454285c5e61ed18ffd08d53e748ebeb10e678fcc21e2a14d93b9f"
     },
     {
       "name": "assets/images/apple-touch-icon.png",
@@ -289,8 +289,8 @@
     },
     {
       "name": "assets/js/global.js",
-      "bytes": 12808,
-      "sha256": "5c04289cf1b4a33a4bb975b96d671ace7c12b1d6c126744188a464a479daf990"
+      "bytes": 10575,
+      "sha256": "f47278f76e7124c337e4c69997924fc7002386dfcee0a8fd1a4b1505ba8b53e5"
     },
     {
       "name": "assets/js/hash-generator.js",
@@ -299,8 +299,8 @@
     },
     {
       "name": "assets/js/header-search.js",
-      "bytes": 4711,
-      "sha256": "7d4a368ded0db308af7f8d81aee845801e154bb3da69fdf76140aa76966c7d44"
+      "bytes": 4741,
+      "sha256": "3e609193ade068be73c5f4e9434da3a4b0df92beb2cc057a11fd4a629cb58120"
     },
     {
       "name": "assets/js/htaccess-generator.js",
@@ -404,8 +404,8 @@
     },
     {
       "name": "assets/js/mobile.js",
-      "bytes": 10911,
-      "sha256": "6b01afb4abc56f8204c6aedb2211e28aaa10ea117e97d79a839d0b8117729278"
+      "bytes": 10191,
+      "sha256": "a494119a825d4b2ebf5f8af27b0a141d5dcc22471fdfa260c65ce879007bd4ba"
     },
     {
       "name": "assets/js/open-graph-generator.js",
@@ -529,8 +529,8 @@
     },
     {
       "name": "assets/js/theme.js",
-      "bytes": 7572,
-      "sha256": "a7597d2aa163d4ef8778d27c4e030803a3c65150aa4e9e825ce5ed6ebfb7f257"
+      "bytes": 13157,
+      "sha256": "070c36fc55cc3608cecb87b2f0fd3c9aed6376a5c31d9eccc546c5a6dcf9249a"
     },
     {
       "name": "assets/js/toolkit-navigation.js",
@@ -1849,8 +1849,8 @@
     },
     {
       "name": "assets/js/xavert-smart.js",
-      "bytes": 2911,
-      "sha256": "8d11cfc44aba36fcd48b240f08ddbbd3419e6a81316fa0a9735d8e5edc1eb5b0"
+      "bytes": 5388,
+      "sha256": "5e82a097d36361831d265f130a0daa336a40b3b7a87262eba2396fc1432e77a4"
     },
     {
       "name": "assets/js/xml-formatter-validator.js",
@@ -1914,8 +1914,8 @@
     },
     {
       "name": "index.html",
-      "bytes": 51299,
-      "sha256": "7674628596147f2dec602426461827e71afef64935c76195de6459602fa1afd1"
+      "bytes": 50119,
+      "sha256": "49e54cd739cb2057f7e501fc51d20ef68af44e40cf31cf0c9038bf5fd8996551"
     },
     {
       "name": "logo-hero.svg",
@@ -1949,8 +1949,8 @@
     },
     {
       "name": "sw.js",
-      "bytes": 10517,
-      "sha256": "1acea4cfd3278483840765c9b0f15746b9571759120ded215b103089a435eaf4"
+      "bytes": 10515,
+      "sha256": "222fc86ce3b46c9344678f4f299fc2558d4bc1ee7af9e26950e786197ded3496"
     },
     {
       "name": "terms-of-use.html",
@@ -2378,5 +2378,5 @@
       "sha256": "0e25904f52796d7fecf3e41ea642271ab178023f5cb8acb1f88e42b8355ed927"
     }
   ],
-  "cache": "xavert-shell-20261228-v46-sidebar"
+  "cache": "xavert-shell-20261228-v47-saved"
 }

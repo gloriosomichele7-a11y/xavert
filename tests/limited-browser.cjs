@@ -33,7 +33,7 @@ async function run(browser){
     reg.active.postMessage('prepare',[channel.port2]);
     return [await response,await caches.keys()];
   });
-  assert.deepEqual(state,[{ok:true},['xavert-shell-20261228-v46-sidebar']]);
+  assert.deepEqual(state,[{ok:true},['xavert-shell-20261228-v47-saved']]);
   for(const slug of ['image-upscaler','background-remover']){
     await page.goto(origin+'/tools/'+slug+'.html');
     assert.match(await page.innerText('main'),/Temporarily unavailable/);

@@ -266,5 +266,4 @@ home += '<details id="directory"><summary>All tools</summary>'+'\n'.join(directo
 write('index.html', read('scripts/home.template').replace('@HOME@',home)+footer+"""
 <script defer src="/assets/js/toolkit-navigation.js"></script>
 <script defer src="/assets/js/index.js"></script>
-<script defer src="/assets/js/xavert-smart.js"></script>
 </body></html>""")

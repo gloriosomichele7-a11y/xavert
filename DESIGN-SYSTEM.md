@@ -14,9 +14,9 @@ Run node scripts/screenshots.cjs --landing to check fresh navigation, desktop CS
 
 Load `assets/js/theme.js` in the head on every page. It loads `assets/css/site-header.css`, applies the stored preference before paint and mounts one `#top.site-header` in normal flow. Directory pages keep only the static brand link for the initial HTML. Keep the 36 px mark on the inline start of the centered 92% rail (maximum 1112 px). The minimum row height is 70 px on desktop and 56 px on mobile. Let translations wrap. The brand stays untranslated.
 
-Keep only the brand in the scrolling header. Mount `AppShell.navigation` from `portable/shell.js` after the header. Reserve 64 px at the inline start for a fixed vertical navigation bar. Mirror it in RTL. Use 44 px square controls with 14 px corners, a single border, an accessible name, a tooltip and a visible focus ring. Home marks the current directory with `aria-current="page"`. Search focuses the directory field on Home and opens universal search elsewhere. Keep direct operation routes and confirm before leaving edited work. The sun/moon toggle and the optional favorite star expose their state with `aria-pressed`.
+Keep the brand and the current tool?s favorite star in the scrolling header. Mount `AppShell.navigation` from `portable/shell.js` after the header. Reserve 64 px at the inline start for a fixed vertical navigation bar. Mirror it in RTL. Use 44 px square controls with 14 px corners, a single border, an accessible name, a tooltip and a visible focus ring. Home marks the current directory with `aria-current="page"`. Search focuses the directory field on Home and opens universal search elsewhere. Keep direct operation routes and confirm before leaving edited work. The sun/moon toggle and the optional favorite star expose their state with `aria-pressed`.
 
-At widths up to 768 px and in coarse-pointer landscape up to 540 px high, release the full width and use the measured bottom dock. Keep Home, Search, Saved and More. Move the same Save tool button into More alongside Settings and footer links. Restore it on resize. Preserve the tool return link to its category, the seven category tiles on Home and direct access to Work and AI tools without linking to their hubs.
+At widths up to 768 px and in coarse-pointer landscape up to 540 px high, release the full width and use the measured bottom dock. Keep Home, Search, Saved and More. Keep the star visible in the header. More contains Settings and footer links. Preserve the tool return link to its category, the seven category tiles on Home and direct access to Work and AI tools without linking to their hubs.
 
 Use `xavert-home-theme-v1` for both directory and tool views. Without a stored choice follow the system setting. Run `node scripts/screenshots.cjs --headers` for the desktop/mobile sweep and six screenshots, and `node scripts/screenshots.cjs --international --check` for translation, RTL and offline checks.
 
@@ -90,7 +90,7 @@ Use the shared mobile stylesheet only while the matching viewport is active. Res
 
 Reserve the measured dock height including the bottom safe inset, with 64 px plus the inset as the initial fallback and another 12 px of scroll padding for focus. Keep toasts above the dock. Respect top and side insets in landscape. Hide the dock when an editable field has focus and the visual viewport shrinks by more than 100 CSS pixels at normal scale. Restore it when the keyboard closes, even if focus stays in the field.
 
-Use 44 px touch targets, 16 px focused fields and visible text beside action icons. Place the moon/sun theme toggle next to Save tool where the shared header is present. Keep the accessible name and pressed state. Respect reduced motion. Keep seven category tiles in two columns with the last tile spanning both columns and preserve category accents.
+Use 44 px touch targets, 16 px focused fields and visible text beside action icons. Keep theme selection in More on mobile. Keep the accessible name and pressed state. Respect reduced motion. Keep seven category tiles in two columns with the last tile spanning both columns and preserve category accents.
 
 Hide the entire installation disclosure in standalone, minimal UI and window controls overlay modes, on iOS standalone launches and after installation. Keep browser instructions available when a native prompt is unavailable.
 
@@ -164,3 +164,11 @@ Use a native modal dialog with a labelled close button. Close More first and ret
 Announce copy results in a status region. Select the address for manual copying when clipboard access fails. Keep **Copy email** as the only action beside Close. Omit mail app instructions. Leave 16px above the address and 10px below it. Add 10px above the status only when it contains feedback. Offline users can read or copy the address. The site never sends or queues email.
 
 Run `node scripts/screenshots.cjs --contact` to refresh desktop and mobile captures in both themes. Add `--check` to skip writing images.
+
+## Saved tools
+
+Use Home, Search, Saved (bookmark) and the theme toggle in that order on desktop. The bookmark and the mobile Saved tab open the same native dialog without changing pages. Support old links to `/#saved`. Use a filled star and `aria-pressed` for favorites. Keep the star separate from navigation.
+
+Show Favorites and Recently used with separate empty messages. Remove affects only favorites. Clear recent tools leaves favorites intact. Return focus to the opener on Escape or Close. Confirm navigation away from active editors. Keep the dialog scrollable, allow labels to wrap and use logical spacing in both directions.
+
+`AppShell.savedTools` accepts a trusted catalog, local storage keys and an optional star. XAVERT keeps `xavert-favs-v1` and `xavert-recent-v1` (12 recent tools). Only catalog entries can become links. Run `node scripts/platform.cjs --write` after catalog or shared component changes. Cache v47 includes the panel and catalog for offline use.

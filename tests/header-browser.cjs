@@ -20,12 +20,12 @@ module.exports = async function headers(call,navigate) {
         if (!bar) return ["missing header"];
         if(document.querySelector('a[href$="/work/"],a[href$="/ai/"],nav.related'))issues.push("redundant navigation");
         const actions=document.querySelector("nav.xavert-shell-actions");
-        if(bar.querySelector("button") || !actions || (innerWidth<769 ? actions.offsetWidth : actions.offsetWidth!==64 || getComputedStyle(actions).position!=="fixed"))issues.push("sidebar");
+        if(bar.querySelector("button:not(.xavert-save-tool)") || !actions || (innerWidth<769 ? actions.offsetWidth : actions.offsetWidth!==64 || getComputedStyle(actions).position!=="fixed"))issues.push("sidebar");
         const toggle=actions.querySelector(".theme-toggle");
         if("${previous}"!=="undefined" && root.dataset.theme!=="${previous}")issues.push("persistence");
         if(document.querySelectorAll(".theme-toggle").length!==1 || toggle.textContent.trim())issues.push("theme");
         const search=actions.querySelector(".shell-search");
-        if(search?.previousElementSibling?.ariaLabel!=="Home" || search.nextElementSibling!==toggle)issues.push("search");
+        if(search?.previousElementSibling?.ariaLabel!=="Home" || search.nextElementSibling?.ariaLabel!=="Saved" || search.nextElementSibling.nextElementSibling!==toggle)issues.push("search");
         if((actions.firstElementChild.ariaCurrent==="page")!==(location.pathname==="/"))issues.push("home");
         const logo=bar.querySelector("img").getBoundingClientRect();
         const rail=bar.clientWidth;
@@ -35,7 +35,15 @@ module.exports = async function headers(call,navigate) {
         if(innerWidth>768)for(const el of document.querySelectorAll(".xavert-shell-actions > *")){
           if(!el.title || !el.ariaLabel || el.offsetWidth!==44 || el.offsetHeight!==44)issues.push(el.outerHTML.slice(0,100));
         }
+        await window.savedTools;
         const star=document.querySelector(".xavert-save-tool");
+        if (location.pathname.startsWith("/tools/") && (!star || star.offsetWidth<44 || star.offsetHeight<44)) issues.push("star");
+        const bookmark=innerWidth<769 ? document.querySelector("#mobile-tabs :nth-child(3)") : actions.querySelector(".shell-saved");
+        bookmark.click();
+        await Promise.resolve();
+        const panel=document.querySelector("#saved-tools");
+        if (!panel?.open || panel.scrollWidth>panel.clientWidth) issues.push("saved panel");
+        panel?.close();
         if(location.pathname==="/tools/storage-cleaner.html"){
           if(!star)issues.push("missing favorite");
           else {

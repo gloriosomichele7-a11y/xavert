@@ -79,6 +79,7 @@ const AppShell = (() => {
     actions.innerHTML = `
         <a href="/" title="Home" aria-label="Home"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v11h-7v-7h-4v7H3z"/></svg></a>
         <button type="button" class="shell-search" title="Search" aria-label="Search"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
+        <button type="button" class="shell-saved" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
         <button type="button" class="theme-toggle" aria-label="Dark theme">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>
           <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></svg>
@@ -87,7 +88,8 @@ const AppShell = (() => {
     const home = actions.firstElementChild;
     home.href = url;
     if (current) home.setAttribute("aria-current", "page");
-    for (const [control, label] of [[home, config.labels.home], [home.nextElementSibling, config.labels.search]]) {
+    for (const [control, label] of [[home, config.labels.home], [home.nextElementSibling, config.labels.search],
+      [actions.querySelector(".shell-saved"), config.labels.saved]]) {
       control.title = label;
       control.setAttribute("aria-label", label);
     }
@@ -95,7 +97,129 @@ const AppShell = (() => {
     return actions;
   }
 
-  return Object.freeze({navigation, normalizeSearch, theme, openDialog, identify});
+  function savedTools(actions, {catalog, favorites, recents, star, current}) {
+    const trigger = actions.querySelector(".shell-saved");
+    const panel = document.createElement("dialog");
+    panel.id = "saved-tools";
+    panel.setAttribute("aria-labelledby", "saved-heading");
+    panel.innerHTML = `
+      <form method="dialog"><h2 id="saved-heading">Saved</h2><button autofocus>Close</button></form>
+      <h3>Favorites</h3><div id="xsmart-favorites"></div>
+      <h3>Recently used</h3><div id="xsmart-recents"></div>
+      <button type="button" class="clear-recent">Clear recent tools</button>
+      <p role="status">Stored only in this browser.</p>`;
+    const list = panel.querySelector("#xsmart-favorites");
+    const history = panel.querySelector("#xsmart-recents");
+    const clear = panel.querySelector(".clear-recent");
+    const close = panel.querySelector("form button");
+    const status = panel.querySelector("[role=status]");
+    function read(key) {
+      try {
+        const data = JSON.parse(localStorage.getItem(key) || "[]");
+        return Array.isArray(data) ? [...new Set(data.filter(id => catalog.has(id)))] : [];
+      } catch {
+        status.textContent = "Browser storage is unavailable.";
+        return [];
+      }
+    }
+    function write(key, data) {
+      try {
+        localStorage.setItem(key, JSON.stringify(data));
+        return true;
+      } catch {
+        status.textContent = "Could not save changes in this browser.";
+        return false;
+      }
+    }
+    function toggle(id) {
+      const ids = read(favorites);
+      const remove = ids.includes(id);
+      if (!write(favorites, remove ? ids.filter(item => item !== id) : [id, ...ids])) {
+        if (!panel.open) open(star);
+        return;
+      }
+      status.textContent = remove ? "Removed from favorites." : "Added to favorites.";
+      refresh();
+    }
+    function render(target, ids, empty) {
+      target.replaceChildren();
+      if (!ids.length) target.textContent = empty;
+      for (const [index, id] of ids.entries()) {
+        const {href, title} = catalog.get(id);
+        const row = document.createElement("div");
+        const link = document.createElement("a");
+        link.href = href;
+        link.textContent = title;
+        link.onclick = event => {
+          if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+          if (id === current) event.preventDefault();
+          if (id === current || href.startsWith("#")) panel.close();
+        };
+        row.append(link);
+        if (target === list) {
+          const remove = document.createElement("button");
+          remove.type = "button";
+          remove.textContent = "Remove";
+          remove.title = "Remove " + title + " from favorites";
+          remove.setAttribute("aria-label", remove.title);
+          remove.onclick = () => {
+            toggle(id);
+            (list.children[index]?.lastChild || list.lastElementChild?.lastChild || close).focus();
+          };
+          row.append(remove);
+        }
+        target.append(row);
+      }
+    }
+    function refresh() {
+      const ids = read(favorites);
+      if (star) {
+        const active = ids.includes(current);
+        star.setAttribute("aria-pressed", String(active));
+        star.title = active ? "Remove from favorites" : "Add to favorites";
+      }
+      if (!panel.open) return;
+      const recent = read(recents);
+      render(list, ids, "Select the star on a tool to add it here.");
+      render(history, recent, "Open a tool to see it here.");
+      clear.hidden = !recent.length;
+    }
+    function open(origin) {
+      if (document.querySelector("dialog[open]")) return;
+      status.textContent = "Stored only in this browser.";
+      openDialog(panel, origin);
+      refresh();
+      panel.scrollTop = 0;
+    }
+    panel.addEventListener("keydown", event => event.stopPropagation());
+    trigger.onclick = () => open(trigger);
+    clear.onclick = () => {
+      if (write(recents, [])) {
+        refresh();
+        status.textContent = "Recent tools cleared.";
+        close.focus();
+      }
+    };
+    function visit(id) {
+      current = id;
+      if (star) star.hidden = !catalog.has(id);
+      // Embedded previews do not count as visits.
+      if (window.top === window && catalog.has(id)) write(recents, [id, ...read(recents).filter(item => item !== id)].slice(0, 12));
+      refresh();
+    }
+    if (star) star.onclick = () => toggle(current);
+    visit(current);
+    window.addEventListener("pageshow", refresh);
+    window.addEventListener("storage", event => {
+      if (![null, favorites, recents].includes(event.key)) return;
+      const restore = list.contains(document.activeElement) || history.contains(document.activeElement);
+      refresh();
+      if (restore) close.focus();
+    });
+    return {open, visit};
+  }
+
+  return Object.freeze({savedTools, navigation, normalizeSearch, theme, openDialog, identify});
 })();
 // END shell
 (() => {
@@ -123,6 +247,15 @@ const AppShell = (() => {
     header.querySelector(".brand").append(SiteConfig.brand);
     const actions = AppShell.navigation(header, SiteConfig, "/", home);
     actions.classList.add("xavert-shell-actions");
+    if (!document.querySelector('link[href="/assets/css/xavert-smart.css"]')) {
+      const style = document.createElement("link");
+      style.rel = "stylesheet";
+      style.href = "/assets/css/xavert-smart.css";
+      document.head.append(style);
+    }
+    window.savedTools = import("/assets/js/xavert-smart.js").then(module => module.init(actions, header));
+    const bookmark = actions.querySelector(".shell-saved");
+    bookmark.onclick = () => window.savedTools.then(controller => controller.open(bookmark));
     const search = actions.querySelector(".shell-search");
     if (home) {
       search.onclick = () => {

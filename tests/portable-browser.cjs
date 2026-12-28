@@ -48,6 +48,15 @@ async function run(){
     await page.reload();
     assert.equal(await theme(),chosen);
     assert.equal(await page.locator("main nav a").count(),2);
+    await page.locator("main nav a").first().click();
+    await page.click("header button");
+    await page.reload();
+    assert.equal(await page.getAttribute("header button","aria-pressed"),"true");
+    await page.click(".shell-saved");
+    assert.equal(await page.getAttribute("#xsmart-favorites a","href"),"#notes");
+    await page.click("#xsmart-favorites button");
+    assert.equal(await page.getAttribute("header button","aria-pressed"),"false");
+    assert.equal(await page.locator("#xsmart-recents a").count(),1);
     assert.deepEqual(errors,[]);
     console.log("PASS independent shell, search, dialog, theme, UTF-8 import, export, eight offline assets");
   } finally { await browser.close(); }

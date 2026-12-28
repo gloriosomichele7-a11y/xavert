@@ -15,7 +15,7 @@ const server=http.createServer((req,res)=>{
   if(!file || file.endsWith("/"))file+="index.html";
   if(!/^(?:assets\/|tools\/|categorie\/|(?:ai\/|work\/)?index.html$|404.html$|offline.html$|sw.js$|logo-hero.svg$|favicon.svg$|site.webmanifest$|(?:terms-of-use|privacy-policy).html$)/.test(file))return res.writeHead(404).end();
   const base=root;
-  fs.readFile(path.join(base,file),(error,body)=>{
+  fs.readFile(path.join(base,mode==="saved"?"dist":"",file),(error,body)=>{
     if(error){missing.push(file);return res.writeHead(404).end();}
     res.writeHead(200,{...headers.get(base),"Content-Type":types[file.split(".").pop()]||"application/octet-stream",...(file==="sw.js"?{"Cache-Control":"no-cache"}:{})});
     res.end(body);
@@ -24,22 +24,29 @@ const server=http.createServer((req,res)=>{
 async function upgrade(browser,baseURL){
   const ctx=await browser.newContext({baseURL});
   const page=await ctx.newPage();
-  const old="xavert-shell-20261226-v36",next=site.cachePrefix+site.release;
+  const old=fs.readFileSync(path.join(root,"sw.js"),"utf8").match(/const CACHE_NAME = "([^"]+)"/)[1];
+  const next=site.cachePrefix+site.release;
   const settings={"xavert-home-theme-v1":"dark","xavert-favs-v1":JSON.stringify(["tools/merge-pdf.html"]),
     "xavert-recent-v1":JSON.stringify(["tools/format-json.html"]),
     "xavert-color-toolkit-palettes":JSON.stringify([["#ABCDEF","#123456","#445566","#FFFFFF","#000000"]])};
   await page.goto("/");
   await page.waitForFunction(()=>navigator.serviceWorker.controller!==null);
+  // Recent releases cache tools on first use. Visit the favorite before the upgrade.
+  await page.goto("/tools/merge-pdf.html");
+  await page.waitForSelector("#mergeTool",{state:"attached"});
+  await page.goto("/");
   const oldKeys=await page.evaluate(async({old,settings})=>{
-    if(!(await caches.keys()).includes(old))throw Error("Expected v36");
+    if(!(await caches.keys()).includes(old))throw Error("Expected "+old);
     for(const [key,value] of Object.entries(settings))localStorage.setItem(key,value);
     return (await (await caches.open(old)).keys()).map(r=>r.url);
   },{old,settings});
   async function check(tab){
     assert.deepEqual(await tab.evaluate(keys=>Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)])),Object.keys(settings)),settings);
     assert.equal(await tab.getAttribute("html","data-theme"),"dark");
-    assert.equal(await tab.getAttribute("#xsmart-favorites a","href"),"tools/merge-pdf.html");
-    assert.equal(await tab.getAttribute("#xsmart-recents a","href"),"tools/format-json.html");
+    const modern = await tab.locator(".shell-saved").count();
+    if (modern) await tab.click(".shell-saved");
+    assert.equal(await tab.getAttribute("#xsmart-favorites a","href"),(modern ? "/" : "")+"tools/merge-pdf.html");
+    assert.equal(await tab.getAttribute("#xsmart-recents a","href"),(modern ? "/" : "")+"tools/format-json.html");
   }
   await page.reload();await check(page);
   root=candidate;
@@ -64,6 +71,7 @@ async function upgrade(browser,baseURL){
   await page.close();
   await tab.goto("/favicon.svg");
   await waitForWorker(tab,"active","activated");
+  await tab.waitForFunction(async key=>!(await caches.keys()).includes(key),old);
   assert.deepEqual(await tab.evaluate(()=>caches.keys()),[next]);
   await tab.goto("/");
   await check(tab);
@@ -116,7 +124,7 @@ async function vitals(browser,baseURL){
 async function main(){
   const browser=await chromium.launch({channel:"msedge",args:["--disable-gpu"]});
   try {
-    const run={upgrade,vitals,review}[mode];
+    const run={upgrade,vitals,review,saved}[mode];
     await run(browser,"http://127.0.0.1:"+server.address().port);
   } finally {if(missing.length)console.log("Missing",missing);await browser.close();}
 }
@@ -192,4 +200,52 @@ async function review(browser,baseURL){
     }
   }
   await ctx.close();
+}
+
+async function saved(browser,baseURL) {
+  const ctx=await browser.newContext({baseURL,viewport:{width:1366,height:850}});
+  const page=await ctx.newPage();
+  const panel=page.locator("#saved-tools");
+  const star=page.locator(".xavert-save-tool");
+  await page.goto("/");
+  await page.waitForFunction(()=>navigator.serviceWorker.controller);
+  await page.click(".shell-saved");
+  assert.match(await panel.innerText(),/Select the star/);
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(()=>document.activeElement.matches(".shell-saved"));
+  await page.goto("/tools/merge-pdf.html");
+  await star.click();
+  await page.goto("/tools/markdown-editor.html");
+  await star.click();
+  await ctx.setOffline(true);
+  await page.reload();
+  await page.waitForSelector(".xavert-save-tool[aria-pressed=true]");
+  await page.fill("main textarea","draft");
+  for (const theme of ["light","dark"]) {
+    if (await page.getAttribute("html","data-theme")!==theme) await page.click(".theme-toggle");
+    await page.click(".shell-saved");
+    assert.equal(await panel.locator("#xsmart-favorites a").count(),2);
+    if (!process.argv.includes("--check")) await page.screenshot({path:"screenshots/saved-desktop-"+theme+".png"});
+    await page.keyboard.press("Escape");
+  }
+  await page.setViewportSize({width:320,height:700});
+  await page.evaluate(()=>document.documentElement.dir="rtl");
+  await page.click("#mobile-tabs :nth-child(3)");
+  await panel.locator("#xsmart-favorites button").first().click();
+  assert.equal(await star.getAttribute("aria-pressed"),"false");
+  assert.equal(await panel.locator("#xsmart-recents a").count(),2);
+  assert.ok(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth));
+  let prompted=false;
+  page.once("dialog", dialog=>{prompted=true;return dialog.dismiss();});
+  await panel.locator("#xsmart-favorites a").click();
+  assert.ok(prompted);
+  assert.equal(await page.inputValue("main textarea"),"draft");
+  await panel.locator(".clear-recent").click();
+  assert.equal(await panel.locator("#xsmart-recents a").count(),0);
+  page.once("dialog",dialog=>dialog.accept());
+  await panel.locator("#xsmart-favorites a").click();
+  await page.waitForURL("**/tools/merge-pdf.html");
+  await page.waitForSelector(".xavert-save-tool[aria-pressed=true]");
+  await ctx.close();
+  console.log("Saved PASS on dist, offline, RTL, editor protection and focus");
 }

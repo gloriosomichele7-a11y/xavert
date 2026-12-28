@@ -46,22 +46,20 @@ more.querySelector("details button").onclick = () => {
   more.close();
 };
 
-const saved = find("#xavert-my-tools");
 const search = find("#toolSearch");
-const marker = document.createComment("Saved tools");
-const empty = document.createElement("p");
-empty.textContent = "Open a tool to see it here. Select Save tool to add a favorite.";
-empty.id = "mobile-empty";
-saved?.before(marker);
+nav.children[2].setAttribute("aria-haspopup", "dialog");
+nav.children[2].onclick = event => {
+  event.preventDefault();
+  window.savedTools.then(controller => controller.open(nav.children[2]));
+};
 
 function route() {
   if (!small.matches || !search) return;
-  const section = location.hash === "#saved" ? 2 : location.hash === "#search" ? 1 : 0;
+  const section = location.hash === "#search" ? 1 : 0;
   [...nav.children].forEach((item, index) => {
     if (section === index) item.setAttribute("aria-current", "page");
     else item.removeAttribute("aria-current");
   });
-  root.classList.toggle("show-saved", section === 2);
   if (section === 1) search.focus({preventScroll:true});
   else if (document.activeElement === search) search.blur();
   if (section) window.scrollTo(0, 0);
@@ -217,15 +215,8 @@ function layout() {
     find('#mobile-style')?.remove();
     nav.remove();
     root.style.removeProperty("--measured-dock");
-    const star = more.querySelector(".xavert-save-tool");
-    if (star) {
-      star.querySelector("span").remove();
-      find(".xavert-shell-actions").append(star);
-    }
     more.remove();
-    empty.remove();
-    if (saved) marker.after(saved);
-    root.classList.remove("mobile-app", "show-saved");
+    root.classList.remove("mobile-app");
     restore?.();
     restore = null;
     return;
@@ -239,14 +230,6 @@ function layout() {
   }
   root.classList.add("mobile-app");
   document.body.append(nav, more);
-  const star = find(".xavert-shell-actions .xavert-save-tool");
-  if (star) {
-    const label = document.createElement("span");
-    label.textContent = star.getAttribute("aria-label");
-    star.append(label);
-    more.querySelector("details").before(star);
-  }
-  if (saved) find("#services").after(saved, empty);
   if (find(".op-menu")) restore = operations(find(".op-menu"));
   const main = find("main:has(.tool-hero)");
   if (main) restoreTool = toolLayout(main);
