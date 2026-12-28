@@ -217,6 +217,11 @@ function layout() {
     find('#mobile-style')?.remove();
     nav.remove();
     root.style.removeProperty("--measured-dock");
+    const star = more.querySelector(".xavert-save-tool");
+    if (star) {
+      star.querySelector("span").remove();
+      find(".xavert-shell-actions").append(star);
+    }
     more.remove();
     empty.remove();
     if (saved) marker.after(saved);
@@ -234,6 +239,13 @@ function layout() {
   }
   root.classList.add("mobile-app");
   document.body.append(nav, more);
+  const star = find(".xavert-shell-actions .xavert-save-tool");
+  if (star) {
+    const label = document.createElement("span");
+    label.textContent = star.getAttribute("aria-label");
+    star.append(label);
+    more.querySelector("details").before(star);
+  }
   if (saved) find("#services").after(saved, empty);
   if (find(".op-menu")) restore = operations(find(".op-menu"));
   const main = find("main:has(.tool-hero)");

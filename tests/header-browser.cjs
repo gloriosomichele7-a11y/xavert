@@ -19,22 +19,23 @@ module.exports = async function headers(call,navigate) {
         const issues=[];
         if (!bar) return ["missing header"];
         if(document.querySelector('a[href$="/work/"],a[href$="/ai/"],nav.related'))issues.push("redundant navigation");
-        const toggle=bar.querySelector(".theme-toggle");
+        const actions=document.querySelector("nav.xavert-shell-actions");
+        if(bar.querySelector("button") || !actions || (innerWidth<769 ? actions.offsetWidth : actions.offsetWidth!==64 || getComputedStyle(actions).position!=="fixed"))issues.push("sidebar");
+        const toggle=actions.querySelector(".theme-toggle");
         if("${previous}"!=="undefined" && root.dataset.theme!=="${previous}")issues.push("persistence");
         if(document.querySelectorAll(".theme-toggle").length!==1 || toggle.textContent.trim())issues.push("theme");
-        if(!!bar.querySelector('[aria-label=Home]')!==(location.pathname!=="/"))issues.push("home");
-        const search=bar.querySelector("#header-search");
-        if(location.pathname==="/" ? search || document.querySelector(".search kbd") :
-          search?.previousElementSibling?.ariaLabel!=="Home" || search.nextElementSibling!==toggle)issues.push("search");
+        const search=actions.querySelector(".shell-search");
+        if(search?.previousElementSibling?.ariaLabel!=="Home" || search.nextElementSibling!==toggle)issues.push("search");
+        if((actions.firstElementChild.ariaCurrent==="page")!==(location.pathname==="/"))issues.push("home");
         const logo=bar.querySelector("img").getBoundingClientRect();
         const rail=bar.clientWidth;
-        if(Math.abs(logo.left-(rail-Math.min(1112,rail*.92))/2)>1 ||
+        if(Math.abs(logo.left-bar.getBoundingClientRect().left-(rail-Math.min(1112,rail*.92))/2)>1 ||
           Math.abs(logo.top-(innerWidth<769?10:17))>1)issues.push(["logo",logo.left,logo.top]);
         if(innerWidth<769 && !document.querySelector("#mobile-tabs"))issues.push("tabs");
-        for(const el of bar.querySelectorAll(".xavert-shell-actions > *")){
+        if(innerWidth>768)for(const el of document.querySelectorAll(".xavert-shell-actions > *")){
           if(!el.title || !el.ariaLabel || el.offsetWidth!==44 || el.offsetHeight!==44)issues.push(el.outerHTML.slice(0,100));
         }
-        const star=bar.querySelector(".xavert-save-tool");
+        const star=document.querySelector(".xavert-save-tool");
         if(location.pathname==="/tools/storage-cleaner.html"){
           if(!star)issues.push("missing favorite");
           else {
@@ -47,7 +48,7 @@ module.exports = async function headers(call,navigate) {
         }
         for(const mode of ["dark","light"]){
           if(root.dataset.theme!==mode)toggle.click();
-          if([...toggle.querySelectorAll("svg")].filter(e=>e.getClientRects().length).length!==1 ||
+          if(innerWidth>768 && [...toggle.querySelectorAll("svg")].filter(e=>e.getClientRects().length).length!==1 ||
              toggle.ariaPressed!==String(mode==="dark"))issues.push(mode);
         }
         if(${width}===320)toggle.click();

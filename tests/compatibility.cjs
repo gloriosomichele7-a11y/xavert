@@ -28,6 +28,11 @@ async function pixels(page,file,resize=false){
   await page.locator("#imageFile").setInputFiles("tests/fixtures-3e/"+file);
   await page.waitForFunction(()=>!document.querySelector("#processBtn").disabled || !!document.querySelector(".message-error"));
   const info=await page.locator("#fileInfo").textContent();
+  if(/\.hei[cf]$/.test(file)){
+    assert.equal(await page.locator("#processBtn").isDisabled(),true);
+    assert.match(info,/HEIC\/HEIF input is temporarily unavailable/);
+    return info;
+  }
   if(await page.locator("#processBtn").isDisabled())throw Error(info+" "+await page.locator(".message-error").first().textContent());
   if(resize){
     await page.fill("#resizeWidth","48");await page.fill("#resizeHeight","32");
@@ -41,7 +46,7 @@ async function pixels(page,file,resize=false){
     return {size:[c.width,c.height],a:sample(.25),b:sample(.75)};
   });
   assert.deepEqual(result.size,resize?[48,32]:file==="orientation.jpg"?[64,96]:[96,64]);
-  if(file.startsWith("animated.")||file.endsWith(".heic")||file.endsWith(".heif"))
+  if(file.startsWith("animated."))
     assert.match(info,/one frame/i);
   const close=(actual,expected)=>expected.forEach((value,i)=>assert.ok(Math.abs(actual[i]-value)<=4,actual.join(",")));
   close(result.a,[228,36,24]);

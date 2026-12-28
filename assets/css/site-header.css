@@ -45,15 +45,37 @@ html {scrollbar-gutter:stable}
   letter-spacing:.04em;
 }
 #top.site-header img {width:36px;height:36px;margin:0}
-#top.site-header .xavert-shell-actions {
-  display:flex;
-  align-items:center;
-  gap:8px;
-  max-inline-size:none;
-  margin:0;
-}
-#top.site-header .xavert-shell-actions > :is(a,button) {
+html {padding-inline-start:64px}
+nav.xavert-shell-actions {
+  --bar-line:#dce4ef;
+  --bar-soft:#f6f8fc;
+  position:fixed;
+  inset-block:0;
+  inset-inline-start:0;
+  z-index:90;
   box-sizing:border-box;
+  width:64px;
+  overflow:auto;
+  display:flex;
+  flex-flow:column nowrap;
+  align-items:center;
+  justify-content:flex-start;
+  gap:10px;
+  margin:0;
+  padding:13px 0;
+  border-inline-end:1px solid var(--bar-line);
+  background:#fff;
+  color:#112b55;
+}
+[data-theme=dark] nav.xavert-shell-actions {
+  --bar-line:#465875;
+  --bar-soft:#111a2a;
+  background:#1c2940;
+  color:#f2f6ff;
+}
+body nav.xavert-shell-actions > :is(a,button) {
+  box-sizing:border-box;
+  flex:none;
   display:grid;
   place-items:center;
   width:44px;
@@ -68,8 +90,8 @@ html {scrollbar-gutter:stable}
   cursor:pointer;
   box-shadow:none;
 }
-#top.site-header button::before {content:none}
-#top.site-header svg {
+body nav.xavert-shell-actions button::before {content:none}
+body nav.xavert-shell-actions svg {
   display:block;
   width:23px;
   height:23px;
@@ -79,24 +101,23 @@ html {scrollbar-gutter:stable}
   stroke-linecap:round;
   stroke-linejoin:round;
 }
-#top.site-header [aria-pressed=false] svg+svg,
-#top.site-header .theme-toggle[aria-pressed=true] svg:first-child {display:none}
-#top.site-header .xavert-save-tool[aria-pressed=true] svg {fill:currentColor}
-#top.site-header :is(a,button):focus-visible {outline:3px solid currentColor;outline-offset:2px}
+body nav.xavert-shell-actions [aria-pressed=false] svg+svg,
+body nav.xavert-shell-actions .theme-toggle[aria-pressed=true] svg:first-child {display:none}
+body nav.xavert-shell-actions .xavert-save-tool[aria-pressed=true] svg {fill:currentColor}
+body nav.xavert-shell-actions :is(a,button):focus-visible {outline:3px solid currentColor;outline-offset:2px}
 #top.site-header nav > a:hover {text-decoration:underline}
-#top.site-header .xavert-shell-actions > :is(a,button):hover {border-color:currentColor}
+body nav.xavert-shell-actions > :is(a,button):hover {border-color:currentColor}
+body nav.xavert-shell-actions > [aria-current=page] {background:#155ac4;color:white;border-color:#155ac4}
+body nav.xavert-shell-actions > [aria-pressed=true].xavert-save-tool {color:#b45309;background:#fff7dc}
 @media(max-width:768px),(pointer:coarse) and (max-height:540px) {
+  html {padding-inline-start:0}
+  nav.xavert-shell-actions {display:none}
   #top.site-header nav {min-height:56px;gap:6px}
   #top.site-header .brand {font-size:17px}
-  #top.site-header .xavert-shell-actions {gap:5px}
 }
-@media(max-width:340px) {
-  #top.site-header .brand {font-size:15px;gap:4px}
-}
-
-@media(max-width:370px) {
-  #top.site-header nav:has(.xavert-save-tool) .brand {font-size:13px;gap:3px;letter-spacing:0}
-  #top.site-header nav:has(.xavert-save-tool) .xavert-shell-actions {gap:3px}
+@media print {
+  html {padding-inline-start:0}
+  nav.xavert-shell-actions {display:none}
 }
 
 html:has(#universal-search[open]) {overflow:hidden}

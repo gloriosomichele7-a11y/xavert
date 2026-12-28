@@ -71,6 +71,12 @@ async function test(){
   await wait(()=>terminated===2,"OCR reset");
 
   const cutouts=await load("background-remover");
+  if(w.document.body.textContent.includes("Temporarily unavailable")){
+    check(!el("imageInput") && !cutouts.size,"suspended background remover");
+    const inactive=await load("image-upscaler");
+    check(w.document.body.textContent.includes("Temporarily unavailable") && !el("imageInput") && !inactive.size,"suspended upscaler");
+    return "PASS 20 edit/undo cycles, delayed OCR cancellation, 6 OCR cycles and suspended AI pages";
+  }
   for(let i=0;i<4;i++) {
     upload("imageInput",png,"test.png","image/png");
     await wait(()=>!el("removeBtn").disabled,"background input");

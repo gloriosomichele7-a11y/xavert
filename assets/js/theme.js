@@ -72,7 +72,30 @@ const AppShell = (() => {
       .trim();
   }
 
-  return Object.freeze({normalizeSearch, theme, openDialog, identify});
+  function navigation(header, config, url, current) {
+    const actions = document.createElement("nav");
+    actions.className = "shell-actions";
+    actions.setAttribute("aria-label", "Main");
+    actions.innerHTML = `
+        <a href="/" title="Home" aria-label="Home"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v11h-7v-7h-4v7H3z"/></svg></a>
+        <button type="button" class="shell-search" title="Search" aria-label="Search"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
+        <button type="button" class="theme-toggle" aria-label="Dark theme">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></svg>
+        </button>
+    `;
+    const home = actions.firstElementChild;
+    home.href = url;
+    if (current) home.setAttribute("aria-current", "page");
+    for (const [control, label] of [[home, config.labels.home], [home.nextElementSibling, config.labels.search]]) {
+      control.title = label;
+      control.setAttribute("aria-label", label);
+    }
+    header.after(actions);
+    return actions;
+  }
+
+  return Object.freeze({navigation, normalizeSearch, theme, openDialog, identify});
 })();
 // END shell
 (() => {
@@ -89,30 +112,29 @@ const AppShell = (() => {
     const header = document.querySelector("header#top") || document.createElement("header");
     header.id = "top";
     header.className = "site-header";
-    header.innerHTML = `<nav aria-label="Main">
+    header.innerHTML = `<nav aria-label="Brand">
       <a class="brand" translate="no" href="/"><img src="/favicon.svg" width="36" height="36" alt=""></a>
-      <div class="xavert-shell-actions">
-        ${home ? "" : '<a href="/" title="Home" aria-label="Home"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v11h-7v-7h-4v7H3z"/></svg></a>'}
-        ${home ? "" : '<button type="button" id="header-search" title="Search" aria-label="Search" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>'}
-        <button type="button" class="theme-toggle" aria-label="Dark theme">
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>
-          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></svg>
-        </button>
-      </div></nav>`;
+    </nav>`;
     if (!header.isConnected) {
       const skip = document.querySelector(".skip-link, .hub-skip-link, .xavert-skip-link");
       if (skip) skip.after(header);
       else document.body.prepend(header);
     }
     header.querySelector(".brand").append(SiteConfig.brand);
-    if (!home) {
-      for (const [selector, label] of [["a[title]", SiteConfig.labels.home], ["#header-search", SiteConfig.labels.search]]) {
-        const control = header.querySelector(selector);
-        control.title = label;
-        control.setAttribute("aria-label", label);
-      }
+    const actions = AppShell.navigation(header, SiteConfig, "/", home);
+    actions.classList.add("xavert-shell-actions");
+    const search = actions.querySelector(".shell-search");
+    if (home) {
+      search.onclick = () => {
+        const input = document.querySelector("#toolSearch");
+        input.scrollIntoView({block:"center"});
+        input.focus();
+      };
+    } else {
+      search.id = "header-search";
+      search.setAttribute("aria-haspopup", "dialog");
+      import("/assets/js/header-search.js");
     }
-    if (!home) import("/assets/js/header-search.js");
     const category = document.querySelector(".category-return");
     if (category && document.referrer) {
       const from = new URL(document.referrer);
@@ -133,7 +155,7 @@ const AppShell = (() => {
       while (details.nextSibling) details.append(details.nextSibling);
       details.open = Boolean(location.hash && about.contains(document.getElementById(location.hash.slice(1))));
     }
-    bindTheme(header.querySelector(".theme-toggle"));
+    bindTheme(actions.querySelector(".theme-toggle"));
   });
 })();
 import("/assets/js/contact.js");

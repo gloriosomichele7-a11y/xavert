@@ -22,7 +22,7 @@ async function run(){
     assert.equal(await page.title(),"Lime Atlas");
     assert.equal(await page.getAttribute("footer a","href"),"mailto:hello@atlas.invalid");
     await page.fill("[type=search]","cafe");
-    assert.equal(await page.locator("nav a").count(),1);
+    assert.equal(await page.locator("main nav a").count(),1);
     await page.click("#about");
     await page.keyboard.press("Escape");
     await page.waitForFunction(()=>document.activeElement.id==="about");
@@ -47,7 +47,7 @@ async function run(){
     await context.setOffline(true);
     await page.reload();
     assert.equal(await theme(),chosen);
-    assert.equal(await page.locator("nav a").count(),2);
+    assert.equal(await page.locator("main nav a").count(),2);
     assert.deepEqual(errors,[]);
     console.log("PASS independent shell, search, dialog, theme, UTF-8 import, export, eight offline assets");
   } finally { await browser.close(); }

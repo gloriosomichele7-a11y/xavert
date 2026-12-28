@@ -21,8 +21,14 @@ let workStarted = false;
 
 // Track interaction only. Never copy editor contents into the search index.
 if (location.pathname.startsWith("/tools/")) {
+  document.addEventListener("click", event => {
+    if (!workStarted || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest?.("#top a, .xavert-shell-actions a, #mobile-tabs a, #mobile-more a");
+    if (!link || link.hash === "#search" || link.origin !== location.origin) return;
+    if (!confirm("Leave this tool? Unsaved changes may be lost.")) event.preventDefault();
+  });
   const markWork = event => {
-    if (dialog.contains(event.target) || event.target.closest?.("#top, #mobile-tabs, #mobile-more, .op-menu")) return;
+    if (dialog.contains(event.target) || event.target.closest?.("#top, .xavert-shell-actions, #mobile-tabs, #mobile-more, .op-menu")) return;
     if (event.type === "pointerdown" && !event.target.closest?.("canvas, [contenteditable], [draggable=true]")) return;
     if (event.type === "click" && !event.target.closest?.("main button:not(.op-card,.op-back)")) return;
     workStarted = true;

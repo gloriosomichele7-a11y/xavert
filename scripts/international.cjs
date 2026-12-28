@@ -92,8 +92,15 @@ module.exports = async function international({call, navigate, disconnect}) {
           await evaluate(`(()=>{
             const root=document.documentElement;
             const context="${path} ${width} ${theme} ${lang}";
+            const sidebar=document.querySelector("nav.xavert-shell-actions");
+            if(sidebar.offsetWidth){
+              const rail=sidebar.getBoundingClientRect();
+              const header=document.querySelector("#top").getBoundingClientRect();
+              if(root.dir==="rtl" ? rail.left<header.right-1 : rail.right>header.left+1)
+                throw Error("Sidebar overlap "+context);
+            }
             if(root.scrollWidth>innerWidth+1)throw Error("Overflow "+context);
-            for(const el of document.querySelectorAll("#top nav,#top nav > a,#top .xavert-shell-actions,.xavert-site-footer__link,.xavert-site-footer__link span,.tool-title,.op-current,.tile strong,main button.btn,.category-return")){
+            for(const el of document.querySelectorAll("#top nav,#top nav > a,nav.xavert-shell-actions,.xavert-site-footer__link,.xavert-site-footer__link span,.tool-title,.op-current,.tile strong,main button.btn,.category-return")){
               if(!el.offsetWidth)continue;
               if(el.scrollWidth>el.clientWidth+2||el.scrollHeight>el.clientHeight+2)throw Error("Clipped "+context+" "+el.className);
               if(el.matches(".xavert-site-footer__link span")&&!el.textContent.includes(" ")&&el.offsetHeight>parseFloat(getComputedStyle(el).lineHeight)+1)
@@ -136,7 +143,7 @@ module.exports = async function international({call, navigate, disconnect}) {
     }
     console.log("Direct search",width);
   }
-  await navigate("/tools/image-upscaler.html#upscaleBtn");
+  await navigate("/tools/markdown-editor.html#downloadMarkdownBtn");
   await settle();
   await evaluate(`(async()=>{
     // Fragment navigation and history restoration can both scroll smoothly.
@@ -150,7 +157,7 @@ module.exports = async function international({call, navigate, disconnect}) {
       if(stable<5)throw Error("Scroll did not settle");
     }
     await settledScroll();
-    const button=document.getElementById("upscaleBtn");
+    const button=document.getElementById("downloadMarkdownBtn");
     if(!scrollY || button.getBoundingClientRect().top>=innerHeight)throw Error("Section link");
     const previous=scrollY;
     history.pushState(null,"",location.pathname);

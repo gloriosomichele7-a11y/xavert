@@ -1,6 +1,6 @@
 {
   "count": 475,
-  "bytes": 22633152,
+  "bytes": 22635573,
   "files": [
     {
       "name": "404.html",
@@ -54,8 +54,8 @@
     },
     {
       "name": "assets/css/mobile.css",
-      "bytes": 13711,
-      "sha256": "8cf12db14b507eb790a2980e7e724dfd5221903f4237a69b56fc4e9a16b8be41"
+      "bytes": 13958,
+      "sha256": "1c20eefc3d416891991dae02d9b16f4689d8f49c7623e7dc7ee6a4149957365d"
     },
     {
       "name": "assets/css/pdf-compose.css",
@@ -74,8 +74,8 @@
     },
     {
       "name": "assets/css/site-header.css",
-      "bytes": 4745,
-      "sha256": "65c3a6179551951567b7355a8f2de2b89db3427578b853f0fd33321ea6ed7c37"
+      "bytes": 5318,
+      "sha256": "8e43cd7d63b357dfdacf5f6d9e3af9a7a00404b55d58b48c1a2bec8bcf405bd6"
     },
     {
       "name": "assets/css/storage-cleaner.css",
@@ -299,8 +299,8 @@
     },
     {
       "name": "assets/js/header-search.js",
-      "bytes": 4226,
-      "sha256": "e3bdff36a39cf793fb9595d2f89935700abfcb9355183cbb9669cdfe106c7473"
+      "bytes": 4711,
+      "sha256": "7d4a368ded0db308af7f8d81aee845801e154bb3da69fdf76140aa76966c7d44"
     },
     {
       "name": "assets/js/htaccess-generator.js",
@@ -404,8 +404,8 @@
     },
     {
       "name": "assets/js/mobile.js",
-      "bytes": 10477,
-      "sha256": "260343dfc8d3dd002e8063e578d41a3edea6ca64c3d96b63500366143ade93ee"
+      "bytes": 10911,
+      "sha256": "6b01afb4abc56f8204c6aedb2211e28aaa10ea117e97d79a839d0b8117729278"
     },
     {
       "name": "assets/js/open-graph-generator.js",
@@ -529,8 +529,8 @@
     },
     {
       "name": "assets/js/theme.js",
-      "bytes": 6884,
-      "sha256": "81ea40284885c23a1f85ed5417e3a478d3050710270880c17e68dae318b59783"
+      "bytes": 7572,
+      "sha256": "a7597d2aa163d4ef8778d27c4e030803a3c65150aa4e9e825ce5ed6ebfb7f257"
     },
     {
       "name": "assets/js/toolkit-navigation.js",
@@ -1949,8 +1949,8 @@
     },
     {
       "name": "sw.js",
-      "bytes": 10523,
-      "sha256": "448161edbdd0fa72d037d91c040304bbfa420a6a238a1c9e78c7b6654abb7b4c"
+      "bytes": 10517,
+      "sha256": "1acea4cfd3278483840765c9b0f15746b9571759120ded215b103089a435eaf4"
     },
     {
       "name": "terms-of-use.html",
@@ -2378,5 +2378,5 @@
       "sha256": "0e25904f52796d7fecf3e41ea642271ab178023f5cb8acb1f88e42b8355ed927"
     }
   ],
-  "cache": "xavert-shell-20261228-v45-phase3-8d61c9"
+  "cache": "xavert-shell-20261228-v46-sidebar"
 }

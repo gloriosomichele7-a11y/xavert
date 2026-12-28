@@ -121,7 +121,11 @@ server.listen(0,"127.0.0.1",async()=>{
       await navigate("home","/");
       for(const path of ["image-upscaler","background-remover"]){
         await navigate(path,"/tools/"+path+".html");
-        await evaluate(async()=>{
+        const suspended=await evaluate(async()=>{
+          if(document.body.textContent.includes("Temporarily unavailable")){
+            if(document.querySelector("input[type=file]")) throw Error("Unexpected upload on a suspended tool");
+            return true;
+          }
           const c=document.createElement("canvas");
           c.width=c.height=64;
           c.getContext("2d").fillRect(8,8,42,42);
@@ -134,7 +138,12 @@ server.listen(0,"127.0.0.1",async()=>{
           for(let n=0;n<200 && action.disabled;n++)await new Promise(r=>setTimeout(r,25));
           if(action.disabled)throw Error("No input");
           action.click();
+          return false;
         });
+        if(suspended){
+          console.log(path,"suspended");
+          continue;
+        }
         let status;
         for(let i=0;i<240;i++){
           await new Promise(r=>setTimeout(r,500));
@@ -149,7 +158,7 @@ server.listen(0,"127.0.0.1",async()=>{
         if(!status.done)throw Error("No image result");
       }
       if(unexpected.length)throw Error("Unexpected requests "+unexpected.join(","));
-      console.log("PASS local AI with production CSP");
+      console.log("PASS AI pages with production CSP");
       return;
     }
     await navigate("home","/");

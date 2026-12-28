@@ -285,8 +285,7 @@ async function inspect(pages,actions,online) {
       if(yaml.load(yaml.dump({items:[1,2]})).items[1]!==2)row.alerts.push("YAML round trip");
     }
     if(slug==="image-toolkit"){
-      const decoder=await import("/assets/js/vendor/heic-to@1.6.7/heic-to.mjs");
-      if(typeof decoder.heicTo!=="function" || await decoder.isHeic(new Blob(["example"])))row.alerts.push("HEIC decoder");
+      if(d.querySelector('script[src*="heic-to"]'))row.alerts.push("Suspended HEIC decoder");
     }
     if(slug==="open-graph-generator"){
       const field=$("#imageUrl");
@@ -296,26 +295,11 @@ async function inspect(pages,actions,online) {
       field.value="";
       field.dispatchEvent(new w.Event("input",{bubbles:true}));
     }
-    if(slug==="background-remover"){
-      const lib=await import("/assets/js/vendor/@huggingface-transformers@3.7.6/transformers.mjs");
-      if(typeof lib.pipeline!=="function"||typeof lib.RawImage?.fromBlob!=="function"||!lib.env?.backends?.onnx?.wasm)row.alerts.push("Transformers import");
-    }
-    if(slug==="image-upscaler"){
-      const loadLibrary=path=>new Promise((resolve,reject)=>{
-        const script=d.createElement("script");
-        script.src="/assets/js/vendor/"+path;
-        script.onload=resolve;
-        script.onerror=()=>reject(Error(path));
-        d.head.append(script);
-      });
-      await loadLibrary("@tensorflow-tfjs@4.22.0/tf.min.js");
-      if(typeof w.tf?.ready!=="function")row.alerts.push("TensorFlow import");
-      for(const profile of ["Slim","Medium"])for(const scale of [2,3,4]){
-        await loadLibrary("@upscalerjs-esrgan-"+profile.toLowerCase()+"@1.0.0/"+scale+"x.min.js");
-        if(w["ESRGAN"+profile+scale+"x"]?.scale!==scale)row.alerts.push(profile+scale);
-      }
-      await loadLibrary("upscaler@1.0.0/upscaler.min.js");
-      if(typeof w.Upscaler!=="function")row.alerts.push("Upscaler import");
+    if(["background-remover","image-upscaler"].includes(slug)){
+      const fallback=slug==="background-remover"?"image-toolkit.html?tool=crop":"resize-image.html";
+      row.related=all('main a[href="'+fallback+'"]').length;
+      if(!d.body.textContent.includes("Temporarily unavailable") || d.querySelector("input[type=file]"))
+        row.alerts.push("Suspended AI tool");
     }
     if(slug==="pdf-workspace"){
       await w.loadToolLibrary("PDFLib");
@@ -330,7 +314,7 @@ async function inspect(pages,actions,online) {
       zip.file("word/document.xml",'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Example</w:t></w:r></w:p></w:body></w:document>');
       upload("#docxInput",await zip.generateAsync({type:"blob"}),"example.docx","application/vnd.openxmlformats-officedocument.wordprocessingml.document");
     }
-    if(["image-redact-annotate","color-palette-extractor","image-toolkit","image-metadata-exif-cleaner","qr-code-scanner-reader","background-remover"].includes(slug)){
+    if(["image-redact-annotate","color-palette-extractor","image-toolkit","image-metadata-exif-cleaner","qr-code-scanner-reader"].includes(slug)){
       const c=d.createElement("canvas");
       c.width=c.height=160;
       c.getContext("2d").fillRect(0,0,80,160);
@@ -371,6 +355,9 @@ async function inspect(pages,actions,online) {
       row.primary=primary.id||primary.textContent.trim();
       primary.click();
       await sleep(libraryTool?1500:225);
+      if(slug==="agenda-assistiti"){
+        for(let n=0;n<150 && !row.downloads.some(([name])=>name.endsWith(".xlsx"));n++)await sleep(50);
+      }
       if (slug==="word-toolkit") {
         for(let n=0;n<150 && primary.disabled;n++) await sleep(50);
         if(primary.disabled)row.alerts.push("DOCX extraction timeout");

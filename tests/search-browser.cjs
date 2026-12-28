@@ -22,7 +22,7 @@ module.exports = async function search(call, navigate, disconnect) {
       await import("/assets/js/header-search.js");
       await import("/assets/js/mobile.js");
       const $=q=>document.querySelector(q);
-      window.trigger=$("${width===390?"#mobile-tabs a:nth-child(2)":"#header-search"}");
+      window.trigger=$("${width<=768?"#mobile-tabs a:nth-child(2)":"#header-search"}");
       if(${width===390}){
         window.editor=$("main textarea");
         editor.value="draft";
@@ -64,6 +64,11 @@ module.exports = async function search(call, navigate, disconnect) {
       key("Escape");
       await new Promise(r=>setTimeout(r,80));
       if(panel.open || document.activeElement!==trigger)throw Error("Restore");
+      if(${width===390}){
+        const leave=new MouseEvent("click",{bubbles:true,cancelable:true});
+        document.querySelector("#mobile-tabs a").dispatchEvent(leave);
+        if(!leave.defaultPrevented || editor.value!=="draft")throw Error("Home discarded draft");
+      }
       document.dispatchEvent(new KeyboardEvent("keydown",{key:"k",metaKey:true}));
       if(!panel.open || field.value)throw Error("Shortcut");
       query("jpg to pdf");

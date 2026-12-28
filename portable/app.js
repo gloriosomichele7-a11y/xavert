@@ -1,12 +1,16 @@
 "use strict";
 document.title = Project.brand;
 AppShell.identify(document, Project);
-AppShell.theme(Project)(document.querySelector("#theme"));
+const actions = AppShell.navigation(document.querySelector("header"), Project, "#", true);
+const toggle = actions.querySelector(".theme-toggle");
+toggle.id = "theme";
+AppShell.theme(Project)(toggle);
+actions.querySelector(".shell-search").onclick = () => search.focus();
 const about = document.querySelector("#about");
 about.onclick = () => AppShell.openDialog(document.querySelector("dialog"), about);
 
 const search = document.querySelector("[type=search]");
-const nav = document.querySelector("nav");
+const nav = document.querySelector("main nav");
 function render() {
   const query = AppShell.normalizeSearch(search.value);
   nav.replaceChildren();

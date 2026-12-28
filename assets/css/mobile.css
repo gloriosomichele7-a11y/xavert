@@ -205,3 +205,7 @@ body main .op-menu:has(input[type=search]) .op-heading {margin-bottom:6px}
 @media(max-width:359px){
  body main #renamePanel .file-fields {grid-template-columns:minmax(0,1fr)}
 }
+
+#mobile-more .xavert-save-tool {width:100%;margin:8px 0;gap:8px}
+#mobile-more .xavert-save-tool svg {width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
+#mobile-more .xavert-save-tool[aria-pressed=true] svg {fill:currentColor}
