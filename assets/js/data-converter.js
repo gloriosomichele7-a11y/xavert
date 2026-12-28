@@ -19,6 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return;
   }
 
+  let revision = 0;
   const state = {
     activeMode: "csvxlsx",
     xlsxWorkbooks: new Map(),
@@ -36,7 +37,6 @@ document.addEventListener("DOMContentLoaded", () => {
     data-input="csvXlsxFile"
     role="button"
     tabindex="0"
-    aria-label="Choose or drop a CSV file for conversion"
 >
     <strong>Choose or Drop a CSV File</strong>
 
@@ -64,7 +64,6 @@ document.addEventListener("DOMContentLoaded", () => {
     data-input="xlsxCsvFile"
     role="button"
     tabindex="0"
-    aria-label="Choose or drop an XLSX file"
 >
     <strong>Choose or Drop an XLSX File</strong>
 
@@ -110,7 +109,6 @@ document.addEventListener("DOMContentLoaded", () => {
     data-input="xlsxJsonFile"
     role="button"
     tabindex="0"
-    aria-label="Choose or drop an XLSX file"
 >
     <strong>Choose or Drop an XLSX File</strong>
 
@@ -183,7 +181,6 @@ document.addEventListener("DOMContentLoaded", () => {
     data-input="csvJsonFile"
     role="button"
     tabindex="0"
-    aria-label="Choose or drop a CSV file for conversion"
 >
     <strong>Choose or Drop a CSV File</strong>
 
@@ -525,129 +522,14 @@ document.addEventListener("DOMContentLoaded", () => {
     resetXlsxState(fileInputId);
   }
 
-  function detectCsvSeparator(text) {
-    const separators = [",", ";", "\t", "|"];
-    const counts = new Map(separators.map((separator) => [separator, 0]));
-    let insideQuotes = false;
-
-    for (let i = 0; i < text.length; i += 1) {
-      const char = text[i];
-      const next = text[i + 1];
-
-      if (char === '"' && insideQuotes && next === '"') {
-        i += 1;
-        continue;
-      }
-
-      if (char === '"') {
-        insideQuotes = !insideQuotes;
-        continue;
-      }
-
-      if (!insideQuotes && (char === "\n" || char === "\r")) {
-        break;
-      }
-
-      if (!insideQuotes && counts.has(char)) {
-        counts.set(char, counts.get(char) + 1);
-      }
+  async function requireLibrary(name, messageId, current) {
+    try {
+      await loadToolLibrary(name);
+      return current();
+    } catch (error) {
+      if (current()) setMessage(messageId, error.message, "error");
+      return false;
     }
-
-    let bestSeparator = ",";
-    let bestCount = -1;
-
-    counts.forEach((count, separator) => {
-      if (count > bestCount) {
-        bestCount = count;
-        bestSeparator = separator;
-      }
-    });
-
-    return bestSeparator;
-  }
-
-  function parseCsvText(text, separator) {
-    const rows = [];
-    let row = [];
-    let cell = "";
-    let insideQuotes = false;
-    let justClosedQuote = false;
-
-    for (let i = 0; i < text.length; i += 1) {
-      const char = text[i];
-      const next = text[i + 1];
-
-      if (char === '"') {
-        if (insideQuotes && next === '"') {
-          cell += '"';
-          i += 1;
-        } else if (insideQuotes) {
-          insideQuotes = false;
-          justClosedQuote = true;
-        } else if (cell === "" && !justClosedQuote) {
-          insideQuotes = true;
-        } else {
-          throw new Error("CSV contains a quote in an invalid position.");
-        }
-      } else if (char === separator && !insideQuotes) {
-        row.push(cell);
-        cell = "";
-        justClosedQuote = false;
-      } else if ((char === "\n" || char === "\r") && !insideQuotes) {
-        if (char === "\r" && next === "\n") i += 1;
-        row.push(cell);
-        rows.push(row);
-        row = [];
-        cell = "";
-        justClosedQuote = false;
-      } else {
-        if (justClosedQuote && !/^[ \t]$/.test(char)) {
-          throw new Error("CSV contains extra text after a closing quote.");
-        }
-        if (!justClosedQuote) cell += char;
-      }
-    }
-
-    if (insideQuotes) {
-      throw new Error("CSV contains an unterminated quoted field.");
-    }
-
-    if (cell !== "" || row.length > 0) {
-      row.push(cell);
-      rows.push(row);
-    }
-
-    return rows.filter((currentRow) =>
-      currentRow.some((value) => value.trim() !== ""),
-    );
-  }
-
-  function hasXlsxLibrary(messageId) {
-    if (typeof XLSX !== "undefined") {
-      return true;
-    }
-
-    setMessage(
-      messageId,
-      "Spreadsheet support could not be loaded. Please refresh and try again.",
-      "error",
-    );
-    showMessage("Spreadsheet support is unavailable.", "error");
-    return false;
-  }
-
-  function hasZipLibrary(messageId) {
-    if (typeof JSZip !== "undefined") {
-      return true;
-    }
-
-    setMessage(
-      messageId,
-      "ZIP export support could not be loaded. Please refresh and try again.",
-      "error",
-    );
-    showMessage("ZIP export support is unavailable.", "error");
-    return false;
   }
 
   function getXlsxUiConfig(inputId) {
@@ -671,12 +553,6 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     return configs[inputId] || null;
-  }
-
-  function getWorkbookFingerprint(file) {
-    return file
-      ? `${file.name}::${file.size}::${file.lastModified || 0}`
-      : "";
   }
 
   function getSheetDimensions(worksheet) {
@@ -737,14 +613,19 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function getPreviewRows(worksheet, maxRows = 8, maxColumns = 8) {
+    if (!worksheet?.["!ref"]) return [];
+    const range = XLSX.utils.decode_range(worksheet["!ref"]);
+    range.e.r = Math.min(range.e.r, range.s.r + maxRows - 1);
+    range.e.c = Math.min(range.e.c, range.s.c + maxColumns - 1);
     const rows = XLSX.utils.sheet_to_json(worksheet, {
+      range,
       header: 1,
       defval: "",
       raw: false,
       blankrows: false,
     });
 
-    return rows.slice(0, maxRows).map((row) => row.slice(0, maxColumns));
+    return rows;
   }
 
   function renderXlsxPreview(inputId, workbook) {
@@ -756,7 +637,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const selectedValue = select.value;
     const previewSheetName =
-      selectedValue === "__all__" ? workbook.SheetNames[0] : selectedValue;
+      selectedValue === "" ? workbook.SheetNames[0] : selectedValue;
     const worksheet = workbook.Sheets[previewSheetName];
     const dimensions = getSheetDimensions(worksheet);
     const info = document.getElementById(config.infoId);
@@ -764,7 +645,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const table = document.getElementById(config.previewTableId);
 
     if (info) {
-      if (selectedValue === "__all__") {
+      if (selectedValue === "") {
         info.textContent = `${formatCount(workbook.SheetNames.length, "sheet")} selected • previewing ${previewSheetName} • ${formatCount(dimensions.rows, "row")} × ${formatCount(dimensions.columns, "column")}`;
       } else {
         info.textContent = `${formatCount(workbook.SheetNames.length, "sheet")} in workbook • ${formatCount(dimensions.rows, "row")} × ${formatCount(dimensions.columns, "column")}`;
@@ -773,7 +654,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (label) {
       label.textContent =
-        selectedValue === "__all__"
+        selectedValue === ""
           ? `${previewSheetName} (first sheet)`
           : previewSheetName;
     }
@@ -833,7 +714,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (workbook.SheetNames.length > 1) {
       const allOption = document.createElement("option");
-      allOption.value = "__all__";
+      allOption.value = "";
       allOption.textContent = `All sheets (${workbook.SheetNames.length}) — ZIP`;
       select.appendChild(allOption);
     }
@@ -864,23 +745,23 @@ document.addEventListener("DOMContentLoaded", () => {
       return null;
     }
 
-    if (!hasXlsxLibrary(config.messageId)) {
-      return null;
-    }
-
+    resetXlsxState(inputId);
     const token = Symbol(inputId);
     state.xlsxLoadTokens.set(inputId, token);
     setMessage(config.messageId, "Reading workbook...", "info");
 
     try {
+      if (!await requireLibrary("XLSX", config.messageId, () => state.xlsxLoadTokens.get(inputId) === token)) return null;
       const buffer = await file.arrayBuffer();
       if (state.xlsxLoadTokens.get(inputId) !== token) {
         return null;
       }
 
+      XavertData.checkWorkbook(buffer, file.name);
+      if (!/\.xls$/i.test(file.name) && !await ZipTools.verifyOffice(buffer, undefined, () => state.xlsxLoadTokens.get(inputId) === token)) return null;
       const workbook = XLSX.read(buffer, {
         type: "array",
-        cellDates: true,
+        cellDates: true, sheetStubs: true,
       });
 
       if (!workbook.SheetNames.length) {
@@ -889,7 +770,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const record = {
         workbook,
-        fingerprint: getWorkbookFingerprint(file),
+        file,
       };
       state.xlsxWorkbooks.set(inputId, record);
       populateXlsxSheetControls(inputId, workbook);
@@ -900,7 +781,7 @@ document.addEventListener("DOMContentLoaded", () => {
       );
       return workbook;
     } catch (error) {
-      console.error(error);
+      if (state.xlsxLoadTokens.get(inputId) !== token) return null;
       resetXlsxState(inputId);
       setMessage(
         config.messageId,
@@ -920,7 +801,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const cached = state.xlsxWorkbooks.get(inputId);
-    if (cached?.fingerprint === getWorkbookFingerprint(file)) {
+    if (cached?.file === file) {
       return cached.workbook;
     }
 
@@ -934,7 +815,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return workbook?.SheetNames?.slice(0, 1) || [];
     }
 
-    return select.value === "__all__"
+    return select.value === ""
       ? [...workbook.SheetNames]
       : [select.value];
   }
@@ -982,12 +863,38 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function worksheetToJson(worksheet) {
-    const records = XLSX.utils.sheet_to_json(worksheet, {
-      defval: null,
-      raw: true,
+    const rows = XLSX.utils.sheet_to_json(worksheet, {
+      header: 1, defval: null, raw: true, blankrows: true,
     });
+    return XavertData.records(normalizeJsonValue(rows));
+  }
 
-    return normalizeJsonValue(records);
+  function exportSheet(workbook, name) {
+    const sheet = workbook.Sheets[name];
+    if (!sheet?.["!ref"]) XavertData.fail("The selected sheet is empty.");
+    XavertData.checkCells(sheet);
+    for (const [address, cell] of Object.entries(sheet)) {
+      if (address.startsWith("!")) continue;
+      if (cell.f && (cell.t === "z" || cell.v == null))
+        XavertData.fail("Fix cell errors and recalculate formulas before exporting.");
+    }
+    return sheet;
+  }
+
+  function tableSheet(rows, excel) {
+    const headers = [...new Set(rows.flatMap(Object.keys))];
+    if (!headers.length || headers.some(key => !key.trim())) XavertData.fail("Use non-empty column names.");
+    const data = rows.map(row => headers.map(key => {
+      const value = row[key];
+      if (!Object.hasOwn(row, key) || value == null || typeof value === "object")
+        XavertData.fail("Use the same columns in each row. Replace null and nested values before conversion.");
+      if (typeof value !== "number") return value;
+      // Avoid Excel's 15-digit limit and SheetJS display rounding in CSV.
+      return !excel || Number(value.toPrecision(15)) !== value ? String(value) : value;
+    }));
+    const table = [headers, ...data];
+    if (excel) XavertData.checkExcelRows(table);
+    return XLSX.utils.aoa_to_sheet(table);
   }
 
   function getCsvSeparator() {
@@ -1008,7 +915,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function downloadBlob(blob, fileName) {
-    downloadFile(fileName, blob, blob.type || "application/octet-stream");
+    if (!downloadFile(fileName, blob, blob.type || "application/octet-stream")) XavertData.fail("Download failed. Try again.");
   }
 
   function copyText(text) {
@@ -1037,7 +944,8 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   async function csvToXlsx() {
-    if (!hasXlsxLibrary("csvXlsxMessage")) {
+    const id = ++revision;
+    if (!await requireLibrary("XLSX", "csvXlsxMessage", () => id === revision)) {
       return;
     }
 
@@ -1049,14 +957,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     try {
       setMessage("csvXlsxMessage", "Converting CSV to XLSX...", "info");
-      const text = await file.text();
-      const separator = detectCsvSeparator(text);
-      const rows = parseCsvText(text, separator);
+      const buffer = await file.arrayBuffer();
+      if (id !== revision) return;
+      const rows = XavertData.csvRows(buffer);
 
-      if (!rows.length) {
-        throw new Error("CSV contains no usable rows.");
-      }
-
+      XavertData.checkExcelRows(rows);
       const worksheet = XLSX.utils.aoa_to_sheet(rows);
       const workbook = XLSX.utils.book_new();
 
@@ -1071,14 +976,14 @@ document.addEventListener("DOMContentLoaded", () => {
       );
       showPrimarySuccess("csvXlsxMessage");
     } catch (error) {
-      console.error(error);
-      setMessage("csvXlsxMessage", "Unable to convert CSV.", "error");
-      showMessage("Unable to convert CSV.", "error");
+      if (id !== revision) return;
+      setMessage("csvXlsxMessage", error.xavertConversionError ? error.message : "Unable to convert CSV.", "error");
     }
   }
 
   async function xlsxToCsv() {
-    if (!hasXlsxLibrary("xlsxCsvMessage")) {
+    const id = ++revision;
+    if (!await requireLibrary("XLSX", "xlsxCsvMessage", () => id === revision)) {
       return;
     }
 
@@ -1090,7 +995,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     try {
       const workbook = await ensureXlsxWorkbook("xlsxCsvFile");
-      if (!workbook) {
+      if (id !== revision || !workbook) {
         return;
       }
 
@@ -1104,7 +1009,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (sheetNames.length === 1) {
         const sheetName = sheetNames[0];
-        const worksheet = workbook.Sheets[sheetName];
+        const worksheet = exportSheet(workbook, sheetName);
         const csv = XavertCSV.serialize(XLSX, worksheet, { FS: csvSeparator });
         const fileName =
           workbook.SheetNames.length === 1
@@ -1119,14 +1024,14 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      if (!hasZipLibrary("xlsxCsvMessage")) {
+      if (!await requireLibrary("JSZip", "xlsxCsvMessage", () => id === revision)) {
         return;
       }
 
       const zip = new JSZip();
       const usedNames = new Set();
       sheetNames.forEach((sheetName) => {
-        const worksheet = workbook.Sheets[sheetName];
+        const worksheet = exportSheet(workbook, sheetName);
         const csv = XavertCSV.serialize(XLSX, worksheet, { FS: csvSeparator });
         zip.file(
           getUniqueSheetFileName(sheetName, "csv", usedNames),
@@ -1139,17 +1044,18 @@ document.addEventListener("DOMContentLoaded", () => {
         compression: "DEFLATE",
         compressionOptions: { level: 6 },
       });
+      if (id !== revision) return;
       downloadBlob(archive, "XAVERT-XLSX-to-CSV.zip");
       showPrimarySuccess("xlsxCsvMessage");
     } catch (error) {
-      console.error(error);
-      setMessage("xlsxCsvMessage", "Unable to convert XLSX.", "error");
-      showMessage("Unable to convert XLSX.", "error");
+      if (id !== revision) return;
+      setMessage("xlsxCsvMessage", error.xavertConversionError ? error.message : "Unable to convert XLSX.", "error");
     }
   }
 
   async function xlsxToJson() {
-    if (!hasXlsxLibrary("xlsxJsonMessage")) {
+    const id = ++revision;
+    if (!await requireLibrary("XLSX", "xlsxJsonMessage", () => id === revision)) {
       return;
     }
 
@@ -1161,7 +1067,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     try {
       const workbook = await ensureXlsxWorkbook("xlsxJsonFile");
-      if (!workbook) {
+      if (id !== revision || !workbook) {
         return;
       }
 
@@ -1174,7 +1080,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (sheetNames.length === 1) {
         const sheetName = sheetNames[0];
-        const json = worksheetToJson(workbook.Sheets[sheetName]);
+        const json = worksheetToJson(exportSheet(workbook, sheetName));
         const fileName =
           workbook.SheetNames.length === 1
             ? "XAVERT-XLSX-to-JSON.json"
@@ -1190,14 +1096,14 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      if (!hasZipLibrary("xlsxJsonMessage")) {
+      if (!await requireLibrary("JSZip", "xlsxJsonMessage", () => id === revision)) {
         return;
       }
 
       const zip = new JSZip();
       const usedNames = new Set();
       sheetNames.forEach((sheetName) => {
-        const json = worksheetToJson(workbook.Sheets[sheetName]);
+        const json = worksheetToJson(exportSheet(workbook, sheetName));
         zip.file(
           getUniqueSheetFileName(sheetName, "json", usedNames),
           JSON.stringify(json, null, 2),
@@ -1209,36 +1115,27 @@ document.addEventListener("DOMContentLoaded", () => {
         compression: "DEFLATE",
         compressionOptions: { level: 6 },
       });
+      if (id !== revision) return;
       downloadBlob(archive, "XAVERT-XLSX-to-JSON.zip");
       showPrimarySuccess("xlsxJsonMessage");
     } catch (error) {
-      console.error(error);
-      setMessage("xlsxJsonMessage", "Unable to convert XLSX.", "error");
-      showMessage("Unable to convert XLSX.", "error");
+      if (id !== revision) return;
+      setMessage("xlsxJsonMessage", error.xavertConversionError ? error.message : "Unable to convert XLSX.", "error");
     }
   }
 
-  function jsonToXlsx() {
-    if (!hasXlsxLibrary("jsonXlsxMessage")) {
-      return;
-    }
-
-    const text = document.getElementById("jsonXlsxInput")?.value.trim();
+  async function jsonToXlsx() {
+    const id = ++revision;
+    const text = document.getElementById("jsonXlsxInput")?.value;
 
     if (!text) {
       setMessage("jsonXlsxMessage", "Please enter JSON data.", "error");
       return;
     }
 
-    // Do not silently round or truncate numeric values during conversion.
-    if (containsUnsafeJsonNumber(text)) {
-      setMessage("jsonXlsxMessage", "This JSON includes numbers that JavaScript cannot preserve exactly. Conversion is blocked to prevent data loss.", "error");
-      return;
-    }
-
     try {
       setMessage("jsonXlsxMessage", "Converting JSON to XLSX...", "info");
-      const json = JSON.parse(text);
+      const json = XavertData.parse(text);
 
       if (
         !Array.isArray(json) ||
@@ -1256,7 +1153,8 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      const worksheet = XLSX.utils.json_to_sheet(json);
+      if (!await requireLibrary("XLSX", "jsonXlsxMessage", () => id === revision)) return;
+      const worksheet = tableSheet(json, true);
       const workbook = XLSX.utils.book_new();
 
       XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet1");
@@ -1270,36 +1168,21 @@ document.addEventListener("DOMContentLoaded", () => {
       );
       showPrimarySuccess("jsonXlsxMessage");
     } catch (error) {
-      console.error(error);
-      setMessage(
-        "jsonXlsxMessage",
-        "Invalid JSON or unable to convert.",
-        "error",
-      );
-      showMessage("Invalid JSON or unable to convert.", "error");
+      setMessage("jsonXlsxMessage", error.xavertConversionError ? error.message : "Conversion failed. Check the data.", "error");
     }
   }
 
-  function jsonToCsv() {
-    if (!hasXlsxLibrary("jsonCsvMessage")) {
-      return;
-    }
-
-    const text = document.getElementById("jsonCsvInput")?.value.trim();
+  async function jsonToCsv() {
+    const id = ++revision;
+    const text = document.getElementById("jsonCsvInput")?.value;
 
     if (!text) {
       setMessage("jsonCsvMessage", "Please enter JSON data.", "error");
       return;
     }
 
-    // Do not silently round or truncate numeric values during conversion.
-    if (containsUnsafeJsonNumber(text)) {
-      setMessage("jsonCsvMessage", "This JSON includes numbers that JavaScript cannot preserve exactly. Conversion is blocked to prevent data loss.", "error");
-      return;
-    }
-
     try {
-      const json = JSON.parse(text);
+      const json = XavertData.parse(text);
 
       if (
         !Array.isArray(json) ||
@@ -1317,7 +1200,8 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      const worksheet = XLSX.utils.json_to_sheet(json);
+      if (!await requireLibrary("XLSX", "jsonCsvMessage", () => id === revision)) return;
+      const worksheet = tableSheet(json, false);
       const userLocale =
         navigator.language || navigator.userLanguage || "en-US";
       const semicolonLocales = [
@@ -1341,17 +1225,12 @@ document.addEventListener("DOMContentLoaded", () => {
       );
       showPrimarySuccess("jsonCsvMessage");
     } catch (error) {
-      console.error(error);
-      setMessage(
-        "jsonCsvMessage",
-        "Invalid JSON or unable to convert.",
-        "error",
-      );
-      showMessage("Invalid JSON or unable to convert.", "error");
+      setMessage("jsonCsvMessage", error.xavertConversionError ? error.message : "Conversion failed. Check the data.", "error");
     }
   }
 
   async function csvToJson() {
+    const id = ++revision;
     const file = document.getElementById("csvJsonFile")?.files?.[0];
 
     if (!validateInputFile(file, [".csv"], "csvJsonMessage")) {
@@ -1360,31 +1239,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     try {
       setMessage("csvJsonMessage", "Converting CSV to JSON...", "info");
-      const text = await file.text();
-      const separator = detectCsvSeparator(text);
-      const rows = parseCsvText(text, separator);
+      const buffer = await file.arrayBuffer();
+      if (id !== revision) return;
+      const rows = XavertData.csvRows(buffer);
 
-      if (!rows.length) {
-        throw new Error("CSV contains no usable rows.");
-      }
-
-      const seenHeaders = new Map();
-      const headers = (rows[0] || []).map((header, index) => {
-        const baseName = header.trim() || `Column ${index + 1}`;
-        const count = (seenHeaders.get(baseName) || 0) + 1;
-        seenHeaders.set(baseName, count);
-        return count === 1 ? baseName : `${baseName}_${count}`;
-      });
-
-      const json = rows.slice(1).map((row) => {
-        const obj = {};
-
-        headers.forEach((header, index) => {
-          obj[header] = row[index] ?? "";
-        });
-
-        return obj;
-      });
+      const json = XavertData.records(rows);
 
       downloadBlob(
         new Blob([JSON.stringify(json, null, 2)], {
@@ -1394,9 +1253,8 @@ document.addEventListener("DOMContentLoaded", () => {
       );
       showPrimarySuccess("csvJsonMessage");
     } catch (error) {
-      console.error(error);
-      setMessage("csvJsonMessage", "Unable to convert CSV.", "error");
-      showMessage("Unable to convert CSV.", "error");
+      if (id !== revision) return;
+      setMessage("csvJsonMessage", error.xavertConversionError ? error.message : "Unable to convert CSV.", "error");
     }
   }
 
@@ -1417,91 +1275,44 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  function decimalSignature(token) {
-    const match = /^(-?)(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d+))?$/.exec(token);
-    if (!match) return null;
-    const fraction = match[3] || "";
-    let digits = (match[2] + fraction).replace(/^0+/, "");
-    if (!digits) return "0";
-    let exponent = Number(match[4] || 0) - fraction.length;
-    const trailing = digits.match(/0+$/);
-    if (trailing) {
-      digits = digits.slice(0, -trailing[0].length);
-      exponent += trailing[0].length;
-    }
-    return `${match[1]}${digits}e${exponent}`;
-  }
-
-  function containsUnsafeJsonNumber(text) {
-    const tokens = /"(?:\\.|[^"\\])*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
-    for (const match of text.matchAll(tokens)) {
-      const original = match[0];
-      if (original.startsWith('"')) continue;
-      const value = Number(original);
-      if (!Number.isFinite(value)) return true;
-      if (decimalSignature(original) !== decimalSignature(JSON.stringify(value))) return true;
-    }
-    return false;
-  }
-
   function formatJson({ announce = true } = {}) {
-    const input = document.getElementById("jsonFormatInput")?.value.trim();
+    const input = document.getElementById("jsonFormatInput")?.value;
 
     if (!input) {
       setMessage("jsonFormatMessage", "Please enter JSON data.", "error");
       return;
     }
 
-    // Do not silently round or truncate numeric values during conversion.
-    if (containsUnsafeJsonNumber(input)) {
-      setMessage("jsonFormatMessage", "This JSON includes numbers that JavaScript cannot preserve exactly. Conversion is blocked to prevent data loss.", "error");
-      return;
-    }
-
     try {
-      const json = JSON.parse(input);
-      document.getElementById("jsonFormatOutput").value = JSON.stringify(
-        json,
-        null,
-        2,
-      );
+      document.getElementById("jsonFormatOutput").value = XavertData.layout(input, true).output;
       if (announce) {
         showPrimarySuccess("jsonFormatMessage");
       } else {
         setMessage("jsonFormatMessage", "", "info");
       }
     } catch (error) {
-      console.error(error);
-      setMessage("jsonFormatMessage", "Invalid JSON.", "error");
+      setMessage("jsonFormatMessage", error.message, "error");
     }
   }
 
   function minifyJson() {
-    const input = document.getElementById("jsonMinifyInput")?.value.trim();
+    const input = document.getElementById("jsonMinifyInput")?.value;
 
     if (!input) {
       setMessage("jsonMinifyMessage", "Please enter JSON data.", "error");
       return;
     }
 
-    // Do not silently round or truncate numeric values during conversion.
-    if (containsUnsafeJsonNumber(input)) {
-      setMessage("jsonMinifyMessage", "This JSON includes numbers that JavaScript cannot preserve exactly. Conversion is blocked to prevent data loss.", "error");
-      return;
-    }
-
     try {
-      const json = JSON.parse(input);
-      document.getElementById("jsonMinifyOutput").value = JSON.stringify(json);
+      document.getElementById("jsonMinifyOutput").value = XavertData.layout(input, false).output;
       showPrimarySuccess("jsonMinifyMessage");
     } catch (error) {
-      console.error(error);
-      setMessage("jsonMinifyMessage", "Invalid JSON.", "error");
+      setMessage("jsonMinifyMessage", error.message, "error");
     }
   }
 
   function validateJson() {
-    const input = document.getElementById("jsonValidateInput")?.value.trim();
+    const input = document.getElementById("jsonValidateInput")?.value;
 
     if (!input) {
       setMessage("jsonValidateMessage", "Please enter JSON data.", "error");
@@ -1509,61 +1320,15 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     try {
-      JSON.parse(input);
-      setMessage("jsonValidateMessage", "Valid JSON", "success");
+      const { unsafe } = XavertData.read(input, "validate");
+      setMessage("jsonValidateMessage", unsafe ? "Valid JSON. Conversion may change a number." : "Valid JSON.", unsafe ? "info" : "success");
     } catch (error) {
-      setMessage("jsonValidateMessage", "Invalid JSON", "error");
+      setMessage("jsonValidateMessage", error.message, "error");
     }
-  }
-
-  function xmlNodeToJson(node) {
-    const obj = {};
-
-    if (node.attributes && node.attributes.length > 0) {
-      obj["@attributes"] = {};
-      Array.from(node.attributes).forEach((attribute) => {
-        obj["@attributes"][attribute.name] = attribute.value;
-      });
-    }
-
-    if (node.children.length === 0) {
-      const text = node.textContent.trim();
-      if (Object.keys(obj).length > 0) {
-        obj["#text"] = text;
-        return obj;
-      }
-      return text;
-    }
-
-    const directText = Array.from(node.childNodes)
-      .filter((child) => child.nodeType === Node.TEXT_NODE)
-      .map((child) => child.nodeValue || "")
-      .join("")
-      .trim();
-
-    if (directText) {
-      obj["#text"] = directText;
-    }
-
-    Array.from(node.children).forEach((child) => {
-      const childName = child.nodeName;
-      const childValue = xmlNodeToJson(child);
-
-      if (Object.prototype.hasOwnProperty.call(obj, childName)) {
-        if (!Array.isArray(obj[childName])) {
-          obj[childName] = [obj[childName]];
-        }
-        obj[childName].push(childValue);
-      } else {
-        obj[childName] = childValue;
-      }
-    });
-
-    return obj;
   }
 
   function xmlToJson() {
-    const input = document.getElementById("xmlJsonInput")?.value.trim();
+    const input = document.getElementById("xmlJsonInput")?.value;
 
     if (!input) {
       setMessage("xmlJsonMessage", "Please enter XML data.", "error");
@@ -1580,8 +1345,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       const root = xmlDoc.documentElement;
-      const json = {};
-      json[root.nodeName] = xmlNodeToJson(root);
+      const json = { [root.nodeName]: XavertData.xmlNodeToObject(root) };
 
       document.getElementById("xmlJsonOutput").value = JSON.stringify(
         json,
@@ -1590,105 +1354,20 @@ document.addEventListener("DOMContentLoaded", () => {
       );
       showPrimarySuccess("xmlJsonMessage");
     } catch (error) {
-      console.error(error);
-      setMessage("xmlJsonMessage", "Unable to convert XML.", "error");
+      setMessage("xmlJsonMessage", error.xavertConversionError ? error.message : "Unable to convert XML.", "error");
     }
-  }
-
-  function escapeXml(value) {
-    return String(value)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&apos;");
-  }
-
-  function isValidXmlName(name) {
-    return /^[A-Za-z_][A-Za-z0-9._-]*$/.test(name);
-  }
-
-  function jsonToXmlNode(name, value, level = 0) {
-    if (!isValidXmlName(name)) {
-      throw new Error(`Invalid XML element name: ${name}`);
-    }
-
-    const indent = "  ".repeat(level);
-
-    if (Array.isArray(value)) {
-      return value.map((item) => jsonToXmlNode(name, item, level)).join("\n");
-    }
-
-    if (typeof value !== "object" || value === null) {
-      return `${indent}<${name}>${escapeXml(value)}</${name}>`;
-    }
-
-    let attributes = "";
-
-    if (Object.prototype.hasOwnProperty.call(value, "@attributes")) {
-      const attributeMap = value["@attributes"];
-      if (!attributeMap || typeof attributeMap !== "object" || Array.isArray(attributeMap)) {
-        throw new Error("XML attributes must be a JSON object.");
-      }
-      Object.entries(attributeMap).forEach(([attributeName, attributeValue]) => {
-        if (!isValidXmlName(attributeName)) {
-          throw new Error(`Invalid XML attribute name: ${attributeName}`);
-        }
-        if (attributeValue !== null && typeof attributeValue === "object") {
-          throw new Error(`Invalid XML attribute value: ${attributeName}`);
-        }
-        attributes += ` ${attributeName}="${escapeXml(attributeValue ?? "")}"`;
-      });
-    }
-
-    if (value["#text"] && Object.keys(value).length <= 2) {
-      return `${indent}<${name}${attributes}>${escapeXml(value["#text"])}</${name}>`;
-    }
-
-    const childKeys = Object.keys(value).filter(
-      (key) => key !== "@attributes" && key !== "#text",
-    );
-
-    if (!childKeys.length) {
-      const text = Object.prototype.hasOwnProperty.call(value, "#text")
-        ? escapeXml(value["#text"])
-        : "";
-      return `${indent}<${name}${attributes}>${text}</${name}>`;
-    }
-
-    let xml = `${indent}<${name}${attributes}>\n`;
-
-    if (
-      Object.prototype.hasOwnProperty.call(value, "#text") &&
-      value["#text"] !== ""
-    ) {
-      xml += `${"  ".repeat(level + 1)}${escapeXml(value["#text"])}\n`;
-    }
-
-    childKeys.forEach((key) => {
-      xml += `${jsonToXmlNode(key, value[key], level + 1)}\n`;
-    });
-
-    xml += `${indent}</${name}>`;
-    return xml;
   }
 
   function jsonToXml() {
-    const input = document.getElementById("jsonXmlInput")?.value.trim();
+    const input = document.getElementById("jsonXmlInput")?.value;
 
     if (!input) {
       setMessage("jsonXmlMessage", "Please enter JSON data.", "error");
       return;
     }
 
-    // Do not silently round or truncate numeric values during conversion.
-    if (containsUnsafeJsonNumber(input)) {
-      setMessage("jsonXmlMessage", "This JSON includes numbers that JavaScript cannot preserve exactly. Conversion is blocked to prevent data loss.", "error");
-      return;
-    }
-
     try {
-      const json = JSON.parse(input);
+      const json = XavertData.parse(input);
 
       if (
         !json ||
@@ -1704,7 +1383,7 @@ document.addEventListener("DOMContentLoaded", () => {
         throw new Error("The XML root must be one element, not an array.");
       }
 
-      const xml = jsonToXmlNode(rootName, json[rootName], 0).trim();
+      const xml = XavertData.objectToXml(rootName, json[rootName]);
       const xmlDocument = new DOMParser().parseFromString(xml, "application/xml");
       if (xmlDocument.getElementsByTagName("parsererror").length) {
         throw new Error("Generated XML is invalid. Check element names and values.");
@@ -1713,7 +1392,6 @@ document.addEventListener("DOMContentLoaded", () => {
       document.getElementById("jsonXmlOutput").value = xml;
       showPrimarySuccess("jsonXmlMessage");
     } catch (error) {
-      console.error(error);
       document.getElementById("jsonXmlOutput").value = "";
       setMessage("jsonXmlMessage", error instanceof Error ? error.message : "Invalid JSON or XML.", "error");
     }
@@ -1736,7 +1414,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function formatXml({ announce = true } = {}) {
-    const input = document.getElementById("xmlFormatInput")?.value.trim();
+    const input = document.getElementById("xmlFormatInput")?.value;
 
     if (!input) {
       setMessage("xmlFormatMessage", "Please enter XML data.", "error");
@@ -1752,40 +1430,19 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      const serializer = new XMLSerializer();
-      let xml = serializer.serializeToString(xmlDoc);
-      xml = xml.replace(/>\s+</g, "><");
-      xml = xml.replace(/></g, ">\n<");
-
-      let formatted = "";
-      let indent = 0;
-
-      xml.split("\n").forEach((line) => {
-        if (line.match(/^<\//)) {
-          indent -= 1;
-        }
-
-        formatted += `${"  ".repeat(Math.max(indent, 0))}${line}\n`;
-
-        if (line.match(/^<[^!?/][^>]*[^/]>/) && !line.match(/<\/[^>]+>$/)) {
-          indent += 1;
-        }
-      });
-
-      document.getElementById("xmlFormatOutput").value = formatted.trim();
+      document.getElementById("xmlFormatOutput").value = XavertData.xmlLayout(xmlDoc, true);
       if (announce) {
         showPrimarySuccess("xmlFormatMessage");
       } else {
         setMessage("xmlFormatMessage", "", "info");
       }
     } catch (error) {
-      console.error(error);
       setMessage("xmlFormatMessage", "Unable to format XML.", "error");
     }
   }
 
   function minifyXml() {
-    const input = document.getElementById("xmlMinifyInput")?.value.trim();
+    const input = document.getElementById("xmlMinifyInput")?.value;
 
     if (!input) {
       setMessage("xmlMinifyMessage", "Please enter XML data.", "error");
@@ -1801,22 +1458,15 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      const serializer = new XMLSerializer();
-      let xml = serializer.serializeToString(xmlDoc);
-      xml = xml
-        .replace(/>\s+</g, "><")
-        .replace(/\s{2,}/g, " ")
-        .trim();
-      document.getElementById("xmlMinifyOutput").value = xml;
+      document.getElementById("xmlMinifyOutput").value = XavertData.xmlLayout(xmlDoc, false);
       showPrimarySuccess("xmlMinifyMessage");
     } catch (error) {
-      console.error(error);
       setMessage("xmlMinifyMessage", "Unable to minify XML.", "error");
     }
   }
 
   function validateXml() {
-    const input = document.getElementById("xmlValidateInput")?.value.trim();
+    const input = document.getElementById("xmlValidateInput")?.value;
 
     if (!input) {
       setMessage("xmlValidateMessage", "Please enter XML data.", "error");
@@ -1834,7 +1484,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
       setMessage("xmlValidateMessage", "Valid XML", "success");
     } catch (error) {
-      console.error(error);
       setMessage("xmlValidateMessage", "Invalid XML", "error");
     }
   }
@@ -1889,6 +1538,10 @@ document.addEventListener("DOMContentLoaded", () => {
         event.preventDefault();
         zone.classList.remove("dragover");
 
+        revision++;
+        input.value = "";
+        if (getXlsxUiConfig(input.id)) resetXlsxState(input.id);
+        updateFileCount(input.id);
         const files = event.dataTransfer?.files;
         const file = files?.[0];
 
@@ -1976,6 +1629,8 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function runPrimaryAction() {
+    const output = elements.workflowContent.querySelector("textarea[readonly]");
+    if (output) output.value = "";
     switch (state.activeMode) {
       case "csvxlsx":
         void csvToXlsx();
@@ -2025,6 +1680,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function clearCurrentWorkflow() {
+    revision++;
     switch (state.activeMode) {
       case "csvxlsx":
         clearFileTool("csvXlsxFile", "csvXlsxCount", "csvXlsxMessage");
@@ -2177,6 +1833,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const workflows = new Map();
   const host = elements.workflowContent;
   function renderWorkflow(mode) {
+    revision++;
     const config = modeConfigs[mode];
     if (!config) {
       return;
@@ -2192,6 +1849,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     const panel = document.createElement("div");
     panel.innerHTML = config.body;
+    panel.addEventListener("change", () => { revision++; });
+    panel.addEventListener("input", () => {
+      revision++;
+      const output = panel.querySelector("textarea[readonly]");
+      if (output) output.value = "";
+      const message = panel.querySelector('[id$="Message"]');
+      if (message) setMessage(message.id, "");
+    });
     workflows.set(mode,panel);
     host.append(panel);
     elements.workflowContent = panel;

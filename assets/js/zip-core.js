@@ -5,8 +5,8 @@ const ZipTools=(()=>{
   const valid=ok=>check(ok,"Invalid, inconsistent or unsupported ZIP.");
   const decoder=new TextDecoder("utf-8",{fatal:true,ignoreBOM:true});
   const maxArchive=maxBytes+1024*1024;
-  function validate(rows) {
-    check(rows.length && rows.length<=maxEntries,"Choose 1 to 500 entries.");
+  function validate(rows,limit=maxBytes,count=maxEntries) {
+    check(rows.length && rows.length<=count,"Invalid number of archive entries.");
     let total=0;
     const paths=new Map();
     for (const {name,size,dir} of rows) {
@@ -26,13 +26,14 @@ const ZipTools=(()=>{
         } else paths.set(id,{path,folder,explicit:end});
       }
       total+=size;
-      check(total<=maxBytes && (!dir || !size),"Invalid folder or expanded size exceeds 64 MiB.");
+      check(total<=limit && (!dir || !size),"Invalid folder or expanded size exceeds "+(limit===maxBytes ? "64 MiB" : limit/1048576+" MB")+".");
     }
   }
 
   // Inspect raw central and local names before any library can normalize paths
   // or collapse duplicate records. Single-volume, non-ZIP64 archives only.
-  function inspect(data) {
+  function inspect(data,officeLimit=0) {
+    const entryLimit=officeLimit ? 4096 : maxEntries;
     valid(data.length>=22 && data.length<=maxArchive);
     const view=new DataView(data.buffer,data.byteOffset,data.byteLength);
     const u16=i=>view.getUint16(i,true), u32=i=>view.getUint32(i,true);
@@ -42,7 +43,7 @@ const ZipTools=(()=>{
     valid(end>=min && !u32(end+4) && u16(end+8)===u16(end+10));
     let p=u32(end+16);
     const count=u16(end+10), central=p;
-    valid(count<=maxEntries && p+u32(end+12)===end);
+    valid(count<=entryLimit && p+u32(end+12)===end);
     const rows=[];
     function extra(start,len,name) {
       const stop=start+len;
@@ -66,7 +67,7 @@ const ZipTools=(()=>{
       const next=p+46+n+x+u16(p+32);
       valid(next<=end && n && n<=512 && !(flags & ~0x080e) && (method===8||method===0));
       valid(method===8 ? packed>0 : packed===size);
-      check(size<=Math.max(1024*1024,packed*200),"Excessive ZIP expansion ratio.");
+      if (!officeLimit) check(size<=Math.max(1024*1024,packed*200),"Excessive ZIP expansion ratio.");
       const raw=data.subarray(p+46,p+46+n);
       const name=decoder.decode(raw),dir=name.endsWith("/");
       const kind=(attrs>>>16)&0xf000;
@@ -94,39 +95,59 @@ const ZipTools=(()=>{
       cursor=row.stop;
     }
     valid(cursor===central);
-    validate(rows);
+    validate(rows,officeLimit||maxBytes,entryLimit);
     return rows;
   }
   const table=Uint32Array.from({length:256},(_,i)=>{
     for (let j=0;j<8;j++) i=(i>>>1)^((i&1)?0xedb88320:0);
     return i;
   });
-  async function unpack(data,row) {
+  async function unpack(data,row,verifyOnly=false) {
     const {size,start,packed,method,crc}=row;
     const body=data.subarray(start,start+packed);
-    let output=body;
+    let sum=0xffffffff;
+    function update(chunk) {
+      for (let i=0;i<chunk.length;i++) sum=table[(sum^chunk[i])&255]^(sum>>>8);
+    }
+    const parts=[];
     if (method===8) {
-      output=new Uint8Array(size);
       let used=0;
       const stream=new Blob([body]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
       const reader=stream.getReader();
-      while(true) {
-        const {done,value}=await reader.read();
-        if (done) break;
-        if (used+value.length>size) {
-          await reader.cancel();
-          throw Error("Expanded data exceeds declared size.");
+      try {
+        while(true) {
+          const {done,value}=await reader.read();
+          if (done) break;
+          if (used+value.length>size) {
+            await reader.cancel();
+            throw Error("Expanded data exceeds declared size.");
+          }
+          update(value);
+          // Keep the expanded entry in immutable pieces instead of reserving
+          // its full declared size on the JS heap before verification.
+          if (!verifyOnly) parts.push(new Blob([value]));
+          used+=value.length;
         }
-        output.set(value,used);
-        used+=value.length;
-      }
+      } finally { reader.releaseLock(); }
       valid(used===size);
+    } else {
+      update(body);
+      parts.push(body);
     }
-    let sum=0xffffffff;
-    for (const b of output) sum=table[(sum^b)&255]^(sum>>>8);
     check(((~sum)>>>0)===crc,"Corrupt ZIP entry (CRC mismatch).");
-    return new Blob([output],{type:"application/octet-stream"});
+    if (!verifyOnly) return new Blob(parts,{type:"application/octet-stream"});
   }
-  return {validate,inspect,unpack,maxArchive};
+  // Office containers must be checked before readers normalize entry names.
+  // Verify the actual expansion and CRC sequentially without retaining output.
+  async function verifyOffice(buffer,limit=128*1048576,current=()=>true) {
+    const data=new Uint8Array(buffer);
+    const rows=inspect(data,limit);
+    for (const row of rows) {
+      if (!current()) return false;
+      await unpack(data,row,true);
+    }
+    return current();
+  }
+  return {validate,inspect,unpack,maxArchive,verifyOffice};
 })();
 if (typeof module!=="undefined") module.exports=ZipTools;

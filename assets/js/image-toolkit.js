@@ -106,39 +106,26 @@ document.addEventListener("DOMContentLoaded", () => {
     "bmp",
   ]);
 
-  const HEIC_TO_URL =
-    "https://cdn.jsdelivr.net/npm/heic-to@1.5.2/dist/iife/heic-to.js";
 
   const MAX_IMAGE_FILE_SIZE = 25 * 1024 * 1024;
   const MAX_CANVAS_DIMENSION = 16384;
-  const MAX_CANVAS_PIXELS = 100_000_000;
+  // deviceMemory is a coarse hint, not a measurement of available memory.
+  const memoryHint = Number(navigator.deviceMemory);
+  const MAX_CANVAS_PIXELS = memoryHint <= 2 ? 24_000_000 : memoryHint <= 4 ? 48_000_000 : 100_000_000;
 
   let selectedFile = null;
   let selectedImage = null;
   let selectedWidth = 0;
   let selectedHeight = 0;
   let selectedInputFormat = "";
-  let heicRuntimePromise = null;
   let processedBlob = null;
   let processedFileName = "";
   let processedMimeType = "";
   let previewUrl = "";
   let generationToken = 0;
 
-  function setInlineMessage(text = "", type = "info") {
-    const allowedTypes = ["success", "error", "info"];
-    const safeType = allowedTypes.includes(type) ? type : "info";
-
-    message.textContent = text;
-    message.classList.remove(
-      "message-success",
-      "message-error",
-      "message-info",
-    );
-
-    if (text) {
-      message.classList.add(`message-${safeType}`);
-    }
+  function setInlineMessage(text, type) {
+    setXavertInlineMessage(message, text, type);
   }
 
   function notify(text = "", type = "info", useToast = true) {
@@ -245,132 +232,9 @@ document.addEventListener("DOMContentLoaded", () => {
     selectedInputFormat = "";
   }
 
-  function ensureHeicRuntime() {
-    if (
-      typeof window.HeicTo === "function" &&
-      typeof window.HeicTo.isHeic === "function"
-    ) {
-      return Promise.resolve(window.HeicTo);
-    }
-
-    if (heicRuntimePromise) {
-      return heicRuntimePromise;
-    }
-
-    heicRuntimePromise = new Promise((resolve, reject) => {
-      const existing = document.querySelector(
-        'script[data-xavert-heic-to="1"]',
-      );
-
-      // If no runtime is exposed and no promise is active, any old script
-      // element is stale or failed and should not block a retry.
-      existing?.remove();
-
-      const finish = () => {
-        if (
-          typeof window.HeicTo === "function" &&
-          typeof window.HeicTo.isHeic === "function"
-        ) {
-          resolve(window.HeicTo);
-        } else {
-          reject(new Error("HEIC/HEIF decoder loaded without a usable API."));
-        }
-      };
-
-      const script = document.createElement("script");
-      script.src = HEIC_TO_URL;
-      script.async = true;
-      script.dataset.xavertHeicTo = "1";
-
-      script.addEventListener("load", finish, { once: true });
-      script.addEventListener(
-        "error",
-        () => reject(new Error("Unable to download the HEIC/HEIF decoder.")),
-        { once: true },
-      );
-
-      document.head.appendChild(script);
-    }).catch((error) => {
-      heicRuntimePromise = null;
-      throw error;
-    });
-
-    return heicRuntimePromise;
-  }
-
-  async function decodeHeicFile(file) {
-    const heicTo = await ensureHeicRuntime();
-
-    let recognized = false;
-
-    try {
-      recognized = await heicTo.isHeic(file);
-    } catch (error) {
-      console.warn("HEIC/HEIF signature check failed:", error);
-    }
-
-    if (!recognized) {
-      throw new Error(
-        "The selected file was not recognized as a valid HEIC/HEIF image.",
-      );
-    }
-
-    try {
-      const bitmapResult = await heicTo({
-        blob: file,
-        type: "bitmap",
-      });
-      const bitmap = Array.isArray(bitmapResult)
-        ? bitmapResult[0]
-        : bitmapResult;
-
-      if (
-        bitmap &&
-        Number.isFinite(bitmap.width) &&
-        Number.isFinite(bitmap.height) &&
-        bitmap.width > 0 &&
-        bitmap.height > 0
-      ) {
-        return {
-          image: bitmap,
-          width: bitmap.width,
-          height: bitmap.height,
-          decoder: "HEIC/HEIF decoder",
-        };
-      }
-    } catch (bitmapError) {
-      console.warn(
-        "Direct HEIC/HEIF bitmap decode failed; trying PNG fallback.",
-        bitmapError,
-      );
-    }
-
-    const pngResult = await heicTo({
-      blob: file,
-      type: "image/png",
-      quality: 1,
-    });
-    const pngBlob = Array.isArray(pngResult)
-      ? pngResult[0]
-      : pngResult;
-
-    if (!(pngBlob instanceof Blob)) {
-      throw new Error("The HEIC/HEIF decoder returned an invalid image.");
-    }
-
-    const image = await loadImageFromBlob(pngBlob);
-
-    return {
-      image,
-      width: image.naturalWidth,
-      height: image.naturalHeight,
-      decoder: "HEIC/HEIF decoder",
-    };
-  }
-
   async function decodeInputFile(file) {
     if (isHeicCandidate(file)) {
-      return decodeHeicFile(file);
+      throw new Error("HEIC/HEIF input is temporarily unavailable. Choose a JPEG or PNG file.");
     }
 
     const image = await loadImageFromBlob(file);
@@ -432,14 +296,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const type = String(file.type || "").toLowerCase();
     const extension = getFileExtension(file.name);
 
+    if (isHeicCandidate(file)) return "HEIC/HEIF input is temporarily unavailable. Choose a JPEG or PNG file.";
     const supported =
       NATIVE_INPUT_TYPES.has(type) ||
-      HEIC_INPUT_TYPES.has(type) ||
-      NATIVE_EXTENSIONS.has(extension) ||
-      HEIC_EXTENSIONS.has(extension);
+      NATIVE_EXTENSIONS.has(extension);
 
     if (!supported) {
-      return "Supported inputs are PNG, JPEG, WebP, AVIF, GIF, BMP, HEIC and HEIF.";
+      return "Supported inputs are PNG, JPEG, WebP, AVIF, GIF, BMP.";
     }
 
     if (file.size === 0) {
@@ -513,7 +376,11 @@ document.addEventListener("DOMContentLoaded", () => {
     };
   }
 
-  function canvasToBlob(canvas, mimeType, quality) { return DocumentMedia.canvasToBlob(canvas,mimeType,quality); }
+  // Only transient output canvases are passed here. Read dimensions before encoding.
+  async function canvasToBlob(canvas, mimeType, quality) {
+    try { return await DocumentMedia.canvasToBlob(canvas, mimeType, quality); }
+    finally { canvas.width = canvas.height = 0; }
+  }
 
   async function setSelectedFile(file) {
     generationToken += 1;
@@ -526,7 +393,7 @@ document.addEventListener("DOMContentLoaded", () => {
       selectedFile = null;
       releaseSelectedImage();
       imageFile.value = "";
-      fileInfo.textContent = "No image selected";
+      fileInfo.textContent = error;
       resetResult();
       notify(error, "error");
       return;
@@ -543,7 +410,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (isHeicCandidate(file)) {
       fileInfo.textContent =
         `${file.name} • ${formatFileSize(file.size)} • ` +
-        `${formatLabel} • Loading HEIC/HEIF decoder…`;
+        `${formatLabel} • HEIC/HEIF input is temporarily unavailable. Choose a JPEG or PNG file.`;
     } else {
       fileInfo.textContent =
         `${file.name} • ${formatFileSize(file.size)} • ${formatLabel} • Decoding…`;
@@ -559,7 +426,11 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      validateCanvasSize(decoded.width, decoded.height);
+      try { validateCanvasSize(decoded.width, decoded.height); }
+      catch (error) {
+        decoded.image?.close?.();
+        throw error;
+      }
 
       selectedFile = file;
       selectedImage = decoded.image;
@@ -570,8 +441,8 @@ document.addEventListener("DOMContentLoaded", () => {
       processBtn.disabled = false;
 
       const frameNote =
-        ["GIF", "HEIC", "HEIF"].includes(formatLabel)
-          ? " • Single decoded frame"
+        ["GIF", "HEIC", "HEIF", "PNG", "APNG", "WEBP", "AVIF"].includes(formatLabel)
+          ? " • Still image only (one frame)"
           : "";
 
       fileInfo.textContent =
@@ -590,7 +461,7 @@ document.addEventListener("DOMContentLoaded", () => {
       selectedFile = null;
       releaseSelectedImage();
       imageFile.value = "";
-      fileInfo.textContent = "No image selected";
+      fileInfo.textContent = error;
       resetResult();
 
       const messageText =
@@ -672,11 +543,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const mimeType = getOriginalOutputType();
 
     return {
+      width: canvas.width,
+      height: canvas.height,
       blob: await canvasToBlob(canvas, mimeType, 0.92),
       mimeType,
       fileName: buildOutputName("Resized", mimeType),
-      width: canvas.width,
-      height: canvas.height,
     };
   }
 
@@ -752,11 +623,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const mimeType = "image/jpeg";
 
     return {
+      width: canvas.width,
+      height: canvas.height,
       blob: await canvasToBlob(canvas, mimeType, qualityValue / 100),
       mimeType,
       fileName: buildOutputName("Compressed", mimeType),
-      width: canvas.width,
-      height: canvas.height,
     };
   }
 
@@ -780,11 +651,11 @@ document.addEventListener("DOMContentLoaded", () => {
     context.drawImage(selectedImage, 0, 0);
 
     return {
+      width: canvas.width,
+      height: canvas.height,
       blob: await canvasToBlob(canvas, mimeType, 0.92),
       mimeType,
       fileName: buildOutputName("Converted", mimeType),
-      width: canvas.width,
-      height: canvas.height,
     };
   }
 
@@ -851,11 +722,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const mimeType = getOriginalOutputType();
 
     return {
+      width: canvas.width,
+      height: canvas.height,
       blob: await canvasToBlob(canvas, mimeType, 0.92),
       mimeType,
       fileName: buildOutputName("Flipped", mimeType),
-      width: canvas.width,
-      height: canvas.height,
     };
   }
 
@@ -896,11 +767,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const mimeType = getOriginalOutputType();
 
     return {
+      width: canvas.width,
+      height: canvas.height,
       blob: await canvasToBlob(canvas, mimeType, 0.92),
       mimeType,
       fileName: buildOutputName("Watermarked", mimeType),
-      width: canvas.width,
-      height: canvas.height,
     };
   }
 
@@ -911,32 +782,31 @@ document.addEventListener("DOMContentLoaded", () => {
       selectedHeight,
     );
 
-    const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
-
-    const data = imageData.data;
-
-    for (let index = 0; index < data.length; index += 4) {
-      const gray = Math.round(
-        data[index] * 0.2126 +
-          data[index + 1] * 0.7152 +
-          data[index + 2] * 0.0722,
-      );
-
-      data[index] = gray;
-      data[index + 1] = gray;
-      data[index + 2] = gray;
+    const token = generationToken;
+    const rows = Math.max(1, Math.floor(524288 / canvas.width));
+    for (let y = 0; y < canvas.height; y += rows) {
+      if (y) await new Promise(resolve => setTimeout(resolve, 0));
+      if (token !== generationToken) {
+        canvas.width = 0;
+        throw new Error("Processing cancelled.");
+      }
+      const strip = context.getImageData(0, y, canvas.width, Math.min(rows, canvas.height - y));
+      const data = strip.data;
+      for (let i = 0; i < data.length; i += 4) {
+        const gray = Math.round(data[i] * 0.2126 + data[i+1] * 0.7152 + data[i+2] * 0.0722);
+        data[i] = data[i+1] = data[i+2] = gray;
+      }
+      context.putImageData(strip, 0, y);
     }
-
-    context.putImageData(imageData, 0, 0);
 
     const mimeType = getOriginalOutputType();
 
     return {
+      width: canvas.width,
+      height: canvas.height,
       blob: await canvasToBlob(canvas, mimeType, 0.92),
       mimeType,
       fileName: buildOutputName("Grayscale", mimeType),
-      width: canvas.width,
-      height: canvas.height,
     };
   }
 
@@ -950,16 +820,18 @@ document.addEventListener("DOMContentLoaded", () => {
     const mimeType = getOriginalOutputType();
 
     return {
+      width: canvas.width,
+      height: canvas.height,
       blob: await canvasToBlob(canvas, mimeType, 0.92),
       mimeType,
       fileName: buildOutputName("Cleaned", mimeType),
-      width: canvas.width,
-      height: canvas.height,
     };
   }
 
   async function processPdf() {
-    const jsPdfConstructor = window.jspdf?.jsPDF;
+    const start = generationToken;
+    const jsPdfConstructor = (await loadToolLibrary("jspdf")).jsPDF;
+    if (start !== generationToken) throw Error("Operation cancelled.");
 
     if (typeof jsPdfConstructor !== "function") {
       throw new Error("PDF support is unavailable.");
@@ -974,7 +846,10 @@ document.addEventListener("DOMContentLoaded", () => {
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.drawImage(selectedImage, 0, 0);
 
-    const dataUrl = canvas.toDataURL("image/jpeg", 0.95);
+    const token = generationToken;
+    const jpeg = await canvasToBlob(canvas, "image/jpeg", 0.95);
+    const bytes = new Uint8Array(await jpeg.arrayBuffer());
+    if (token !== generationToken) throw new Error("Conversion cancelled.");
     const landscape = selectedWidth > selectedHeight;
 
     const pdf = new jsPdfConstructor({
@@ -997,7 +872,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const x = (pageWidth - width) / 2;
     const y = (pageHeight - height) / 2;
 
-    pdf.addImage(dataUrl, "JPEG", x, y, width, height);
+    pdf.addImage(bytes, "JPEG", x, y, width, height);
 
     const blob = pdf.output("blob");
 
@@ -1038,8 +913,8 @@ document.addEventListener("DOMContentLoaded", () => {
         metadata: processMetadata,
         redact: async () => {
           const canvas = marks.output();
-          return {blob: await canvasToBlob(canvas, "image/png"), mimeType: "image/png",
-            fileName: "edited.png", width: canvas.width, height: canvas.height};
+          return {width: canvas.width, height: canvas.height, blob: await DocumentMedia.canvasToBlob(canvas, "image/png"),
+            mimeType: "image/png", fileName: "edited.png"};
         },
         pdf: processPdf,
       };
@@ -1141,7 +1016,7 @@ document.addEventListener("DOMContentLoaded", () => {
       throw new Error("Process an image first.");
     }
 
-    if (mimeType === "original") {
+    if (mimeType === "original" || mimeType === processedMimeType) {
       return {
         blob: processedBlob,
         mimeType: processedMimeType,
@@ -1192,7 +1067,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     try {
+      const token = generationToken;
       const converted = await convertProcessedBlob(downloadFormat.value);
+      if (token !== generationToken) return;
 
       if (typeof window.downloadFile !== "function") {
         throw new Error("Download utility is unavailable.");
@@ -1223,6 +1100,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     try {
+      const token = generationToken;
       let clipboardBlob = processedBlob;
 
       if (processedMimeType !== "image/png") {
@@ -1236,6 +1114,7 @@ document.addEventListener("DOMContentLoaded", () => {
         clipboardBlob = await canvasToBlob(canvas, "image/png");
       }
 
+      if (token !== generationToken) return;
       await navigator.clipboard.write([
         new ClipboardItem({
           "image/png": clipboardBlob,
@@ -1366,12 +1245,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   window.addEventListener(
     "pagehide",
-    () => {
+    (event) => {
+      if (event.persisted) return;
       generationToken += 1;
       releaseSelectedImage();
       revokePreviewUrl();
     },
-    { once: true },
   );
 
   // Search deep link: select only a mode that actually exists in this toolkit.

@@ -44,29 +44,12 @@ function initXmlJsonConverter() {
 
   let outputType = "";
 
-  function setInlineMessage(text = "", type = "info") {
-    const safeType = ["success", "error", "info"].includes(type)
-      ? type
-      : "info";
-
-    message.textContent = text;
-    message.classList.remove(
-      "message-success",
-      "message-error",
-      "message-info",
-    );
-
-    if (text) {
-      message.classList.add(`message-${safeType}`);
-    }
+  function setInlineMessage(text, type) {
+    setXavertInlineMessage(message, text, type);
   }
 
-  function notify(text, type = "info") {
-    setInlineMessage(text, type);
-
-    if (typeof window.showMessage === "function") {
-      window.showMessage(text, type);
-    }
+  function notify(text, type) {
+    notifyXavertMessage(setInlineMessage, text, type);
   }
 
   function clearPersistentMessage() {
@@ -110,251 +93,6 @@ function initXmlJsonConverter() {
     return documentNode;
   }
 
-  function xmlNodeToObject(node) {
-    const object = {};
-
-    if (node.attributes?.length) {
-      object["@attributes"] = {};
-
-      Array.from(node.attributes).forEach((attribute) => {
-        object["@attributes"][attribute.name] = attribute.value;
-      });
-    }
-
-    const comments = Array.from(node.childNodes)
-      .filter((child) => child.nodeType === Node.COMMENT_NODE)
-      .map((child) => (child.nodeValue ?? "").trim())
-      .filter(Boolean);
-
-    if (comments.length) {
-      object["@comments"] = comments;
-    }
-
-    const elementChildren = Array.from(node.children);
-
-    const text = Array.from(node.childNodes)
-      .filter(
-        (child) =>
-          child.nodeType === Node.TEXT_NODE ||
-          child.nodeType === Node.CDATA_SECTION_NODE,
-      )
-      .map((child) => child.nodeValue ?? "")
-      .join("")
-      .trim();
-
-    if (!elementChildren.length) {
-      if (!Object.keys(object).length) {
-        return text;
-      }
-
-      if (text) {
-        object["#text"] = text;
-      }
-
-      return object;
-    }
-
-    if (text) {
-      object["#text"] = text;
-    }
-
-    elementChildren.forEach((child) => {
-      const value = xmlNodeToObject(child);
-
-      if (Object.prototype.hasOwnProperty.call(object, child.nodeName)) {
-        if (!Array.isArray(object[child.nodeName])) {
-          object[child.nodeName] = [object[child.nodeName]];
-        }
-
-        object[child.nodeName].push(value);
-      } else {
-        object[child.nodeName] = value;
-      }
-    });
-
-    return object;
-  }
-
-  function escapeXmlText(value) {
-    return String(value)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;");
-  }
-
-  function escapeXmlAttribute(value) {
-    return escapeXmlText(value).replace(/"/g, "&quot;");
-  }
-
-  function objectToXml(name, value) {
-    if (!name || !/^[A-Za-z_][\w.:-]*$/.test(name)) {
-      throw new Error(`Invalid XML element name: ${name || "(empty)"}`);
-    }
-
-    if (Array.isArray(value)) {
-      return value.map((item) => objectToXml(name, item)).join("");
-    }
-
-    if (value === null || value === undefined) {
-      return `<${name}/>`;
-    }
-
-    if (typeof value !== "object") {
-      return `<${name}>${escapeXmlText(value)}</${name}>`;
-    }
-
-    let attributes = "";
-
-    const attributeMap = value["@attributes"];
-
-    if (
-      attributeMap &&
-      typeof attributeMap === "object" &&
-      !Array.isArray(attributeMap)
-    ) {
-      Object.entries(attributeMap).forEach(([attribute, attributeValue]) => {
-        if (!/^[A-Za-z_][\w.:-]*$/.test(attribute)) {
-          throw new Error(`Invalid XML attribute name: ${attribute}`);
-        }
-
-        attributes += ` ${attribute}="${escapeXmlAttribute(attributeValue)}"`;
-      });
-    }
-
-    const childKeys = Object.keys(value).filter(
-      (key) => key !== "@attributes" && key !== "@comments" && key !== "#text",
-    );
-
-    const comments = Array.isArray(value["@comments"])
-      ? value["@comments"]
-      : [];
-
-    const text =
-      value["#text"] === undefined ? "" : escapeXmlText(value["#text"]);
-
-    if (!childKeys.length && !comments.length && !text) {
-      return `<${name}${attributes}/>`;
-    }
-
-    let xml = `<${name}${attributes}>`;
-
-    comments.forEach((comment) => {
-      const safeComment = String(comment).replace(/--/g, "—");
-      xml += `<!--${safeComment}-->`;
-    });
-
-    xml += text;
-
-    childKeys.forEach((key) => {
-      xml += objectToXml(key, value[key]);
-    });
-
-    xml += `</${name}>`;
-
-    return xml;
-  }
-
-  function serializeXmlPretty(xml) {
-    const documentNode = parseXml(xml);
-
-    function serializeNode(node, level = 0) {
-      const indent = "  ".repeat(level);
-
-      if (node.nodeType === Node.DOCUMENT_NODE) {
-        return Array.from(node.childNodes)
-          .map((child) => serializeNode(child, level))
-          .filter(Boolean)
-          .join("\n");
-      }
-
-      if (node.nodeType === Node.COMMENT_NODE) {
-        return `${indent}<!--${node.nodeValue ?? ""}-->`;
-      }
-
-      if (node.nodeType === Node.PROCESSING_INSTRUCTION_NODE) {
-        return `${indent}<?${node.target} ${node.data}?>`.trimEnd();
-      }
-
-      if (node.nodeType === Node.CDATA_SECTION_NODE) {
-        return `${indent}<![CDATA[${node.nodeValue ?? ""}]]>`;
-      }
-
-      if (node.nodeType === Node.TEXT_NODE) {
-        const text = node.nodeValue ?? "";
-
-        return text.trim() ? `${indent}${escapeXmlText(text.trim())}` : "";
-      }
-
-      if (node.nodeType !== Node.ELEMENT_NODE) {
-        return "";
-      }
-
-      const attributes = Array.from(node.attributes)
-        .map(
-          (attribute) =>
-            ` ${attribute.name}="${escapeXmlAttribute(attribute.value)}"`,
-        )
-        .join("");
-
-      const children = Array.from(node.childNodes).filter((child) => {
-        if (child.nodeType !== Node.TEXT_NODE) {
-          return true;
-        }
-
-        return Boolean((child.nodeValue ?? "").trim());
-      });
-
-      if (!children.length) {
-        return `${indent}<${node.tagName}${attributes}/>`;
-      }
-
-      if (children.length === 1 && children[0].nodeType === Node.TEXT_NODE) {
-        return (
-          `${indent}<${node.tagName}${attributes}>` +
-          `${escapeXmlText(children[0].nodeValue ?? "")}` +
-          `</${node.tagName}>`
-        );
-      }
-
-      const content = children
-        .map((child) => serializeNode(child, level + 1))
-        .filter(Boolean)
-        .join("\n");
-
-      return (
-        `${indent}<${node.tagName}${attributes}>\n` +
-        `${content}\n` +
-        `${indent}</${node.tagName}>`
-      );
-    }
-
-    return serializeNode(documentNode);
-  }
-
-  function minifyXml(xml) {
-    const documentNode = parseXml(xml);
-    const clone = documentNode.cloneNode(true);
-
-    const walker = document.createTreeWalker(clone, NodeFilter.SHOW_TEXT);
-
-    const removable = [];
-    let current = walker.nextNode();
-
-    while (current) {
-      if (!(current.nodeValue ?? "").trim()) {
-        removable.push(current);
-      }
-
-      current = walker.nextNode();
-    }
-
-    removable.forEach((node) => {
-      node.parentNode?.removeChild(node);
-    });
-
-    return new XMLSerializer().serializeToString(clone);
-  }
-
   function resetOutput() {
     outputData.value = "";
     outputType = "";
@@ -367,7 +105,7 @@ function initXmlJsonConverter() {
   }
 
   function xmlToJson({ announce = true } = {}) {
-    const input = inputData.value.trim();
+    const input = inputData.value;
 
     if (!input) {
       resetOutput();
@@ -381,7 +119,7 @@ function initXmlJsonConverter() {
       const root = documentNode.documentElement;
 
       const result = {
-        [root.nodeName]: xmlNodeToObject(root),
+        [root.nodeName]: XavertData.xmlNodeToObject(root),
       };
 
       outputData.value = JSON.stringify(result, null, 2);
@@ -398,43 +136,16 @@ function initXmlJsonConverter() {
       }
 
       return true;
-    } catch {
+    } catch (error) {
       resetOutput();
       statusText.textContent = "Error";
-      notify("Invalid XML.", "error");
+      notify(error.xavertConversionError ? error.message : "Invalid XML.", "error");
       return false;
     }
   }
 
-  function decimalSignature(token) {
-    const match = /^(-?)(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d+))?$/.exec(token);
-    if (!match) return null;
-    const fraction = match[3] || "";
-    let digits = (match[2] + fraction).replace(/^0+/, "");
-    if (!digits) return "0";
-    let exponent = Number(match[4] || 0) - fraction.length;
-    const trailing = digits.match(/0+$/);
-    if (trailing) {
-      digits = digits.slice(0, -trailing[0].length);
-      exponent += trailing[0].length;
-    }
-    return `${match[1]}${digits}e${exponent}`;
-  }
-
-  function containsUnsafeJsonNumber(text) {
-    const tokens = /"(?:\\.|[^"\\])*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
-    for (const match of text.matchAll(tokens)) {
-      const original = match[0];
-      if (original.startsWith('"')) continue;
-      const value = Number(original);
-      if (!Number.isFinite(value)) return true;
-      if (decimalSignature(original) !== decimalSignature(JSON.stringify(value))) return true;
-    }
-    return false;
-  }
-
   function jsonToXml() {
-    const input = inputData.value.trim();
+    const input = inputData.value;
 
     if (!input) {
       resetOutput();
@@ -444,11 +155,8 @@ function initXmlJsonConverter() {
     }
 
     try {
-      const json = JSON.parse(input);
-      if (containsUnsafeJsonNumber(input)) {
-        throw new Error("This JSON contains numbers that JavaScript cannot preserve exactly. Conversion is blocked to prevent data loss.");
-      }
-      const keys = Object.keys(json);
+      const json = XavertData.parse(input);
+      const keys = Object.keys(json ?? {});
 
       if (
         !json ||
@@ -464,7 +172,7 @@ function initXmlJsonConverter() {
         throw new Error("The XML root must be a single element, not an array.");
       }
 
-      const xml = objectToXml(keys[0], json[keys[0]]);
+      const xml = XavertData.objectToXml(keys[0], json[keys[0]]);
       parseXml(xml); // Validate the generated document, including namespaces.
       outputData.value = xml;
       outputType = "xml";
@@ -494,13 +202,9 @@ function initXmlJsonConverter() {
 
     try {
       if (outputType === "json") {
-        outputData.value = JSON.stringify(
-          JSON.parse(outputData.value),
-          null,
-          2,
-        );
+        outputData.value = XavertData.layout(outputData.value, true).output;
       } else if (outputType === "xml") {
-        outputData.value = serializeXmlPretty(outputData.value);
+        outputData.value = XavertData.xmlLayout(parseXml(outputData.value), true);
       } else {
         throw new Error();
       }
@@ -508,6 +212,7 @@ function initXmlJsonConverter() {
       updateStats();
       announceActionSuccess();
     } catch {
+      resetOutput();
       notify("Unable to format output.", "error");
     }
   }
@@ -520,9 +225,9 @@ function initXmlJsonConverter() {
 
     try {
       if (outputType === "json") {
-        outputData.value = JSON.stringify(JSON.parse(outputData.value));
+        outputData.value = XavertData.layout(outputData.value, false).output;
       } else if (outputType === "xml") {
-        outputData.value = minifyXml(outputData.value);
+        outputData.value = XavertData.xmlLayout(parseXml(outputData.value), false);
       } else {
         throw new Error();
       }
@@ -530,6 +235,7 @@ function initXmlJsonConverter() {
       updateStats();
       announceActionSuccess();
     } catch {
+      resetOutput();
       notify("Unable to minify output.", "error");
     }
   }

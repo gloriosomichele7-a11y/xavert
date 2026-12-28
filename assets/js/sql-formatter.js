@@ -108,29 +108,12 @@ function initSqlFormatter() {
     "EXCEPT",
   ];
 
-  function setInlineMessage(text = "", type = "info") {
-    const safeType = ["success", "error", "info"].includes(type)
-      ? type
-      : "info";
-
-    message.textContent = text;
-    message.classList.remove(
-      "message-success",
-      "message-error",
-      "message-info",
-    );
-
-    if (text) {
-      message.classList.add(`message-${safeType}`);
-    }
+  function setInlineMessage(text, type) {
+    setXavertInlineMessage(message, text, type);
   }
 
-  function notify(text, type = "info") {
-    setInlineMessage(text, type);
-
-    if (typeof window.showMessage === "function") {
-      window.showMessage(text, type);
-    }
+  function notify(text, type) {
+    notifyXavertMessage(setInlineMessage, text, type);
   }
 
   function isIdentifierStart(character) {

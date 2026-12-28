@@ -457,13 +457,10 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function sanitizeConvertedHtml(html) {
-    const parser = new DOMParser();
-    const parsed = parser.parseFromString(`<main>${html}</main>`, "text/html");
-    const root = parsed.body.firstElementChild;
-
-    if (!root) {
-      return "";
-    }
+    // A template remains inert while links and image sources are filtered.
+    const template = document.createElement("template");
+    template.innerHTML = html;
+    const root = template.content;
 
     const allowedTags = new Set([
       "A",
@@ -521,7 +518,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ]);
 
     Array.from(root.querySelectorAll("*")).forEach((element) => {
-      if (dangerousTags.has(element.tagName)) {
+      if (element.namespaceURI !== "http://www.w3.org/1999/xhtml" || dangerousTags.has(element.tagName)) {
         element.remove();
         return;
       }
@@ -593,7 +590,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
 
-    return root.innerHTML.trim();
+    return template.innerHTML.trim();
   }
 
   function normalizeText(value) {
@@ -1350,23 +1347,6 @@ ${bodyHtml}
       return;
     }
 
-    if (typeof window.JSZip !== "function") {
-      notify("The DOCX reader library could not be loaded.", "error");
-      return;
-    }
-
-    if (
-      !window.mammoth ||
-      typeof window.mammoth.convertToHtml !== "function" ||
-      typeof window.mammoth.extractRawText !== "function"
-    ) {
-      notify(
-        "The Word conversion library could not be loaded. Check your connection and reload the page.",
-        "error",
-      );
-      return;
-    }
-
     const token = ++state.operationToken;
     resetOutputs();
     setProcessing(true);
@@ -1374,6 +1354,8 @@ ${bodyHtml}
 
     try {
       showProgress("Reading DOCX file…", 10);
+      await loadToolLibrary("mammoth");
+      if (token !== state.operationToken) return;
       const arrayBuffer = await state.file.arrayBuffer();
 
       if (token !== state.operationToken) {
@@ -1381,6 +1363,7 @@ ${bodyHtml}
       }
 
       showProgress("Inspecting Word document structure…", 28);
+      if (!await ZipTools.verifyOffice(arrayBuffer, getMaxExpandedDocxSize(), () => token === state.operationToken)) return;
       const zip = await window.JSZip.loadAsync(arrayBuffer);
       const expandedSize = estimateExpandedZipSize(zip);
       const expandedLimit = getMaxExpandedDocxSize();

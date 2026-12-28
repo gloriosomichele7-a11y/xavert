@@ -52,29 +52,12 @@ function initOpenGraphGenerator() {
     return;
   }
 
-  function setInlineMessage(text = "", type = "info") {
-    const safeType = ["success", "error", "info"].includes(type)
-      ? type
-      : "info";
-
-    message.textContent = text;
-    message.classList.remove(
-      "message-success",
-      "message-error",
-      "message-info",
-    );
-
-    if (text) {
-      message.classList.add(`message-${safeType}`);
-    }
+  function setInlineMessage(text, type) {
+    setXavertInlineMessage(message, text, type);
   }
 
-  function notify(text, type = "info") {
-    setInlineMessage(text, type);
-
-    if (typeof window.showMessage === "function") {
-      window.showMessage(text, type);
-    }
+  function notify(text, type) {
+    notifyXavertMessage(setInlineMessage, text, type);
   }
 
   function escapeAttribute(value) {
@@ -157,6 +140,40 @@ function initOpenGraphGenerator() {
     element.classList.add(className);
   }
 
+  let localPreview = "", previewFor = "";
+  function releasePreview() {
+    if (localPreview) URL.revokeObjectURL(localPreview);
+    localPreview = "";
+  }
+  const picker = document.createElement("input");
+  picker.type = "file";
+  picker.accept = "image/png,image/jpeg,image/webp,image/gif";
+  previewImage.tabIndex = 0;
+  previewImage.setAttribute("role", "button");
+  previewImage.setAttribute("aria-label", "Choose a local preview image");
+  previewImage.addEventListener("click", () => picker.click());
+  previewImage.addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      picker.click();
+    }
+  });
+  picker.addEventListener("change", () => {
+    const file = picker.files[0];
+    picker.value = "";
+    if (!file) return;
+    if (!file.size || file.size > 10 * 1024 * 1024 || !picker.accept.split(",").includes(file.type)) {
+      setInlineMessage("Choose a PNG, JPEG, GIF or WebP up to 10 MB.", "error");
+      return;
+    }
+    releasePreview();
+    previewFor = imageUrl.value.trim();
+    localPreview = URL.createObjectURL(file);
+    updatePreview();
+  });
+  window.addEventListener("pagehide", releasePreview);
+  window.addEventListener("pageshow", updatePreview);
+
   function updatePreview() {
     const title = pageTitle.value.trim();
     const description = pageDescription.value.trim();
@@ -171,22 +188,26 @@ function initOpenGraphGenerator() {
 
     previewDomain.textContent = url ? getDomain(url) : "example.com";
 
+    if (localPreview && previewFor !== image) releasePreview();
     if (image) {
       try {
-        const safeImage = normalizeUrl(image, "Image URL");
-
-        previewImage.style.backgroundImage = `url("${safeImage.replace(/"/g, "%22")}")`;
-
-        previewImage.textContent = "";
+        const address = normalizeUrl(image, "Image URL");
+        // Never request an address pasted into the generator. Even a GET
+        // could disclose a private URL or identify this browser to a tracker.
+        const sample = address === "https://xavert.com/assets/images/og-image.png";
+        const source = localPreview || (sample ? "/assets/images/og-image.png" : "");
+        previewImage.style.backgroundImage = source ? 'url("' + source + '")' : "none";
+        previewImage.textContent = source ? "" : "Choose a local image to preview this URL";
       } catch {
         previewImage.style.backgroundImage = "none";
         previewImage.textContent = "Invalid image URL";
       }
     } else {
-      previewImage.style.backgroundImage = "none";
-      previewImage.textContent = "Social image preview";
+      previewImage.style.backgroundImage = localPreview ? 'url("' + localPreview + '")' : "none";
+      previewImage.textContent = localPreview ? "" : "Social image preview";
     }
 
+    previewImage.setAttribute("aria-label", [previewImage.textContent, "Choose a local preview image"].filter(Boolean).join(". "));
     setCounter(titleCounter, Array.from(title).length, "title");
     setCounter(
       descriptionCounter,
@@ -352,6 +373,7 @@ function initOpenGraphGenerator() {
   }
 
   function clearAll() {
+    releasePreview();
     pageTitle.value = "";
     pageDescription.value = "";
     pageUrl.value = "";

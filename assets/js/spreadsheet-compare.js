@@ -53,10 +53,16 @@
     try {
       worker??=new Worker("../assets/js/compare-worker.js");
       timer=setTimeout(fail,60000);
-      worker.onerror=fail;
+      const active = worker;
+      worker.onerror=()=>{ if (active === worker) fail(); };
       worker.onmessage=({data})=>{
+        if (active !== worker) return;
         finish(data.error);
-        if (!data.error) done(data);
+        if (data.error) {
+          if (op !== "export") el("Results").hidden=true;
+          return;
+        }
+        done(data);
       };
       worker.postMessage({op,...data});
     } catch { fail(); }
@@ -168,11 +174,8 @@
     el(name).onclick=()=>request("page",{page:page+=step},render);
   for (const format of ["Csv","Xlsx"]) el(format).onclick=()=>{
     request("export",{format:format.toLowerCase(),all:el("Scope").value==="all"},({blob})=>{
-      const a=node("a","");
-      a.href=URL.createObjectURL(blob);
-      a.download="spreadsheet-compare."+format.toLowerCase();
-      a.click();
-      setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+      if (!window.downloadFile("spreadsheet-compare."+format.toLowerCase(), blob))
+        el("Message").textContent="Download failed. Try again.";
     });
   };
 })();

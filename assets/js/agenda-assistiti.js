@@ -130,8 +130,12 @@ function makeSheet(headers,rows,widths){
   ws["!autofilter"]={ref:`A1:${window.XLSX.utils.encode_col(headers.length-1)}${Math.max(1,rows.length+1)}`};
   return ws;
 }
-function exportExcel(){
-  if(!window.XLSX?.utils){status("Local Excel library unavailable. Check assets/js/vendor/xlsx.full.min.js.","error");return;}
+async function exportExcel(){
+  if(state.busy)return;
+  busy(true);
+  try { await window.loadToolLibrary("XLSX"); }
+  catch(error){ status(error.message,"error");return; }
+  finally { busy(false); }
   const m=model();if(!m.visits.length)return;const wb=window.XLSX.utils.book_new();
   const append=(name,head,rows,width)=>window.XLSX.utils.book_append_sheet(wb,makeSheet(head,rows,width),name);
   append("Staff and recipients",["STAFF MEMBER","RECIPIENT","RECIPIENT ID","IDENTITY STATUS","VISIT COUNT","DAYS","CARE TYPE","LAST ADDRESS","PHONE","MOBILE","ALL ADDRESSES"],m.relationships.map(x=>[x.operator,x.patient,x.patientId,x.status,x.visits,x.days,x.category,x.address,x.phone,x.mobile,x.allAddresses]),[25,32,18,29,14,32,28,44,21,21,58]);
@@ -167,7 +171,7 @@ function downloadText(name,data,mime){downloadBytes(name,data,mime); }
 async function loadJSON(file){
   if(state.busy)return;try{
     if(file.size>MAX_SESSION_BYTES||!file.name.toLowerCase().endsWith(".json"))throw Error("Invalid JSON session or file larger than 12 MB.");
-    const parsed=JSON.parse(await file.text());
+    const parsed=XavertData.parse(XavertData.decode(await file.arrayBuffer()));
     if(parsed?.format!=="xavert-agenda-session"||parsed?.version!==1||!Array.isArray(parsed.sources)||parsed.sources.length>MAX_FILES)throw Error("Unknown session format.");
     const sources=parsed.sources.map(s=>{
       if(typeof s.id!=="string"||typeof s.fileName!=="string"||typeof s.operator!=="string"||!Array.isArray(s.visits)||s.visits.length>10000||!Array.isArray(s.warnings))throw Error("Invalid session data.");

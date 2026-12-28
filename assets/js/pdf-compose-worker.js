@@ -7,6 +7,10 @@ async function compose({width,height,sheets,sources,items}) {
     rectangle,clip,endPath}=PDFLib;
   const out=await PDFDocument.create();
   const inputs=new Map(), assets=[];
+  // Release each parsed source and its copier after its last page.
+  const remaining=new Map();
+  for (const s of sources) if (s.type==="pdf")
+    remaining.set(s.file,(remaining.get(s.file)||0)+1);
   let rasterized=0;
   for (const s of sources) {
     if (s.type==="pdf") {
@@ -34,12 +38,17 @@ async function compose({width,height,sheets,sources,items}) {
         await form.embed();
         assets.push({form});
         continue;
-      } catch {
+      } catch (error) {
+        if (error instanceof RangeError || /memory|allocation/i.test(error.message)) throw error;
         rasterized++;
-        s.file=s.fallback;
+        s.fallback=await requestFallback(assets.length);
+      } finally {
+        const count=remaining.get(s.file)-1;
+        if (!count) inputs.delete(s.file);
+        remaining.set(s.file,count);
       }
     }
-    const bytes=await s.file.arrayBuffer();
+    const bytes=await (s.fallback || s.file).arrayBuffer();
     const image=s.type==="jpg" ? await out.embedJpg(bytes) : await out.embedPng(bytes);
     await image.embed();
     assets.push({image});
@@ -70,7 +79,22 @@ async function compose({width,height,sheets,sources,items}) {
   return {bytes:await out.save(),rasterized};
 }
 
+// Requests are sequential. A vector-only export needs no preview encoding.
+let receive;
+function requestFallback(index) {
+  return new Promise(resolve=>{
+    receive=resolve;
+    self.postMessage({fallback:index});
+  });
+}
+
 self.onmessage=async ({data})=>{
+  if (receive) {
+    const resolve=receive;
+    receive=null;
+    resolve(data.blob);
+    return;
+  }
   try {
     const result=await compose(data);
     self.postMessage(result,[result.bytes.buffer]);

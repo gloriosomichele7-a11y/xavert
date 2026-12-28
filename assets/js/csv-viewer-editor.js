@@ -195,22 +195,22 @@ function initCsvViewerEditor() {
     return true;
   }
 
-  function readCsvFile(file) {
-    if (!validateCsvFile(file)) {
-      return;
+  let revision = 0;
+  function enableExport(enabled) {
+    copyBtn.disabled = downloadBtn.disabled = !enabled;
+  }
+
+  async function readCsvFile(file) {
+    if (!file) return;
+    const id = ++revision;
+    enableExport(false);
+    if (!validateCsvFile(file)) return;
+    try {
+      const buffer = await file.arrayBuffer();
+      if (id === revision) loadCSV(XavertData.decode(buffer));
+    } catch (error) {
+      if (id === revision) notify(error.xavertConversionError ? error.message : "Unable to read the CSV file.", "error");
     }
-
-    const reader = new FileReader();
-
-    reader.onload = (event) => {
-      loadCSV(String(event.target?.result ?? ""));
-    };
-
-    reader.onerror = () => {
-      notify("The CSV file could not be read.", "error");
-    };
-
-    reader.readAsText(file);
   }
 
   function parseCSV(text) {
@@ -280,7 +280,7 @@ function initCsvViewerEditor() {
         cell = "";
         justClosedQuote = false;
       } else {
-        if (justClosedQuote && !/^[ \t]$/.test(char)) {
+        if (justClosedQuote) {
           throw new Error("CSV contains extra text after a closing quote.");
         }
         if (!justClosedQuote) cell += char;
@@ -290,12 +290,12 @@ function initCsvViewerEditor() {
       throw new Error("CSV contains an unterminated quoted field.");
     }
 
-    if (cell !== "" || row.length) {
+    if (justClosedQuote || cell !== "" || row.length) {
       row.push(cell);
       appendRow();
     }
 
-    return rows.filter((item) => item.some((value) => value.trim() !== ""));
+    return text.trim() ? rows : [];
   }
 
   function escapeCSV(value, delimiter = currentDelimiter) {
@@ -580,6 +580,7 @@ function initCsvViewerEditor() {
     sortDirection = 1;
     searchInput.value = "";
     renderTable(csvData);
+    enableExport(true);
     notify("CSV loaded.", "success");
   }
 
@@ -679,6 +680,8 @@ function initCsvViewerEditor() {
   }
 
   function createNewCsv() {
+    revision++;
+    enableExport(true);
     const requested = Number.parseInt(newCsvColumns.value, 10);
     const columns = Number.isFinite(requested)
       ? Math.max(1, Math.min(50, requested))
@@ -745,6 +748,8 @@ function initCsvViewerEditor() {
   }
 
   function clearTool() {
+    revision++;
+    enableExport(false);
     window.clearTimeout(searchTimer);
     csvData = [];
     currentDelimiter = ",";
@@ -762,6 +767,8 @@ function initCsvViewerEditor() {
   }
 
   function loadSample() {
+    revision++;
+    enableExport(true);
     currentDelimiter = ",";
 
     const sample = [
@@ -788,6 +795,7 @@ function initCsvViewerEditor() {
     }
   }
 
+  enableExport(false);
   csvFile.addEventListener("change", () => {
     const file = csvFile.files?.[0];
 

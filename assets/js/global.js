@@ -203,7 +203,9 @@
         const skipLink = element("a", "xavert-skip-link", shellCopy.en.skip);
         skipLink.href = `#${main.id}`;
         skipLink.dataset.shellKey = "skip";
-        document.querySelector(".site-header").before(skipLink);
+        const header = document.querySelector(".site-header");
+        if (header) header.before(skipLink);
+        else document.body.prepend(skipLink);
       }
     }
 

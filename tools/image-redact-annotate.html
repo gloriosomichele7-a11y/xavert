@@ -73,6 +73,7 @@
       /* Image tools-specific presentation only. */
 
       .image-drop-zone {
+        margin-top: 8px;
         display: flex;
         min-height: 150px;
         padding: 24px;
@@ -193,9 +194,8 @@
       #markBox { position:absolute; border:2px dashed white; outline:1px solid black; pointer-events:none; }
     </style>
 
-    <script src="../assets/js/vendor/jspdf@4.2.1/jspdf.umd.min.js" defer></script>
     <script src="../assets/js/global.js" defer></script>
-    <script src="../assets/js/utils.js" defer></script>
+    <script src="../assets/js/utils.js?api=2" defer></script>
     <script src="../assets/js/related-tools.js" defer></script>
     <script src="../assets/js/image-redact.js" defer></script>
     <script src="../assets/js/document-media.js" defer></script>
@@ -239,8 +239,7 @@
 
             <p class="tool-card-description">
               Select one image and choose a processing workflow. PNG, JPEG,
-              WebP, AVIF, GIF and BMP use native browser decoding; HEIC and HEIF
-              are decoded on demand before processing.
+              WebP, AVIF, GIF and BMP use native browser decoding. HEIC/HEIF input is temporarily unavailable. Choose a JPEG or PNG file.
             </p>
           </header>
 
@@ -274,33 +273,30 @@
               </div>
 
               <div class="form-group full-width">
-                <label for="imageFile">Image</label>
-
-                <label
-                  id="dropZone"
-                  class="image-drop-zone"
-                  for="imageFile"
-                  tabindex="0"
-                  aria-label="Choose or drop one image"
-                  aria-describedby="fileInfo message"
-                >
-                  Click or drag one image here
+                <label for="imageFile">Image
+                  <span
+                    id="dropZone"
+                    class="image-drop-zone"
+                    tabindex="0"
+                    aria-describedby="fileInfo message"
+                  >
+                    Click or drag one image here
+                  </span>
                 </label>
 
                 <input
                   id="imageFile"
                   class="image-file-input"
                   type="file"
-                  accept="image/png,image/jpeg,image/webp,image/avif,image/gif,image/bmp,image/heic,image/heif,.png,.jpg,.jpeg,.webp,.avif,.gif,.bmp,.heic,.heif"
+                  accept="image/png,image/jpeg,image/webp,image/avif,image/gif,image/bmp,.png,.jpg,.jpeg,.webp,.avif,.gif,.bmp"
                 />
 
-                <div id="fileInfo" class="image-file-info">
+                <div id="fileInfo" class="image-file-info" role="status">
                   No image selected
                 </div>
 
                 <div class="image-format-note">
-                  <strong>Input:</strong> PNG, JPEG, WebP, AVIF, GIF, BMP,
-                  HEIC and HEIF. Animated GIF/HEIF content is processed as a
+                  <strong>Input:</strong> PNG, JPEG, WebP, AVIF, GIF, BMP. Animated GIF, PNG, WebP, or AVIF content is processed as a
                   single decoded frame.
                 </div>
               </div>
@@ -325,7 +321,7 @@
                 <button class="btn btn-secondary" type="button" id="markRedo">Redo</button>
               </div>
               <p id="markStatus" role="status">Choose an image and drag to mark it, or use pixel coordinates.</p>
-              <div id="markView" tabindex="0" aria-label="Scrollable image preview">
+              <div id="markView" role="region" tabindex="0" aria-label="Scrollable image preview">
                 <div id="markStage"><canvas hidden id="markCanvas" aria-label="Image annotation preview"></canvas><div hidden id="markBox"></div></div>
               </div>
               <details><summary>Place by pixel coordinates</summary>

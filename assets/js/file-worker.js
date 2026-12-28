@@ -7,7 +7,22 @@ async function create(rows) {
   for (const {file,name,dir} of rows) {
     zip.file(name,dir?null:await file.arrayBuffer(),{dir:!!dir,createFolders:false});
   }
-  const blob=await zip.generateAsync({type:"blob",compression:"STORE"});
+  // Avoid JSZip's final archive-sized concatenation buffer. Convert each
+  // group to an immutable Blob before JSZip can reuse header buffers.
+  const blob=await new Promise((resolve,reject)=>{
+    const parts=[];
+    let last=-1;
+    const stream=zip.generateInternalStream({type:"uint8array",compression:"STORE",streamFiles:true});
+    stream.on("data",(bytes,meta)=>{
+      try { parts.push(new Blob([bytes])); }
+      catch (error) { stream.pause(); reject(error); return; }
+      const progress=Math.floor(meta.percent);
+      if (progress!==last) { last=progress; postMessage({progress}); }
+    }).on("error",reject).on("end",()=>{
+      try { resolve(new Blob(parts,{type:"application/zip"})); }
+      catch (error) { reject(error); }
+    }).resume();
+  });
   FileTools.check(blob.size<=ZipTools.maxArchive,"Archive exceeds 65 MiB.");
   return {blob};
 }
@@ -25,6 +40,7 @@ async function processFiles(data) {
     if (!selected.has(i)) continue;
     const blob=await ZipTools.unpack(bytes,row);
     files.push({name:row.name,dir:row.dir,blob});
+    postMessage({progress:Math.floor(100*files.length/selected.size)});
   }
   FileTools.check(files.length,"Select entries first.");
   return {files};

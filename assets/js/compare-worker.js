@@ -1,5 +1,5 @@
 "use strict";
-if (typeof importScripts === "function") importScripts("vendor/jszip.min.js","vendor/xlsx.full.min.js","csv-safe.js");
+if (typeof importScripts === "function") importScripts("vendor/jszip.min.js","vendor/xlsx.full.min.js","csv-safe.js","file-core.js","zip-core.js");
 
 function check(ok, message = "Invalid or unsupported spreadsheet.") {
   if (!ok) throw Error(message);
@@ -58,26 +58,17 @@ async function openFile(file) {
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (/\.csv$/i.test(file.name)) return {names:["CSV"], rows:csv(bytes)};
   check(bytes[0]===80 && bytes[1]===75);
-  const zip = await JSZip.loadAsync(bytes);
-  const entries = Object.values(zip.files);
-  check(entries.length <= 500 && zip.file("xl/workbook.xml") && zip.file("[Content_Types].xml"));
-  let total = 0, cells = 0;
-  // Bound actual inflated data before handing a clean container to SheetJS.
+  const validator = typeof module === "undefined" ? ZipTools : require("./zip-core.js");
+  const entries = validator.inspect(bytes,16*1024*1024);
+  const names = new Set(entries.filter(entry=>!entry.dir).map(entry=>entry.name));
+  check(entries.length <= 500 && names.has("xl/workbook.xml") && names.has("[Content_Types].xml"));
+  let cells = 0;
+  // Validate actual expansion and CRC while building a clean workbook.
   const clean = new JSZip();
   for (const entry of entries) {
     if (entry.dir) continue;
     check(!/vbaProject|\.bin$|\.xlsm$/i.test(entry.name));
-    const data = await new Promise((resolve,reject)=>{
-      const chunks = [];
-      const stream = entry.internalStream("uint8array");
-      stream.on("data",chunk=>{
-        total += chunk.length;
-        if (total > 16*1024*1024) {
-          stream.pause();
-          reject(Error("Expanded workbook exceeds 16 MB."));
-        } else chunks.push(chunk);
-      }).on("error",reject).on("end",()=>resolve(new Blob(chunks).arrayBuffer())).resume();
-    });
+    const data = await (await validator.unpack(bytes,entry)).arrayBuffer();
     if (/\.xml$/i.test(entry.name)) {
       const xml = new TextDecoder().decode(data);
       check(!/<!DOCTYPE|<!ENTITY/i.test(xml));
@@ -209,9 +200,21 @@ function reportRow(r) {
 }
 function download(rows,format) {
   check((rows.length+1)*headings.length<=600000,"Export exceeds 600,000 cells. Filter first.");
+  if (format==="csv") {
+    const parts=["\ufeff"];
+    const line=row=>row.map(v=>'"'+XavertCSV.protect(v).replace(/"/g,'""')+'"').join(",")+"\r\n";
+    let block=line(headings);
+    for (const row of rows) {
+      block+=line(reportRow(row));
+      if (block.length>=262144) {
+        parts.push(new Blob([block]));
+        block="";
+      }
+    }
+    parts.push(block);
+    return new Blob(parts,{type:"text/csv;charset=utf-8"});
+  }
   const data=[headings,...rows.map(reportRow)];
-  if (format==="csv") return new Blob(["\ufeff",...data.map(row=>row.map(v=>
-    '"'+XavertCSV.protect(v).replace(/"/g,'""')+'"').join(",")+"\r\n")],{type:"text/csv;charset=utf-8"});
   const book=XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(book,XLSX.utils.aoa_to_sheet(data),"Compare");
   return new Blob([XLSX.write(book,{type:"array",bookType:"xlsx"})],
@@ -220,6 +223,7 @@ function download(rows,format) {
 
 async function run(m) {
   if (m.op==="open") {
+    results=filtered=sheets=pairs=headings=null;
     files=[];
     for (const file of m.files) files.push(await openFile(file));
     return {names:files.map(f=>f.names)};

@@ -110,44 +110,15 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // JavaScript Number can silently round large or highly precise JSON values.
-  // Only allow numeric rewriting when the original decimal and the output
-  // represent exactly the same decimal number.
-  function decimalSignature(token) {
-    const match = /^(-?)(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d+))?$/.exec(token);
-    if (!match) return null;
-    const fraction = match[3] || "";
-    let digits = (match[2] + fraction).replace(/^0+/, "");
-    if (!digits) return "0";
-    let exponent = Number(match[4] || 0) - fraction.length;
-    const trailing = digits.match(/0+$/);
-    if (trailing) {
-      digits = digits.slice(0, -trailing[0].length);
-      exponent += trailing[0].length;
-    }
-    return `${match[1]}${digits}e${exponent}`;
-  }
+  let revision = 0;
 
-  function containsUnsafeJsonNumber(text) {
-    const tokens = /"(?:\\.|[^"\\])*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
-    for (const match of text.matchAll(tokens)) {
-      const original = match[0];
-      if (original.startsWith('"')) continue;
-      const value = Number(original);
-      if (!Number.isFinite(value)) return true;
-      if (decimalSignature(original) !== decimalSignature(JSON.stringify(value))) return true;
-    }
-    return false;
-  }
-
-  function parseJson(text) {
+  function parseJson(text, mode) {
     try {
-      return { ok: true, value: JSON.parse(text) };
+      return { ok: true, ...(["format", "minify"].includes(mode)
+        ? XavertData.layout(text, mode === "format")
+        : XavertData.read(text, mode)) };
     } catch (error) {
-      return {
-        ok: false,
-        error: error instanceof Error ? error.message : "Invalid JSON.",
-      };
+      return { ok: false, error: error.message };
     }
   }
 
@@ -198,8 +169,10 @@ document.addEventListener("DOMContentLoaded", () => {
     downloadMainBtn.disabled = true;
   }
 
-  function getParsedMainInput() {
-    const text = jsonInput.value.trim();
+  function getParsedMainInput(mode) {
+    revision++;
+    resetMainResult();
+    const text = jsonInput.value;
 
     if (!text) {
       notify(mainMessage, "Please enter JSON data.", "error");
@@ -207,11 +180,11 @@ document.addEventListener("DOMContentLoaded", () => {
       return null;
     }
 
-    const parsed = parseJson(text);
+    const parsed = parseJson(text, mode);
 
     if (!parsed.ok) {
       resetMainResult();
-      notify(mainMessage, `Invalid JSON: ${parsed.error}`, "error");
+      notify(mainMessage, parsed.error, "error");
       return null;
     }
 
@@ -238,17 +211,11 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function formatJson() {
-    const parsed = getParsedMainInput();
+    const parsed = getParsedMainInput("format");
     if (!parsed) return;
 
-    if (containsUnsafeJsonNumber(jsonInput.value)) {
-      resetMainResult();
-      notify(mainMessage, "JSON contains numbers that would lose precision. Formatting/minifying is blocked to avoid changing their values.", "error");
-      return;
-    }
-
     renderMainResult(
-      JSON.stringify(parsed.value, null, 2),
+      parsed.output,
       parsed.value,
       "format",
       "Action completed successfully.",
@@ -263,17 +230,11 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function minifyJson() {
-    const parsed = getParsedMainInput();
+    const parsed = getParsedMainInput("minify");
     if (!parsed) return;
 
-    if (containsUnsafeJsonNumber(jsonInput.value)) {
-      resetMainResult();
-      notify(mainMessage, "JSON contains numbers that would lose precision. Formatting/minifying is blocked to avoid changing their values.", "error");
-      return;
-    }
-
     renderMainResult(
-      JSON.stringify(parsed.value),
+      parsed.output,
       parsed.value,
       "minify",
       "JSON minified successfully.",
@@ -281,7 +242,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function validateJson() {
-    const parsed = getParsedMainInput();
+    const parsed = getParsedMainInput("validate");
     if (!parsed) return;
 
     const output = [
@@ -300,13 +261,14 @@ document.addEventListener("DOMContentLoaded", () => {
     downloadMainBtn.disabled = false;
 
     notify(mainMessage,
-      containsUnsafeJsonNumber(jsonInput.value)
+      parsed.unsafe
         ? "JSON is valid, but some numeric values may lose precision if rewritten."
         : "JSON is valid.",
-      containsUnsafeJsonNumber(jsonInput.value) ? "info" : "success");
+      parsed.unsafe ? "info" : "success");
   }
 
   function invalidateMainResult() {
+    revision++;
     if (mainResultAvailable) {
       resetMainResult();
     }
@@ -321,6 +283,13 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   async function loadJsonFile(file) {
+    invalidateMainResult();
+    const id = revision;
+    fileInfo.textContent = "No file selected";
+    if (file && !/\.(json|txt)$/i.test(file.name)) {
+      notify(mainMessage, "Choose a JSON or text file.", "error");
+      return;
+    }
     if (!file) {
       fileInfo.textContent = "No file selected";
       return;
@@ -337,24 +306,27 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     try {
-      const text = await file.text();
+      const text = XavertData.decode(await file.arrayBuffer());
+      if (id !== revision) return;
 
       if (!text.trim()) {
-        throw new Error("Empty file.");
+        XavertData.fail("The selected file is empty.");
       }
 
       jsonInput.value = text;
       fileInfo.textContent = `${file.name} • ${formatFileSize(file.size)}`;
 
       resetMainResult();
-      notify(mainMessage, "JSON file loaded successfully.", "success");
+      const result = parseJson(text, "validate");
+      notify(mainMessage, result.ok ? "JSON file loaded." : result.error, result.ok ? "success" : "error");
     } catch (error) {
-      console.error("JSON file read failed:", error);
-      notify(mainMessage, "Unable to read file.", "error");
+      if (id !== revision) return;
+      notify(mainMessage, error.xavertConversionError ? error.message : "Unable to read file.", "error");
     }
   }
 
   function loadSampleJson() {
+    revision++;
     jsonInput.value = JSON.stringify(
       {
         name: "XAVERT",
@@ -426,6 +398,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function clearMain() {
+    revision++;
     jsonInput.value = "";
     jsonFile.value = "";
     fileInfo.textContent = "No file selected";
@@ -435,33 +408,42 @@ document.addEventListener("DOMContentLoaded", () => {
     jsonInput.focus();
   }
 
+  // A textarea normalizes carriage returns. Keep the actual decoded string for export.
+  let escapeResult = "";
+  function setEscapeResult(text) {
+    escapeResult = text;
+    escapeOutput.value = text;
+    copyEscapeBtn.disabled = downloadEscapeBtn.disabled = !text;
+  }
+
   function escapeJsonText() {
+    setEscapeResult("");
     if (!escapeInput.value) {
       notify(escapeMessage, "Please enter text to escape.", "error");
       return;
     }
 
-    escapeOutput.value = JSON.stringify(escapeInput.value).slice(1, -1);
+    setEscapeResult(JSON.stringify(escapeInput.value).slice(1, -1));
     notify(escapeMessage, "Text escaped successfully.", "success");
   }
 
   function unescapeJsonText() {
+    setEscapeResult("");
     if (!escapeInput.value) {
       notify(escapeMessage, "Please enter text to unescape.", "error");
       return;
     }
 
     try {
-      escapeOutput.value = JSON.parse(`"${escapeInput.value}"`);
+      setEscapeResult(XavertData.parse(`"${escapeInput.value}"`));
       notify(escapeMessage, "Text unescaped successfully.", "success");
     } catch (error) {
-      console.error("JSON unescape failed:", error);
       notify(escapeMessage, "Invalid escaped text.", "error");
     }
   }
 
   async function copyEscapeResult() {
-    if (!escapeOutput.value) {
+    if (!escapeResult) {
       notify(escapeMessage, "Nothing to copy.", "error");
       return;
     }
@@ -471,11 +453,11 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    await window.xavertCopyText(escapeOutput.value);
+    await window.xavertCopyText(escapeResult);
   }
 
   function downloadEscapeResult() {
-    if (!escapeOutput.value) {
+    if (!escapeResult) {
       notify(escapeMessage, "Nothing to download.", "error");
       return;
     }
@@ -487,20 +469,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
     window.downloadFile(
       "xavert-json-escaped.txt",
-      escapeOutput.value,
+      escapeResult,
       "text/plain;charset=utf-8",
     );
   }
 
   function clearEscape() {
     escapeInput.value = "";
-    escapeOutput.value = "";
+    setEscapeResult("");
     setMessage(escapeMessage);
     escapeInput.focus();
   }
 
   function flattenJson(value, prefix = "$", output = new Map()) {
-    if (value === null || typeof value !== "object") {
+    if (value instanceof XavertData.ExactNumber || value === null || typeof value !== "object") {
       output.set(prefix, value);
       return output;
     }
@@ -536,6 +518,16 @@ document.addEventListener("DOMContentLoaded", () => {
     return output;
   }
 
+  function display(value) {
+    return value instanceof XavertData.ExactNumber ? value.source : JSON.stringify(value);
+  }
+
+  function equal(a, b) {
+    if (a instanceof XavertData.ExactNumber || b instanceof XavertData.ExactNumber)
+      return a instanceof XavertData.ExactNumber && b instanceof XavertData.ExactNumber && a.key === b.key;
+    return JSON.stringify(a) === JSON.stringify(b);
+  }
+
   function createDiffItem(type, path, valueA, valueB) {
     const article = document.createElement("article");
     const title = document.createElement("strong");
@@ -548,9 +540,9 @@ document.addEventListener("DOMContentLoaded", () => {
     title.textContent = `${type.charAt(0).toUpperCase()}${type.slice(1)}: ${path}`;
 
     if (type === "changed") {
-      value.textContent = `A: ${JSON.stringify(valueA)}\nB: ${JSON.stringify(valueB)}`;
+      value.textContent = `A: ${display(valueA)}\nB: ${display(valueB)}`;
     } else {
-      value.textContent = JSON.stringify(type === "added" ? valueB : valueA);
+      value.textContent = display(type === "added" ? valueB : valueA);
     }
 
     article.append(title, value);
@@ -558,8 +550,8 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function compareJson() {
-    const aText = compareA.value.trim();
-    const bText = compareB.value.trim();
+    const aText = compareA.value;
+    const bText = compareB.value;
 
     if (!aText || !bText) {
       compareResult.hidden = true;
@@ -568,20 +560,13 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const parsedA = parseJson(aText);
-    const parsedB = parseJson(bText);
+    const parsedA = parseJson(aText, "compare");
+    const parsedB = parseJson(bText, "compare");
 
     if (!parsedA.ok || !parsedB.ok) {
       compareResult.hidden = true;
       compareResult.replaceChildren();
-      notify(compareMessage, "Invalid JSON in one or both inputs.", "error");
-      return;
-    }
-
-    if (containsUnsafeJsonNumber(aText) || containsUnsafeJsonNumber(bText)) {
-      compareResult.hidden = true;
-      compareResult.replaceChildren();
-      notify(compareMessage, "Comparison blocked: one or more numbers would lose precision in JavaScript.", "error");
+      notify(compareMessage, !parsedA.ok ? "Input A. " + parsedA.error : "Input B. " + parsedB.error, "error");
       return;
     }
 
@@ -611,7 +596,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      if (JSON.stringify(flatA.get(path)) !== JSON.stringify(flatB.get(path))) {
+      if (!equal(flatA.get(path), flatB.get(path))) {
         changes += 1;
         fragment.append(
           createDiffItem("changed", path, flatA.get(path), flatB.get(path)),
@@ -701,6 +686,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!files?.length) return;
 
     if (files.length !== 1) {
+      invalidateMainResult();
       notify(mainMessage, "Drop exactly one JSON file.", "error");
       return;
     }
@@ -715,7 +701,7 @@ document.addEventListener("DOMContentLoaded", () => {
   jsonInput.addEventListener("input", invalidateMainResult);
 
   escapeInput.addEventListener("input", () => {
-    escapeOutput.value = "";
+    setEscapeResult("");
     setMessage(escapeMessage);
   });
 
@@ -748,5 +734,6 @@ document.addEventListener("DOMContentLoaded", () => {
   clearCompareBtn.addEventListener("click", clearCompare);
 
   resetMainResult();
+  setEscapeResult("");
   compareResult.hidden = true;
 });

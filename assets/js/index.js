@@ -51,7 +51,7 @@
         "image-toolkit/resize": ["Resize Image","ridimensiona immagine","resize image photo dimensions scale picture"],
         "image-toolkit/crop": ["Crop Image","ritaglia immagine","crop trim image photo picture"],
         "image-toolkit/compress": ["Compress Image","comprimi immagine","compress shrink image photo reduce filesize"],
-        "image-toolkit/convert": ["Convert Image","converti immagine","convert conversion image png jpg webp heic heif avif file format"],
+        "image-toolkit/convert": ["Convert Image","converti immagine","convert conversion image png jpg webp avif file format"],
         "image-toolkit/rotate": ["Rotate Image","ruota immagine","rotate photo image orientation turn"],
         "image-toolkit/flip": ["Flip Image","capovolgi immagine","flip image photo mirror horizontal vertical"],
         "image-toolkit/watermark": ["Watermark Image","filigrana immagine","watermark photo image add text logo"],
@@ -108,7 +108,7 @@
         "diff-checker.html": "compare texts text diff differences",
         "http-header-analyzer.html": "inspect response http security headers server cache",
         "user-agent-parser.html": "user agent parse device browser detector",
-        "image-toolkit.html": "heic heif image format conversion converter jpeg jpg png webp photo editor",
+        "image-toolkit.html": "image format conversion converter jpeg jpg png webp photo editor",
         "id-administrative.html": "identita copie documenti allegati scanner pdf ocr codice fiscale partita iva",
         "compose-pdf.html": "compose arrange layout sheets pdf jpg png print millimetres",
         "smart-spreadsheet-compare.html": "compare spreadsheets excel xlsx csv diff differences rows keys confronto confronta fogli differenze",
@@ -137,15 +137,7 @@
         "ai-response-reviewer.html": "verify check ai response facts review claims"
 };
 
-      function normalizeSearch(value) {
-        return String(value || "")
-          .normalize("NFKD")
-          .replace(/[\u0300-\u036f]/g, "")
-          .toLowerCase()
-          .replace(/[^\p{L}\p{M}\p{N}]+/gu, " ")
-          .replace(/\s+/g, " ")
-          .trim();
-      }
+      const {normalizeSearch} = AppShell;
 
       const tools = categories.flatMap((category) => {
         const categoryTitle =

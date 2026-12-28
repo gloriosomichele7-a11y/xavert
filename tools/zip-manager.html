@@ -130,7 +130,7 @@
                 <label>Minimum digits<input type="number" id="padding" min="1" max="10" value="3"></label>
               </div>
               <label><input type="checkbox" id="sequence"> Add numbering after prefix</label>
-              <div class="file-list" tabindex="0" aria-label="Rename preview">
+              <div class="file-list" role="group" tabindex="0" aria-label="Rename preview">
                 <table><thead><tr><th>Original</th><th>New name</th><th>Status</th></tr></thead><tbody id="renameRows"></tbody></table>
               </div>
               <button class="btn" id="renameSave" disabled>Download renamed ZIP</button>
@@ -148,7 +148,7 @@
                   <label>Add folder<input id="zipFolder" type="file" webkitdirectory multiple></label>
                 </div>
                 <button class="btn btn-secondary" id="zipEmpty">Add empty folder</button>
-                <div class="file-list" tabindex="0" aria-label="Archive contents">
+                <div class="file-list" role="group" tabindex="0" aria-label="Archive contents">
                   <table><thead><tr><th>Path</th><th>Bytes</th><th>Action</th></tr></thead><tbody id="createRows"></tbody></table>
                 </div>
                 <button class="btn" disabled id="zipSave">Download ZIP</button>
@@ -158,7 +158,7 @@
                 <div class="file-fields"><label>ZIP up to 65 MiB<input id="zipInput" type="file" accept=".zip,application/zip"></label></div>
                 <div id="zipSelection" hidden>
                   <label><input id="zipAll" type="checkbox" checked> Select all</label>
-                  <div class="file-list" tabindex="0" aria-label="Select archive entries">
+                  <div class="file-list" role="group" tabindex="0" aria-label="Select archive entries">
                     <table><thead><tr><th>Extract</th><th>Path</th><th>Bytes</th><th>Packed</th></tr></thead><tbody id="zipRows"></tbody></table>
                   </div>
                   <button class="btn" id="extract">Extract selected</button>
@@ -167,7 +167,7 @@
                   <h3>Verified files</h3>
                   <p>Download individual files or save the tree to a new subfolder where supported. Individual downloads omit folder paths.</p>
                   <button class="btn" id="saveFolder" hidden>Save to folder</button>
-                  <div class="file-list" tabindex="0" aria-label="Extracted entries"><table><tbody id="extractedRows"></tbody></table></div>
+                  <div class="file-list" role="group" tabindex="0" aria-label="Extracted entries"><table><tbody id="extractedRows"></tbody></table></div>
                 </div>
               </div>
             </section>

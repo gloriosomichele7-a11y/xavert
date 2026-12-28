@@ -87,20 +87,8 @@ document.addEventListener("DOMContentLoaded", () => {
     window.crypto?.subtle &&
     typeof window.crypto.subtle.digest === "function";
 
-  function setInlineMessage(text = "", type = "info") {
-    const allowedTypes = ["success", "error", "info"];
-    const safeType = allowedTypes.includes(type) ? type : "info";
-
-    message.textContent = text;
-    message.classList.remove(
-      "message-success",
-      "message-error",
-      "message-info",
-    );
-
-    if (text) {
-      message.classList.add(`message-${safeType}`);
-    }
+  function setInlineMessage(text, type) {
+    setXavertInlineMessage(message, text, type);
   }
 
   function notify(text = "", type = "info", useToast = true) {

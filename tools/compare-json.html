@@ -58,6 +58,7 @@
       }
 
       .json-drop-zone {
+        margin-top: 8px;
         display: flex;
         min-height: 120px;
         padding: 20px;
@@ -153,6 +154,7 @@
     <script src="../assets/js/global.js" defer></script>
     <script src="../assets/js/utils.js" defer></script>
     <script src="../assets/js/related-tools.js" defer></script>
+    <script src="../assets/js/data-integrity.js" defer></script>
     <script src="../assets/js/json-toolkit.js" defer></script>
     <script type="application/ld+json">
 {
@@ -240,16 +242,15 @@
               </div>
 
               <div class="form-group full-width">
-                <label for="jsonFile">JSON File</label>
-
-                <label
-                  id="dropZone"
-                  class="json-drop-zone"
-                  for="jsonFile"
-                  tabindex="0"
-                  aria-describedby="fileInfo mainMessage"
-                >
-                  Click or drag one JSON file here
+                <label for="jsonFile">JSON File
+                  <span
+                    id="dropZone"
+                    class="json-drop-zone"
+                    tabindex="0"
+                    aria-describedby="fileInfo mainMessage"
+                  >
+                    Click or drag one JSON file here
+                  </span>
                 </label>
 
                 <input

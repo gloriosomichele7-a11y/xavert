@@ -90,12 +90,6 @@ function initQrGenerator() {
     console.error("QR Generator: QRCode library failed to load.");
   }
 
-  if (!window.jspdf?.jsPDF) {
-    console.warn(
-      "QR Generator: jsPDF library is unavailable. PDF exports are disabled.",
-    );
-  }
-
   let totalDownloads = 0;
   let currentQrData = "";
 
@@ -612,17 +606,16 @@ function initQrGenerator() {
   }
 
   async function createPdf(hd = false) {
-    if (!window.jspdf?.jsPDF) {
-      notify("PDF support is unavailable.", "error");
-      return;
-    }
     if (!currentQrData) {
       notify("Generate a QR code first.", "error");
       return;
     }
 
     try {
-      const canvas = await generateCanvas(currentQrData, hd ? 3000 : 1600);
+      const original = currentQrData;
+      await loadToolLibrary("jspdf");
+      if (original !== currentQrData) return;
+      const canvas = await generateCanvas(original, hd ? 3000 : 1600);
 
       const { jsPDF } = window.jspdf;
       const pdf = new jsPDF({

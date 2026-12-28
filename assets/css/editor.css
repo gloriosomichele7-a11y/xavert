@@ -54,7 +54,7 @@ body #composeTool.xe { scroll-margin-block:100px; background:none; color:var(--x
 .xe-stage { position:sticky; top:calc(78px + var(--xe-feedback-height,0px)); overflow:hidden }
 .xe-board { display:grid; place-items:center; position:relative; padding:20px; min-height:calc(100dvh - 222px); background:radial-gradient(var(--xe-line) 1px,transparent 1px) 0 0/16px 16px,var(--xe-stage) }
 #composeTool #cpCanvas { max-height:calc(100dvh - 266px); max-width:100%; width:auto; height:auto; box-shadow:0 6px 24px #08193629 }
-#composeTool .xe-empty { position:absolute; display:grid; justify-items:center; text-align:center; gap:6px; cursor:pointer; background:#f3f7ff; color:#174eae; padding:20px; border:2px dashed #93b4e8; border-radius:14px; width:min(80%,275px) }
+#composeTool .xe-empty, #composeTool.cp-dark label.xe-empty { position:absolute; display:grid; justify-items:center; text-align:center; gap:6px; cursor:pointer; background:#f3f7ff; color:#174eae; padding:20px; border:2px dashed #93b4e8; border-radius:14px; width:min(80%,275px) }
 .xe-empty svg { width:40px }
 .xe-empty small { color:#435976 }
 #cpSummary { text-align:center; margin:10px }

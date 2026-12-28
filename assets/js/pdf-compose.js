@@ -158,11 +158,12 @@ const PdfCompose = (() => {
     } finally { URL.revokeObjectURL(url); }
   }
 
-  async function readFile(file, remaining, pdfjs, signal, pending) {
-    const bytes=new Uint8Array(await file.arrayBuffer());
+  async function readFile(file, remaining, renderer, signal, pending) {
+    let bytes=new Uint8Array(await file.arrayBuffer());
     active(signal);
     const type=identify(bytes);
     if (type!=="pdf") {
+      bytes=null;
       const bitmap=await decodeImage(file,type);
       try {
         active(signal);
@@ -174,6 +175,8 @@ const PdfCompose = (() => {
         return [{canvas,w,h,file,type,name:file.name}];
       } finally { bitmap.close?.(); }
     }
+    const pdfjs=await renderer();
+    active(signal);
     const task=pdfjs.getDocument({...window.__xavertPdfJsConfig,data:bytes,stopAtErrors:true,
       enableScripting:false,enableXfa:false,cMapPacked:true,isEvalSupported:false,maxImageSize:maxPixels,canvasMaxAreaInBytes:48000000});
     let rendering, destroyed, timedOut=false;
@@ -231,10 +234,7 @@ const PdfCompose = (() => {
     let size=0;
     for (const {canvas,...s} of sources) {
       active(signal);
-      if (s.type==="pdf") {
-        s.fallback=await encode(canvas,"image/png");
-        size+=s.fallback.size;
-      } else {
+      if (s.type!=="pdf") {
         // Apply EXIF orientation and discard metadata before embedding.
         const bitmap=await decodeImage(s.file,s.type);
         const full=document.createElement("canvas");
@@ -258,7 +258,18 @@ const PdfCompose = (() => {
         signal.addEventListener("abort",cancel,{once:true});
         timeout=setTimeout(()=>reject(new Error("Export timed out. Try fewer pages.")),60000);
         worker.onmessageerror=worker.onerror=()=>reject(new Error("PDF worker failed. Reload and retry."));
-        worker.onmessage=({data})=>{
+        worker.onmessage=async({data})=>{
+          if (Number.isInteger(data.fallback)) {
+            try {
+              active(signal);
+              const blob=await encode(sources[data.fallback].canvas,"image/png");
+              active(signal);
+              size+=blob.size;
+              check(size<=maxBytes,"Encoded assets exceed 48 MiB. Export fewer sheets.");
+              worker.postMessage({blob});
+            } catch (error) { reject(error); }
+            return;
+          }
           clearTimeout(timeout);
           if (data.error) reject(new Error(data.error));
           else resolve(data);
@@ -426,6 +437,7 @@ const PdfCompose = (() => {
         let pixels=Array.from(sources).reduce((n,s)=>n+s.canvas.width*s.canvas.height,0);
         let imagePixels=Array.from(sources).reduce((n,s)=>n+(s.type==="pdf"?0:s.w*s.h),0);
         for (const file of batch) {
+          status("Reading file "+(batch.indexOf(file)+1)+" of "+batch.length+"...");
           const capacity=Math.min(maxItems-items.length-incoming.length,Math.floor((24000000-pixels)/650000));
           check(capacity>0,"Preview memory limit reached. Try fewer pages.");
           active(signal);

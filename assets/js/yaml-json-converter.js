@@ -55,29 +55,12 @@ function initYamlJsonConverter() {
 
   let outputType = "";
 
-  function setInlineMessage(text = "", type = "info") {
-    const safeType = ["success", "error", "info"].includes(type)
-      ? type
-      : "info";
-
-    message.textContent = text;
-    message.classList.remove(
-      "message-success",
-      "message-error",
-      "message-info",
-    );
-
-    if (text) {
-      message.classList.add(`message-${safeType}`);
-    }
+  function setInlineMessage(text, type) {
+    setXavertInlineMessage(message, text, type);
   }
 
-  function notify(text, type = "info") {
-    setInlineMessage(text, type);
-
-    if (typeof window.showMessage === "function") {
-      window.showMessage(text, type);
-    }
+  function notify(text, type) {
+    notifyXavertMessage(setInlineMessage, text, type);
   }
 
   function clearPersistentMessage() {
@@ -128,9 +111,9 @@ function initYamlJsonConverter() {
   }
 
   function getInput() {
-    const input = inputText.value.trim();
+    const input = inputText.value;
 
-    if (!input) {
+    if (!input.trim()) {
       resetOutput();
       notify("Paste YAML or JSON first.", "error");
       inputText.focus();
@@ -145,6 +128,7 @@ function initYamlJsonConverter() {
       return error.message;
     }
 
+    if (error?.reason === "duplicated mapping key") return "Duplicate YAML key. Use a unique key.";
     if (error?.mark && Number.isInteger(error.mark.line)) {
       return `YAML syntax error at line ${error.mark.line + 1}.`;
     }
@@ -165,7 +149,7 @@ function initYamlJsonConverter() {
     }
 
     if (typeof value === "number" &&
-        (!Number.isFinite(value) ||
+        (Object.is(value, -0) || !Number.isFinite(value) ||
          (Number.isInteger(value) && !Number.isSafeInteger(value)))) {
       conversionFailure("Conversion blocked: a number is outside JavaScript's safe numeric range. No values were changed.");
     }
@@ -184,15 +168,35 @@ function initYamlJsonConverter() {
     }
   }
 
+  // Check source digits before the YAML loader rounds them to a Number.
+  function loadYaml(input) {
+    const yaml = window.jsyaml;
+    const float = yaml.types.float;
+    const checked = new yaml.Type(float.tag, {
+      ...float.options,
+      resolve(raw) {
+        // js-yaml otherwise treats overflowing plain exponents as strings.
+        return float.resolve(raw) || /^[-+]?(?:\d+\.?\d*|\.\d+)[eE][-+]?\d+$/.test(raw);
+      },
+      construct(raw) {
+        const token = raw.replace(/_/g, "").replace(/^\+/, "").replace(/^(-?)\./, (_, sign) => sign + "0.");
+        if (!XavertData.safeNumber(token)) conversionFailure("This YAML number cannot be converted exactly.");
+        return float.construct(raw);
+      },
+    });
+    const schema = yaml.DEFAULT_SCHEMA.extend({ implicit: [checked] });
+    return yaml.load(input, { schema });
+  }
+
   function convertYamlToJson(input) {
-    const parsed = window.jsyaml.load(input);
+    const parsed = loadYaml(input);
     assertJsonCompatible(parsed);
 
     return JSON.stringify(parsed, null, 2);
   }
 
   function convertJsonToYaml(input) {
-    const parsed = JSON.parse(input);
+    const parsed = XavertData.parse(input);
     assertJsonCompatible(parsed);
 
     return window.jsyaml.dump(parsed, {
@@ -253,7 +257,7 @@ function initYamlJsonConverter() {
 
     try {
       if (conversionMode.value === "yaml-json") {
-        const parsed = window.jsyaml.load(input);
+        const parsed = loadYaml(input);
         let warning = "";
         try {
           assertJsonCompatible(parsed);
@@ -265,7 +269,8 @@ function initYamlJsonConverter() {
         outputType = "txt";
         setStatus("Valid YAML", "success");
       } else {
-        const parsed = JSON.parse(input);
+        const { value: parsed, unsafe } = XavertData.read(input, "validate");
+
         let warning = "";
         try {
           assertJsonCompatible(parsed);
@@ -273,7 +278,7 @@ function initYamlJsonConverter() {
           if (!error?.xavertConversionError) throw error;
           warning = " Valid JSON, but conversion to YAML would lose data.";
         }
-        outputText.value = warning ? warning.trim() : "Valid JSON.";
+        outputText.value = unsafe || warning ? "Valid JSON, but conversion to YAML would lose data." : "Valid JSON.";
         outputType = "txt";
         setStatus("Valid JSON", "success");
       }
@@ -291,7 +296,7 @@ function initYamlJsonConverter() {
       if (conversionMode.value === "yaml-json") {
         notify(getYamlErrorMessage(error), "error");
       } else {
-        notify("Invalid JSON.", "error");
+        notify(error.xavertConversionError ? error.message : "Invalid JSON.", "error");
       }
 
       return false;

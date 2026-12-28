@@ -6,13 +6,13 @@ const read = (file, offset) => file.slice(offset, offset + chunk).arrayBuffer();
 // SHA-256 fingerprint. A match always needs a separate byte comparison.
 async function fingerprint(file,id) {
   let state = new Uint8Array(32);
+  const input = new Uint8Array(Math.min(file.size,chunk)+32);
   for (let i = 0; i < file.size; i += chunk) {
     if (i && i%(16*chunk)===0) self.postMessage({id,progress:true,phase:"Hashing",fraction:i/file.size});
     const bytes = new Uint8Array(await read(file, i));
-    const input = new Uint8Array(bytes.length + 32);
     input.set(state);
     input.set(bytes, 32);
-    state = new Uint8Array(await crypto.subtle.digest("SHA-256", input));
+    state = new Uint8Array(await crypto.subtle.digest("SHA-256", input.subarray(0,bytes.length+32)));
   }
   return state.join(".");
 }
@@ -35,7 +35,8 @@ function pixels(bitmap, size) {
   ctx.fillRect(0, 0, size, size);
   ctx.drawImage(bitmap, 0, 0, size, size);
   const data = ctx.getImageData(0, 0, size, size).data;
-  return Array.from({length:size*size}, (_, i) =>
+  canvas.width = 0;
+  return Float64Array.from({length:size*size}, (_, i) =>
     .299*data[4*i] + .587*data[4*i+1] + .114*data[4*i+2]);
 }
 
@@ -56,7 +57,7 @@ async function inspect(file) {
       energy += (4*p[i]-p[i-1]-p[i+1]-p[i-128]-p[i+128])**2;
     }
     const sharp = Math.sqrt(energy)/126;
-    let values = pixels(bitmap, 8);
+    let values = Array.from(pixels(bitmap, 8));
     const mean = values.reduce((a,b)=>a+b)/64;
     const hashes = [];
     for (let r=0; r<4; r++) {
@@ -66,7 +67,9 @@ async function inspect(file) {
     const scale = Math.min(1,320/Math.max(width,height));
     const canvas = new OffscreenCanvas(Math.max(1,width*scale),Math.max(1,height*scale));
     canvas.getContext("2d").drawImage(bitmap,0,0,canvas.width,canvas.height);
-    const preview = await canvas.convertToBlob({type:"image/jpeg",quality:.78});
+    let preview;
+    try { preview = await canvas.convertToBlob({type:"image/jpeg",quality:.78}); }
+    finally { canvas.width = 0; }
     const quality = Math.log2(width*height) + Math.log2(1+Math.min(100,sharp));
     return {width,height,sharp,hashes,mean,quality,preview};
   } finally { bitmap.close(); }

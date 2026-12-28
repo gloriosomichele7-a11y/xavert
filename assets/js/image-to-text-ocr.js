@@ -214,20 +214,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  function formatBytes(bytes) {
-    if (!Number.isFinite(bytes) || bytes <= 0) {
-      return "0 B";
-    }
-
-    const units = ["B", "KB", "MB", "GB"];
-    const power = Math.min(
-      Math.floor(Math.log(bytes) / Math.log(1024)),
-      units.length - 1,
-    );
-    const value = bytes / 1024 ** power;
-
-    return `${value >= 10 || power === 0 ? value.toFixed(0) : value.toFixed(1)} ${units[power]}`;
-  }
+  const {formatBytes} = AppFiles;
 
   function formatDuration(milliseconds) {
     if (!Number.isFinite(milliseconds) || milliseconds < 1000) {
@@ -452,7 +439,7 @@ document.addEventListener("DOMContentLoaded", () => {
     context.putImageData(imageData, 0, 0);
   }
 
-  function createProcessingCanvas(settings) {
+  function createProcessingCanvas(settings, canvas = document.createElement("canvas")) {
     if (!state.source) {
       return null;
     }
@@ -469,7 +456,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const scaledHeight = Math.max(1, Math.round(state.sourceHeight * scale));
     const rotated = settings.rotation === 90 || settings.rotation === 270;
 
-    const canvas = document.createElement("canvas");
     canvas.width = rotated ? scaledHeight : scaledWidth;
     canvas.height = rotated ? scaledWidth : scaledHeight;
 
@@ -510,20 +496,6 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
     return canvas;
-  }
-
-  function copyCanvas(sourceCanvas, targetCanvas) {
-    targetCanvas.width = sourceCanvas.width;
-    targetCanvas.height = sourceCanvas.height;
-
-    const context = targetCanvas.getContext("2d");
-
-    if (!context) {
-      return;
-    }
-
-    context.clearRect(0, 0, targetCanvas.width, targetCanvas.height);
-    context.drawImage(sourceCanvas, 0, 0);
   }
 
   function flattenBlocks(blocks) {
@@ -623,38 +595,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
     try {
       const settings = getCurrentSettings();
-      const processingCanvas = createProcessingCanvas(settings);
-
-      if (!processingCanvas) {
-        return;
+      const processingCanvas = elements.previewCanvas;
+      if (useResult && state.lastResultImage && state.lastSettings &&
+          recognitionSettingsMatch(settings, state.lastSettings)) {
+        processingCanvas.width = state.ocrWidth;
+        processingCanvas.height = state.ocrHeight;
+        processingCanvas.getContext("2d").drawImage(state.lastResultImage,
+          0, 0, state.ocrWidth, state.ocrHeight);
+      } else {
+        createProcessingCanvas(settings, processingCanvas);
       }
-
-      let baseCanvas = processingCanvas;
-
-      if (
-        useResult &&
-        state.lastResultImage &&
-        state.lastSettings &&
-        recognitionSettingsMatch(settings, state.lastSettings)
-      ) {
-        const resultCanvas = document.createElement("canvas");
-        resultCanvas.width = state.ocrWidth || processingCanvas.width;
-        resultCanvas.height = state.ocrHeight || processingCanvas.height;
-        const resultContext = resultCanvas.getContext("2d");
-
-        if (resultContext) {
-          resultContext.drawImage(
-            state.lastResultImage,
-            0,
-            0,
-            resultCanvas.width,
-            resultCanvas.height,
-          );
-          baseCanvas = resultCanvas;
-        }
-      }
-
-      copyCanvas(baseCanvas, elements.previewCanvas);
 
       if (
         useResult &&
@@ -803,21 +753,9 @@ document.addEventListener("DOMContentLoaded", () => {
     return value.charAt(0).toUpperCase() + value.slice(1);
   }
 
-  function showProgress(status, progress = null) {
-    elements.progressWrap.hidden = false;
-    elements.progressLabel.textContent = status;
-
-    if (Number.isFinite(progress)) {
-      elements.progressBar.value = Math.max(0, Math.min(100, progress));
-    } else {
-      elements.progressBar.removeAttribute("value");
-    }
-  }
-
-  function hideProgress() {
-    elements.progressWrap.hidden = true;
-    elements.progressBar.removeAttribute("value");
-  }
+  const {showProgress, hideProgress} = AppFiles.progress(
+    elements.progressWrap, elements.progressLabel, elements.progressBar,
+  );
 
   function setProcessing(processing) {
     state.processing = processing;
@@ -861,7 +799,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     state.workerIdleTimer = window.setTimeout(() => {
       void terminateWorker();
-    }, 120000);
+    }, getDeviceLimits().pixels <= 12000000 ? 30000 : 120000);
   }
 
   async function terminateWorker() {
@@ -880,7 +818,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  async function getWorker(languages) {
+  async function getWorker(languages, token) {
+    await loadToolLibrary("Tesseract");
+    if (token !== state.operationToken) return null;
     if (!window.Tesseract || typeof window.Tesseract.createWorker !== "function") {
       throw new Error(
         "The OCR engine could not be loaded. Check your connection and reload the page.",
@@ -890,19 +830,29 @@ document.addEventListener("DOMContentLoaded", () => {
     clearWorkerIdleTimer();
 
     const languageKey = languages.join("+");
+    if (state.worker && (languageKey === "ita") !== (state.workerLanguageKey === "ita")) {
+      await terminateWorker();
+      if (token !== state.operationToken) return null;
+    }
 
     if (!state.worker) {
       showProgress("Loading OCR engine and language data…");
-      state.worker = await window.Tesseract.createWorker(
+      const created = await window.Tesseract.createWorker(
         languages,
         window.Tesseract.OEM?.LSTM_ONLY ?? 1,
         {
+          ...ocrWorkerOptions(languageKey),
           logger: workerLogger,
           errorHandler(error) {
             console.error("Tesseract worker error:", error);
           },
         },
       );
+      if (token !== state.operationToken) {
+        await created.terminate();
+        return null;
+      }
+      state.worker = created;
       state.workerLanguageKey = languageKey;
     } else if (state.workerLanguageKey !== languageKey) {
       showProgress("Loading selected OCR languages…");
@@ -910,6 +860,7 @@ document.addEventListener("DOMContentLoaded", () => {
         languages,
         window.Tesseract.OEM?.LSTM_ONLY ?? 1,
       );
+      if (token !== state.operationToken) return null;
       state.workerLanguageKey = languageKey;
     }
 
@@ -969,8 +920,11 @@ document.addEventListener("DOMContentLoaded", () => {
     clearSuccessFeedback();
     showProgress("Preparing image…", 0);
 
+    let processingCanvas;
     try {
-      const processingCanvas = createProcessingCanvas(settings);
+      const worker = await getWorker(settings.languages, token);
+      if (token !== state.operationToken || !state.processing) return;
+      processingCanvas = createProcessingCanvas(settings);
 
       if (!processingCanvas) {
         throw new Error("The OCR image could not be prepared.");
@@ -979,7 +933,6 @@ document.addEventListener("DOMContentLoaded", () => {
       state.ocrWidth = processingCanvas.width;
       state.ocrHeight = processingCanvas.height;
 
-      const worker = await getWorker(settings.languages);
 
       if (token !== state.operationToken || !state.processing) {
         return;
@@ -1023,6 +976,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
+      processingCanvas.width = 0;
       const data = result?.data || {};
       const parsed = flattenBlocks(data.blocks);
       const text = String(data.text || "").replace(/\r\n?/g, "\n").trim();
@@ -1036,12 +990,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (data.imageColor && settings.showBoxes) {
         try {
-          state.lastResultImage = await imageSourceFromDataUrl(data.imageColor);
+          const image = await imageSourceFromDataUrl(data.imageColor);
+          if (token !== state.operationToken) return;
+          state.lastResultImage = image;
           state.ocrWidth =
             state.lastResultImage.naturalWidth || state.ocrWidth;
           state.ocrHeight =
             state.lastResultImage.naturalHeight || state.ocrHeight;
         } catch (error) {
+          if (token !== state.operationToken) return;
           console.warn("OCR rotated preview unavailable:", error);
           state.lastResultImage = null;
         }
@@ -1089,6 +1046,8 @@ document.addEventListener("DOMContentLoaded", () => {
           "error",
         );
       }
+    } finally {
+      if (processingCanvas) processingCanvas.width = 0;
     }
   }
 
@@ -1203,16 +1162,7 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
-  function downloadBlob(filename, blob) {
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = filename;
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
+  const downloadBlob = (filename, blob) => AppFiles.downloadBlob(blob, filename);
 
   async function copyText() {
     const text = elements.textOutput.value;
@@ -1577,11 +1527,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   window.addEventListener(
     "pagehide",
-    () => {
-      releaseSource();
+    (event) => {
+      if (state.processing) void cancelOcr();
+      if (!event.persisted) releaseSource();
       void terminateWorker();
     },
-    { once: true },
   );
 
   elements.previewCanvas.hidden = true;

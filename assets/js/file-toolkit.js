@@ -26,9 +26,15 @@
     const fail=()=>{stop();status("Processing interrupted. Try a smaller selection.");};
     try {
       worker=new Worker("../assets/js/file-worker.js");
-      worker.onerror=fail;
+      const active=worker;
+      worker.onerror=worker.onmessageerror=()=>{ if (active===worker) fail(); };
       timer=setTimeout(fail,60000);
       worker.onmessage=({data})=>{
+        if (worker!==active) return;
+        if (Number.isFinite(data.progress)) {
+          status("Processing ZIP file: "+data.progress+"%");
+          return;
+        }
         stop();
         if (data.error) status(data.error);
         else done(data);

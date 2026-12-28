@@ -16,27 +16,31 @@ for (const token of document.querySelectorAll(".brand, .agenda-brand, .xavert-sh
 for (const field of document.querySelectorAll("textarea:not([dir]), input[type=search]:not([dir])")) {
   field.dir = "auto";
 }
+const {labels} = SiteConfig;
 const tabs = [
-  ["Home", "/", "M3 10l9-7 9 7v11h-7v-7h-4v7H3z"],
-  ["Search", "/#search", "M10 3a7 7 0 1 0 .01 0M15 15l6 6"],
-  ["Saved", "/#saved", "M6 3h12v18l-6-4-6 4z"],
-  ["More", "", "M4 6h16M4 12h16M4 18h16"]
+  [labels.home, "/", "M3 10l9-7 9 7v11h-7v-7h-4v7H3z"],
+  [labels.search, "/#search", "M10 3a7 7 0 1 0 .01 0M15 15l6 6"],
+  [labels.saved, "/#saved", "M6 3h12v18l-6-4-6 4z"],
+  [labels.more, "", "M4 6h16M4 12h16M4 18h16"]
 ];
 for (const [label, href, path] of tabs) {
   const item = document.createElement(href ? "a" : "button");
   if (href) item.href = href;
-  item.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' + path + '"/></svg>' + label;
+  item.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' + path + '"/></svg>';
+  item.append(label);
   nav.append(item);
 }
 const more = document.createElement("dialog");
 more.id = "mobile-more";
-more.setAttribute("aria-label", "More");
+more.setAttribute("aria-label", labels.more);
 more.innerHTML = `<form method="dialog"><strong>More</strong><button>Close</button></form>
   <details><summary>Settings</summary><button type="button">Switch theme</button></details>
   <a href="/privacy-policy.html">Privacy</a><a href="/terms-of-use.html">Terms</a>
-  <a href="mailto:support@xavert.com">Contact</a>`;
+  <a data-site-contact></a>`;
+AppShell.identify(more, SiteConfig);
+more.querySelector("strong").textContent = labels.more;
 nav.lastChild.setAttribute("aria-haspopup", "dialog");
-nav.lastChild.onclick = () => more.showModal();
+nav.lastChild.onclick = () => AppShell.openDialog(more, nav.lastChild);
 more.querySelector("details button").onclick = () => {
   find(".theme-toggle")?.click();
   more.close();

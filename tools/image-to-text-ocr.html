@@ -500,12 +500,8 @@
     </style>
 
     <script src="../assets/js/global.js" defer></script>
-    <script src="../assets/js/utils.js" defer></script>
+    <script src="../assets/js/utils.js?api=2" defer></script>
     <script src="../assets/js/related-tools.js" defer></script>
-    <script
-      src="../assets/js/vendor/tesseract.js@7.0.0/tesseract.min.js"
-      defer
-    ></script>
     <script src="../assets/js/image-to-text-ocr.js" defer></script>
     <link rel="stylesheet" href="../assets/css/theme.css" />
     <script src="../assets/js/theme.js"></script>
@@ -925,10 +921,7 @@
         <h3>Privacy First</h3>
         <p class="about-privacy">
           Your selected image is processed locally in your browser and is not
-          uploaded to XAVERT. XAVERT serves Tesseract.js locally. Its WebAssembly OCR engine and the
-          language data required for your selected languages are downloaded from
-          third-party CDN infrastructure. Language data can be cached by your browser
-          for later use.
+          uploaded to XAVERT. XAVERT serves the OCR engine and Italian language pack locally. Other language selections may request language data from jsDelivr. The browser may cache language data.
         </p>
       </section>
 

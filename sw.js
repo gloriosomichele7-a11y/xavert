@@ -2,10 +2,12 @@
 
 // XAVERT PWA: a page that is unavailable offline must not silently become
 // the home page. Keep assets fresh while preserving previously visited pages.
-const CACHE_NAME = "xavert-shell-20261226-v36";
+const CACHE_NAME = "xavert-shell-20261228-v45-phase3-8d61c9";
 const CACHE_PREFIX = "xavert-shell-";
 const OFFLINE_URL = "/offline.html";
 const CORE_ASSETS = [
+  "/assets/js/toolkit-navigation.js",
+  "/assets/css/toolkit-navigation.css",
   "/assets/js/contact.js",
   "/assets/js/header-search.js",
   "/assets/js/mobile.js",
@@ -18,11 +20,37 @@ const CORE_ASSETS = [
   "/favicon.svg?v=20261106",
   "/work/",
   "/ai/",
-  OFFLINE_URL,
-  "/tools/storage-cleaner.html",
-  "/assets/js/storage-cleaner.js",
-  "/assets/js/storage-worker.js",
-  "/assets/css/storage-cleaner.css",
+  "/offline.html",
+  "/favicon.svg",
+  "/logo-hero.svg",
+  "/site.webmanifest?v=20261106",
+  "/assets/images/apple-touch-icon.png?v=20261106",
+  "/categorie/documenti.html",
+  "/categorie/foto.html",
+  "/categorie/file.html",
+  "/categorie/dati.html",
+  "/categorie/utilita.html",
+  "/categorie/privacy.html",
+  "/categorie/sviluppo.html",
+  "/assets/css/directory.css",
+  "/assets/css/xavert-smart.css",
+  "/assets/css/global.css",
+  "/assets/css/theme.css",
+  "/assets/js/theme.js",
+  "/assets/css/components.css",
+  "/assets/css/responsive.css",
+  "/assets/css/hub.css",
+  "/assets/css/site-header.css",
+  "/assets/js/index.js",
+  "/assets/js/xavert-smart.js",
+  "/assets/js/global.js",
+  "/assets/js/hub-i18n.js",
+  "/assets/js/pwa-install.js",
+  "/assets/images/pwa-icon-192.png?v=20261106",
+  "/assets/images/pwa-icon-512.png?v=20261106",
+  "/assets/images/pwa-icon-maskable-512.png?v=20261106"
+];
+const TOOL_ASSETS = [
   "/tools/merge-pdf.html",
   "/tools/split-pdf.html",
   "/tools/compress-pdf.html",
@@ -70,25 +98,6 @@ const CORE_ASSETS = [
   "/assets/js/pdf-toolkit.js",
   "/assets/js/compose-editor.js",
   "/assets/js/compose-interactions.js",
-  "/favicon.svg",
-  "/logo-hero.svg",
-  "/site.webmanifest?v=20261106",
-  "/assets/images/apple-touch-icon.png?v=20261106",
-  "/categorie/documenti.html",
-  "/categorie/foto.html",
-  "/categorie/file.html",
-  "/categorie/dati.html",
-  "/categorie/utilita.html",
-  "/categorie/privacy.html",
-  "/categorie/sviluppo.html",
-  "/assets/css/directory.css",
-  "/assets/css/toolkit-navigation.css",
-  "/assets/js/toolkit-navigation.js",
-  "/assets/css/xavert-smart.css",
-  "/assets/css/global.css",
-  "/assets/css/theme.css",
-  "/assets/js/theme.js",
-  "/assets/js/csv-safe.js",
   "/tools/spreadsheet-toolkit.html",
   "/assets/js/spreadsheet-toolkit.js",
   "/assets/js/spreadsheet-compare.js",
@@ -96,105 +105,161 @@ const CORE_ASSETS = [
   "/tools/image-toolkit.html",
   "/assets/js/image-toolkit.js",
   "/assets/js/image-redact.js",
+  "/assets/js/vendor/xlsx.full.min.js",
+  "/assets/js/data-integrity.js",
+  "/assets/js/pdf-merge-worker.js",
+  "/assets/js/pdf-compose-worker.js",
+  "/tools/pdf-toolkit.html",
+  "/tools/data-converter.html",
+  "/tools/word-toolkit.html",
+  "/tools/image-to-text-ocr.html",
+  "/assets/js/word-toolkit.js",
+  "/assets/js/vendor/mammoth.browser.min.js",
+  "/assets/js/vendor/underscore-umd-min.js",
+  "/assets/js/image-to-text-ocr.js",
+  "/tools/storage-cleaner.html",
+  "/assets/js/storage-cleaner.js",
+  "/assets/js/storage-worker.js",
+  "/assets/css/storage-cleaner.css",
+  "/assets/js/csv-safe.js",
   "/tools/file-toolkit.html",
-  "/tools/file-toolkit.html?tool=rename",
-  "/tools/file-toolkit.html?tool=zip",
-  "/tools/image-toolkit.html?tool=redact",
   "/assets/js/file-core.js",
   "/assets/js/file-toolkit.js",
   "/assets/js/file-worker.js",
-  "/assets/js/zip-core.js",
   "/assets/js/vendor/jszip.min.js",
-  "/assets/js/vendor/xlsx.full.min.js",
+  "/assets/js/zip-core.js",
   "/assets/js/utils.js",
-  "/assets/js/related-tools.js",
-  "/assets/css/components.css",
-  "/assets/css/responsive.css",
-  "/assets/css/hub.css",
-  "/assets/css/site-header.css",
-  "/assets/js/index.js",
-  "/assets/js/xavert-smart.js",
-  "/assets/js/global.js",
-  "/assets/js/pdf-compose-worker.js",
-  "/assets/js/hub-i18n.js",
-  "/assets/js/pwa-install.js",
-  "/assets/images/pwa-icon-192.png?v=20261106",
-  "/assets/images/pwa-icon-512.png?v=20261106",
-  "/assets/images/pwa-icon-maskable-512.png?v=20261106"
+  "/assets/js/related-tools.js"
 ];
 
-self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)));
-  self.skipWaiting();
-});
-
-self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
-      )
-    )
-  );
-  self.clients.claim();
-});
-
-function mayCache(response) {
-  // Do not cache errors, redirects or opaque responses.
-  return Boolean(response && response.ok && response.type === "basic" && !response.redirected);
+const known = new Set([...CORE_ASSETS, ...TOOL_ASSETS]);
+function staticKey(url) {
+  const path = url.pathname;
+  if (["/assets/js/vendor/heic-to@", "/assets/js/vendor/@upscalerjs-esrgan-", "/assets/js/vendor/onnx-community/ormbg-ONNX/", "/assets/js/vendor/@tensorflow-tfjs@", "/assets/js/vendor/@huggingface-transformers@", "/assets/js/vendor/upscaler@", "/assets/js/image-upscaler.js", "/assets/js/background-remover.js"].some(prefix => path.startsWith(prefix))) return;
+  // New tools bypass the incompatible unversioned helper in pre-v42 workers.
+  if (path === "/assets/js/utils.js" && url.search === "?api=2") return path;
+  if (path === "/assets/js/vendor/dompurify@3.5.1/purify.min.js" && !url.search)
+    return "/assets/js/vendor/dompurify@3.5.2/purify.min.js";
+  if (path + url.search === "/assets/js/javascript-formatter-minifier.js?v=20261219-1") return path + url.search;
+  if (known.has(path + url.search)) return path + url.search;
+  // Never store arbitrary query strings or responses generated for them.
+  if (url.search && !(path.startsWith("/tools/") && /^\?tool=[a-z0-9_-]+$/i.test(url.search))) return;
+  if (/\.(?:json|bin|onnx)$/.test(path) && !path.startsWith("/assets/js/vendor/")) return;
+  if (known.has(path) || /^\/tools\/[a-z0-9-]+\.html$/.test(path) ||
+      /^\/assets\/(?:js|css)\/[\w./@-]+\.(?:m?js|css|wasm|bcmap|pfb|ttf|icc|bin|onnx|json|traineddata\.gz)$/.test(path)) return path;
 }
 
-async function networkFirst(request, event, fallbackNavigation = false, forceRevalidate = false) {
-  const cache = await caches.open(CACHE_NAME);
-  try {
-    const response = await fetch(request, forceRevalidate ? { cache: "no-cache" } : undefined);
-    if (mayCache(response)) {
-      const save = cache.put(request, response.clone()).catch(() => {});
-      event.waitUntil(save);
+function valid(response, key) {
+  if (response.status !== 200 || response.type !== "basic" || response.redirected ||
+      /private|no-store/i.test(response.headers.get("cache-control") || "")) return false;
+  const type = response.headers.get("content-type") || "";
+  if (/\.m?js$/.test(key)) return /javascript|ecmascript/i.test(type);
+  if (/\.css$/.test(key)) return /text\/css/i.test(type);
+  return /text\/html/i.test(type) === /(?:\/|\.html)$/.test(key);
+}
+
+async function fill(cache, keys) {
+  // Bound simultaneous downloads. Cache.put commits only complete responses.
+  let cursor = 0;
+  let stopped = false;
+  async function next() {
+    while (!stopped && cursor < keys.length) {
+      const key = keys[cursor++];
+      const existing = await cache.match(key);
+      if (existing && valid(existing,key)) continue;
+      // Keep the timeout active until the response body has been saved.
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 90000);
+      try {
+        const response = await fetch(key, {cache:"reload", signal:controller.signal});
+        if (!valid(response, key)) throw Error("Invalid offline resource " + key);
+        await cache.put(key, response);
+      } finally {
+        clearTimeout(timer);
+      }
     }
-    return response;
-  } catch {
-    const saved = await cache.match(request);
-    if (saved) return saved;
-    // Query parameters select a client-side operation on the same static tool.
+  }
+  const results = await Promise.allSettled(Array.from({length:4}, () => next().catch(error => {
+    stopped = true;
+    throw error;
+  })));
+  const failed = results.find(result => result.status === "rejected");
+  if (failed) throw failed.reason;
+  const saved = new Set((await cache.keys()).map(request => {
     const url = new URL(request.url);
-    if (fallbackNavigation && url.pathname.startsWith("/tools/") && url.searchParams.has("tool")) {
-      const tool = await cache.match(url.pathname, { ignoreSearch: true });
-      if (tool) return tool;
-    }
-    if (fallbackNavigation) return (await cache.match(OFFLINE_URL)) || Response.error();
-    return Response.error();
-  }
+    return url.pathname + url.search;
+  }));
+  if (!keys.every(key => saved.has(key))) throw Error("Incomplete offline cache");
 }
 
-self.addEventListener("fetch", (event) => {
+self.addEventListener("install", event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    try {
+      await fill(cache, CORE_ASSETS);
+      // Keep previously available tools through an upgrade. Never mix versions.
+      for (const name of await caches.keys()) {
+        if (!name.startsWith(CACHE_PREFIX) || name === CACHE_NAME) continue;
+        const previous = await caches.open(name);
+        const keys = (await previous.keys()).map(r => staticKey(new URL(r.url))).filter(Boolean);
+        if (keys.includes("/assets/js/vendor/mammoth.browser.min.js")) keys.push("/assets/js/vendor/underscore-umd-min.js");
+        if (keys.some(key => /\/(word-toolkit|spreadsheet-toolkit|data-converter|compare-worker)\.js$/.test(key)))
+          keys.push("/assets/js/file-core.js","/assets/js/zip-core.js");
+        await fill(cache, [...new Set(keys)]);
+      }
+    } catch (error) {
+      await caches.delete(CACHE_NAME);
+      throw error;
+    }
+  })());
+});
+
+// Let open tabs finish with their own version before removing old resources.
+self.addEventListener("activate", event => {
+  event.waitUntil((async () => {
+    for (const name of await caches.keys()) {
+      if (name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME) await caches.delete(name);
+    }
+    await self.clients.claim();
+  })());
+});
+
+let preparing;
+self.addEventListener("message", event => {
+  if (event.data !== "prepare") return;
+  preparing ??= caches.open(CACHE_NAME).then(cache => fill(cache, [...known]))
+    .finally(() => { preparing = null; });
+  event.waitUntil(preparing.then(
+    () => event.ports[0]?.postMessage({ok:true}),
+    error => event.ports[0]?.postMessage({ok:false, reason:error.name})
+  ));
+});
+
+self.addEventListener("fetch", event => {
   const request = event.request;
-  if (request.method !== "GET") return;
-
   const url = new URL(request.url);
-  if (!/^https?:$/.test(url.protocol) || url.origin !== self.location.origin) return;
-
-  if (request.mode === "navigate") {
-    event.respondWith(networkFirst(request, event, true));
-    return;
-  }
-
-  // SVG assets are brand-critical: use the network when online, with an offline fallback.
-  // Revalidation avoids indefinitely showing the old XAVERT logo from the PWA cache.
-  const svgAsset = /\.svg$/i.test(url.pathname);
-  const mutable = /\.(?:css|m?js)$/i.test(url.pathname) || svgAsset || url.pathname === "/site.webmanifest";
-  if (mutable) {
-    event.respondWith(networkFirst(request, event, false, svgAsset));
-    return;
-  }
-
-  event.respondWith(
-    caches.open(CACHE_NAME).then(async (cache) => {
-      const saved = await cache.match(request);
-      if (saved) return saved;
-      return networkFirst(request, event);
-    })
-  );
+  if (request.method !== "GET" || url.origin !== self.location.origin ||
+      request.headers.has("range") || request.headers.has("authorization")) return;
+  const key = staticKey(url);
+  const navigation = request.mode === "navigate";
+  if (!key && !navigation) return;
+  let save;
+  const response = (async () => {
+    const cache = await caches.open(CACHE_NAME).catch(() => null);
+    const saved = key && await cache?.match(key).catch(() => null);
+    if (saved && valid(saved,key)) return saved;
+    try {
+      // Route parameters are consumed by the static page, never stored.
+      const alias = key && key !== url.pathname + url.search;
+      const fresh = await fetch(alias ? key : request);
+      if (key && cache && valid(fresh,key)) {
+        save = cache.put(key, fresh.clone()).catch(error => console.warn("Offline storage unavailable",error.name));
+      }
+      return fresh;
+    } catch {
+      return (navigation && await cache?.match(OFFLINE_URL)) || Response.error();
+    }
+  })();
+  event.respondWith(response);
+  event.waitUntil(response.then(() => save));
 });

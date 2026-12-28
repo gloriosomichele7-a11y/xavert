@@ -1,9 +1,10 @@
 "use strict";
 
+async function loadPdfEncoder() {
+  return (await loadToolLibrary("jspdf")).jsPDF;
+}
+
 async function initPdfToolkit() {
-  const pdfjsLib = await (
-    window.__xavertPdfJsReady || Promise.resolve(window.pdfjsLib)
-  );
   const toolSelector = document.getElementById("toolSelector");
 
   const panels = {
@@ -27,65 +28,34 @@ async function initPdfToolkit() {
     crop: document.getElementById("cropTool"),
   };
 
-  const requiredLibraries = {
-    PDFLib: window.PDFLib,
-    jsPDF: window.jspdf?.jsPDF,
-    JSZip: window.JSZip,
-    pdfjsLib,
-  };
-
   if (!toolSelector || Object.values(panels).some((panel) => !panel)) {
     console.error("PDF tools: HTML and JS do not match.");
     return;
   }
 
-  if (Object.values(requiredLibraries).some((library) => !library)) {
-    console.error("PDF tools: one or more PDF libraries failed to load.");
-
-    // Keep the toolkit navigable and explain the failure to visitors instead
-    // of leaving a silently inactive selector and processing buttons.
-    const notice = document.createElement("p");
-    notice.className = "pdf-warning";
-    notice.setAttribute("role", "alert");
-    notice.textContent =
-      "The PDF libraries could not be loaded. Check your connection to XAVERT and reload this page.";
-    (toolSelector.closest(".tool-card-body") || toolSelector.parentElement).append(notice);
-
-    const requestedTool = new URLSearchParams(window.location.search).get("tool");
-    if (requestedTool && Object.prototype.hasOwnProperty.call(panels, requestedTool)) {
-      toolSelector.value = requestedTool;
-    }
-
-    const showSelectedPanel = () => {
-      Object.entries(panels).forEach(([key, panel]) => {
-        panel.hidden = key !== toolSelector.value;
-      });
-    };
-    toolSelector.addEventListener("change", showSelectedPanel);
-    showSelectedPanel();
-
-    Object.values(panels).forEach((panel) => {
-      panel.querySelectorAll("[data-primary-action]").forEach((button) => {
-        button.disabled = true;
-      });
-    });
-    return;
-  }
-
-  const { PDFDocument, degrees, rgb } = requiredLibraries.PDFLib;
-  const { jsPDF } = window.jspdf;
-  const JSZip = window.JSZip;
-  const pdfjsConfig = window.__xavertPdfJsConfig || {};
-
-  if (pdfjsConfig.workerSrc) {
-    pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsConfig.workerSrc;
+  const PDFJS_LOCAL_BASE = "../assets/js/vendor/pdfjs-dist/";
+  window.__xavertPdfJsConfig = Object.freeze({
+    workerSrc: `${PDFJS_LOCAL_BASE}legacy/build/pdf.worker.min.mjs`,
+    cMapUrl: `${PDFJS_LOCAL_BASE}cmaps/`,
+    iccUrl: `${PDFJS_LOCAL_BASE}iccs/`,
+    standardFontDataUrl: `${PDFJS_LOCAL_BASE}standard_fonts/`,
+    wasmUrl: `${PDFJS_LOCAL_BASE}wasm/`,
+  });
+  const pdfjsConfig = window.__xavertPdfJsConfig;
+  async function renderer() {
+    const lib = await import("./vendor/pdfjs-dist/legacy/build/pdf.min.mjs");
+    lib.GlobalWorkerOptions.workerSrc = pdfjsConfig.workerSrc;
+    window.pdfjsLib = lib;
+    return lib;
   }
 
   const MB = 1024 * 1024;
   const deviceMemory = Number(navigator.deviceMemory) || 4;
-  const softInputLimit = Math.max(80 * MB, Math.min(250 * MB, deviceMemory * 50 * MB));
+  // Prompt earlier on small or unreported devices. File size alone cannot
+  // predict decoded pages, browser memory pressure or allocation failures.
+  const softInputLimit = Math.max(16 * MB, Math.min(160 * MB, deviceMemory * 16 * MB));
   const hardInputLimit = Math.max(300 * MB, Math.min(800 * MB, deviceMemory * 130 * MB));
-  const pageCountPreviewLimit = Math.min(100 * MB, softInputLimit);
+  const pageCountPreviewLimit = Math.min(32 * MB, deviceMemory * 4 * MB);
   const maxCanvasPixels =
     deviceMemory <= 2 ? 12_000_000 : deviceMemory <= 4 ? 20_000_000 : 32_000_000;
   const renderWarnPages = deviceMemory <= 2 ? 60 : deviceMemory <= 4 ? 120 : 200;
@@ -141,6 +111,8 @@ async function initPdfToolkit() {
   }
 
   function notify(id, text, type = "info") {
+    if (type === "error" && /out of memory|allocation failed|array buffer allocation|invalid typed array length/i.test(text))
+      text = "Not enough memory. Close other tabs or try fewer pages.";
     setMessage(id, text, type);
     if (text && type !== "info" && typeof window.showToast === "function") {
       window.showToast(text, type);
@@ -154,7 +126,10 @@ async function initPdfToolkit() {
     return `${(bytes / 1024).toFixed(1)} KB`;
   }
 
+  const cancellations = new Map();
   function startOperation(key) {
+    cancellations.get(key)?.();
+    cancellations.delete(key);
     operationVersions[key] += 1;
     return operationVersions[key];
   }
@@ -181,12 +156,16 @@ async function initPdfToolkit() {
 
   function cancelOperation(key) {
     if (!(key in operationVersions)) return;
+    cancellations.get(key)?.();
+    cancellations.delete(key);
     operationVersions[key] += 1;
     const button = byId(operationButtons[key]);
     if (button) button.disabled = false;
     const panel = panels[key];
     if (panel) panel.setAttribute("aria-busy", "false");
   }
+
+  window.addEventListener("pagehide", cancelAllOperations);
 
   function cancelAllOperations() {
     Object.keys(operationVersions).forEach(cancelOperation);
@@ -199,6 +178,7 @@ async function initPdfToolkit() {
   function setBusy(buttonId, panelKey, busy) {
     const button = byId(buttonId);
     const panel = panels[panelKey];
+    if (!busy) cancellations.delete(panelKey);
     if (button) button.disabled = busy;
     if (panel) panel.setAttribute("aria-busy", busy ? "true" : "false");
   }
@@ -233,7 +213,7 @@ async function initPdfToolkit() {
     if (total > hardInputLimit) {
       notify(
         messageId,
-        `${label} is too large for safe in-browser processing on this device (${formatFileSize(total)}).`,
+        `${label} exceeds the input limit for this operation (${formatFileSize(total)}).`,
         "error",
       );
       return false;
@@ -270,9 +250,18 @@ async function initPdfToolkit() {
     input.files = transfer.files;
   }
 
-  async function loadPdfJs(file) { return DocumentMedia.loadPdfJs(file,pdfjsLib,pdfjsConfig); }
+  async function loadPdfJs(file) { return DocumentMedia.loadPdfJs(file,await renderer(),pdfjsConfig); }
 
-  async function getPdfPageCount(file) {
+  const counts = new WeakMap();
+  function getPdfPageCount(file) {
+    if (!counts.has(file)) counts.set(file, readPageCount(file).catch(error => {
+      counts.delete(file);
+      throw error;
+    }));
+    return counts.get(file);
+  }
+
+  async function readPageCount(file) {
     let pdf = null;
     try {
       pdf = await loadPdfJs(file);
@@ -391,10 +380,13 @@ async function initPdfToolkit() {
     link.href = url;
     link.download = fileName;
     link.hidden = true;
-    document.body.append(link);
-    link.click();
-    link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+    try {
+      document.body.append(link);
+      link.click();
+    } finally {
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
   }
 
   function downloadText(text, fileName) {
@@ -494,15 +486,7 @@ async function initPdfToolkit() {
     });
   }
 
-  function canvasToBlob(canvas, type, quality) {
-    return new Promise((resolve, reject) => {
-      canvas.toBlob(
-        (blob) => (blob ? resolve(blob) : reject(new Error("Unable to create image."))),
-        type,
-        quality,
-      );
-    });
-  }
+  const { canvasToBlob } = DocumentMedia;
 
   function releaseCanvas(canvas) {
     if (!canvas) return;
@@ -510,12 +494,18 @@ async function initPdfToolkit() {
     canvas.height = 1;
   }
 
-  async function renderPdfPage(page, requestedScale) {
+  async function renderPdfPage(page, requestedScale, key, version) {
+    const preview = !key;
+    if (key) ensureActive(key, version);
     const baseViewport = page.getViewport({ scale: 1 });
     const basePixels = Math.max(1, baseViewport.width * baseViewport.height);
     const safeScale = Math.min(requestedScale, Math.sqrt(maxCanvasPixels / basePixels));
-    const scale = Math.max(0.35, safeScale);
+    if (safeScale < requestedScale && !preview)
+      throw new Error("The requested resolution exceeds the canvas limit. Use a smaller page.");
+    const scale = safeScale;
     const viewport = page.getViewport({ scale });
+    if (Math.max(viewport.width, viewport.height) > 16384)
+      throw new Error("This page is too large to render at the requested resolution.");
     const canvas = document.createElement("canvas");
     const context = canvas.getContext("2d", { alpha: false });
 
@@ -526,13 +516,42 @@ async function initPdfToolkit() {
     context.imageSmoothingEnabled = true;
     context.imageSmoothingQuality = "high";
 
-    await page.render({
-      canvasContext: context,
-      viewport,
-      background: "#ffffff",
-    }).promise;
+    try {
+      const task = page.render({ canvasContext: context, viewport, background: "#ffffff" });
+      if (key) cancellations.set(key, () => task.cancel());
+      await task.promise;
+      if (key) ensureActive(key, version);
+      return { canvas, viewport, baseViewport, scale };
+    } catch (error) {
+      releaseCanvas(canvas);
+      if (key) ensureActive(key, version);
+      throw error;
+    } finally {
+      if (key && operationVersions[key] === version) cancellations.delete(key);
+    }
+  }
 
-    return { canvas, viewport, baseViewport, scale };
+  function mergeInWorker(files, version) {
+    return new Promise((resolve, reject) => {
+      const worker = new Worker("../assets/js/pdf-merge-worker.js");
+      const finish = (error, bytes) => {
+        worker.terminate();
+        if (error) reject(error);
+        else resolve(bytes);
+      };
+      cancellations.set("merge", () => finish(new OperationCancelledError()));
+      worker.onerror = worker.onmessageerror = () =>
+        finish(new Error("PDF processing stopped. Try fewer files or reload the page."));
+      worker.onmessage = ({ data }) => {
+        if (version !== operationVersions.merge) return;
+        if (data.error) return finish(new Error(data.error));
+        if (data.bytes) return finish(null, data.bytes);
+        setMessage("mergeMessage", data.done === files.length ? "Finalizing merged PDF..." :
+          "Merging file " + (data.done + 1) + " of " + files.length + "...");
+      };
+      setMessage("mergeMessage", "Merging file 1 of " + files.length + "...");
+      try { worker.postMessage(files); } catch (error) { finish(error); }
+    });
   }
 
   async function mergePdf() {
@@ -553,26 +572,14 @@ async function initPdfToolkit() {
     setBusy("mergeBtn", key, true);
 
     try {
-      const merged = await PDFDocument.create();
-      for (let index = 0; index < files.length; index += 1) {
-        ensureActive(key, version);
-        setMessage("mergeMessage", `Merging file ${index + 1} of ${files.length}...`, "info");
-        const source = await PDFDocument.load(await files[index].arrayBuffer());
-        ensureActive(key, version);
-        const pages = await merged.copyPages(source, source.getPageIndices());
-        pages.forEach((page) => merged.addPage(page));
-      }
-
-      ensureActive(key, version);
-      setMessage("mergeMessage", "Finalizing merged PDF...", "info");
-      const bytes = await merged.save();
+      const bytes = await mergeInWorker(files, version);
       ensureActive(key, version);
       downloadBlob(new Blob([bytes], { type: "application/pdf" }), "merged-document.pdf");
       notify("mergeMessage", "PDF files merged successfully.", "success");
     } catch (error) {
-      if (!(error instanceof OperationCancelledError)) {
+      if (operationVersions[key] === version && !(error instanceof OperationCancelledError)) {
         console.error(error);
-        notify("mergeMessage", "Unable to merge PDF files.", "error");
+        notify("mergeMessage", error.message || "Unable to merge PDF files.", "error");
       }
     } finally {
       if (operationVersions[key] === version) setBusy("mergeBtn", key, false);
@@ -590,7 +597,7 @@ async function initPdfToolkit() {
 
     try {
       setMessage("splitMessage", "Reading PDF...", "info");
-      const source = await PDFDocument.load(await file.arrayBuffer());
+      const source = await (await loadToolLibrary("PDFLib")).PDFDocument.load(await file.arrayBuffer());
       ensureActive(key, version);
       const pageCount = source.getPageCount();
       const mode = byId("splitMode").value;
@@ -614,12 +621,12 @@ async function initPdfToolkit() {
         throw new OperationCancelledError();
       }
 
-      const zip = new JSZip();
+      const zip = new (await loadToolLibrary("JSZip"))();
       for (let position = 0; position < pages.length; position += 1) {
         ensureActive(key, version);
         setMessage("splitMessage", `Creating page ${position + 1} of ${pages.length}...`, "info");
         const pageIndex = pages[position];
-        const result = await PDFDocument.create();
+        const result = await (await loadToolLibrary("PDFLib")).PDFDocument.create();
         const [page] = await result.copyPages(source, [pageIndex]);
         result.addPage(page);
         zip.file(`page-${pageIndex + 1}.pdf`, await result.save());
@@ -627,12 +634,12 @@ async function initPdfToolkit() {
 
       ensureActive(key, version);
       setMessage("splitMessage", "Building ZIP file...", "info");
-      const zipBlob = await zip.generateAsync({ type: "blob", compression: "STORE" });
+      const zipBlob = await zip.generateAsync({ type: "blob", compression: "STORE", streamFiles: true });
       ensureActive(key, version);
       downloadBlob(zipBlob, "split-pages.zip");
       notify("splitMessage", "PDF pages extracted successfully.", "success");
     } catch (error) {
-      if (!(error instanceof OperationCancelledError)) {
+      if (operationVersions[key] === version && !(error instanceof OperationCancelledError)) {
         console.error(error);
         notify("splitMessage", error instanceof Error ? error.message : "Unable to split PDF file.", "error");
       }
@@ -658,6 +665,8 @@ async function initPdfToolkit() {
     setBusy("imagesToPdfBtn", key, true);
 
     try {
+      const jsPDF = await loadPdfEncoder();
+      ensureActive(key, version);
       const pdf = new jsPDF({ unit: "mm", format: "a4", compress: true });
       const pageWidth = 210;
       const pageHeight = 297;
@@ -666,15 +675,15 @@ async function initPdfToolkit() {
         ensureActive(key, version);
         setMessage("imageMessage", `Adding image ${index + 1} of ${files.length}...`, "info");
         const file = files[index];
-        const image = await loadImageFromFile(file);
+        const { naturalWidth, naturalHeight } = await loadImageFromFile(file);
         const bytes = new Uint8Array(await file.arrayBuffer());
         ensureActive(key, version);
 
         let width = pageWidth;
-        let height = (image.naturalHeight * width) / image.naturalWidth;
+        let height = (naturalHeight * width) / naturalWidth;
         if (height > pageHeight) {
           height = pageHeight;
-          width = (image.naturalWidth * height) / image.naturalHeight;
+          width = (naturalWidth * height) / naturalHeight;
         }
 
         if (index > 0) pdf.addPage("a4", "portrait");
@@ -694,7 +703,7 @@ async function initPdfToolkit() {
       downloadBlob(pdf.output("blob"), "images-to-pdf.pdf");
       notify("imageMessage", "Images converted to PDF successfully.", "success");
     } catch (error) {
-      if (!(error instanceof OperationCancelledError)) {
+      if (operationVersions[key] === version && !(error instanceof OperationCancelledError)) {
         console.error(error);
         notify("imageMessage", "Unable to convert images to PDF.", "error");
       }
@@ -723,7 +732,7 @@ async function initPdfToolkit() {
       ensureActive(key, version);
       if (!confirmPageCount(pdf.numPages, "This PDF")) throw new OperationCancelledError();
 
-      const zip = new JSZip();
+      const zip = new (await loadToolLibrary("JSZip"))();
       for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
         ensureActive(key, version);
         setMessage(messageId, `Converting page ${pageNumber} of ${pdf.numPages}...`, "info");
@@ -731,7 +740,7 @@ async function initPdfToolkit() {
         let canvas = null;
 
         try {
-          ({ canvas } = await renderPdfPage(page, 2));
+          ({ canvas } = await renderPdfPage(page, 2, key, version));
           ensureActive(key, version);
           const blob = format === "jpg"
             ? await canvasToBlob(canvas, "image/jpeg", 0.92)
@@ -745,13 +754,16 @@ async function initPdfToolkit() {
       }
 
       ensureActive(key, version);
+      await pdf.destroy();
+      pdf = null;
+      ensureActive(key, version);
       setMessage(messageId, "Building ZIP file...", "info");
-      const zipBlob = await zip.generateAsync({ type: "blob", compression: "STORE" });
+      const zipBlob = await zip.generateAsync({ type: "blob", compression: "STORE", streamFiles: true });
       ensureActive(key, version);
       downloadBlob(zipBlob, `pdf-to-${format}.zip`);
       notify(messageId, `PDF converted to ${format.toUpperCase()} successfully.`, "success");
     } catch (error) {
-      if (!(error instanceof OperationCancelledError)) {
+      if (operationVersions[key] === version && !(error instanceof OperationCancelledError)) {
         console.error(error);
         notify(messageId, error instanceof Error ? error.message : `Unable to convert PDF to ${format.toUpperCase()}.`, "error");
       }
@@ -772,7 +784,7 @@ async function initPdfToolkit() {
 
     try {
       setMessage(messageId, busyText, "info");
-      const pdf = await PDFDocument.load(await file.arrayBuffer());
+      const pdf = await (await loadToolLibrary("PDFLib")).PDFDocument.load(await file.arrayBuffer());
       ensureActive(key, version);
       await edit(pdf, version);
       ensureActive(key, version);
@@ -781,7 +793,7 @@ async function initPdfToolkit() {
       downloadBlob(new Blob([bytes], { type: "application/pdf" }), outputName);
       notify(messageId, successText, "success");
     } catch (error) {
-      if (!(error instanceof OperationCancelledError)) {
+      if (operationVersions[key] === version && !(error instanceof OperationCancelledError)) {
         console.error(error);
         notify(messageId, error instanceof Error ? error.message : "Unable to process PDF.", "error");
       }
@@ -801,7 +813,7 @@ async function initPdfToolkit() {
       outputName: "rotated-document.pdf",
       successText: "PDF rotated successfully.",
       edit: async (pdf) => {
-        pdf.getPages().forEach((page) => page.setRotation(degrees((page.getRotation().angle + angle) % 360)));
+        pdf.getPages().forEach((page) => page.setRotation(window.PDFLib.degrees((page.getRotation().angle + angle) % 360)));
       },
     });
   }
@@ -817,7 +829,7 @@ async function initPdfToolkit() {
 
     try {
       setMessage("extractMessage", "Extracting pages...", "info");
-      const source = await PDFDocument.load(await file.arrayBuffer());
+      const source = await (await loadToolLibrary("PDFLib")).PDFDocument.load(await file.arrayBuffer());
       ensureActive(key, version);
       const pages = parsePageSelection(
         byId("extractPages").value,
@@ -826,7 +838,7 @@ async function initPdfToolkit() {
       );
       if (!pages.length) throw new Error("Please enter valid page numbers.");
 
-      const result = await PDFDocument.create();
+      const result = await (await loadToolLibrary("PDFLib")).PDFDocument.create();
       const copied = await result.copyPages(source, pages);
       copied.forEach((page) => result.addPage(page));
       ensureActive(key, version);
@@ -838,7 +850,7 @@ async function initPdfToolkit() {
       );
       notify("extractMessage", "Pages extracted successfully.", "success");
     } catch (error) {
-      if (!(error instanceof OperationCancelledError)) {
+      if (operationVersions[key] === version && !(error instanceof OperationCancelledError)) {
         console.error(error);
         notify(
           "extractMessage",
@@ -862,7 +874,7 @@ async function initPdfToolkit() {
 
     try {
       setMessage("deleteMessage", "Deleting pages...", "info");
-      const source = await PDFDocument.load(await file.arrayBuffer());
+      const source = await (await loadToolLibrary("PDFLib")).PDFDocument.load(await file.arrayBuffer());
       ensureActive(key, version);
       const pageCount = source.getPageCount();
       const pagesToDelete = parsePageSelection(byId("deletePages").value, pageCount, true);
@@ -870,14 +882,14 @@ async function initPdfToolkit() {
       const deleteSet = new Set(pagesToDelete);
       const keep = Array.from({ length: pageCount }, (_, index) => index).filter((index) => !deleteSet.has(index));
       if (!keep.length) throw new Error("You cannot delete all pages.");
-      const result = await PDFDocument.create();
+      const result = await (await loadToolLibrary("PDFLib")).PDFDocument.create();
       const copied = await result.copyPages(source, keep);
       copied.forEach((page) => result.addPage(page));
       ensureActive(key, version);
       downloadBlob(new Blob([await result.save()], { type: "application/pdf" }), "cleaned-document.pdf");
       notify("deleteMessage", "Pages deleted successfully.", "success");
     } catch (error) {
-      if (!(error instanceof OperationCancelledError)) {
+      if (operationVersions[key] === version && !(error instanceof OperationCancelledError)) {
         console.error(error);
         notify("deleteMessage", error instanceof Error ? error.message : "Unable to delete pages.", "error");
       }
@@ -914,7 +926,7 @@ async function initPdfToolkit() {
             y: height * 0.5,
             size,
             opacity: 0.3,
-            rotate: degrees(45),
+            rotate: window.PDFLib.degrees(45),
           });
         });
       },
@@ -939,6 +951,8 @@ async function initPdfToolkit() {
       }[byId("compressLevel").value];
 
       setMessage("compressMessage", "Reading PDF...", "info");
+      const jsPDF = await loadPdfEncoder();
+      ensureActive(key, version);
       source = await loadPdfJs(file);
       ensureActive(key, version);
       if (!confirmPageCount(source.numPages, "This PDF")) throw new OperationCancelledError();
@@ -951,10 +965,13 @@ async function initPdfToolkit() {
         let canvas = null;
 
         try {
-          const rendered = await renderPdfPage(page, settings.scale);
+          const rendered = await renderPdfPage(page, settings.scale, key, version);
           canvas = rendered.canvas;
           const { baseViewport } = rendered;
           const jpegBlob = await canvasToBlob(canvas, "image/jpeg", settings.quality);
+          releaseCanvas(canvas);
+          canvas = null;
+          ensureActive(key, version);
           const jpegBytes = new Uint8Array(await jpegBlob.arrayBuffer());
           ensureActive(key, version);
 
@@ -975,6 +992,8 @@ async function initPdfToolkit() {
         }
       }
 
+      await source.destroy();
+      source = null;
       if (!result) throw new Error("Unable to rebuild PDF.");
       ensureActive(key, version);
       setMessage("compressMessage", "Finalizing compressed PDF...", "info");
@@ -990,7 +1009,7 @@ async function initPdfToolkit() {
         "success",
       );
     } catch (error) {
-      if (!(error instanceof OperationCancelledError)) {
+      if (operationVersions[key] === version && !(error instanceof OperationCancelledError)) {
         console.error(error);
         notify("compressMessage", error instanceof Error ? error.message : "Unable to compress PDF.", "error");
       }
@@ -1013,7 +1032,7 @@ async function initPdfToolkit() {
 
     try {
       setMessage("reorderMessage", "Reordering pages...", "info");
-      const source = await PDFDocument.load(await file.arrayBuffer());
+      const source = await (await loadToolLibrary("PDFLib")).PDFDocument.load(await file.arrayBuffer());
       ensureActive(key, version);
       const pageCount = source.getPageCount();
       const rawItems = byId("reorderPages").value.split(",").map((item) => item.trim());
@@ -1022,14 +1041,14 @@ async function initPdfToolkit() {
       if (new Set(values).size !== values.length) throw new Error("Duplicate page numbers are not allowed.");
       if (values.some((page) => page < 1 || page > pageCount)) throw new Error("One or more page numbers are invalid.");
 
-      const result = await PDFDocument.create();
+      const result = await (await loadToolLibrary("PDFLib")).PDFDocument.create();
       const copied = await result.copyPages(source, values.map((page) => page - 1));
       copied.forEach((page) => result.addPage(page));
       ensureActive(key, version);
       downloadBlob(new Blob([await result.save()], { type: "application/pdf" }), "reordered-document.pdf");
       notify("reorderMessage", "Pages reordered successfully.", "success");
     } catch (error) {
-      if (!(error instanceof OperationCancelledError)) {
+      if (operationVersions[key] === version && !(error instanceof OperationCancelledError)) {
         console.error(error);
         notify("reorderMessage", error instanceof Error ? error.message : "Unable to reorder pages.", "error");
       }
@@ -1069,7 +1088,7 @@ async function initPdfToolkit() {
             "top-right": [width - approxWidth - 36, height - 36],
           };
           const [x, y] = positions[position];
-          page.drawText(text, { x, y, size: fontSize, color: rgb(0, 0, 0) });
+          page.drawText(text, { x, y, size: fontSize, color: window.PDFLib.rgb(0, 0, 0) });
         });
       },
     });
@@ -1460,7 +1479,7 @@ async function initPdfToolkit() {
       ensureActive(key, version);
       if (signOverlay.hidden || !signPlacement) throw new Error("Add a signature and place it on the preview first.");
       setMessage("signMessage", "Applying the signature to the selected page...", "info");
-      const pdf = await PDFDocument.load(await file.arrayBuffer());
+      const pdf = await (await loadToolLibrary("PDFLib")).PDFDocument.load(await file.arrayBuffer());
       ensureActive(key, version);
       if (pageNumber > pdf.getPageCount()) throw new Error("Page number is higher than the PDF page count.");
 
@@ -1500,7 +1519,7 @@ async function initPdfToolkit() {
         x: cx, y: cy,
         width: drawWidth,
         height: drawHeight,
-        rotate: degrees(drawAngle),
+        rotate: window.PDFLib.degrees(drawAngle),
       });
       ensureActive(key, version);
       const bytes = await pdf.save();
@@ -1508,7 +1527,7 @@ async function initPdfToolkit() {
       downloadBlob(new Blob([bytes], { type: "application/pdf" }), "signed-document.pdf");
       notify("signMessage", "Signature placed successfully. Check the downloaded PDF before using it.", "success");
     } catch (error) {
-      if (!(error instanceof OperationCancelledError)) {
+      if (operationVersions[key] === version && !(error instanceof OperationCancelledError)) {
         console.error(error);
         notify("signMessage", error instanceof Error ? error.message : "Unable to sign PDF.", "error");
       }
@@ -1553,8 +1572,9 @@ async function initPdfToolkit() {
           byId("ocrLanguage").value,
           Tesseract.OEM?.LSTM_ONLY ?? 1,
           {
+            ...ocrWorkerOptions(byId("ocrLanguage").value),
             logger: (entry) => {
-              if (entry?.status === "recognizing text" && Number.isFinite(entry.progress)) {
+              if (operationVersions[key] === version && entry?.status === "recognizing text" && Number.isFinite(entry.progress)) {
                 setMessage("ocrMessage", `Recognizing text: ${Math.round(entry.progress * 100)}%`, "info");
               }
             },
@@ -1573,8 +1593,13 @@ async function initPdfToolkit() {
 
         try {
           if (mode === "ocr") {
-            ({ canvas } = await renderPdfPage(page, 2));
-            const result = await worker.recognize(canvas);
+            ({ canvas } = await renderPdfPage(page, 2, key, version));
+            const cancelled = new Promise((_, reject) => {
+              cancellations.set(key, () => reject(new OperationCancelledError()));
+            });
+            const result = await Promise.race([worker.recognize(canvas), cancelled]);
+            ensureActive(key, version);
+            cancellations.delete(key);
             pageText = String(result?.data?.text || "").trim();
           } else {
             pageText = await extractPageText(page);
@@ -1592,7 +1617,7 @@ async function initPdfToolkit() {
       byId("downloadOcrBtn").disabled = false;
       notify("ocrMessage", `Text extracted from ${pages.length} page${pages.length === 1 ? "" : "s"}.`, "success");
     } catch (error) {
-      if (!(error instanceof OperationCancelledError)) {
+      if (operationVersions[key] === version && !(error instanceof OperationCancelledError)) {
         console.error(error);
         notify("ocrMessage", error instanceof Error ? error.message : "Unable to extract PDF text.", "error");
       }
@@ -1691,7 +1716,7 @@ async function initPdfToolkit() {
       byId("downloadCompareBtn").disabled = false;
       notify("compareMessage", changedPages ? `${changedPages} changed page${changedPages === 1 ? "" : "s"} detected.` : "No embedded-text differences detected.", "success");
     } catch (error) {
-      if (!(error instanceof OperationCancelledError)) {
+      if (operationVersions[key] === version && !(error instanceof OperationCancelledError)) {
         console.error(error);
         notify("compareMessage", error instanceof Error ? error.message : "Unable to compare PDF files.", "error");
       }
@@ -1856,6 +1881,8 @@ async function initPdfToolkit() {
     let source = null;
 
     try {
+      const jsPDF = await loadPdfEncoder();
+      ensureActive(key, version);
       source = await loadPdfJs(file);
       ensureActive(key, version);
       if (!confirmPageCount(source.numPages, "This PDF")) throw new OperationCancelledError();
@@ -1868,7 +1895,7 @@ async function initPdfToolkit() {
         let canvas = null;
 
         try {
-          const rendered = await renderPdfPage(page, 1.6);
+          const rendered = await renderPdfPage(page, 1.6, key, version);
           canvas = rendered.canvas;
           if (currentPage === pageNumber) {
             const context = canvas.getContext("2d", { alpha: false });
@@ -1877,6 +1904,9 @@ async function initPdfToolkit() {
           }
 
           const jpegBlob = await canvasToBlob(canvas, "image/jpeg", 0.94);
+          releaseCanvas(canvas);
+          canvas = null;
+          ensureActive(key, version);
           const jpegBytes = new Uint8Array(await jpegBlob.arrayBuffer());
           const pageWidth = rendered.baseViewport.width;
           const pageHeight = rendered.baseViewport.height;
@@ -1891,12 +1921,14 @@ async function initPdfToolkit() {
         }
       }
 
+      await source.destroy();
+      source = null;
       if (!result) throw new Error("Unable to rebuild PDF.");
       ensureActive(key, version);
       downloadBlob(result.output("blob"), "redacted-document.pdf");
       notify("redactMessage", "Permanent redaction applied. The output was flattened for privacy.", "success");
     } catch (error) {
-      if (!(error instanceof OperationCancelledError)) {
+      if (operationVersions[key] === version && !(error instanceof OperationCancelledError)) {
         console.error(error);
         notify("redactMessage", error instanceof Error ? error.message : "Unable to redact PDF.", "error");
       }
@@ -2070,7 +2102,7 @@ async function initPdfToolkit() {
   switchTool();
   try {
     if (!window.PdfCompose) throw new Error("Missing PDF editor module.");
-    window.PdfCompose.init(pdfjsLib, downloadBlob);
+    window.PdfCompose.init(renderer, downloadBlob);
   } catch {
     document.getElementById("cpStatus").textContent =
       "The PDF editor could not start. Reload the page or try a current browser.";

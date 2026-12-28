@@ -89,7 +89,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Strict canonical number detection. Strings like 0012 stay as text.
     if (/^-?(?:0|[1-9][0-9]*)(?:[.][0-9]+)?(?:[eE][+-]?[0-9]+)?$/.test(trimmed)) {
       const number = Number(trimmed);
-      if (Number.isFinite(number)) return number;
+      if (trimmed === text && XavertData.safeNumber(trimmed)) return number;
     }
     if (trimmed === "TRUE") return true;
     if (trimmed === "FALSE") return false;
@@ -130,16 +130,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function normalizeRows(rows) {
     const safeRows = Array.isArray(rows) ? rows : [];
-    const normalized = safeRows.map((row) => {
-      const values = Array.isArray(row) ? row : [row];
-      return values.map((value) => {
-        if (value === null || typeof value === "undefined") return "";
-        if (value instanceof Date) return new Date(value.getTime());
-        if (["number", "boolean", "string"].includes(typeof value)) return value;
-        return String(value);
-      });
-    });
-    const width = Math.max(1, ...normalized.map((row) => row.length));
+    // Only called with newly created arrays. Normalize them in place.
+    const normalized = safeRows;
+    for (const row of normalized) {
+      for (let i=0; i<row.length; i++) {
+        const value = row[i];
+        if (value == null) row[i] = "";
+        else if (typeof value === "object" && !(value instanceof Date)) row[i] = String(value);
+      }
+    }
+    const width = normalized.reduce((max, row) => Math.max(max, row.length), 1);
     normalized.forEach((row) => {
       while (row.length < width) row.push("");
     });
@@ -167,7 +167,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     const rows = currentRows();
-    const width = Math.max(1, ...rows.map((row) => row.length));
+    const width = rows[0].length;
     elements.sortColumn.replaceChildren();
     for (let index = 0; index < width; index += 1) {
       const option = document.createElement("option");
@@ -190,19 +190,20 @@ document.addEventListener("DOMContentLoaded", () => {
   function matchingRowIndexes(rows) {
     const query = elements.searchInput.value.trim().toLocaleLowerCase();
     const indexes = [];
+    let total = 0;
     for (let index = 1; index < rows.length; index += 1) {
       if (!query || rows[index].some((_value, column) => cellText(rows[index], column).toLocaleLowerCase().includes(query))) {
-        indexes.push(index);
+        total++;
+        if (indexes.length < PREVIEW_LIMIT) indexes.push(index);
       }
     }
-    return indexes;
+    return { indexes, total };
   }
 
   function renderTable() {
     const rows = currentRows();
-    const width = Math.max(1, ...rows.map((row) => row.length));
-    const rowIndexes = matchingRowIndexes(rows);
-    const shownIndexes = rowIndexes.slice(0, PREVIEW_LIMIT);
+    const width = rows[0].length;
+    const { indexes: shownIndexes, total } = matchingRowIndexes(rows);
     const thead = document.createElement("thead");
     const headerRow = document.createElement("tr");
     const corner = document.createElement("th");
@@ -240,9 +241,9 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     elements.sheetTable.replaceChildren(thead, tbody);
-    const hiddenCount = Math.max(0, rowIndexes.length - shownIndexes.length);
+    const hiddenCount = Math.max(0, total - shownIndexes.length);
     const filterText = elements.searchInput.value.trim()
-      ? `${rowIndexes.length} matching row${rowIndexes.length === 1 ? "" : "s"}. `
+      ? `${total} matching row${total === 1 ? "" : "s"}. `
       : "";
     elements.previewNote.textContent = hiddenCount
       ? `${filterText}Showing the first ${PREVIEW_LIMIT} rows for performance. All rows remain available in downloads.`
@@ -261,6 +262,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const nextSheets = new Map();
     workbook.SheetNames.forEach((name) => {
       const worksheet = workbook.Sheets[name];
+      XavertData.checkCells(worksheet);
       const values = XLSX.utils.sheet_to_json(worksheet, {
         header: 1,
         defval: "",
@@ -295,6 +297,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     if (!nextSheets.size) throw new Error("The workbook does not contain readable worksheets.");
+    if (![...nextSheets.values()].some(rows => rows.some(rowHasData))) XavertData.fail("The workbook is empty.");
     state.sheets = nextSheets;
     state.dataModified = false;
     state.currentSheet = nextSheets.keys().next().value;
@@ -304,10 +307,19 @@ document.addEventListener("DOMContentLoaded", () => {
       ? `${sourceName} · sample workbook`
       : `${sourceName} · ${formatBytes(fileSize)} · ${nextSheets.size} sheet${nextSheets.size === 1 ? "" : "s"}`;
     refreshWorkspace();
+    enableExport(true);
+  }
+
+  let revision = 0;
+  function enableExport(enabled) {
+    elements.downloadXlsxBtn.disabled = elements.downloadCsvBtn.disabled =
+      elements.downloadJsonBtn.disabled = !enabled;
   }
 
   async function openFile(file) {
     if (!file) return;
+    const id = ++revision;
+    enableExport(false);
     const extension = file.name.toLowerCase().split(".").pop();
     if (!allowedExtensions.has(extension)) {
       notify("Choose an XLSX, XLS, ODS or CSV file.", "error");
@@ -321,24 +333,34 @@ document.addEventListener("DOMContentLoaded", () => {
       notify("The spreadsheet must be smaller than 25 MB.", "error");
       return;
     }
-    if (typeof window.XLSX === "undefined") {
-      notify("Spreadsheet support is unavailable. Refresh the page and try again.", "error");
-      return;
-    }
-
     notify("Opening spreadsheet…", "info", false);
     try {
+      if (!await ensureExcel(id)) return;
       const buffer = await file.arrayBuffer();
-      const workbook = XLSX.read(buffer, { type: "array", raw: /\.csv$/i.test(file.name), cellDates: true, cellNF: true, cellFormula: true, sheetStubs: true });
+      if (id !== revision) return;
+      await new Promise(resolve => setTimeout(resolve, 0));
+      if (id !== revision) return;
+      let workbook;
+      if (extension === "csv") {
+        workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(XavertData.csvRows(buffer)), "Sheet1");
+      } else {
+        XavertData.checkWorkbook(buffer, file.name);
+        if (!/\.xls$/i.test(file.name) && !await ZipTools.verifyOffice(buffer, undefined, () => id === revision)) return;
+        workbook = XLSX.read(buffer, { type: "array", cellDates: true, cellNF: true, cellFormula: true, sheetStubs: true });
+      }
       loadWorkbook(workbook, file.name, file.size);
       notify("Spreadsheet opened locally in your browser.", "success");
     } catch (error) {
       console.error(error);
-      notify("The spreadsheet could not be read. It may be damaged, encrypted or unsupported.", "error");
+      if (id !== revision) return;
+      notify(error.xavertConversionError ? error.message : "The spreadsheet could not be read. It may be damaged, encrypted or unsupported.", "error");
     }
   }
 
   function clearAll() {
+    revision++;
+    enableExport(false);
     state.sheets.clear();
     state.currentSheet = "";
     state.sourceName = "spreadsheet";
@@ -351,11 +373,19 @@ document.addEventListener("DOMContentLoaded", () => {
     notify("", "info", false);
   }
 
-  function loadSample() {
-    if (typeof window.XLSX === "undefined") {
-      notify("Spreadsheet support is unavailable. Refresh the page and try again.", "error");
-      return;
+  async function ensureExcel(id) {
+    try {
+      await loadToolLibrary("XLSX");
+      return id === revision;
+    } catch (error) {
+      if (id === revision) notify(error.message, "error");
+      return false;
     }
+  }
+
+  async function loadSample() {
+    enableExport(false);
+    if (!await ensureExcel(++revision)) return;
     const workbook = XLSX.utils.book_new();
     const sales = [
       ["Product", "Category", "Units", "Revenue"],
@@ -426,7 +456,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const data = [];
     let removed = 0;
     rows.slice(1).forEach((row) => {
-      const key = JSON.stringify(row.map((_value, index) => cellText(row, index).trim()));
+      const key = JSON.stringify(row.map(value => [typeof value, value]));
       if (seen.has(key)) removed += 1;
       else {
         seen.add(key);
@@ -452,7 +482,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function addRow() {
     const rows = currentRows();
-    const width = Math.max(1, ...rows.map((row) => row.length));
+    const width = rows[0].length;
     rows.push(Array(width).fill(""));
     state.dataModified = true;
     elements.searchInput.value = "";
@@ -467,9 +497,16 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
     const headers = [];
+    for (const rows of state.sheets.values()) {
+      const names = rows[0].map((_, i) => displayHeader(cellText(rows[0], i), i));
+      if (new Set(names).size !== names.length || !hasSavedValues(rows)) {
+        notify("Use unique headers and recalculate formulas before merging.", "error");
+        return;
+      }
+    }
     const headerKeys = new Set();
     state.sheets.forEach((rows) => {
-      const width = Math.max(1, ...rows.map((row) => row.length));
+      const width = rows[0].length;
       for (let index = 0; index < width; index += 1) {
         const header = displayHeader(cellText(rows[0], index), index);
         if (!headerKeys.has(header)) {
@@ -505,38 +542,28 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
-  function rowsToRecords(rows) {
-    const headers = [];
-    const used = new Set();
-    const width = Math.max(1, ...rows.map((row) => row.length));
-    for (let index = 0; index < width; index += 1) {
-      const base = displayHeader(cellText(rows[0], index), index);
-      let header = base;
-      let suffix = 2;
-      while (used.has(header)) {
-        header = `${base} ${suffix}`;
-        suffix += 1;
-      }
-      used.add(header);
-      headers.push(header);
+  function hasSavedValues(rows) {
+    return rows.every(row => !rowFormulas.has(row) ||
+      [...rowFormulas.get(row).values()].every(cell => !state.dataModified && cell.v != null));
+  }
+
+  function exportRows(action) {
+    try {
+      if (!hasSavedValues(currentRows())) XavertData.fail("Recalculate formulas before exporting or save as XLSX.");
+      action();
+    } catch (error) {
+      notify(error.xavertConversionError ? error.message : "Export failed. Try again.", "error");
     }
-    return rows.slice(1).map((row) => Object.fromEntries(headers.map((header, index) => [header, row[index] ?? ""])));
   }
 
   function downloadBlob(blob, fileName) {
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = fileName;
-    document.body.append(anchor);
-    anchor.click();
-    anchor.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    if (!window.downloadFile(fileName, blob)) XavertData.fail("Download failed. Try again.");
   }
 
   function buildWorkbook() {
     const workbook = XLSX.utils.book_new();
     state.sheets.forEach((rows, name) => {
+      XavertData.checkExcelRows(rows);
       const worksheet = XLSX.utils.aoa_to_sheet(rows, { cellDates: true });
       rows.forEach((row, r) => {
         const formulas = rowFormulas.get(row);
@@ -583,7 +610,7 @@ document.addEventListener("DOMContentLoaded", () => {
       );
     } catch (error) {
       console.error(error);
-      notify("The XLSX workbook could not be created.", "error");
+      notify(error.xavertConversionError ? error.message : "The XLSX workbook could not be created.", "error");
     }
   }
 
@@ -602,7 +629,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function downloadJson() {
     if (!state.sheets.size) return;
-    const json = JSON.stringify(rowsToRecords(currentRows()), null, 2);
+    const json = JSON.stringify(XavertData.records(currentRows()), null, 2);
     downloadBlob(new Blob([json], { type: "application/json;charset=utf-8" }), `${state.sourceName}-${cleanFileStem(state.currentSheet)}.json`);
     notify(
       workbookHasFormulas()
@@ -688,6 +715,6 @@ document.addEventListener("DOMContentLoaded", () => {
   elements.addRowBtn.addEventListener("click", addRow);
   elements.mergeSheetsBtn.addEventListener("click", mergeAllSheets);
   elements.downloadXlsxBtn.addEventListener("click", downloadXlsx);
-  elements.downloadCsvBtn.addEventListener("click", downloadCsv);
-  elements.downloadJsonBtn.addEventListener("click", downloadJson);
+  elements.downloadCsvBtn.addEventListener("click", () => exportRows(downloadCsv));
+  elements.downloadJsonBtn.addEventListener("click", () => exportRows(downloadJson));
 });

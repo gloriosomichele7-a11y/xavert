@@ -180,20 +180,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  function formatBytes(bytes) {
-    if (!Number.isFinite(bytes) || bytes <= 0) {
-      return "0 B";
-    }
-
-    const units = ["B", "KB", "MB", "GB"];
-    const power = Math.min(
-      Math.floor(Math.log(bytes) / Math.log(1024)),
-      units.length - 1,
-    );
-    const value = bytes / 1024 ** power;
-
-    return `${value >= 10 || power === 0 ? value.toFixed(0) : value.toFixed(1)} ${units[power]}`;
-  }
+  const {formatBytes} = AppFiles;
 
   function getMaxFileSize() {
     const memory = Number(navigator.deviceMemory || 0);
@@ -1145,13 +1132,9 @@ document.addEventListener("DOMContentLoaded", () => {
           ? "image/png"
           : "image/webp";
 
-    const blob = await new Promise((resolve) => {
-      canvas.toBlob(resolve, mime, format === "png" ? undefined : 0.96);
-    });
-
-    if (!blob) {
-      throw new Error("The clean image could not be encoded.");
-    }
+    const blob = await DocumentMedia.canvasToBlob(
+      canvas, mime, format === "png" ? undefined : 0.96,
+    );
 
     return {
       blob,
@@ -1282,16 +1265,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  function downloadBlob(blob, filename) {
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = filename;
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
+  const {downloadBlob} = AppFiles;
 
   function downloadCleanCopy() {
     if (!state.cleanedBlob || !state.cleanedName) {

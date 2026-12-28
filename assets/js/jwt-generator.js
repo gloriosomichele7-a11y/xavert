@@ -99,7 +99,7 @@ function initJwtGenerator() {
     }
 
     try {
-      const value = JSON.parse(field.value);
+      const value = XavertData.parse(field.value);
       const valid =
         value !== null && typeof value === "object" && !Array.isArray(value);
 
@@ -134,57 +134,8 @@ function initJwtGenerator() {
     copySignatureBtn.disabled = true;
   }
 
-  // Refuse JSON numbers that JavaScript would silently round or turn into Infinity.
-  function assertSafeJsonNumbers(text, label) {
-    let insideString = false;
-    let escaped = false;
-    const numberPattern = /-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/y;
-
-    for (let index = 0; index < text.length; index += 1) {
-      const character = text[index];
-      if (insideString) {
-        if (escaped) {
-          escaped = false;
-        } else if (character === "\\") {
-          escaped = true;
-        } else if (character === '"') {
-          insideString = false;
-        }
-        continue;
-      }
-      if (character === '"') {
-        insideString = true;
-        continue;
-      }
-      if (character !== "-" && !/[0-9]/.test(character)) {
-        continue;
-      }
-      numberPattern.lastIndex = index;
-      const match = numberPattern.exec(text);
-      if (!match) {
-        continue;
-      }
-      const value = Number(match[0]);
-      if (
-        !Number.isFinite(value) ||
-        (Number.isInteger(value) && !Number.isSafeInteger(value)) ||
-        (value === 0 && /[1-9]/.test(match[0].replace(/[eE][+-]?\d+$/, "")))
-      ) {
-        throw new Error(`${label} contains a number that cannot be safely represented. Quote large identifiers or use a smaller number.`);
-      }
-      index = numberPattern.lastIndex - 1;
-    }
-  }
-
   function parseObject(text, label) {
-    assertSafeJsonNumbers(text, label);
-    let value;
-
-    try {
-      value = JSON.parse(text);
-    } catch {
-      throw new Error(`Invalid ${label} JSON.`);
-    }
+    const value = XavertData.parse(text);
 
     if (value === null || typeof value !== "object" || Array.isArray(value)) {
       throw new Error(`${label} must be a JSON object.`);
@@ -317,13 +268,12 @@ function initJwtGenerator() {
 
   function formatJson() {
     try {
-      const header = parseObject(jwtHeader.value, "Header");
-
-      const payload = parseObject(jwtPayload.value, "Payload");
-
-      jwtHeader.value = JSON.stringify(header, null, 2);
-
-      jwtPayload.value = JSON.stringify(payload, null, 2);
+      parseObject(jwtHeader.value, "Header");
+      parseObject(jwtPayload.value, "Payload");
+      const header = XavertData.layout(jwtHeader.value, true);
+      const payload = XavertData.layout(jwtPayload.value, true);
+      jwtHeader.value = header.output;
+      jwtPayload.value = payload.output;
 
       resetResult();
       updateCounters();

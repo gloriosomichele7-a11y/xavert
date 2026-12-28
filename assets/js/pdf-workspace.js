@@ -15,7 +15,7 @@
 
   const MAX_FILE_BYTES = 50 * 1024 * 1024;
   const MAX_UNDO_STEPS = 4;
-  let workingBytes = null;
+  let workingBlob = null;
   let currentName = "document.pdf";
   let pageCount = 0;
   let busy = false;
@@ -136,6 +136,7 @@
   }
 
   async function loadPdf(bytes) {
+    await loadToolLibrary("PDFLib");
     if (!pdfReady()) throw new Error("The PDF engine did not load. Check your connection and refresh.");
     try {
       const document = await window.PDFLib.PDFDocument.load(bytes, { updateMetadata: false });
@@ -196,25 +197,24 @@
 
   function displayPreview() {
     revokePreview();
-    if (!workingBytes) {
+    if (!workingBlob) {
       elements.preview.removeAttribute("src");
       elements.preview.hidden = true;
       elements.previewNote.hidden = false;
       return;
     }
-    const blob = new Blob([workingBytes], { type: "application/pdf" });
-    previewUrl = URL.createObjectURL(blob);
+    previewUrl = URL.createObjectURL(workingBlob);
     elements.preview.src = `${previewUrl}#toolbar=0&navpanes=0`;
     elements.preview.hidden = false;
     elements.previewNote.hidden = true;
   }
 
   function refreshUi() {
-    const loaded = Boolean(workingBytes);
+    const loaded = Boolean(workingBlob);
     elements.workspace.hidden = !loaded;
     elements.name.textContent = currentName;
     elements.count.textContent = `${pageCount} ${pageCount === 1 ? "page" : "pages"}`;
-    elements.size.textContent = workingBytes ? fmtSize(workingBytes.byteLength) : "0 MB";
+    elements.size.textContent = workingBlob ? fmtSize(workingBlob.size) : "0 MB";
     elements.undo.disabled = busy || !undoStack.length;
     elements.apply.disabled = busy || !loaded;
     elements.download.disabled = busy || !loaded;
@@ -240,7 +240,7 @@
       const document = await loadPdf(bytes);
       const count = document.getPageCount();
       if (!count) throw new Error("The PDF has no pages.");
-      workingBytes = bytes;
+      workingBlob = new Blob([bytes], { type: "application/pdf" });
       currentName = file.name.replace(/\.pdf$/i, "") + ".pdf";
       pageCount = count;
       undoStack = [];
@@ -250,7 +250,7 @@
       displayPreview();
       setStatus(`Loaded ${currentName} (${count} ${count === 1 ? "page" : "pages"}). Choose an operation below.`, "success");
     } catch (error) {
-      const previousFileNote = workingBytes
+      const previousFileNote = workingBlob
         ? ` Your previous document (${currentName}) is still loaded; the download button will save that document.`
         : "";
       setStatus((error.message || "Unable to read the selected file.") + previousFileNote, "error");
@@ -440,25 +440,26 @@
   }
 
   async function applyOperation() {
-    if (!workingBytes || busy) return;
+    if (!workingBlob || busy) return;
     const selected = elements.operation.value;
     setBusy(true);
     setStatus("Applying operation...");
     try {
-      const source = new Uint8Array(workingBytes);
+      const source = await workingBlob.arrayBuffer();
       const document = await loadPdf(source);
       const result = await performOperation(document, selected);
       if (result.document.getPageCount() < 1) throw new Error("A PDF must contain at least one page.");
-      const output = new Uint8Array(await result.document.save({ useObjectStreams: true }));
+      const output = await result.document.save({ useObjectStreams: true });
       // Browsers need room for the previous file and the edited file at the same time.
       if (output.byteLength > MAX_FILE_BYTES) {
         throw new Error("The edited PDF exceeds the 50 MB limit.");
       }
-      undoStack.push({ bytes: workingBytes, pageCount, log: [...log] });
-      if (undoStack.length > (workingBytes.byteLength > 20 * 1024 * 1024 ? 1 : MAX_UNDO_STEPS)) {
+      const next = new Blob([output], { type: "application/pdf" });
+      undoStack.push({ blob: workingBlob, pageCount, logLength: log.length });
+      while (undoStack.length > (workingBlob.size > 20 * 1024 * 1024 ? 1 : MAX_UNDO_STEPS)) {
         undoStack.shift();
       }
-      workingBytes = output;
+      workingBlob = next;
       pageCount = result.document.getPageCount();
       historyItem(result.label);
       displayPreview();
@@ -475,9 +476,9 @@
   function undo() {
     if (busy || !undoStack.length) return;
     const previous = undoStack.pop();
-    workingBytes = previous.bytes;
+    workingBlob = previous.blob;
     pageCount = previous.pageCount;
-    log = previous.log;
+    log.length = previous.logLength;
     restoreHistory();
     displayPreview();
     refreshUi();
@@ -485,7 +486,7 @@
   }
 
   function download() {
-    if (!workingBytes || busy) return;
+    if (!workingBlob || busy) return;
     // Distinguish each saved version (and a copy without edits) so a user
     // doesn't accidentally upload a previous browser download named (1), (2)...
     const base = currentName.replace(/\.pdf$/i, "")
@@ -498,16 +499,16 @@
     const version = log.length ? "edited" : "copy";
     const fileName = `${base}-xavert-${version}-${pageCount}p-${stamp}-${two(downloadCounter)}.pdf`;
     try {
-      const blob = new Blob([workingBytes], { type: "application/pdf" });
-      const url = URL.createObjectURL(blob);
+      const url = URL.createObjectURL(workingBlob);
       const link = document.createElement("a");
       link.href = url;
       link.download = fileName;
       document.body.appendChild(link);
-      link.click();
-      link.remove();
-      // Allow the browser time to consume the Blob before releasing it.
-      window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+      try { link.click(); }
+      finally {
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 5000);
+      }
       const note = log.length ? "" : " No edits have been applied: this is a copy of the input PDF.";
       setStatus(`Download requested: ${fileName}. Check your browser's Downloads list or selected save folder.${note}`, "success");
     } catch (error) {
@@ -517,7 +518,7 @@
 
   function reset() {
     if (busy) return;
-    workingBytes = null;
+    workingBlob = null;
     currentName = "document.pdf";
     pageCount = 0;
     undoStack = [];
@@ -557,11 +558,10 @@
   elements.download.addEventListener("click", download);
   elements.reset.addEventListener("click", reset);
   window.addEventListener("pagehide", revokePreview);
+  window.addEventListener("pageshow", event => {
+    if (event.persisted && workingBlob && !previewUrl) displayPreview();
+  });
   applyAvailableOptions();
   refreshUi();
-  if (!pdfReady()) {
-    setStatus("The PDF processing library is unavailable. Reload the page before opening a file.", "error");
-  } else {
-    setStatus("Ready. PDFs are processed locally in your browser.");
-  }
+  setStatus("Ready. PDFs are processed locally in your browser.");
 })();

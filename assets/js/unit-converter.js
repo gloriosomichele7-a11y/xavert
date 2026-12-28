@@ -185,29 +185,12 @@ function initUnitConverter() {
   let lastResultText = "";
   let conversionHistory = [];
 
-  function setInlineMessage(text = "", type = "info") {
-    const safeType = ["success", "error", "info"].includes(type)
-      ? type
-      : "info";
-
-    message.textContent = text;
-    message.classList.remove(
-      "message-success",
-      "message-error",
-      "message-info",
-    );
-
-    if (text) {
-      message.classList.add(`message-${safeType}`);
-    }
+  function setInlineMessage(text, type) {
+    setXavertInlineMessage(message, text, type);
   }
 
-  function notify(text, type = "info") {
-    setInlineMessage(text, type);
-
-    if (typeof window.showMessage === "function") {
-      window.showMessage(text, type);
-    }
+  function notify(text, type) {
+    notifyXavertMessage(setInlineMessage, text, type);
   }
 
   function clearPersistentMessage() {
@@ -273,28 +256,28 @@ function initUnitConverter() {
   }
 
   function formatNumber(value) {
-    if (!Number.isFinite(value)) {
-      return "Invalid result";
-    }
-
-    if (Object.is(value, -0)) {
-      return "0";
-    }
-
-    const absolute = Math.abs(value);
-
-    if (absolute !== 0 && (absolute >= 1e12 || absolute < 1e-8)) {
-      return value.toExponential(8);
-    }
-
-    return Number(value.toPrecision(12)).toString();
+    if (typeof value === "bigint" || Number.isSafeInteger(value)) return String(value);
+    return Number(value.toPrecision(15)).toString();
   }
 
-  // Localize display only. Keep the existing precision and portable copy format.
-  const displayNumber = new Intl.NumberFormat(undefined, { maximumSignificantDigits: 12 });
+  const displayNumber = new Intl.NumberFormat(undefined, { maximumSignificantDigits: 17 });
+  const displayInteger = new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 });
   function displayValue(value, unit) {
+    if (typeof value === "bigint") return displayInteger.format(value) + " " + unit;
     const portable = formatNumber(value);
     return (portable.includes("e") ? portable : displayNumber.format(Number(portable))) + " " + unit;
+  }
+
+  function exactInteger(raw, from, to) {
+    if (!/^-?\d+$/.test(raw) || raw.length > 310) return null;
+    const integer = BigInt(raw);
+    if (from === to) return integer;
+    // Storage factors are whole bits, including the 0.125 byte factor.
+    const scale = category.value === "data-storage" ? 8 : 1;
+    const a = from * scale, b = to * scale;
+    if (!Number.isSafeInteger(a) || !Number.isSafeInteger(b)) return null;
+    const numerator = integer * BigInt(a), denominator = BigInt(b);
+    return numerator % denominator === 0n ? numerator / denominator : null;
   }
 
   function convertTemperature(value, from, to) {
@@ -393,7 +376,7 @@ function initUnitConverter() {
       }
     }
 
-    let result;
+    let result, exact = null;
 
     if (category.value === "temperature") {
       result = convertTemperature(value, from, to);
@@ -408,22 +391,31 @@ function initUnitConverter() {
         return;
       }
 
-      result = value * (fromDefinition.factor / toDefinition.factor);
+      exact = exactInteger(inputValue.value, fromDefinition.factor, toDefinition.factor);
+      result = exact ?? value * (fromDefinition.factor / toDefinition.factor);
     }
 
-    if (!Number.isFinite(result)) {
+    const underflow = (value === 0 && /[1-9]/.test(inputValue.value.split(/e/i)[0])) ||
+      (category.value !== "temperature" && value !== 0 && result === 0);
+    if (underflow || (exact === null && !Number.isFinite(result))) {
       invalidateResult();
       notify("The result is outside the supported numeric range.", "error");
       return;
     }
 
-    const sourceText = `${formatNumber(value)} ${getUnitLabel(category.value, from)}`;
+    if (exact === null && Number.isInteger(value) && !Number.isSafeInteger(value)) {
+      invalidateResult();
+      notify("This input is too large for a reliable conversion. Use a smaller value.", "error");
+      return;
+    }
+    const source = exact === null ? value : BigInt(inputValue.value);
+    const sourceText = `${formatNumber(source)} ${getUnitLabel(category.value, from)}`;
 
     const targetText = `${formatNumber(result)} ${getUnitLabel(category.value, to)}`;
 
     lastResultText = `${sourceText} → ${targetText}`;
 
-    resultSource.textContent = displayValue(value, getUnitLabel(category.value, from));
+    resultSource.textContent = displayValue(source, getUnitLabel(category.value, from));
     resultTarget.textContent = displayValue(result, getUnitLabel(category.value, to));
 
     conversionHistory.unshift(lastResultText);

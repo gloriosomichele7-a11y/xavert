@@ -1,7 +1,7 @@
 const trigger = document.querySelector("#header-search");
 const dialog = document.createElement("dialog");
 dialog.id = "universal-search";
-dialog.setAttribute("aria-label", "Search");
+dialog.setAttribute("aria-label", SiteConfig.labels.search);
 dialog.innerHTML = `
   <div class="search-row">
     <input autofocus type="search" dir="auto" role="combobox" aria-expanded="false"
@@ -16,7 +16,7 @@ dialog.innerHTML = `
 const input = dialog.querySelector("input");
 const results = dialog.querySelector("#header-results");
 const status = dialog.querySelector("[role=status]");
-let engine, loading, origin;
+let engine, loading;
 let workStarted = false;
 
 // Track interaction only. Never copy editor contents into the search index.
@@ -63,11 +63,9 @@ async function prepare() {
 
 function openSearch(from) {
   if (document.querySelector("dialog[open]")) return;
-  origin = from;
-  if (!dialog.isConnected) document.body.append(dialog);
   input.value = "";
   engine?.closeResults();
-  dialog.showModal();
+  AppShell.openDialog(dialog, from);
   if (!engine && !loading) loading = prepare();
 }
 
@@ -87,9 +85,6 @@ document.addEventListener("keydown", event => {
   }
 });
 dialog.querySelector("button").onclick = () => dialog.close();
-dialog.onclose = () => {
-  if (!dialog.open && origin?.isConnected) origin.focus({preventScroll:true});
-};
 dialog.onkeydown = event => {
   event.stopPropagation();
   if (event.key === "Escape" && !event.isComposing) {

@@ -1096,7 +1096,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function getCustomProperties(issues) {
-    const properties = {};
+    const properties = Object.create(null);
 
     elements.customPropertyList
       .querySelectorAll("[data-custom-row]")
@@ -1129,23 +1129,27 @@ document.addEventListener("DOMContentLoaded", () => {
           return;
         }
 
+        if (Object.hasOwn(properties, property)) {
+          issues.push({ level: "error", message: "Duplicate custom property. Use a unique name." });
+          return;
+        }
         let value = raw;
 
         try {
           if (type === "number") {
-            const number = Number(raw);
-            if (!Number.isFinite(number)) throw new Error();
+            const number = XavertData.parse(raw);
+            if (typeof number !== "number") throw new Error();
             value = number;
           } else if (type === "boolean") {
             if (!/^(true|false)$/i.test(raw)) throw new Error();
             value = /^true$/i.test(raw);
           } else if (type === "json") {
-            value = JSON.parse(raw);
+            value = XavertData.parse(raw);
           }
-        } catch {
+        } catch (error) {
           issues.push({
             level: "error",
-            message: `Custom property "${property}" has an invalid ${type} value.`,
+            message: error.xavertConversionError ? error.message : `Custom property "${property}" has an invalid ${type} value.`,
           });
           return;
         }
@@ -1303,7 +1307,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      schema[property] = value;
+      Object.defineProperty(schema, property, { value, enumerable: true, writable: true, configurable: true });
     });
   }
 
@@ -1313,7 +1317,15 @@ document.addEventListener("DOMContentLoaded", () => {
     const values = getFieldValues();
     const repeaters = getRepeaterValues();
     const issues = validateGuidedFields(values, repeaters, config);
-    const custom = getCustomProperties(issues);
+    const customIssues = [];
+    const custom = getCustomProperties(customIssues);
+    const invalid = customIssues.find(issue => issue.level === "error");
+    if (invalid) {
+      invalidateGeneratedResult();
+      notify(invalid.message, "error");
+      return false;
+    }
+    issues.push(...customIssues);
 
     let schema;
 
@@ -1463,7 +1475,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function validateEditedOutput({ announce = true } = {}) {
-    const text = elements.jsonOutput.value.trim();
+    const text = elements.jsonOutput.value;
     const issues = [];
 
     if (!text) {
@@ -1474,7 +1486,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let parsed;
 
     try {
-      parsed = JSON.parse(text);
+      parsed = XavertData.parse(text);
     } catch (error) {
       issues.push({
         level: "error",
@@ -1629,9 +1641,9 @@ document.addEventListener("DOMContentLoaded", () => {
     let edited;
 
     try {
-      edited = JSON.parse(elements.jsonOutput.value);
-    } catch {
-      notify("The JSON-LD editor contains invalid JSON.", "error");
+      edited = XavertData.parse(elements.jsonOutput.value);
+    } catch (error) {
+      notify(error.message, "error");
       return;
     }
 

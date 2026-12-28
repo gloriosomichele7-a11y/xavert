@@ -43,7 +43,7 @@ const DocumentMedia = (() => {
     return new Promise((resolve, reject) => {
       canvas.toBlob(
         (blob) => {
-          if (!blob) {
+          if (!blob || !blob.size) {
             reject(new Error("Unable to create output image."));
             return;
           }

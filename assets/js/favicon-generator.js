@@ -189,20 +189,7 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
-  function formatBytes(bytes) {
-    if (!Number.isFinite(bytes) || bytes <= 0) {
-      return "0 B";
-    }
-
-    const units = ["B", "KB", "MB"];
-    const power = Math.min(
-      Math.floor(Math.log(bytes) / Math.log(1024)),
-      units.length - 1,
-    );
-    const value = bytes / 1024 ** power;
-
-    return `${value >= 10 || power === 0 ? value.toFixed(0) : value.toFixed(1)} ${units[power]}`;
-  }
+  const formatBytes = bytes => AppFiles.formatBytes(bytes, 2);
 
   function getDeviceClass() {
     const memory = Number(navigator.deviceMemory || 0);
@@ -1176,19 +1163,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  function downloadBlob(blob, filename) {
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-
-    link.href = url;
-    link.download = filename;
-    link.hidden = true;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
+  const {downloadBlob} = AppFiles;
 
   async function copyText(text, successMessage) {
     if (!text) {

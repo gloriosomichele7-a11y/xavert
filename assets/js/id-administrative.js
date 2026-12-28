@@ -406,6 +406,8 @@
       "../assets/js/vendor/tesseract.js@7.0.0/",
       location.href,
     ).href;
+    await loadToolLibrary("Tesseract");
+    check();
     const engine = await Tesseract.createWorker("ita", 1, {
       workerPath: base + "worker.min.js",
       workerBlobURL: false,

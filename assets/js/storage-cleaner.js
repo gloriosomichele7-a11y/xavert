@@ -401,6 +401,8 @@
     $("pdf").disabled = true;
     $("exportStatus").textContent = "Creating document…";
     try {
+      await loadToolLibrary("jspdf");
+      if (revision !== start) return;
       const doc = new window.jspdf.jsPDF({unit:"pt",format:"a4"});
       // Rasterize names with browser fonts for Unicode and bidirectional shaping.
       const canvas = document.createElement("canvas");
