@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5fbfa">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Local demo</title>
+  <link rel="manifest" href="./site.webmanifest">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./config.js"></script>
+  <script defer src="./shell.js"></script>
+  <script defer src="./files.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <header><strong data-site-brand></strong><button id="theme">Theme</button></header>
+  <main>
+    <h1>Local directory</h1>
+    <label>Search <input type="search" dir="auto"></label>
+    <nav aria-label="Directory"></nav>
+    <section id="notes">
+      <h2>Notes</h2>
+      <label>Open a UTF-8 file (1 MiB maximum) <input type="file" accept=".txt"></label>
+      <div hidden><span></span> <progress max="100" aria-label="File loading"></progress></div>
+      <p role="status"></p>
+      <button id="save" disabled>Save a copy</button>
+    </section>
+  </main>
+  <footer id="help"><a data-site-contact></a><button id="about" aria-haspopup="dialog">About</button></footer>
+  <dialog aria-labelledby="name"><h2 id="name" data-site-brand></h2><form method="dialog"><button>Close</button></form></dialog>
+</body>
+</html>

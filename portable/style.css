@@ -1,0 +1,8 @@
+html { --paper: #f5fbfa; --ink: #102524; color-scheme: light; }
+html[data-theme="dark"] { --paper: #102524; --ink: #f5fbfa; color-scheme: dark; }
+body { margin: auto; padding: 1rem; max-width: 46rem; font: 1.1rem/1.6 system-ui; background: var(--paper); color: var(--ink); }
+header, footer, nav { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; justify-content: space-between; }
+button, input, a { font: inherit; max-width: 100%; min-height: 44px; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+section { margin-block: 2rem; }

@@ -1,0 +1,107 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>Resource lifetime tests</title>
+<iframe></iframe>
+<script>
+if(location.hostname!=="127.0.0.1") throw Error("Run the local test server.");
+const frame=document.querySelector("iframe");
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let w;
+const el=id=>w.document.getElementById(id);
+function check(ok,label) { if(!ok) throw Error(label); }
+async function wait(condition,label) {
+  for(let n=0;n<200;n++) { if(condition()) return; await sleep(20); }
+  throw Error("Timeout: "+label);
+}
+async function load(name) {
+  await new Promise(resolve=>{frame.onload=resolve;frame.src="/tools/"+name+".html";});
+  w=frame.contentWindow;
+  const live=new Set();
+  const create=w.URL.createObjectURL.bind(w.URL), revoke=w.URL.revokeObjectURL.bind(w.URL);
+  w.URL.createObjectURL=blob=>{const url=create(blob); live.add(url);return url;};
+  w.URL.revokeObjectURL=url=>{live.delete(url); revoke(url);};
+  return live;
+}
+function upload(id,blob,name,type) {
+  const dt=new w.DataTransfer();
+  dt.items.add(new w.File([blob],name,{type}));
+  el(id).files=dt.files;
+  el(id).dispatchEvent(new w.Event("change",{bubbles:true}));
+}
+async function test(){
+  const urls=await load("pdf-workspace");
+  await w.loadToolLibrary("PDFLib");
+  const doc=await w.PDFLib.PDFDocument.create();
+  doc.addPage().drawText("Repeated session");
+  upload("xw-file",await doc.save(),"test.pdf","application/pdf");
+  await wait(()=>!el("xw-apply").disabled && urls.size===1,"workspace open");
+  for(let i=0;i<20;i++) {
+    el("xw-apply").click();
+    await wait(()=>!el("xw-apply").disabled,"workspace apply");
+    check(!el("xw-undo").disabled && urls.size===1,"one preview after edit "+i);
+    el("xw-undo").click();
+    check(el("xw-undo").disabled && urls.size===1 && !el("xw-history").children.length,"undo "+i);
+  }
+  el("xw-reset").click();
+  check(!urls.size,"workspace preview released");
+
+  const canvas=document.createElement("canvas");
+  canvas.width=canvas.height=96;
+  canvas.getContext("2d").fillRect(0,0,48,96);
+  const png=await new Promise(r=>canvas.toBlob(r));
+  await load("image-to-text-ocr");
+  // Exercise late worker creation and cancellation without language downloads.
+  let ready, terminated=0, input;
+  w.Tesseract={createWorker:()=>new Promise(resolve=>{ready=resolve;})};
+  const worker={terminate:async()=>{terminated++;},setParameters:async()=>{},
+    recognize:async c=>{input=c;return {data:{text:"test",blocks:[],confidence:100}};}};
+  upload("imageInput",png,"test.png","image/png");
+  await wait(()=>!el("extractBtn").disabled,"OCR image");
+  el("extractBtn").click();
+  await wait(()=>ready,"OCR startup");
+  el("cancelBtn").click();
+  ready(worker);
+  await wait(()=>terminated===1,"late OCR worker released");
+  w.Tesseract.createWorker=async()=>worker;
+  for(let i=0;i<6;i++) {
+    input=null;
+    el("extractBtn").click();
+    await wait(()=>input && !el("extractBtn").disabled,"repeat OCR");
+    check(!input.width && el("previewCanvas").width>1 && el("textOutput").value==="test","OCR canvas released");
+  }
+  el("clearBtn").click();
+  await wait(()=>terminated===2,"OCR reset");
+
+  const cutouts=await load("background-remover");
+  for(let i=0;i<4;i++) {
+    upload("imageInput",png,"test.png","image/png");
+    await wait(()=>!el("removeBtn").disabled,"background input");
+    el("autoCrop").checked=false;
+    el("backgroundMode").value="transparent";
+    el("removeBtn").click();
+    await wait(()=>!el("removeBtn").disabled,"background output");
+    const result=el("resultCanvas");
+    check(result.width===96 && result.height===96,el("message").textContent);
+    const ctx=result.getContext("2d");
+    check(ctx.getImageData(1,1,1,1).data[3]===255 &&
+      ctx.getImageData(95,1,1,1).data[3]===0,"background alpha");
+    el("clearBtn").click();
+    check(!result.width && !cutouts.size,"background reset");
+  }
+  const images=await load("image-upscaler");
+  // Test local postprocessing with deterministic pixels in place of inference.
+  w.tf={ready:async()=>{},getBackend:()=>"webgl"};
+  for(const name of ["Slim","Medium"]) for(const n of [2,3,4]) w["ESRGAN"+name+n+"x"]={};
+  w.Upscaler=class { async upscale(){return canvas.toDataURL();} };
+  for(let i=0;i<6;i++){
+    upload("imageInput",png,"test.png","image/png");
+    await wait(()=>!el("upscaleBtn").disabled,"source image");
+    el("upscaleBtn").click();
+    await wait(()=>!el("resultSection").hidden && !el("upscaleBtn").disabled,"enlargement");
+    await el("compareAfter").decode();
+    check(images.size===2 && el("compareAfter").naturalWidth===96,"image preview");
+    el("clearBtn").click();
+    check(!images.size,"image URLs released");
+  }
+  return "PASS 20 edit/undo cycles, delayed OCR cancellation, 6 OCR cycles 4 cutouts and 6 enlargement resets";
+}
+test().catch(error=>error.stack).then(body=>fetch("/result",{method:"POST",body}));
+</script>

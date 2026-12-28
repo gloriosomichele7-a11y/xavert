@@ -1,0 +1,211 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>Data integrity tests</title>
+<iframe></iframe>
+<script>
+if (location.hostname !== "127.0.0.1") throw Error("Run the local test server.");
+const frame = document.querySelector("iframe");
+const log = [];
+let w, downloads, copies;
+const el = id => w.document.getElementById(id);
+const click = id => el(id).click();
+const check = (ok, label) => { if (!ok) throw Error(label); log.push(label); };
+const tick = () => new Promise(resolve => setTimeout(resolve, 50));
+async function openTool(name) {
+  await new Promise(resolve => {
+    frame.onload = resolve;
+    frame.src = "/tools/" + name + ".html";
+  });
+  w = frame.contentWindow;
+  downloads = [];
+  copies = [];
+  w.URL.createObjectURL = blob => { downloads.push(blob); return "blob:test"; };
+  w.HTMLAnchorElement.prototype.click = () => {};
+  w.xavertCopyText = async value => copies.push(value);
+}
+function input(id, value, event = "input") {
+  el(id).value = value;
+  el(id).dispatchEvent(new w.Event(event, { bubbles: true }));
+}
+function upload(id, name, text, delay) {
+  const dt = new w.DataTransfer();
+  dt.items.add(new w.File([text], name));
+  el(id).files = dt.files;
+  if (delay) el(id).files[0].arrayBuffer = () => delay;
+  el(id).dispatchEvent(new w.Event("change", { bubbles: true }));
+}
+async function run() {
+  const duplicate = '[{"x":{"é":1,"\\u00e9":2}}]';
+  for (const name of ["json-toolkit","format-json"]) {
+    await openTool(name);
+    input("jsonInput", '{"id":9007199254740993,"x":1.2300e+42}');
+    click("formatBtn");
+    click("downloadMainBtn");
+    click("copyMainBtn");
+    check((await downloads[0].text()) === copies[0] && copies[0].includes("9007199254740993"), name + " export");
+    input("jsonInput", duplicate);
+    for (const action of ["formatBtn","minifyBtn","validateBtn"]) {
+      click(action);
+      check(el("mainMessage").textContent.includes("Duplicate") && !el("jsonOutput").value &&
+        el("copyMainBtn").disabled && el("downloadMainBtn").disabled, name + " " + action);
+    }
+    input("escapeInput","\\q");
+    click("escapeBtn");
+    click("unescapeBtn");
+    check(!el("escapeOutput").value, "invalid escape");
+    input("escapeInput","a\\rb");
+    click("unescapeBtn");
+    click("downloadEscapeBtn");
+    check(await downloads.pop().text() === "a\rb","escaped carriage return");
+    input("escapeInput","\\ud800");
+    click("unescapeBtn");
+    check(el("downloadEscapeBtn").disabled,"unpaired surrogate");
+    let finish;
+    upload("jsonFile","old.json","1",new Promise(r => finish = r));
+    input("jsonInput","2");
+    finish(new TextEncoder().encode("1"));
+    await tick();
+    check(el("jsonInput").value === "2", "late JSON read");
+    click("minifyBtn");
+    upload("jsonFile","empty.json","");
+    check(el("downloadMainBtn").disabled, "empty file");
+  }
+  await openTool("compare-json");
+  input("compareA","9007199254740992");
+  input("compareB","9007199254740993");
+  click("compareBtn");
+  check(el("compareResult").textContent.includes("9007199254740993"),"exact diff");
+  input("compareB",duplicate);
+  click("compareBtn");
+  check(el("compareResult").hidden && el("compareMessage").textContent.includes("Duplicate"),"ambiguous diff");
+
+  await openTool("data-converter");
+  const mode = value => input("toolSelector", value, "change");
+  const action = (id, name="primary") => el(id).closest(".workflow-body").querySelector('[data-action="'+name+'"]').click();
+  for (const key of ["jsonFormat","jsonMinify","jsonValidate","jsonXlsx","jsonCsv","jsonXml"]) {
+    mode(key.toLowerCase());
+    input(key+"Input",duplicate);
+    action(key+"Input");
+    check(el(key+"Message").textContent.includes("Duplicate") && !downloads.length,key);
+  }
+  mode("jsonformat");
+  input("jsonFormatInput","1e500");
+  action("jsonFormatInput");
+  check(el("jsonFormatOutput").value === "1e500","exact layout");
+  input("jsonFormatInput","{");
+  action("jsonFormatInput","copy");
+  action("jsonFormatInput","download");
+  check(!copies.length && !downloads.length,"stale output");
+  mode("csvjson");
+  upload("csvJsonFile","x.csv","a,a\n1,2");
+  action("csvJsonFile");
+  await tick();
+  check(!downloads.length && el("csvJsonMessage").textContent.includes("unique"),"duplicate headers");
+  upload("csvJsonFile","x.csv","__proto__,id\né,001");
+  action("csvJsonFile");
+  await tick();
+  check(JSON.parse(await downloads.pop().text())[0].__proto__ === "é","CSV export");
+  let finishCsv;
+  upload("csvJsonFile","pending.csv","a\n1",new Promise(r => finishCsv = r));
+  action("csvJsonFile");
+  mode("jsonxlsx");
+  finishCsv(new TextEncoder().encode("a\n1"));
+  await tick();
+  check(!downloads.length,"cancel CSV on mode switch");
+  check(!w.XLSX, "no Excel engine for invalid JSON or CSV to JSON");
+  input("jsonXlsxInput",'[{"x":1}]');
+  action("jsonXlsxInput");
+  input("jsonXlsxInput",'[{"x":2}]');
+  await w.loadToolLibrary("XLSX");
+  await tick();
+  check(!downloads.length,"cancel export during lazy loading");
+  input("jsonXlsxInput",'[{"id":"001","price":0.1234567890123456}]');
+  action("jsonXlsxInput");
+  for(let n=0;n<100 && !downloads.length;n++) await tick();
+  const X = w.XLSX;
+  const book = X.read(await downloads.pop().arrayBuffer());
+  check(book.Sheets.Sheet1.A2.v === "001" && book.Sheets.Sheet1.B2.v === "0.1234567890123456","Excel text precision");
+  mode("xlsxjson");
+  async function convertBook() {
+    upload("xlsxJsonFile","same.xlsx",X.write(book,{type:"array",bookType:"xlsx"}));
+    action("xlsxJsonFile");
+    for (let n=0; n<50 && /Reading|Converting/.test(el("xlsxJsonMessage").textContent); n++) await tick();
+  }
+  await convertBook();
+  check(JSON.parse(await downloads.pop().text())[0].id === "001","Excel to JSON");
+  book.Sheets.Sheet1.B1.v = "id";
+  await convertBook();
+  check(!downloads.length && el("xlsxJsonMessage").textContent.includes("unique"),"Excel duplicate header");
+  book.Sheets.Sheet1.B1.v = "price";
+  book.Sheets.Sheet1.B2 = {f:"1+2"};
+  await convertBook();
+  check(!downloads.length && el("xlsxJsonMessage").textContent.includes("recalculate"),"missing formula cache");
+  mode("jsoncsv");
+  input("jsonCsvInput",'[{"x":{"a":1}}]');
+  action("jsonCsvInput");
+  await tick();
+  check(!downloads.length && el("jsonCsvMessage").textContent.includes("nested"),"nested cells");
+  w.URL.createObjectURL = () => { throw Error("synthetic failure"); };
+  input("jsonCsvInput",'[{"x":1}]');
+  action("jsonCsvInput");
+  await tick();
+  check(el("jsonCsvMessage").textContent.includes("Download failed"),"failed export");
+  mode("xmlminify");
+  input("xmlMinifyInput",'<r x="a  b"><![CDATA[  a  b  ]]></r>');
+  action("xmlMinifyInput");
+  check(el("xmlMinifyOutput").value === el("xmlMinifyInput").value,"XML whitespace");
+
+  await openTool("xml-json-converter");
+  input("inputData","<r><__proto__>  a  </__proto__></r>");
+  click("xmlToJsonBtn");
+  check(JSON.parse(el("outputData").value).r.__proto__ === "  a  ","XML keys");
+  input("inputData","<r>first<b/>last</r>");
+  click("xmlToJsonBtn");
+  check(!el("outputData").value && el("downloadBtn").disabled,"mixed XML");
+  input("inputData",duplicate);
+  click("jsonToXmlBtn");
+  check(el("message").textContent.includes("Duplicate"),"XML duplicate");
+
+  await openTool("yaml-json-converter");
+  for (const value of ["a: 1\na: 2","x: 1.00000000000000001","x: 1e500"]) {
+    input("inputText",value);
+    click("convertBtn");
+    check(!el("outputText").value && el("downloadBtn").disabled,"unsafe YAML");
+  }
+  input("inputText","x: .5\ns: '001'");
+  click("convertBtn");
+  check(JSON.parse(el("outputText").value).x === 0.5,"YAML decimal");
+  input("conversionMode","json-yaml","change");
+  input("inputText",duplicate);
+  click("convertBtn");
+  check(el("message").textContent.includes("Duplicate"),"YAML duplicate");
+
+  await openTool("jwt-generator");
+  input("jwtHeader",'{"alg":"HS256"}');
+  input("jwtPayload",'{"id":1,"id":2}');
+  click("formatBtn");
+  check(el("message").textContent.includes("Duplicate") && el("downloadBtn").disabled,"JWT generation");
+  await openTool("jwt-decoder");
+  const segment = value => btoa(value).replace(/=+$/,"");
+  input("jwtInput",segment('{"alg":"HS256"}')+"."+segment('{"id":1,"id":2}')+".AA");
+  click("decodeBtn");
+  check(el("message").textContent.includes("Duplicate"),"JWT decoding");
+  await openTool("markup-generator");
+  input("jsonOutput",duplicate);
+  click("validateBtn");
+  click("downloadJsonBtn");
+  check(!downloads.length && el("issueStat").textContent === "1","JSON-LD");
+  await openTool("agenda-assistiti");
+  upload("session-file","session.json",'{"version":1,"version":2}');
+  await tick();
+  check(el("status").textContent.includes("Duplicate"),"session restore");
+  for (const csv of [true,false]) {
+    await openTool(csv ? "csv-viewer-editor" : "spreadsheet-toolkit");
+    click("sampleBtn");
+    upload(csv ? "csvFile" : "spreadsheetFile",csv ? "bad.csv" : "bad.xlsx",'"broken');
+    await tick();
+    click(csv ? "downloadBtn" : "downloadXlsxBtn");
+    check(!downloads.length && (!csv || el("copyBtn").disabled),"damaged replacement");
+  }
+}
+run().then(()=>"PASS "+log.length+" data checks").catch(error=>error.stack+"\n"+log.join(", "))
+  .then(body=>fetch("/result",{method:"POST",body}));
+</script>

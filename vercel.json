@@ -1,4 +1,6 @@
 {
+  "buildCommand": "node scripts/production.cjs",
+  "outputDirectory": "dist",
   "headers": [
     {
       "source": "/(.*)",
