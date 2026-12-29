@@ -1,0 +1,524 @@
+"use strict";
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const { rules, validate } = TaxRules,
+    keys = Object.keys(rules),
+    index = createPlaceIndex(anprData);
+  const country = $("country"),
+    kind = $("kind"),
+    fields = $("fields"),
+    message = $("message"),
+    result = $("result"),
+    form = fields.closest("form");
+  const actions = {
+    calculate: ["Calculate", "M5 2h14v20H5z M8 6h8 M8 11h1m6 0h1m-8 5h1m6 0h1"],
+    decode: ["Decode", "M10 3a7 7 0 1 0 .1 0M15 15l6 6M7 10h6"],
+    validate: ["Validate", "M12 2l9 4v5q-1 7-9 11-8-4-9-11V6z M8 12l3 3 5-6"],
+    batch: ["Batch validation", "M3 4h18v16H3z M3 9h18M3 14h18M9 4v16"],
+  };
+  const labels = {
+    id: "Tax ID",
+    country: "Country",
+    type: "Italian type (CF or VAT)",
+    surname: "Surname",
+    name: "Given names",
+    birth: "Date of birth",
+    sex: "Registered sex",
+    place: "Belfiore code",
+  };
+  const params = new URLSearchParams(location.search);
+  let op = params.get("tool") || "validate",
+    worker,
+    busy = false;
+  function el(parent, tag, text = "", className = "") {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    node.className = className;
+    parent.append(node);
+    return node;
+  }
+  function button(parent, text, fn, primary = false) {
+    const b = el(parent, "button", text, primary ? "primary" : "");
+    b.type = "button";
+    b.onclick = fn;
+    return b;
+  }
+  function control(parent, label, type = "text") {
+    const wrap = el(parent, "label", label),
+      node = el(wrap, type === "select" ? "select" : "input");
+    if (type !== "select") node.type = type;
+    node.autocomplete = "off";
+    if (type !== "select") node.translate = false;
+    return node;
+  }
+  function option(parent, value, text) {
+    parent.add(new Option(text, value));
+  }
+  function setBusy(value) {
+    busy = value;
+    for (const node of [country, kind, $("find")]) node.disabled = value;
+  }
+  function stop() {
+    if (worker) worker.onmessage = worker.onerror = null;
+    worker?.terminate();
+    worker = null;
+    setBusy(false);
+    message.textContent = "";
+    result.replaceChildren();
+  }
+  function flag(code) {
+    return [...code]
+      .map((c) => String.fromCodePoint(127397 + c.charCodeAt(0)))
+      .join("");
+  }
+  function countries(selected) {
+    country.replaceChildren();
+    for (const k of keys
+      .filter((k) => rules[k].country === k)
+      .sort((a, b) => rules[a].name.localeCompare(rules[b].name)))
+      option(country, k, flag(k) + " " + rules[k].name);
+    country.value = keys.includes(selected)
+      ? rules[selected].country || selected
+      : "IT";
+    types(selected);
+  }
+  function types(selected) {
+    kind.replaceChildren();
+    for (const k of keys)
+      if ((rules[k].country || k) === country.value)
+        option(kind, k, rules[k].label);
+    if ([...kind.options].some((o) => o.value === selected))
+      kind.value = selected;
+    render();
+  }
+  $("find").oninput = () => {
+    const q = $("find").value.toLowerCase().trim();
+    const match =
+      [...country.options].find((o) => o.value.toLowerCase() === q) ||
+      [...country.options].find(
+        (o) =>
+          o.value.toLowerCase() === q ||
+          rules[o.value].name.toLowerCase().startsWith(q),
+      );
+    $("find").setCustomValidity(match ? "" : "No matching country");
+    $("find").setAttribute("aria-invalid", String(!match));
+    if (q && match && match.value !== country.value) {
+      country.value = match.value;
+      types();
+    }
+  };
+  country.onchange = () => {
+    $("find").value = "";
+    $("find").setCustomValidity("");
+    $("find").removeAttribute("aria-invalid");
+    types();
+  };
+  kind.onchange = () => render();
+  $("clear").onclick = () => {
+    $("find").value = "";
+    $("find").setCustomValidity("");
+    $("find").removeAttribute("aria-invalid");
+    render();
+  };
+  form.onsubmit = (e) => e.preventDefault();
+  addEventListener("pagehide", () => {
+    stop();
+    fields.replaceChildren();
+    $("find").value = "";
+  });
+  addEventListener("pageshow", (e) => {
+    if (e.persisted) render();
+  });
+  addEventListener("beforeunload", (e) => {
+    if (busy) {
+      e.preventDefault();
+      e.returnValue = true;
+    }
+  });
+  function render() {
+    stop();
+    fields.replaceChildren();
+    const key = kind.value,
+      r = rules[key],
+      available = r.operations;
+    if (!available.includes(op)) op = "validate";
+    if (
+      location.protocol.startsWith("http") &&
+      (params.has("tool") ||
+        op !== "validate" ||
+        key !== "IT" ||
+        location.search)
+    )
+      history.replaceState(null, "", "?tool=" + op + "&country=" + key);
+    $("ops").replaceChildren();
+    for (const a of available) {
+      const link = el($("ops"), "a");
+      link.href = "?tool=" + a + "&country=" + key;
+      link.innerHTML =
+        '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' +
+        actions[a][1] +
+        '"/></svg>';
+      el(link, "span", actions[a][0]);
+      if (a === op) link.setAttribute("aria-current", "page");
+    }
+    const title = actions[op][0] + " · " + r.name + " · " + r.label;
+    document.title = title + " | XAVERT";
+    document.querySelector('meta[name="description"]').content =
+      title + ". " + r.method;
+    $("heading").textContent = title;
+    $("scope").textContent =
+      (r.check
+        ? "Structure and checksum. "
+        : "Format only. No checksum or registration check. ") +
+      "Official assignment is not checked.";
+    const sources = $("sources");
+    sources.replaceChildren();
+    el(
+      sources,
+      "p",
+      "Rules v" +
+        r.version +
+        " · Reviewed " +
+        r.reviewed +
+        " · " +
+        available.map((a) => actions[a][0]).join(" / "),
+    );
+    el(
+      sources,
+      "p",
+      r.method + " Spaces, dots, slashes and hyphens are ignored.",
+    );
+    for (const [text, href] of Object.entries(r.sources)) {
+      const link = el(sources, "a", text);
+      link.href = href;
+      link.rel = "noopener noreferrer";
+      link.target = "_blank";
+      el(sources, "br");
+    }
+    if (op === "batch") {
+      $("scope").textContent =
+        "Each row uses the rules for its identifier. Format only means the checksum was not tested. Official assignment is never checked.";
+      batch(key);
+    } else single(key, r);
+  }
+  function single(key, r) {
+    const inputs = {},
+      calc = op === "calculate";
+    if (!calc) {
+      inputs.id = control(fields, labels.id);
+      inputs.id.dir = "ltr";
+      inputs.id.maxLength = 64;
+    }
+    if (r.fields && op !== "decode") {
+      const group = calc ? fields : el(fields, "details");
+      if (!calc) el(group, "summary", "Compare personal details (optional)");
+      const line = el(group, "div", "", "line");
+      for (const k of r.fields) {
+        if (k === "place") {
+          const find = control(line, "Birthplace or country", "search"),
+            list = control(group, "Matching places and periods", "select");
+          const search = () => {
+            list.replaceChildren();
+            option(list, "", "Choose a record or enter a code above");
+            if (find.value.trim().length < 2) return;
+            for (const p of index
+              .search(find.value, "", inputs.birth.value)
+              .filter((p) => p.code !== "ND")
+              .slice(0, 80))
+              option(
+                list,
+                p.code,
+                p.name +
+                  " · " +
+                  p.province +
+                  " · " +
+                  p.code +
+                  (p.province === "EE" ? "" : " · " + p.start + " – " + p.end),
+              );
+          };
+          find.oninput = () => {
+            inputs.place.value = "";
+            search();
+          };
+          inputs.birth.onchange = search;
+          list.onchange = () => (inputs.place.value = list.value);
+        }
+        const input = (inputs[k] = control(
+          line,
+          labels[k],
+          k === "sex" ? "select" : k === "birth" ? "date" : "text",
+        ));
+        if (k === "sex") {
+          option(input, "", "Select");
+          option(input, "M", "Male");
+          option(input, "F", "Female");
+        }
+      }
+    }
+    fields.oninput = () => {
+      message.textContent = "";
+      result.replaceChildren();
+    };
+    const line = el(fields, "div", "", "line");
+    button(
+      line,
+      actions[op][0],
+      () => {
+        stop();
+        const data = Object.fromEntries(
+          Object.entries(inputs).map(([k, v]) => [k, v.value.trim()]),
+        );
+        try {
+          let output;
+          if (calc) {
+            output = r.calculate(data);
+            message.textContent =
+              "Calculated code only. The assigned code may differ due to omocodia.";
+          } else {
+            const v = validate(key, data.id, data);
+            message.textContent = [v.status, ...v.errors, v.note]
+              .filter(Boolean)
+              .join(" · ");
+            if (v.errors.length) return;
+            output = [
+              v.id,
+              ...Object.entries(v.details || {}).map(
+                ([k, value]) => k + " · " + value,
+              ),
+              "Compatibility · " + v.compatibility,
+            ].join("\n");
+          }
+          el(result, "strong", output).translate = false;
+          button(el(result, "div"), "Copy", async (e) => {
+            const b = e.currentTarget;
+            try {
+              await navigator.clipboard.writeText(output);
+              b.textContent = "Copied";
+            } catch {
+              b.textContent = "Select the result to copy";
+            }
+          });
+        } catch (e) {
+          message.textContent = e.message;
+        }
+      },
+      true,
+    );
+  }
+  function table(parent, head, rows) {
+    const t = el(el(parent, "div", "", "scroll"), "table");
+    t.translate = false;
+    for (const [i, row] of [head, ...rows].entries()) {
+      const tr = el(t, "tr");
+      for (const cell of row) el(tr, i ? "td" : "th", cell);
+    }
+  }
+  const aliases = {
+    id: /^(id|taxid|taxnumber|identifier|tin|cf|codicefiscale|piva|partitaiva|vat(number)?|nif|dni|nie|cpf|pesel|ein|pan|utr)$/,
+    country: /^(country(code)?|iso|paese|nazione)$/,
+    type: /^(type|tipo|idtype)$/,
+    name: /^(name|firstname|givennames?|nome)$/,
+    surname: /^(surname|familyname|lastname|cognome)$/,
+    birth: /^(birth(date)?|dateofbirth|dob|datanascita|datadinascita)$/,
+    sex: /^(sex|gender|sesso)$/,
+    place: /^(place(code)?|belfiore(code)?|codicecatastale)$/,
+  };
+  function batch(key) {
+    fields.oninput = null;
+    el(
+      fields,
+      "p",
+      "First sheet · up to 20 MB and 128 columns. Use text IDs, two-letter country codes, YYYY-MM-DD dates, M/F and Belfiore codes. For Italy, set Type to CF or VAT. Without Type, 11 digits are checked as VAT. Other countries use the identifier listed in the selector.",
+    );
+    const file = control(fields, "Excel or CSV", "file");
+    file.accept = ".xlsx,.csv";
+    const panel = el(fields, "div");
+    function cancel() {
+      stop();
+      panel.replaceChildren();
+      file.value = "";
+      file.disabled = false;
+      message.textContent = "Cancelled";
+    }
+    function working(text) {
+      setBusy(true);
+      file.disabled = true;
+      message.textContent = text;
+      result.replaceChildren();
+      button(result, "Cancel", cancel);
+    }
+    file.onchange = () => {
+      const f = file.files[0];
+      if (!f) return;
+      stop();
+      panel.replaceChildren();
+      working("Reading file…");
+      worker = new Worker("/assets/js/tax-worker.js");
+      worker.onerror = (e) => {
+        e.preventDefault();
+        cancel();
+        message.textContent = "Could not read the file.";
+      };
+      worker.onmessage = ({ data }) => {
+        if (data.progress !== undefined) {
+          const p = result.querySelector("progress");
+          p.max = data.total;
+          p.value = data.progress;
+          message.textContent = data.progress + " / " + data.total;
+          return;
+        }
+        setBusy(false);
+        file.disabled = false;
+        result.replaceChildren();
+        if (data.error) {
+          cancel();
+          message.textContent = data.error;
+          return;
+        }
+        if (data.preview) mapping(data);
+        if (data.report) show(data);
+        if (data.output) {
+          const link = el(result, "a", "Download report");
+          link.href = URL.createObjectURL(new Blob([data.output]));
+          link.download = "tax-report." + data.format;
+          link.click();
+          const url = link.href;
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          link.remove();
+          message.textContent = "Report exported.";
+          panel
+            .querySelectorAll("button,select")
+            .forEach((n) => (n.disabled = false));
+        }
+      };
+      worker.postMessage({ file: f });
+    };
+    function mapping({ preview, width, count }) {
+      message.textContent = count + " rows · Preview";
+      const nums = Array.from({ length: width }, (_, i) => "Column " + (i + 1));
+      table(panel, nums, preview);
+      const first = preview[0].map((x) =>
+        String(x)
+          .toLowerCase()
+          .replace(/[^a-z]/g, ""),
+      );
+      const header = control(panel, "First row contains headers", "checkbox");
+      header.checked = first.some((x) =>
+        Object.values(aliases).some((re) => re.test(x)),
+      );
+      const line = el(panel, "div", "", "line"),
+        selects = {};
+      for (const [k, re] of Object.entries(aliases)) {
+        const s = (selects[k] = control(line, labels[k], "select"));
+        s.translate = false;
+        option(s, -1, k === "country" ? "Use selected identifier" : "Skip");
+        nums.forEach((n, i) =>
+          option(s, i, n + " · " + String(preview[0][i] ?? "").slice(0, 48)),
+        );
+        const matches = first.flatMap((x, i) => (re.test(x) ? [i] : []));
+        const found = matches.length > 1 ? -1 : (matches[0] ?? -1);
+        s.value = !header.checked && k === "id" ? 0 : found;
+      }
+      button(
+        panel,
+        "Validate rows",
+        () => {
+          const map = Object.fromEntries(
+            Object.entries(selects).map(([k, s]) => [k, +s.value]),
+          );
+          const used = Object.values(map).filter((n) => n >= 0);
+          if (
+            map.id < 0 ||
+            used.length !== new Set(used).size ||
+            count <= Number(header.checked)
+          ) {
+            message.textContent =
+              "Choose distinct columns and at least one data row.";
+            return;
+          }
+          worker.postMessage({ key, map, header: header.checked });
+          panel.replaceChildren();
+          working("Validating…");
+          el(result, "progress");
+        },
+        true,
+      );
+    }
+    function show({ report, columns }) {
+      const line = el(panel, "div", "", "line"),
+        filter = control(line, "Result", "select"),
+        region = control(line, "Country", "select");
+      for (const x of [
+        "All",
+        "Failed",
+        "Formal pass",
+        "Format only",
+        "Mismatch",
+        "Duplicate",
+        "Omocodia",
+      ])
+        option(filter, x, x);
+      option(region, "", "All countries");
+      region.translate = false;
+      for (const x of new Set(report.map((row) => row[1])))
+        if (x) option(region, x, x);
+      const view = el(panel, "div");
+      let indices = [],
+        offset = 0;
+      function page() {
+        view.replaceChildren();
+        message.textContent =
+          indices.length +
+          " of " +
+          report.length +
+          " rows · " +
+          (indices.length ? offset + 1 : 0) +
+          "–" +
+          Math.min(offset + 100, indices.length);
+        table(
+          view,
+          columns,
+          indices.slice(offset, offset + 100).map((i) => report[i]),
+        );
+        if (offset)
+          button(view, "Previous", () => {
+            offset -= 100;
+            page();
+          });
+        if (offset + 100 < indices.length)
+          button(view, "Next", () => {
+            offset += 100;
+            page();
+          });
+      }
+      function refresh() {
+        offset = 0;
+        indices = [];
+        report.forEach((row, i) => {
+          const f = filter.value;
+          if (
+            (!region.value || region.value === row[1]) &&
+            (f === "All" ||
+              f === row[4] ||
+              (f === "Mismatch" && row[6].startsWith(f)) ||
+              (f === "Duplicate" && row[7]) ||
+              (f === "Omocodia" && row[8]))
+          )
+            indices.push(i);
+        });
+        page();
+      }
+      filter.onchange = region.onchange = refresh;
+      refresh();
+      for (const format of ["xlsx", "csv"])
+        button(panel, "Export filtered " + format.toUpperCase(), () => {
+          panel
+            .querySelectorAll("button,select")
+            .forEach((n) => (n.disabled = true));
+          working("Exporting…");
+          worker.postMessage({ format, indices });
+        });
+    }
+  }
+  countries(params.get("country"));
+})();

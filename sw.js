@@ -2,7 +2,7 @@
 
 // XAVERT PWA: a page that is unavailable offline must not silently become
 // the home page. Keep assets fresh while preserving previously visited pages.
-const CACHE_NAME = "xavert-shell-20261228-v47-saved";
+const CACHE_NAME = "xavert-shell-20261229-v48-tax";
 const CACHE_PREFIX = "xavert-shell-";
 const OFFLINE_URL = "/offline.html";
 const CORE_ASSETS = [
@@ -81,6 +81,11 @@ const TOOL_ASSETS = [
   "/assets/js/anpr-data.js",
   "/assets/js/tax-places.js",
   "/assets/js/id-scan.js",
+  "/tools/international-tax-toolkit.html",
+  "/assets/css/tax.css",
+  "/assets/js/tax-rules.js",
+  "/assets/js/tax-worker.js",
+  "/assets/js/tax-ui.js",
   "/assets/js/tax-it.js",
   "/assets/js/vendor/pdf-lib.min.js",
   "/assets/js/vendor/pdfjs-dist/legacy/build/pdf.min.mjs",
@@ -142,6 +147,8 @@ function staticKey(url) {
     return "/assets/js/vendor/dompurify@3.5.2/purify.min.js";
   if (path + url.search === "/assets/js/javascript-formatter-minifier.js?v=20261219-1") return path + url.search;
   if (known.has(path + url.search)) return path + url.search;
+  if (path === "/tools/international-tax-toolkit.html" &&
+      /^\?tool=(calculate|decode|validate|batch)&country=[A-Z]{2,3}$/.test(url.search)) return path;
   // Never store arbitrary query strings or responses generated for them.
   if (url.search && !(path.startsWith("/tools/") && /^\?tool=[a-z0-9_-]+$/i.test(url.search))) return;
   if (/\.(?:json|bin|onnx)$/.test(path) && !path.startsWith("/assets/js/vendor/")) return;

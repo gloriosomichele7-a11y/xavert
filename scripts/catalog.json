@@ -43,6 +43,13 @@
     "summary": "Preview DOCX files and convert them to text, HTML or Markdown.",
     "previous": "Word Toolkit"
   },
+  "international-tax-toolkit": {
+    "title": "International Tax ID Toolkit",
+    "it": "Codice fiscale inverso, partita IVA e verifica massiva",
+    "en": "Calculate Italian tax codes, decode birth details and check international tax IDs in Excel or CSV.",
+    "legacy": "documents",
+    "groups": ["documenti", "utilita"]
+  },
   "id-administrative": {
     "title": "ID and tax tools",
     "it": "Crea copie di documenti e verifica codice fiscale e partita IVA",

@@ -1,0 +1,157 @@
+﻿.tax {
+  max-width: 1080px;
+  margin: auto;
+  padding: clamp(16px, 4vw, 48px);
+  --edge: var(--ui-line, #d4dae4);
+  --paper: var(--ui-surface, white);
+  --accent: #b51c2b;
+  overflow-wrap: anywhere;
+}
+[data-theme="dark"] .tax {
+  --accent: #ff979f;
+}
+.tax h1 {
+  font-size: clamp(1.7rem, 4vw, 2.4rem);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  margin: 24px 0 10px;
+}
+.tax h2 {
+  font-size: 1.25rem;
+}
+.tax p,
+.tax details {
+  margin-block: 10px;
+  color: var(--ui-muted, #49576b);
+}
+.tax .line,
+.tax nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+  margin-block: 20px;
+}
+.tax label,
+.tax nav a {
+  flex: 1 1 175px;
+  min-width: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.tax :is(button, input, select, nav a, section, aside) {
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: var(--paper);
+  color: inherit;
+  padding: 11px 14px;
+  max-width: 100%;
+}
+.tax :is(input, select) {
+  display: block;
+  width: 100%;
+  margin-block-start: 5px;
+  font: inherit;
+  font-weight: 400;
+  min-height: 46px;
+}
+.tax input[type="checkbox"] {
+  display: inline;
+  width: auto;
+  min-height: 0;
+  margin-inline-end: 10px;
+}
+.tax section,
+.tax aside {
+  padding: clamp(16px, 3vw, 28px);
+  margin-block: 18px;
+}
+.tax nav a {
+  display: grid;
+  gap: 10px;
+  text-decoration: none;
+  padding: 17px;
+}
+.tax svg {
+  stroke: var(--accent);
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  width: 25px;
+  height: 25px;
+  vertical-align: middle;
+  margin-inline-end: 6px;
+}
+.tax nav :is(a:hover, [aria-current]),
+.tax button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 6%, var(--paper));
+}
+.tax summary,
+.tax button {
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+}
+.tax button {
+  margin-inline-end: 6px;
+  min-height: 46px;
+}
+.tax button.primary {
+  background: #b51c2b;
+  color: white;
+}
+.tax #message {
+  margin-block: 14px;
+  font-weight: 600;
+}
+.tax #result {
+  white-space: pre-line;
+  line-height: 1.8;
+}
+.tax #result strong {
+  letter-spacing: 0.04em;
+}
+.tax aside {
+  font-size: 0.92rem;
+}
+.tax .scroll {
+  overflow: auto;
+  max-height: 360px;
+  margin-block: 14px;
+}
+.tax table {
+  white-space: nowrap;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.tax td,
+.tax th {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--edge);
+  text-align: start;
+}
+.tax th {
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+}
+.tax progress {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.tax :focus-visible {
+  outline: 3px solid var(--ui-link, #3266bb);
+  outline-offset: 2px;
+}
+@media (max-width: 600px) {
+  .tax nav a {
+    flex-basis: 42%;
+    padding: 12px;
+  }
+  .tax .line label {
+    flex-basis: 100%;
+  }
+}

@@ -33,7 +33,7 @@ summaries = {
 sections = {
     'documenti': [
         ('PDF', 'pdf-toolkit compose-pdf pdf-workspace'),
-        ('Documents and records', 'word-toolkit id-administrative agenda-assistiti'),
+        ('Documents and records', 'word-toolkit id-administrative international-tax-toolkit agenda-assistiti'),
         ('Text and text recognition', 'image-to-text-ocr markdown-editor word-character-counter text-toolkit'),
     ],
     'foto': [
@@ -50,7 +50,7 @@ sections = {
         ('Time and measurements', 'date-time-toolkit unit-converter'),
         ('QR codes and barcodes', 'qr-generator qr-code-scanner-reader barcode-generator'),
         ('Text', 'case-converter diff-checker lorem-ipsum-generator word-character-counter text-toolkit'),
-        ('Security and records', 'password-toolkit id-administrative agenda-assistiti'),
+        ('Security and records', 'password-toolkit id-administrative international-tax-toolkit agenda-assistiti'),
     ],
     'privacy': [
         ('Hashes, tokens and HTTP', 'hash-generator jwt-decoder jwt-generator http-header-analyzer'),
@@ -104,6 +104,7 @@ def tool_icon(key):
         'json-toolkit': 'M8 4H6a2 2 0 0 0-2 2v3a3 3 0 0 1-2 3 3 3 0 0 1 2 3v3a2 2 0 0 0 2 2h2 M16 4h2a2 2 0 0 1 2 2v3a3 3 0 0 0 2 3 3 3 0 0 0-2 3v3a2 2 0 0 1-2 2h-2',
         'url-toolkit': 'M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2 M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2',
         'color-toolkit': 'M12 3a9 9 0 1 0 0 18h2a2 2 0 0 0 1-4 2 2 0 0 1 1-4h1a4 4 0 0 0 4-4 8 8 0 0 0-9-6z M7 11h.1 M11 7h.1 M16 9h.1',
+        'international-tax-toolkit': 'M3 4h18v16H3z M7 9h9 M7 14l3 3 6-6',
         'id-administrative': 'M2 5h20v14H2z M6 10a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M5 16q3-5 6 0 M14 10h5 M14 14h4',
         'agenda-assistiti': 'M4 5h16v16H4z M8 3v4 M16 3v4 M4 10h16 M12 13v5 M9.5 15.5h5',
         'image-to-text-ocr': 'M3 8V3h5 M16 3h5v5 M3 16v5h5 M16 21h5v-5 M8 8h8 M12 8v9',

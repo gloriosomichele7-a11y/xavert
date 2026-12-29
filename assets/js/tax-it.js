@@ -130,7 +130,7 @@ const TaxModules = Object.freeze({
         0
       );
     }
-    return Object.freeze({ calculate, validate, vat });
+    return Object.freeze({ calculate, validate, vat, letters, control, dateOK, months, substitutions, slots: Object.freeze(slots) });
   })(),
 });
 if (typeof module !== "undefined") module.exports = TaxModules;
