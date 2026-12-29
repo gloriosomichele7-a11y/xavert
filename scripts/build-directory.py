@@ -33,7 +33,7 @@ summaries = {
 sections = {
     'documenti': [
         ('PDF', 'pdf-toolkit compose-pdf pdf-workspace'),
-        ('Documents and records', 'word-toolkit id-administrative international-tax-toolkit agenda-assistiti'),
+        ('Documents and records', 'word-toolkit id-administrative agenda-assistiti'),
         ('Text and text recognition', 'image-to-text-ocr markdown-editor word-character-counter text-toolkit'),
     ],
     'foto': [

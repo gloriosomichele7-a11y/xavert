@@ -49,7 +49,7 @@
     "it": "Codice fiscale inverso, partita IVA e verifica massiva",
     "en": "Calculate Italian tax codes, decode birth details and check international tax IDs in Excel or CSV.",
     "legacy": "documents",
-    "groups": ["documenti", "utilita"]
+    "groups": ["utilita"]
   },
   "id-administrative": {
     "title": "ID document tools",

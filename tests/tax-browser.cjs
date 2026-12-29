@@ -22,11 +22,13 @@ server.listen(0,'127.0.0.1',async()=>{
  await page.goto('/tools/id-administrative.html#italia',{waitUntil:'commit'});
  await page.waitForURL('**/international-tax-toolkit.html?country=IT');
  await page.waitForLoadState("networkidle");
+ assert.equal(await page.locator('.category-return').getAttribute('href'),'/categorie/utilita.html');
+ assert.ok(!(await page.title()).includes('?'));
  await page.fill('#find','España');
  await page.click('#choice-ES');
  if(engine==='chromium' && process.argv.includes('--capture')){
    await page.evaluate(() => Promise.all(Array.from(document.images).filter(i=>!i.hidden && i.src).map(i=>i.decode())));
-   await page.screenshot({path:'screenshots/tax-v50.png'});
+   await page.screenshot({path:'screenshots/tax-v51.png'});
  }
  await page.waitForLoadState('networkidle');
  await page.goto('/tools/international-tax-toolkit.html?tool=batch&country=IT');
@@ -40,6 +42,9 @@ server.listen(0,'127.0.0.1',async()=>{
  await page.getByText('Validate rows',{exact:true}).click();
  await page.locator('td').filter({hasText:'Duplicate'}).first().waitFor();
  assert.equal(await page.locator('td').filter({hasText:'Formal pass'}).count(),2);
+ assert.equal(await page.locator('td[data-state=pass]').count(),2);
+ assert.ok(await page.locator('td[data-state=pass]').first().evaluate(cell=>cell.translate));
+ assert.ok(!await page.locator('tbody tr:last-child td:nth-child(4), tr:last-child td:nth-child(4)').first().evaluate(cell=>cell.translate));
  const download=page.waitForEvent('download');
  await page.getByText('Export filtered '+ext.toUpperCase()).click();
  const file=await (await download).path();

@@ -84,6 +84,10 @@ test("every operation opens by qualified title and every alias has a live route"
       assert.equal(search(oldQuery).destination, href, oldQuery);
     }
   }
+  const directory = JSON.parse(source.split("const directoryAliases = ")[1].split(";")[0]);
+  assert.deepEqual(Object.keys(directory).sort(), Object.keys(cards).sort());
+  for (const [slug, aliases] of Object.entries(directory))
+    for (const name of aliases) add(name, "tools/"+slug+".html");
   for (const table of ["operationAliases", "synonyms"]) {
     const raw = source.split("const " + table + " = ")[1].split(";")[0];
     const entries = Object.entries(JSON.parse(raw));
@@ -121,4 +125,20 @@ test("Natural tasks, Unicode and ambiguous requests", () => {
   for (const q of ["número fiscal", "nume\u0301ro fiscal", "رقم التعريف الضريبي", "Steueridentifikationsnummer"])
     assert.deepEqual(search(q).results, ["tools/international-tax-toolkit.html"], q);
   assert.equal(search("please convert").destination, undefined);
+});
+
+test("Multilingual tasks preserve direction and require a unique intent", () => {
+  const {search} = fixture();
+  for (const [slug, queries] of Object.entries({
+    "international-tax-toolkit": ["Calcolo codice fiscale", "Steuer-ID"],
+    "merge-pdf": ["Combinar PDF", "Juntar PDF"],
+    "compress-pdf": ["Comprimir PDF", "PDF komprimieren", "Compresser un PDF"],
+    "pdf-to-jpg": ["Convertir PDF a JPG", "PDF → JPG"],
+    "resize-image": ["Redimensionar imagen"],
+    "excel-to-csv": ["Convertir Excel en CSV"],
+    "csv-to-excel": ["Converter CSV para Excel"]
+  })) for (const query of queries)
+    assert.equal(search(query).destination, "tools/"+slug+".html", query);
+  for (const query of ["comprimir", "convertir PDF", "Excel CSV", "comparar", "PDF JPG"])
+    assert.equal(search(query).destination, undefined, query);
 });

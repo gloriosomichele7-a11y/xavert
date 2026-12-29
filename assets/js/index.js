@@ -77,6 +77,92 @@
         "url-toolkit/utm": ["UTM Builder","crea utm","utm campaign builder tracking url parameters"]
       };
 
+      // Search terms only. Never use these strings as interface labels.
+      const directoryAliases = {
+        "pdf-toolkit": ["herramientas pdf", "outils pdf", "pdf werkzeuge", "ferramentas pdf"],
+        "compose-pdf": ["organizar pdf", "organiser pdf", "pdf anordnen"],
+        "pdf-workspace": ["editar pdf", "modifier pdf", "pdf bearbeiten"],
+        "word-toolkit": ["herramientas word", "outils word", "word werkzeuge", "ferramentas word"],
+        "international-tax-toolkit": ["calcolo codice fiscale", "calcola codice fiscale", "calcolare il codice fiscale", "verifica codice fiscale", "steuer id", "steuerid", "steuerliche identifikationsnummer", "número fiscal", "identificación fiscal", "verificar cpf", "calcul du code fiscal"],
+        "id-administrative": ["documentos de identidad", "pièces d'identité", "ausweisdokumente", "documentos de identidade"],
+        "agenda-assistiti": ["agenda de cuidados", "planning de soins", "pflegeplanung"],
+        "image-to-text-ocr": ["extraer texto de imagen", "extraire le texte d'une image", "text aus bild", "extrair texto de imagem"],
+        "markdown-editor": ["editor de markdown", "éditeur markdown", "markdown bearbeiten", "editor markdown"],
+        "word-character-counter": ["contar palabras", "compter les mots", "wörter zählen", "contar palavras", "contador de palabras", "compteur de caractères"],
+        "text-toolkit": ["herramientas de texto", "outils texte", "textwerkzeuge", "ferramentas de texto"],
+        "image-toolkit": ["herramientas de imagen", "outils image", "bildwerkzeuge", "ferramentas de imagem"],
+        "background-remover": ["quitar fondo", "supprimer le fond", "hintergrund entfernen", "remover fundo", "eliminar fondo", "rimuovi sfondo"],
+        "image-upscaler": ["ampliar imagen", "agrandir une image", "bild vergrößern", "ampliar imagem"],
+        "image-redact-annotate": ["ocultar detalles", "masquer des détails", "bild schwärzen", "ocultar detalhes"],
+        "image-metadata-exif-cleaner": ["eliminar metadatos", "supprimer les métadonnées", "metadaten entfernen", "remover metadados"],
+        "color-palette-extractor": ["extraer colores", "extraire les couleurs", "farben extrahieren", "extrair cores"],
+        "color-toolkit": ["herramientas de color", "outils couleur", "farbwerkzeuge", "ferramentas de cor"],
+        "favicon-generator": ["crear favicon", "créer un favicon", "favicon erstellen", "criar favicon"],
+        "svg-toolkit": ["herramientas svg", "outils svg", "svg werkzeuge", "ferramentas svg"],
+        "file-toolkit": ["herramientas de archivos", "outils de fichiers", "dateiwerkzeuge", "ferramentas de arquivos"],
+        "zip-manager": ["gestor zip", "gestionnaire zip", "zip verwalten", "gerenciador zip"],
+        "storage-cleaner": ["liberar espacio", "libérer de l'espace", "speicherplatz freigeben", "liberar espaço"],
+        "bulk-rename": ["renombrar archivos", "renommer des fichiers", "dateien umbenennen", "renomear arquivos"],
+        "file-hash-checker": ["verificar hash de archivo", "vérifier le hash du fichier", "dateihash prüfen", "verificar hash de arquivo"],
+        "base64-toolkit": ["herramientas base64", "outils base64", "base64 werkzeuge", "ferramentas base64"],
+        "spreadsheet-toolkit": ["hojas de cálculo", "feuilles de calcul", "tabellenkalkulation", "planilhas"],
+        "smart-spreadsheet-compare": ["comparar hojas de cálculo", "comparer des feuilles de calcul", "tabellen vergleichen", "comparar planilhas"],
+        "csv-viewer-editor": ["editar csv", "modifier csv", "csv bearbeiten"],
+        "data-converter": ["convertidor de datos", "convertisseur de données", "datenkonverter", "conversor de dados"],
+        "json-toolkit": ["herramientas json", "outils json", "json werkzeuge", "ferramentas json"],
+        "xml-json-converter": ["conversor xml json", "convertisseur xml json", "xml json konverter"],
+        "yaml-json-converter": ["conversor yaml json", "convertisseur yaml json", "yaml json konverter"],
+        "sql-formatter": ["formatear sql", "formater sql", "sql formatieren", "formatar sql"],
+        "sql-minifier": ["minificar sql", "minifier sql", "sql minimieren"],
+        "date-time-toolkit": ["fecha y hora", "date et heure", "datum und uhrzeit", "data e hora"],
+        "unit-converter": ["convertidor de unidades", "convertisseur d'unités", "einheiten umrechnen", "conversor de unidades"],
+        "qr-generator": ["generar código qr", "créer un code qr", "qr code erstellen", "gerar código qr", "generador qr", "générateur de qr code"],
+        "qr-code-scanner-reader": ["escanear código qr", "scanner un code qr", "qr code scannen", "ler código qr"],
+        "barcode-generator": ["crear código de barras", "créer un code barres", "barcode erstellen", "gerar código de barras"],
+        "case-converter": ["cambiar mayúsculas", "changer la casse", "groß und kleinschreibung", "converter maiúsculas"],
+        "diff-checker": ["comparar textos", "comparer des textes", "texte vergleichen"],
+        "password-toolkit": ["contraseñas", "mots de passe", "passwörter", "senhas"],
+        "lorem-ipsum-generator": ["generar texto de ejemplo", "générer du faux texte", "blindtext erstellen", "gerar texto de exemplo"],
+        "hash-generator": ["generar hash", "générer un hash", "hash erstellen", "gerar hash"],
+        "jwt-decoder": ["decodificar jwt", "décoder jwt", "jwt dekodieren"],
+        "jwt-generator": ["crear jwt", "créer jwt", "jwt erstellen", "criar jwt"],
+        "http-header-analyzer": ["analizar cabeceras http", "analyser les en-têtes http", "http header analysieren", "analisar cabeçalhos http"],
+        "ai-brief-builder": ["crear prompt ia", "créer un prompt ia", "ki prompt erstellen", "criar prompt ia"],
+        "ai-response-reviewer": ["revisar respuestas ia", "vérifier les réponses ia", "ki antworten prüfen", "revisar respostas ia"],
+        "xml-formatter-validator": ["validar y formatear xml", "formater et valider xml", "xml formatieren und prüfen", "formatar e validar xml"],
+        "meta-tag-generator": ["generar meta tags", "générer des balises meta", "meta tags erstellen", "gerar meta tags"],
+        "open-graph-generator": ["generar open graph", "générer open graph", "open graph erstellen", "gerar open graph"],
+        "markup-generator": ["generador de marcado", "générateur de balisage", "markup erstellen", "gerador de marcação"],
+        "robots-generator": ["crear robots txt", "créer robots txt", "robots txt erstellen", "criar robots txt"],
+        "sitemap-generator": ["crear sitemap", "créer un sitemap", "sitemap erstellen", "criar sitemap"],
+        "css-minifier": ["editor css", "éditeur css", "css bearbeiten"],
+        "html-minifier": ["minificar html", "minifier html", "html minimieren"],
+        "javascript-formatter-minifier": ["editor javascript", "éditeur javascript", "javascript bearbeiten"],
+        "cron-expression-generator": ["generador cron", "générateur cron", "cron generator", "gerador cron"],
+        "htaccess-generator": ["crear htaccess", "créer htaccess", "htaccess erstellen", "criar htaccess"],
+        "env-generator": ["crear env", "créer env", "env erstellen", "criar env"],
+        "regex-tester": ["probar regex", "tester regex", "regex testen", "testar regex"],
+        "html-entity-encoder-decoder": ["entidades html", "entités html", "html entitäten"],
+        "uuid-generator": ["generar uuid", "générer uuid", "uuid erstellen", "gerar uuid"],
+        "url-toolkit": ["herramientas url", "outils url", "url werkzeuge", "ferramentas url"],
+        "user-agent-parser": ["analizar user agent", "analyser user agent", "user agent analysieren", "analisar user agent"],
+        "unix-timestamp-converter": ["convertir timestamp unix", "convertir horodatage unix", "unix zeit umrechnen", "converter timestamp unix"],
+        "merge-pdf": ["combinar pdf", "juntar pdf", "fusionner pdf", "pdf verbinden", "fusionar pdf", "mesclar pdf", "unisci file pdf", "объединить pdf", "pdf 結合", "pdf birleştir"],
+        "split-pdf": ["dividir pdf", "séparer pdf", "pdf teilen", "separar pdf", "fractionner pdf", "pdf trennen"],
+        "compress-pdf": ["comprimir pdf", "compresser pdf", "pdf komprimieren", "compactar pdf", "pdf verkleinern", "reduire pdf", "сжать pdf", "压缩pdf", "ضغط pdf", "pdf sıkıştır", "pdf 圧縮", "kompresuj pdf"],
+        "pdf-to-jpg": ["pdf a jpg", "pdf en jpg", "pdf in jpg umwandeln", "pdf para jpg"],
+        "resize-image": ["redimensionar imagen", "redimensionner image", "bildgröße ändern", "redimensionar imagem", "cambiar tamaño de imagen", "bild skalieren"],
+        "compress-image": ["comprimir imagen", "compresser image", "bild komprimieren", "comprimir imagem"],
+        "convert-image": ["convertir imagen", "convertir image", "bild umwandeln", "converter imagem"],
+        "csv-to-excel": ["csv a excel", "csv en excel", "csv in excel umwandeln", "csv para excel"],
+        "excel-to-csv": ["excel a csv", "excel en csv", "excel in csv umwandeln", "excel para csv"],
+        "format-json": ["formatear json", "formater json", "json formatieren", "formatar json"],
+        "compare-json": ["comparar json", "comparer json", "json vergleichen"],
+        "password-generator": ["generador de contraseñas", "générateur de mot de passe", "passwortgenerator", "gerador de senhas", "generar contraseña", "passwort erstellen", "gerar senha"],
+        "encode-url": ["codificar url", "encoder url", "url kodieren"],
+        "decode-url": ["decodificar url", "décoder url", "url dekodieren"],
+        "age-calculator": ["calculadora de edad", "calculer âge", "alter berechnen", "calcular idade"]
+      };
       const taxAliases = [
         "tax", "tax id", "tax ids", "tax number", "tax identifier", "tax identification number",
         "codice fiscale", "codice fiscale inverso", "partita iva", "vat", "vat number",
@@ -158,24 +244,26 @@
             card.querySelector("p")?.textContent.replace(/\s+/g, " ").trim() || "";
           const href = card.getAttribute("href") || "#";
 
+          const localized = directoryAliases[href.slice(6, -5)] || [];
           const keywords = extraSearchTerms[href.slice(6)] || "";
           return {
             title,
             previous: card.dataset.previous,
             operation: card.dataset.operation,
             heading: card.querySelector("h3"),
-            names: [title, ...(href === "tools/international-tax-toolkit.html" ? taxAliases : []), card.dataset.previous, card.dataset.it, ...(href === "tools/storage-cleaner.html"
+            names: [title, ...localized, ...(href === "tools/international-tax-toolkit.html" ? taxAliases : []), card.dataset.previous, card.dataset.it, ...(href === "tools/storage-cleaner.html"
               ? ["duplicate files", "similar photos", "large videos", "foto duplicate", "libera spazio"] : [])].map(normalizeSearch),
             category: categoryTitle,
             href,
             searchable: normalizeSearch(
-              `${title} ${card.dataset.previous || ""} ${description} ${card.dataset.terms || ""} ${categoryTitle} ${card.dataset.it || ""} ${keywords}`
+              `${title} ${localized.join(" ")} ${card.dataset.previous || ""} ${description} ${card.dataset.terms || ""} ${categoryTitle} ${card.dataset.it || ""} ${keywords}`
             ),
           };
         });
       });
 
       const synonyms = {
+        "data-converter/jsonformat": ["formatear json", "formater json", "json formatieren", "formatar json"],
         "pdf-toolkit/images": ["jpg to pdf", "jpeg to pdf", "png to pdf", "photos to pdf", "jpg in pdf", "jpeg in pdf", "png in pdf"],
         "pdf-toolkit/pdfjpg": ["pdf to jpeg", "pdf in jpeg"],
         "pdf-toolkit/compare": ["compare pdf", "compare pdf files", "compare pdf documents", "confronta file pdf"],
@@ -293,15 +381,29 @@
 
       function renderResults() {
         const raw = normalizeSearch(toolSearch.value);
-        const query = raw.replace(/^(?:how (?:can|do) i|can you|please|come posso|vorrei|comment|como puedo) /, "").replace(/ (?:please|per favore|por favor)$/, "") || raw;
+        const query = raw.replace(/^(?:how (?:can|do) i|can you|please|come posso|vorrei|comment|como puedo|como|wie kann ich|como posso) /, "").replace(/ (?:please|per favore|por favor)$/, "") || raw;
         const aliases = {
+          combinar:"merge", juntar:"merge", fusionner:"merge", zusammenfugen:"merge",
+          comprimir:"compress", compresser:"compress", komprimieren:"compress",
+          redimensionar:"resize", redimensionner:"resize", imagen:"image", imagem:"image", bild:"image",
+          girar:"rotate", drehen:"rotate", pivoter:"rotate", recortar:"crop", rogner:"crop", zuschneiden:"crop",
+          firmar:"sign", assinar:"sign", signer:"sign", unterschreiben:"sign",
+          comparar:"compare", comparer:"compare", vergleichen:"compare",
+          extraer:"extract", extrair:"extract", extraire:"extract", extrahieren:"extract",
+          paginas:"pages", seiten:"pages", eliminar:"remove", supprimer:"remove", remover:"remove",
+          formater:"format", formatar:"format", formatear:"format", formatieren:"format",
+          validar:"validate", valider:"validate", validieren:"validate",
+          minificar:"minify", minifier:"minify", minimieren:"minify",
           unisci:"merge", unire:"merge", dividi:"split", dividere:"split", comprimi:"compress",
           comprimere:"compress", immagini:"images", foto:"image", ruota:"rotate", estrai:"extract",
           pagine:"pages", elimina:"remove", converti:"convert", convertire:"convert", testo:"text",
           confronta:"compare", confrontare:"compare", rimuovi:"remove", sfondo:"background",
           ridimensiona:"resize", genera:"generate", crea:"generate", pulisci:"clean"
         };
-        const english = query.replace(/^(?:convert|converti|convertire) (.+ (?:to|in) .+)$/, "$1").split(" ").map(word => Object.hasOwn(aliases, word) ? aliases[word] : word).join(" ");
+        const task = query.replace(/\b(?:un|una|une|el|le|la|um|uma|ein|eine) /g, "")
+          .replace(/^(?:convert|converti|convertire|convertir|converter) (?=\S+ (?:to|a|in|en|para|em|nach|zu) )/, "")
+          .replace(/^([a-z0-9]+) (?:to|a|in|en|para|em|nach|zu) ([a-z0-9]+)(?: umwandeln)?$/, "$1 to $2");
+        const english = task.split(" ").map(word => Object.hasOwn(aliases, word) ? aliases[word] : word).join(" ");
 
         if (!query) {
           closeResults();

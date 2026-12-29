@@ -173,9 +173,15 @@ Show Favorites and Recently used with separate empty messages. Remove affects on
 
 `AppShell.savedTools` accepts a trusted catalog, local storage keys and an optional star. XAVERT keeps `xavert-favs-v1` and `xavert-recent-v1` (12 recent tools). Only catalog entries can become links. Run `node scripts/platform.cjs --write` after catalog or shared component changes. Cache v47 includes the panel and catalog for offline use.
 
-## Tax Code and search · v50
+## Tax Code and search · v51
 
-Keep a single Tax Code entry. ID document tools owns document copies and OCR.
+Keep Tax Code in Everyday tools. Retain its historical URL and saved identity.
+Use neutral text for calculations and information, green for formal passes,
+amber for format-only or partial checks and red for failures and mismatches.
+Label each outcome in words, including in batch tables. Show compatibility
+separately from the checksum. Search aliases never supply interface copy.
+
+ID document tools owns document copies and OCR.
 Its historical #italia link opens the Italian selection in Tax Code.
 Use the same normalized search index on the home page and in the shell.
 Exact aliases may open one operation. Show choices for conflicting routes.

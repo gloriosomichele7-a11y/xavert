@@ -65,6 +65,7 @@
     worker?.terminate();
     worker = null;
     setBusy(false);
+    message.dataset.state = "info";
     message.textContent = "";
     result.replaceChildren();
   }
@@ -182,7 +183,7 @@
       if (a === op) link.setAttribute("aria-current", "page");
     }
     const title = actions[op][0] + " · " + r.name + " · " + r.label;
-    document.title = "Tax Code ? " + title + " | XAVERT";
+    document.title = "Tax Code · " + title + " | XAVERT";
     document.querySelector('meta[name="description"]').content =
       title + ". " + r.method;
 
@@ -244,7 +245,6 @@
           const hint = el(group, "p");
           hint.setAttribute("role", "status");
           const search = () => {
-            hint.classList.remove("success");
             code.value = "";
             details.hidden = list.parentElement.hidden = true;
             list.replaceChildren();
@@ -260,14 +260,13 @@
             option(list, "", "Choose a birthplace");
             for (const p of matches.slice(0, 80))
               option(list, p.code, p.name + " (" + (p.province === "EE" ? "abroad" : p.province) +
-                ") ? " + p.start + " ? " + (p.end === "9999-12-31" ? "present" : p.end));
+                ") · " + p.start + " – " + (p.end === "9999-12-31" ? "present" : p.end));
           };
           query.oninput = inputs.birth.oninput = search;
           list.onchange = () => {
             code.value = list.value;
             details.hidden = !list.value;
             hint.textContent = list.value ? "Birthplace selected" : "Choose a birthplace.";
-            hint.classList.toggle("success", !!list.value);
           };
           details.insertBefore(document.createTextNode("Belfiore code "), code);
           query.id = "birthplace";
@@ -287,6 +286,7 @@
       }
     }
     fields.oninput = () => {
+      message.dataset.state = "info";
       message.textContent = "";
       result.replaceChildren();
     };
@@ -301,6 +301,7 @@
         );
         try {
           if (inputs.place && !data.place && (calc || $("birthplace").value.trim())) {
+            message.dataset.state = "error";
             message.textContent = "Enter the birth date and select a matching birthplace.";
             return;
           }
@@ -311,6 +312,7 @@
               "Calculated code only. The assigned code may differ due to omocodia.";
           } else {
             const v = decoded = validate(key, data.id, data);
+            message.dataset.state = checkState(v.status, v.note);
             message.textContent = [v.status, ...v.errors, v.note]
               .filter(Boolean)
               .join(" · ");
@@ -330,7 +332,7 @@
               const field = el(line, "span", value);
               if (label === "Place" || label === "Sex") field.translate = false;
             }
-            el(result, "div", "Compatibility · " + decoded.compatibility);
+            el(result, "div", "Compatibility · " + decoded.compatibility).dataset.state = comparisonState(decoded.compatibility);
           }
           button(el(result, "div"), "Copy", async (e) => {
             const b = e.currentTarget;
@@ -342,11 +344,21 @@
             }
           });
         } catch (e) {
+          message.dataset.state = "error";
           message.textContent = e.message;
         }
       },
       true,
     );
+  }
+  function checkState(status, note) {
+    if (status === "Failed") return "error";
+    if (status === "Format only" || note) return "partial";
+    return status === "Formal pass" ? "pass" : "info";
+  }
+  function comparisonState(value) {
+    if (value.startsWith("Mismatch")) return "error";
+    return value.startsWith("Partial") ? "partial" : "info";
   }
   function table(parent, head, rows, preview = false) {
     const t = el(el(parent, "div", "", "scroll"), "table");
@@ -354,6 +366,8 @@
       const tr = el(t, "tr");
       row.forEach((value, j) => {
         const cell = el(tr, i ? "td" : "th", value);
+        if (i && !preview && j === 4) cell.dataset.state = checkState(value, row[5]);
+        if (i && !preview && j === 6) cell.dataset.state = comparisonState(value);
         if (i && (preview || j === 1 || j === 3)) cell.translate = false;
       });
     }
@@ -383,11 +397,13 @@
       panel.replaceChildren();
       file.value = "";
       file.disabled = false;
+      message.dataset.state = "info";
       message.textContent = "Cancelled";
     }
     function working(text) {
       setBusy(true);
       file.disabled = true;
+      message.dataset.state = "info";
       message.textContent = text;
       result.replaceChildren();
       button(result, "Cancel", cancel);
@@ -402,6 +418,7 @@
       worker.onerror = (e) => {
         e.preventDefault();
         cancel();
+        message.dataset.state = "error";
         message.textContent = "Could not read the file.";
       };
       worker.onmessage = ({ data }) => {
@@ -409,6 +426,7 @@
           const p = result.querySelector("progress");
           p.max = data.total;
           p.value = data.progress;
+          message.dataset.state = "info";
           message.textContent = data.progress + " / " + data.total;
           return;
         }
@@ -417,6 +435,7 @@
         result.replaceChildren();
         if (data.error) {
           cancel();
+          message.dataset.state = "error";
           message.textContent = data.error;
           return;
         }
@@ -430,6 +449,7 @@
           const url = link.href;
           setTimeout(() => URL.revokeObjectURL(url), 1000);
           link.remove();
+          message.dataset.state = "info";
           message.textContent = "Report exported.";
           panel
             .querySelectorAll("button,select")
@@ -439,6 +459,7 @@
       worker.postMessage({ file: f });
     };
     function mapping({ preview, width, count }) {
+      message.dataset.state = "info";
       message.textContent = count + " rows · Preview";
       const nums = Array.from({ length: width }, (_, i) => "Column " + (i + 1));
       table(panel, nums, preview, true);
@@ -476,6 +497,7 @@
             used.length !== new Set(used).size ||
             count <= Number(header.checked)
           ) {
+            message.dataset.state = "error";
             message.textContent =
               "Choose distinct columns and at least one data row.";
             return;
@@ -510,6 +532,7 @@
         offset = 0;
       function page() {
         view.replaceChildren();
+        message.dataset.state = "info";
         message.textContent =
           indices.length +
           " of " +

@@ -62,6 +62,7 @@ const AppShell = (() => {
   function normalizeSearch(value) {
     return String(value || "")
       .normalize("NFKD")
+      .replace(/(?:->|→|⇒|⟶)/g, " to ")
       .replace(/[\u0300-\u036f]/g, "")
       .toLowerCase()
       .replace(/ß/g, "ss").replace(/ł/g, "l").replace(/ø/g, "o")

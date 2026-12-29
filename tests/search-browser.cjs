@@ -34,7 +34,7 @@ module.exports = async function search(call, navigate, disconnect) {
       if(!panel.open || document.activeElement!==field)throw Error("Focus");
       window.query=value=>{field.value=value;field.dispatchEvent(new Event("input",{bubbles:true}))};
       window.key=key=>field.dispatchEvent(new KeyboardEvent("keydown",{key,bubbles:true,cancelable:true}));
-      query("unisci pdf");
+      query("Juntar PDF");
       for(let i=0;i<150&&!$("#header-results a");i++)await new Promise(r=>setTimeout(r,40));
       if($("#header-results a")?.pathname!=="/tools/merge-pdf.html")throw Error("Alias "+panel.innerText);
       query("pdf");
