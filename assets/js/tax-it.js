@@ -25,7 +25,7 @@ const TaxModules = Object.freeze({
         .toUpperCase();
       if (!/^[A-Z]+$/.test(s))
         throw Error(
-          "Enter your registered given names and surname in Latin script.",
+          "Enter your full first and last names in Latin script.",
         );
       const c = s.replace(/[AEIOU]/g, "");
       return given && c.length >= 4
@@ -67,7 +67,7 @@ const TaxModules = Object.freeze({
             now.getDate() ||
         !["M", "F"].includes(sex)
       )
-        throw Error("Check your birth date and registered sex.");
+        throw Error("Check your birth date and sex.");
       place = place.trim().toUpperCase();
       if (
         !/^[A-Z]\d{3}$/.test(place) ||

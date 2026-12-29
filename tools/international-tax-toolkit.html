@@ -55,11 +55,15 @@
       <form autocomplete="off" spellcheck="false">
         <div class="line">
           <div class="picker">
-            <label for="find">Country</label>
-            <img id="flag" alt="" hidden />
-            <input id="find" type="search" placeholder="Search by name or ISO code"
-              aria-expanded="false" aria-controls="choices" role="combobox" aria-autocomplete="list" />
-            <div id="choices" role="listbox" aria-label="Countries" hidden></div>
+            <label for="country">Country</label>
+            <button type="button" id="country" aria-expanded="false" aria-controls="country-menu">
+              <img id="flag" alt="" hidden /><span id="country-name">Choose a country</span>
+            </button>
+            <div id="country-menu" hidden>
+              <input id="find" type="search" aria-label="Search countries" placeholder="Search by name or ISO code"
+                aria-expanded="false" aria-controls="choices" role="combobox" aria-autocomplete="list" />
+              <div id="choices" role="listbox" aria-label="Countries"></div>
+            </div>
           </div>
           <label>Identifier<select id="kind"></select></label>
           <button type="button" id="clear">Clear</button>

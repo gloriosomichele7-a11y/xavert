@@ -173,7 +173,14 @@ Show Favorites and Recently used with separate empty messages. Remove affects on
 
 `AppShell.savedTools` accepts a trusted catalog, local storage keys and an optional star. XAVERT keeps `xavert-favs-v1` and `xavert-recent-v1` (12 recent tools). Only catalog entries can become links. Run `node scripts/platform.cjs --write` after catalog or shared component changes. Cache v47 includes the panel and catalog for offline use.
 
-## Tax ID and search · v51
+## Tax ID and search · v53
+
+Use one country menu with local flags and an integrated search field.
+Show Calculate, Check and Decode only when supported. Keep batch tools and
+Belfiore details collapsible. Use Last name, First name (all first names),
+Date of birth, Sex and Place of birth. Resolve unique exact matches by date.
+Offer choices for ambiguous names. Use a green Privacy and security icon on
+a tinted surface in both home themes.
 
 Keep Tax ID in Everyday tools. Retain its historical URL and saved identity.
 Use neutral text for calculations and information, green for formal passes,

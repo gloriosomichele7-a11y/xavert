@@ -1,6 +1,6 @@
 {
   "count": 484,
-  "bytes": 21191626,
+  "bytes": 21192594,
   "files": [
     {
       "name": "404.html",
@@ -19,8 +19,8 @@
     },
     {
       "name": "assets/css/directory.css",
-      "bytes": 6581,
-      "sha256": "89af62f8791036ea1484191f8492e6f38b5465d621d3d4642503111131a58806"
+      "bytes": 6663,
+      "sha256": "d18d64eba2b099f599e6b39c38b8a2e22c5acc7b0f310c0556aecfebd19152f1"
     },
     {
       "name": "assets/css/editor.css",
@@ -79,8 +79,8 @@
     },
     {
       "name": "assets/css/tax.css",
-      "bytes": 4097,
-      "sha256": "ae190b20fbfe47425cb2a12aaa148ef2b14ae797fe38593005a6b755cac6fa92"
+      "bytes": 4157,
+      "sha256": "7af8e8224ef002eee80d72a32d224608f5eacd26d2271b85a0fcc2c9699a7798"
     },
     {
       "name": "assets/css/theme.css",
@@ -544,8 +544,8 @@
     },
     {
       "name": "assets/js/tax-it.js",
-      "bytes": 4041,
-      "sha256": "ecf889508293f34649f732259326b0241928414e1a9c04a8beb86b36d93db220"
+      "bytes": 4021,
+      "sha256": "3d6381a7b866bd23cefb377341af7c31339904f49ce3b7e5941f9312768a6a25"
     },
     {
       "name": "assets/js/tax-places.js",
@@ -559,8 +559,8 @@
     },
     {
       "name": "assets/js/tax-ui.js",
-      "bytes": 21704,
-      "sha256": "eaff9de484001e264532434ad7d690a5945f9e21d3bee4379f143bdac2ac5e6e"
+      "bytes": 22286,
+      "sha256": "89e278b9ca8897e620f685c05a7caa22a108bd68080ef3ff70753e453ae3890c"
     },
     {
       "name": "assets/js/tax-worker.js",
@@ -1995,7 +1995,7 @@
     {
       "name": "sw.js",
       "bytes": 11349,
-      "sha256": "5ad79a6f26f090c8b65208d62e68d39fe5fb0081816215e0b165ac88925d6ea6"
+      "sha256": "0ae08e49f2d1df56e9f3d6bc9e80ba93f1a808368ec63ec33c4f69f657af4a4e"
     },
     {
       "name": "terms-of-use.html",
@@ -2209,8 +2209,8 @@
     },
     {
       "name": "tools/international-tax-toolkit.html",
-      "bytes": 5526,
-      "sha256": "de64067b1d77c44c24cef76f5c6d320321b4d848af7cd7ea396c3eeefaaaa4d7"
+      "bytes": 5790,
+      "sha256": "2cc52f95e3e497ce42d7c5101fb2c65357186503e83140d0132a046aa86edd31"
     },
     {
       "name": "tools/javascript-formatter-minifier.html",
@@ -2423,5 +2423,5 @@
       "sha256": "0e25904f52796d7fecf3e41ea642271ab178023f5cb8acb1f88e42b8355ed927"
     }
   ],
-  "cache": "xavert-shell-20261229-v52"
+  "cache": "xavert-shell-20261229-v53"
 }

@@ -25,16 +25,22 @@ server.listen(0,'127.0.0.1',async()=>{
  assert.equal(await page.locator('.category-return').getAttribute('href'),'/categorie/utilita.html');
  assert.ok(!(await page.title()).includes('?'));
  assert.equal(await page.textContent('h1'),'Tax ID');
- assert.deepEqual(await page.locator('#ops a').allTextContents(),['Calculate','Validate','Decode']);
+ assert.deepEqual(await page.locator('#ops a').allTextContents(),['Calculate','Check','Decode']);
  assert.ok(await page.locator('#advanced-ops a').isHidden());
  await page.click('#ops a[href*="calculate"]');
  const fields=page.locator('#fields input');
  await fields.nth(0).fill('Rossi');
- await fields.nth(1).fill('Mario');
+ await fields.nth(1).fill('Mario Luigi');
  await fields.nth(2).fill('1980-01-01');
  await page.locator('#fields select').first().selectOption('M');
+ await page.setViewportSize({width:360,height:800});
  await page.fill('#birthplace','Roma');
- await page.locator('#fields select').last().selectOption('H501');
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ assert.equal(await page.locator('#fields output').textContent(),'H501');
+ assert.ok(await page.locator('#fields select').last().isHidden());
+ await page.click('#fields button.primary');
+ assert.match(await page.textContent('#result strong'),/^RSSMLG80A01H501[A-Z]$/);
+ await fields.nth(1).fill('Mario');
  await page.click('#fields button.primary');
  const id='RSSMRA80A01H501U';
  assert.equal(await page.textContent('#result strong'),id);
@@ -46,14 +52,19 @@ server.listen(0,'127.0.0.1',async()=>{
    assert.equal(await page.locator('#result span').count()>0,action==='decode');
    assert.ok(!(await page.textContent('#result')).includes('Not checked'));
  }
+ await page.click('#country');
  await page.fill('#find','España');
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await page.click('#choice-ES');
+ assert.deepEqual(await page.locator('#ops a').allTextContents(),['Check']);
+ await page.setViewportSize({width:1280,height:910});
  if(engine==='chromium' && process.argv.includes('--capture')){
    await page.evaluate(() => Promise.all(Array.from(document.images).filter(i=>!i.hidden && i.src).map(i=>i.decode())));
-   await page.screenshot({path:'screenshots/tax-v52.png'});
+   await page.screenshot({path:'screenshots/tax-v53.png'});
  }
  await page.waitForLoadState('networkidle');
  assert.ok(await page.locator('#flag').evaluate(img=>img.naturalWidth>0 && img.src.endsWith('/es.svg')));
+ await page.click('#country');
  await page.fill('#find','Italia');
  await page.click('#choice-IT');
  await page.click('#advanced summary');

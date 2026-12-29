@@ -13,17 +13,17 @@
   const actions = {
     calculate: ["Calculate", "M5 2h14v20H5z M8 6h8 M8 11h1m6 0h1m-8 5h1m6 0h1"],
     decode: ["Decode", "M10 3a7 7 0 1 0 .1 0M15 15l6 6M7 10h6"],
-    validate: ["Validate", "M12 2l9 4v5q-1 7-9 11-8-4-9-11V6z M8 12l3 3 5-6"],
-    batch: ["Validate a list of tax IDs", "M3 4h18v16H3z M3 9h18M3 14h18M9 4v16"],
+    validate: ["Check", "M12 2l9 4v5q-1 7-9 11-8-4-9-11V6z M8 12l3 3 5-6"],
+    batch: ["Check a list of tax IDs", "M3 4h18v16H3z M3 9h18M3 14h18M9 4v16"],
   };
   const labels = {
     id: "Tax ID",
     country: "Country",
     type: "Italian type (CF or VAT)",
-    surname: "Surname",
-    name: "Given names",
+    surname: "Last name",
+    name: "First name",
     birth: "Date of birth",
-    sex: "Registered sex",
+    sex: "Sex",
     place: "Belfiore code",
   };
   const params = new URLSearchParams(location.search);
@@ -58,7 +58,7 @@
   }
   function setBusy(value) {
     busy = value;
-    for (const node of [kind, find]) node.disabled = value;
+    for (const node of [kind, find, country]) node.disabled = value;
   }
   function stop() {
     if (worker) worker.onmessage = worker.onerror = null;
@@ -71,18 +71,22 @@
   }
   const countries = keys.filter(k => rules[k].country === k)
     .sort((a,b) => rules[a].name.localeCompare(rules[b].name));
+  const country = $("country"), menu = $("country-menu");
   let selected = "", active = -1;
   function close() {
-    choices.hidden = true;
+    menu.hidden = true;
+    country.setAttribute("aria-expanded", "false");
     find.setAttribute("aria-expanded", "false");
     find.removeAttribute("aria-activedescendant");
-    find.value = selected ? rules[selected].name : "";
+    find.value = "";
     flag.hidden = !selected;
   }
   function choose(key) {
     selected = rules[key].country;
+    $("country-name").textContent = rules[selected].name;
     flag.src = "/assets/flags/" + selected.toLowerCase() + ".svg";
     close();
+    if (document.activeElement === find) country.focus({preventScroll:true});
     kind.replaceChildren();
     for (const k of keys)
       if (rules[k].country === selected) option(kind, k, rules[k].label);
@@ -107,29 +111,32 @@
       item.onclick = () => choose(k);
     }
     if (!choices.children.length) el(choices, "p", "No matching country");
-    choices.hidden = false;
+    menu.hidden = false;
+    country.setAttribute("aria-expanded", "true");
     find.setAttribute("aria-expanded", "true");
   }
-  find.oninput = () => {
-    flag.hidden = true;
-    open(find.value.trim().toLowerCase());
+  find.oninput = () => open(find.value.trim().toLowerCase());
+  country.onclick = () => {
+    if (!menu.hidden) return close();
+    open();
+    find.focus();
   };
-  find.onclick = find.onfocus = () => {
-    if (choices.hidden) {
-      find.select();
-      open();
-    }
-  };
-  find.onblur = close;
+  country.closest(".picker").addEventListener("focusout", e => {
+    if (!e.currentTarget.contains(e.relatedTarget)) close();
+  });
+  document.addEventListener("pointerdown", e => {
+    if (!menu.hidden && !e.target.closest(".picker")) close();
+  });
   find.onkeydown = e => {
     if (e.key === "Escape") {
       e.preventDefault();
       close();
+      country.focus();
       return;
     }
     if (!["ArrowDown", "ArrowUp", "Enter"].includes(e.key)) return;
     e.preventDefault();
-    if (choices.hidden) open();
+
     const items = choices.querySelectorAll('[role="option"]');
     if (!items.length) return;
     if (e.key === "Enter") {
@@ -189,9 +196,8 @@
     document.querySelector('meta[name="description"]').content =
       title + ". " + r.method;
 
-    $("scope").textContent = op === "calculate"
-      ? "Enter the personal details as recorded at birth."
-      : op === "decode"
+    $("scope").hidden = op === "calculate";
+    $("scope").textContent = op === "decode"
         ? "Read the birth details encoded in the ID."
         : r.check ? "Checks format and checksum, not official registration."
           : "Checks format only, not official registration.";
@@ -238,7 +244,7 @@
       const line = el(group, "div", "", "line");
       for (const k of r.fields) {
         if (k === "place") {
-          const query = control(line, "Town or country of birth", "search");
+          const query = control(line, "Place of birth", "search");
           const list = control(group, "Birthplace and period", "select");
           const details = el(group, "details");
           el(details, "summary", "Advanced details");
@@ -252,12 +258,23 @@
             list.replaceChildren();
             const date = inputs.birth.value;
             const matches = index.search(query.value, "", date).filter(p => p.valid);
-            hint.textContent = !date ? "Enter the date of birth first." :
-              !query.value.trim() ? "Search by the name used at birth." :
-              !matches.length ? "No local record for this date. Check the historical name and spelling. The archive may be incomplete." :
-              matches.length > 80 ? "Type more letters to narrow the results." :
-              "Select the matching place and province.";
-            if (!matches.length) return;
+            hint.textContent = "";
+            if (!query.value.trim()) return;
+            if (!date) {
+              hint.textContent = "Enter the date of birth first.";
+              return;
+            }
+            const exact = matches.filter(p => p.exact);
+            if (exact.length === 1) {
+              code.value = exact[0].code;
+              details.hidden = false;
+              return;
+            }
+            if (!matches.length) {
+              hint.textContent = "No record for this date. Check the historical name and spelling.";
+              return;
+            }
+            if (matches.length > 80) hint.textContent = "Type more letters to narrow the results.";
             list.parentElement.hidden = false;
             option(list, "", "Choose a birthplace");
             for (const p of matches.slice(0, 80))
@@ -269,7 +286,7 @@
           list.onchange = () => {
             code.value = list.value;
             details.hidden = !list.value;
-            hint.textContent = list.value ? "Birthplace selected" : "Choose a birthplace.";
+            hint.textContent = "";
           };
           details.insertBefore(document.createTextNode("Belfiore code "), code);
           query.id = "birthplace";
@@ -281,6 +298,7 @@
           labels[k],
           k === "sex" ? "select" : k === "birth" ? "date" : "text",
         ));
+        if (k === "name") input.placeholder = "Include all first names";
         if (k === "sex") {
           option(input, "", "Select");
           option(input, "M", "Male");
@@ -326,7 +344,7 @@
           if (op === "decode") {
             for (const [label, value] of Object.entries(decoded.details || {})) {
               const line = el(result, "div");
-              el(line, "span", label === "Sex" ? labels.sex : label);
+              el(line, "span", label);
               el(line, "span", " · ").translate = false;
               const field = el(line, "span", value);
               if (label === "Place" || label === "Sex") field.translate = false;
