@@ -56,7 +56,7 @@ Usare TXT per le password esatte. La copia negli appunti del CSV Viewer conserva
 
 ## Verifiche ripetibili
 
-- node --test controlla catalogo, categorie, Agenda, PWA, geometria PDF, esportazioni CSV e integrità delle nuove distribuzioni.
+- node --test controlla catalogo, categorie, PWA, geometria PDF, esportazioni CSV e integrità delle nuove distribuzioni.
 - node tests/site-audit.cjs blocca le origini esterne. Con --cdn consente anche gli host CDN per gli script. Entrambi usano dati sintetici e una CSP di prova. I controlli includono cambio tema, testi ispezionabili su sfondi uniformi, layout da 320 a 1366 px, 69 azioni, caricamento dei runtime AI e analisi di Blob prodotti dal browser prima della scrittura su disco.
 - node tests/compose-browser.cjs verifica i 18 pannelli PDF, gli archivi ZIP, la composizione e l'esportazione offline.
 

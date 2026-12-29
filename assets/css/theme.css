@@ -79,10 +79,6 @@ body .btn[data-primary-action] { background:#174eae; color:white; border-color:t
 body .btn[data-primary-action]:enabled:hover { background:#113d89 }
 body .tool-card :is(.message-error,[role=alert],.tool-card-result) { overflow-wrap:anywhere }
 body .tool-card .message-error:not(:empty) { border-inline-start:4px solid currentColor; padding-inline-start:12px }
-body .agenda-hero { padding:20px; margin-bottom:16px }
-body .agenda-hero h1 { font-size:clamp(1.6rem,3vw,2.4rem); margin:8px 0 }
-body .agenda-hero br { display:none }
-body .agenda-hero em { margin-inline-start:.2em }
 @media(max-width:600px){
   body .tool-card :is(textarea,select,input:not([type=button])) { font-size:1rem }
   body .tool-card .button-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr)) }
@@ -108,7 +104,7 @@ body .tool-card :is(input:not([type=checkbox],[type=radio],[type=range],[type=co
 }
 body .tool-card :is(select,input,textarea):not(:disabled) {border-color:var(--ui-control-line,#8494aa)}
 body .tool-card .btn:not(.btn-secondary,.btn-neutral,[data-clear-action]),
-body .admin button:not(.secondary),body .agenda-workspace .primary {
+body .admin button:not(.secondary) {
   background:#174eae; color:white; border-color:transparent; min-height:44px; border-radius:10px;
 }
 body .tool-card .btn-secondary {
@@ -120,7 +116,7 @@ body .tool-card .btn { min-height:44px; border-radius:10px; line-height:1.35 }
 body .tool-card .btn:enabled:hover { text-decoration:underline; text-underline-offset:3px }
 body .tool-card .btn:disabled { cursor:not-allowed }
 body .tool-card details summary { min-height:44px; overflow-wrap:anywhere; cursor:pointer }
-body :is(.tool-card,.admin,.agenda-shell) :is(label,button,h1,h2,h3,p) {overflow-wrap:anywhere}
+body :is(.tool-card,.admin) :is(label,button,h1,h2,h3,p) {overflow-wrap:anywhere}
 @media(max-width:600px){
  body .xavert-shell-nav {gap:0}
  body .xavert-shell-nav a {padding:8px}

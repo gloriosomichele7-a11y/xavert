@@ -1,6 +1,6 @@
-﻿# Tax Code
+﻿# Tax ID
 
-[Open the tool](tools/international-tax-toolkit.html). The canonical page covers all operations. Direct links use only the operation and a public rule key, for example `?tool=decode&country=PL`. Page titles and descriptions follow the active selection. Country selection leaves the interface language unchanged.
+[Open the tool](tools/international-tax-toolkit.html). Open Advanced settings for batch validation. The canonical page covers all operations. Direct links use only the operation and a public rule key, for example `?tool=decode&country=PL`. Page titles and descriptions follow the active selection. Country selection leaves the interface language unchanged.
 
 ## Coverage on 2026-12-29
 

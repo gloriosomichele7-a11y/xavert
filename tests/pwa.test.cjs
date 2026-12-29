@@ -27,6 +27,7 @@ function worker() {
     async fetch(input) {
       const key = typeof input === "string" ? input : new URL(input.url).pathname;
       calls.push(key);
+      if (key === context.gone) return {status:404};
       if (key === context.broken) throw Error("Interrupted");
       const type = key === context.html || /(?:\.html|\/)$/.test(key) ? "text/html"
         : /\.m?js$/.test(key) ? "text/javascript" : /\.css$/.test(key) ? "text/css" : "application/octet-stream";
@@ -85,6 +86,8 @@ test("Failed upgrade leaves previous tools available until successful activation
   const key="/assets/js/vendor/pdf-lib.min.js";
   await (await w.caches.open(old)).put(key,{old:true});
   await w.caches.open("unrelated");
+  w.gone="/tools/retired.html";
+  await (await w.caches.open(old)).put(w.gone,{old:true});
   w.broken=key;
   await assert.rejects(w.event("install"));
   assert.ok(w.stores.has(old) && !w.stores.has(w.version));
@@ -94,6 +97,7 @@ test("Failed upgrade leaves previous tools available until successful activation
   await w.event("activate");
   assert.ok(!w.stores.has(old) && w.stores.has("unrelated"));
   assert.equal(w.stores.get(w.version).get(key).status,200);
+  assert.ok(!w.stores.get(w.version).has(w.gone));
 });
 
 test("Cache only local static resources and reuse the canonical tool URL",async()=>{

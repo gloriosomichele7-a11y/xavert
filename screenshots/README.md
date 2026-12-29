@@ -18,7 +18,6 @@ Edge headless captures use desktop (1440 × 960), tablet (820 × 1180) and smart
 | Compose PDF | [PNG](compose-pdf-desktop-light.png) | [PNG](compose-pdf-desktop-dark.png) | [PNG](compose-pdf-mobile-light.png) | [PNG](compose-pdf-mobile-dark.png) |
 | PDF Workspace | [PNG](pdf-workspace-desktop-light.png) | [PNG](pdf-workspace-desktop-dark.png) | [PNG](pdf-workspace-mobile-light.png) | [PNG](pdf-workspace-mobile-dark.png) |
 | ID and Administrative Toolkit | [PNG](id-administrative-desktop-light.png) | [PNG](id-administrative-desktop-dark.png) | [PNG](id-administrative-mobile-light.png) | [PNG](id-administrative-mobile-dark.png) |
-| Care Schedule Toolkit | [PNG](agenda-assistiti-desktop-light.png) | [PNG](agenda-assistiti-desktop-dark.png) | [PNG](agenda-assistiti-mobile-light.png) | [PNG](agenda-assistiti-mobile-dark.png) |
 
 Compose PDF at 820 Ã— 1180 CSS pixels in [light](compose-pdf-tablet-light.png) and [dark](compose-pdf-tablet-dark.png) mode.
 

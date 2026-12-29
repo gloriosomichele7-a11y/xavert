@@ -308,8 +308,8 @@ const TaxRules = (() => {
     rule.country ??= key;
     rule.operations = [
       ...(rule.calculate ? ["calculate"] : []),
-      ...(rule.fields ? ["decode"] : []),
       "validate",
+      ...(rule.fields ? ["decode"] : []),
       "batch",
     ];
   }

@@ -253,16 +253,6 @@ async function inspect(pages,actions,online) {
       $(selector).files=dt.files;
       $(selector).dispatchEvent(new w.Event("change",{bubbles:true}));
     };
-    if(slug==="agenda-assistiti"){
-      const session={format:"xavert-agenda-session",version:1,sources:[{id:"1",fileName:"test.pdf",
-        operator:"Example",warnings:[],visits:[{patient:"Demo",date:"2026-01-01",time:"13:00"}]}]};
-      upload("#session-file",JSON.stringify(session),"test.json","application/json");
-      await sleep(70);
-      session.sources[0].visits[0].date="2026-02-31";
-      upload("#session-file",JSON.stringify(session),"bad.json","application/json");
-      await sleep(70);
-      if(!$("#status").classList.contains("is-error")||$("#stat-visits").textContent!=="1")row.alerts.push("session validation");
-    }
     if(slug==="data-converter")upload("#csvXlsxFile","A,B,C\n1,2,3","test.csv","text/csv");
     if(slug==="file-hash-checker")upload("#fileInput","Example","test.txt","text/plain");
     if(["pdf-toolkit","image-toolkit","qr-generator"].includes(slug)){
@@ -348,16 +338,13 @@ async function inspect(pages,actions,online) {
       for(let n=0;n<100&&!visible($(".op-card"));n++)await sleep(30);
       $(".op-card").click();
     }
-    const primary=all("button[data-primary-action],#xw-apply,#export-xlsx").find(visible);
+    const primary=all("button[data-primary-action],#xw-apply").find(visible);
     const outputs=()=>JSON.stringify(all("textarea,input").map(e=>e.value))+d.body.innerText;
     const before=outputs();
     if(primary&& !["pdf-toolkit","image-to-text-ocr","background-remover","image-upscaler"].includes(slug)){
       row.primary=primary.id||primary.textContent.trim();
       primary.click();
       await sleep(libraryTool?1500:225);
-      if(slug==="agenda-assistiti"){
-        for(let n=0;n<150 && !row.downloads.some(([name])=>name.endsWith(".xlsx"));n++)await sleep(50);
-      }
       if (slug==="word-toolkit") {
         for(let n=0;n<150 && primary.disabled;n++) await sleep(50);
         if(primary.disabled)row.alerts.push("DOCX extraction timeout");
@@ -409,7 +396,6 @@ async function inspect(pages,actions,online) {
 
     if (libraryTool&&row.messages.some(m=>/could not|failed|not available/i.test(m)))row.alerts.push("Local library processing");
     if (slug==="word-toolkit"&&!$("#textOutput").value.includes("Example")) row.alerts.push("DOCX extraction");
-    if (slug==="agenda-assistiti"&&!row.downloads.some(([name])=>name.endsWith(".xlsx")))row.alerts.push("Agenda XLSX");
     row.outputs=all("textarea[readonly]").filter(e=>e.value).map(e=>e.id);
     row.verified=[];
     for(const [name,blob] of w.exportsToCheck){
@@ -437,7 +423,7 @@ async function inspect(pages,actions,online) {
     row.errors=[...w.problems];
     row.alerts.push(...row.errors.filter(e=>e.startsWith("CSP ")));
     if(row.errors.length)row.alerts.push("runtime error");
-    if(p.startsWith("/tools/")&&!["agenda-assistiti","pdf-workspace"].includes(slug)&&!row.related)row.alerts.push("missing related");
+    if(p.startsWith("/tools/")&&!["pdf-workspace"].includes(slug)&&!row.related)row.alerts.push("missing related");
   }
   for(const [from,to,hash] of links){
     if(!pages.includes(to)&&!to.startsWith("/assets/")&&!/\.(svg|png|ico)$/.test(to))broken.push([from,to]);

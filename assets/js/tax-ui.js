@@ -14,7 +14,7 @@
     calculate: ["Calculate", "M5 2h14v20H5z M8 6h8 M8 11h1m6 0h1m-8 5h1m6 0h1"],
     decode: ["Decode", "M10 3a7 7 0 1 0 .1 0M15 15l6 6M7 10h6"],
     validate: ["Validate", "M12 2l9 4v5q-1 7-9 11-8-4-9-11V6z M8 12l3 3 5-6"],
-    batch: ["Batch validation", "M3 4h18v16H3z M3 9h18M3 14h18M9 4v16"],
+    batch: ["Validate a list of tax IDs", "M3 4h18v16H3z M3 9h18M3 14h18M9 4v16"],
   };
   const labels = {
     id: "Tax ID",
@@ -162,7 +162,7 @@
     stop();
     fields.replaceChildren();
     kind.parentElement.hidden = kind.length < 2;
-    for (const node of [$("clear"), $("ops"), fields.closest("section"), $("sources").closest("aside")])
+    for (const node of [$("clear"), $("ops"), $("advanced"), fields.closest("section"), $("sources").closest("aside")])
       node.hidden = !selected;
     if (!selected) return;
     const key = kind.value,
@@ -172,8 +172,10 @@
     if (location.protocol.startsWith("http"))
       history.replaceState(null, "", "?tool=" + op + "&country=" + key);
     $("ops").replaceChildren();
+    $("advanced-ops").replaceChildren();
+    $("advanced").open = op === "batch";
     for (const a of available) {
-      const link = el($("ops"), "a");
+      const link = el($(a === "batch" ? "advanced-ops" : "ops"), "a");
       link.href = "?tool=" + a + "&country=" + key;
       link.innerHTML =
         '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' +
@@ -183,15 +185,16 @@
       if (a === op) link.setAttribute("aria-current", "page");
     }
     const title = actions[op][0] + " · " + r.name + " · " + r.label;
-    document.title = "Tax Code · " + title + " | XAVERT";
+    document.title = "Tax ID · " + title + " | XAVERT";
     document.querySelector('meta[name="description"]').content =
       title + ". " + r.method;
 
-    $("scope").textContent =
-      (r.check
-        ? "Structure and checksum. "
-        : "Format only. No checksum or registration check. ") +
-      "Official assignment is not checked.";
+    $("scope").textContent = op === "calculate"
+      ? "Enter the personal details as recorded at birth."
+      : op === "decode"
+        ? "Read the birth details encoded in the ID."
+        : r.check ? "Checks format and checksum, not official registration."
+          : "Checks format only, not official registration.";
     const sources = $("sources");
     sources.replaceChildren();
     el(
@@ -200,9 +203,7 @@
       "Rules v" +
         r.version +
         " · Reviewed " +
-        r.reviewed +
-        " · " +
-        available.map((a) => actions[a][0]).join(" / "),
+        r.reviewed,
     );
     el(
       sources,
@@ -242,6 +243,7 @@
           const details = el(group, "details");
           el(details, "summary", "Advanced details");
           const code = inputs.place = el(details, "output");
+          code.translate = false;
           const hint = el(group, "p");
           hint.setAttribute("role", "status");
           const search = () => {
@@ -261,6 +263,7 @@
             for (const p of matches.slice(0, 80))
               option(list, p.code, p.name + " (" + (p.province === "EE" ? "abroad" : p.province) +
                 ") · " + p.start + " – " + (p.end === "9999-12-31" ? "present" : p.end));
+            for (const item of list.options) if (item.value) item.translate = false;
           };
           query.oninput = inputs.birth.oninput = search;
           list.onchange = () => {
@@ -317,22 +320,22 @@
               .filter(Boolean)
               .join(" · ");
             if (v.errors.length) return;
-            output = [
-              v.id,
-              ...Object.entries(v.details || {}).map(
-                ([k, value]) => k + " · " + value,
-              ),
-              "Compatibility · " + v.compatibility,
-            ].join("\n");
+            output = v.id;
           }
-          el(result, "strong", decoded ? decoded.id : output).translate = false;
-          if (decoded) {
+          el(result, "strong", output).translate = false;
+          if (op === "decode") {
             for (const [label, value] of Object.entries(decoded.details || {})) {
-              const line = el(result, "div", label + " · ");
+              const line = el(result, "div");
+              el(line, "span", label === "Sex" ? labels.sex : label);
+              el(line, "span", " · ").translate = false;
               const field = el(line, "span", value);
               if (label === "Place" || label === "Sex") field.translate = false;
+              output += "\n" + label + " · " + value;
             }
-            el(result, "div", "Compatibility · " + decoded.compatibility).dataset.state = comparisonState(decoded.compatibility);
+          } else if (decoded && decoded.compatibility !== "Not checked") {
+            const comparison = "Compatibility · " + decoded.compatibility;
+            el(result, "div", comparison).dataset.state = comparisonState(decoded.compatibility);
+            output += "\n" + comparison;
           }
           button(el(result, "div"), "Copy", async (e) => {
             const b = e.currentTarget;

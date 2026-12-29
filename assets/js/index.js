@@ -85,7 +85,6 @@
         "word-toolkit": ["herramientas word", "outils word", "word werkzeuge", "ferramentas word"],
         "international-tax-toolkit": ["calcolo codice fiscale", "calcola codice fiscale", "calcolare il codice fiscale", "verifica codice fiscale", "steuer id", "steuerid", "steuerliche identifikationsnummer", "número fiscal", "identificación fiscal", "verificar cpf", "calcul du code fiscal"],
         "id-administrative": ["documentos de identidad", "pièces d'identité", "ausweisdokumente", "documentos de identidade"],
-        "agenda-assistiti": ["agenda de cuidados", "planning de soins", "pflegeplanung"],
         "image-to-text-ocr": ["extraer texto de imagen", "extraire le texte d'une image", "text aus bild", "extrair texto de imagem"],
         "markdown-editor": ["editor de markdown", "éditeur markdown", "markdown bearbeiten", "editor markdown"],
         "word-character-counter": ["contar palabras", "compter les mots", "wörter zählen", "contar palavras", "contador de palabras", "compteur de caractères"],
@@ -164,7 +163,7 @@
         "age-calculator": ["calculadora de edad", "calculer âge", "alter berechnen", "calcular idade"]
       };
       const taxAliases = [
-        "tax", "tax id", "tax ids", "tax number", "tax identifier", "tax identification number",
+        "tax", "tax code", "tax id", "tax ids", "tax number", "tax identifier", "tax identification number",
         "codice fiscale", "codice fiscale inverso", "partita iva", "vat", "vat number",
         "tin", "cf", "iva", "dni", "nie", "cpf", "pesel", "tva", "ust idnr",
         "btw", "nif", "uid", "utr", "ein", "pan", "belfiore", "omocodia",

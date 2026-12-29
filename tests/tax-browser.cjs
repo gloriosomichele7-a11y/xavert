@@ -1,4 +1,4 @@
-﻿const fs=require('node:fs'),http=require('node:http'),assert=require('node:assert/strict');
+const fs=require('node:fs'),http=require('node:http'),assert=require('node:assert/strict');
 const pw=require('playwright'), XLSX=require('../assets/js/vendor/xlsx.full.min.js');
 const headers=Object.fromEntries(require('../vercel.json').headers[0].headers.map(h=>[h.key,h.value]));
 const server=http.createServer((req,res)=>{
@@ -24,14 +24,41 @@ server.listen(0,'127.0.0.1',async()=>{
  await page.waitForLoadState("networkidle");
  assert.equal(await page.locator('.category-return').getAttribute('href'),'/categorie/utilita.html');
  assert.ok(!(await page.title()).includes('?'));
+ assert.equal(await page.textContent('h1'),'Tax ID');
+ assert.deepEqual(await page.locator('#ops a').allTextContents(),['Calculate','Validate','Decode']);
+ assert.ok(await page.locator('#advanced-ops a').isHidden());
+ await page.click('#ops a[href*="calculate"]');
+ const fields=page.locator('#fields input');
+ await fields.nth(0).fill('Rossi');
+ await fields.nth(1).fill('Mario');
+ await fields.nth(2).fill('1980-01-01');
+ await page.locator('#fields select').first().selectOption('M');
+ await page.fill('#birthplace','Roma');
+ await page.locator('#fields select').last().selectOption('H501');
+ await page.click('#fields button.primary');
+ const id='RSSMRA80A01H501U';
+ assert.equal(await page.textContent('#result strong'),id);
+ for(const action of ['validate','decode']){
+   await page.click('#ops a[href*="'+action+'"]');
+   await page.locator('#fields input').first().fill(id);
+   await page.click('#fields button.primary');
+   assert.equal(await page.textContent('#result strong'),id);
+   assert.equal(await page.locator('#result span').count()>0,action==='decode');
+   assert.ok(!(await page.textContent('#result')).includes('Not checked'));
+ }
  await page.fill('#find','España');
  await page.click('#choice-ES');
  if(engine==='chromium' && process.argv.includes('--capture')){
    await page.evaluate(() => Promise.all(Array.from(document.images).filter(i=>!i.hidden && i.src).map(i=>i.decode())));
-   await page.screenshot({path:'screenshots/tax-v51.png'});
+   await page.screenshot({path:'screenshots/tax-v52.png'});
  }
  await page.waitForLoadState('networkidle');
- await page.goto('/tools/international-tax-toolkit.html?tool=batch&country=IT');
+ assert.ok(await page.locator('#flag').evaluate(img=>img.naturalWidth>0 && img.src.endsWith('/es.svg')));
+ await page.fill('#find','Italia');
+ await page.click('#choice-IT');
+ await page.click('#advanced summary');
+ await page.click('#advanced-ops a');
+ await page.waitForURL('**/international-tax-toolkit.html?tool=batch&country=IT');
  const rows=[['Country','ID'],['Polska','44051401458'],['PL','44051401458']];
  const book=XLSX.utils.book_new();
  XLSX.utils.book_append_sheet(book,XLSX.utils.aoa_to_sheet(rows),'Sheet1');

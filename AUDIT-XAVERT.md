@@ -34,9 +34,7 @@ Ho corretto 16 gruppi di problemi. Le priorità prima di ampliare il catalogo so
 | 07 | L'accesso a localStorage nei due hub poteva interrompere l'inizializzazione se bloccato. Lettura opzionale protetta. | Ispezione del codice e avvio dei due hub. |
 | 08 | In Compose, Invio nei campi numerici poteva richiamare l'export prima dell'applicazione del valore. Ora conferma l'input e la scorciatoia globale rispetta la composizione IME. | Test di regressione su Invio e valori in mm. |
 | 09 | La preview Markdown poteva incorporare media remoti. La preview usa una copia inerte e mostra il testo alternativo. Originale ed export mantengono i riferimenti. | Test con immagine collegata. L'apertura dell'HTML esportato può caricare risorse remote. |
-| 10 | Agenda confrontava ripetutamente tutte le visite per ciascuna coppia di nomi e ricalcolava il modello a ogni filtro. Ora indicizza recapiti e indirizzi, limita le proposte e riusa il modello visualizzato. | Test su priorità, ordine, limiti e accessi duplicati. |
-| 11 | Il ripristino Agenda accettava date impossibili, ore fuori intervallo e ID sorgente ripetuti. Validazione prima della sostituzione dello stato. | Sessione valida, 31 febbraio rifiutato, stato precedente conservato ed esportato. |
-| 12 | Mancavano nomi accessibili nei campi dinamici di Markup, nel risultato AI Brief e nel file picker Agenda. Rimossa anche la sovrapposizione di due ruoli pulsante nella zona di importazione Agenda. | Controlli DOM. Il pulsante nativo rimane raggiungibile da tastiera. |
+| 12 | Mancavano nomi accessibili nei campi dinamici di Markup e nel risultato AI Brief. | Controlli DOM. Il pulsante nativo rimane raggiungibile da tastiera. |
 | 13 | Etichette HTML rivolte a div e canvas anziché a controlli etichettabili. Introdotti titoli e aria-labelledby in Markdown e firma PDF. | Associazione delle etichette e test firma. |
 | 14 | La cache iniziale non includeva Smart Start, l'icona maskable e gli URL versionati di manifest e icone. Aggiornati elenco e versione della cache. | Confronto manifest, cache reale del browser e prova offline PDF. |
 | 15 | Informativa privacy e messaggio di errore PDF indicavano una dipendenza CDN per il nucleo del Toolkit già ospitato localmente. Testi riallineati al caricamento reale. | Ispezione delle risorse e verifica di rete Compose. L'OCR opzionale resta distinto. |
@@ -44,27 +42,13 @@ Ho corretto 16 gruppi di problemi. Le priorità prima di ampliare il catalogo so
 
 Ho inoltre reso esplicita la composizione PDF nelle descrizioni di home, Work, Toolkit e correlati, mantenendo stile e struttura delle schede.
 
-### Misura prestazionale riproducibile
-
-Un'esecuzione locale di `suggestAliases` con 3.000 visite sintetiche, 100 nomi, indirizzi e recapiti distinti ha richiesto circa 13,76 s prima e 0,093 s dopo, con zero proposte in entrambi i casi. La misura riguarda la sola funzione, su un singolo campione, senza profilazione della memoria. I test coprono anche casi positivi e l'ordine dei motivi. Per ripetere il campione dalla radice con Node recente:
-
-```js
-import { suggestAliases } from "./assets/js/agenda-core.js";
-const rows = Array.from({length:3000}, (_,i) => ({
-  patient:"Name "+(i%100), phone:String(100000+i), address:"Road "+i
-}));
-console.time("aliases");
-console.log(suggestAliases(rows).length);
-console.timeEnd("aliases");
-```
-
 ## Navigazione, usabilità e SEO
 
-La home ha sei categorie, ricerca e suggerimenti per file e testo. L'indice copre tutte le schede. Le 69 azioni si ripartiscono fra PDF (18), dati (14), immagini (10), testo (9), data e ora (6), colori (4), password (4) e URL (4). I correlati sono presenti in 57 pagine strumento. Agenda e PDF Workspace hanno interfacce dedicate. La home usa l'inglese, Agenda l'italiano. L'inglese è impostato esplicitamente nei due hub. I file i18n non costituiscono un selettore di lingua funzionante. La scheda inglese di Agenda dovrebbe anticipare che il flusso è italiano e specifico per un formato di agenda.
+La home ha sei categorie, ricerca e suggerimenti per file e testo. L'indice copre tutte le schede. Le 69 azioni si ripartiscono fra PDF (18), dati (14), immagini (10), testo (9), data e ora (6), colori (4), password (4) e URL (4). I correlati sono presenti in 57 pagine strumento. PDF Workspace ha un'interfaccia dedicata. La home usa l'inglese. L'inglese è impostato esplicitamente nei due hub. I file i18n non costituiscono un selettore di lingua funzionante.
 
 Il tema scuro è parziale. Home e pannello Compose lo supportano. Molti strumenti usano superfici chiare e le pagine informative conservano stili propri. Estendere il tema richiede prove di contrasto, stati di errore, focus, grafici e canvas. La carta di Compose deve restare bianca. Raccomando una modifica separata per evitare cambi globali non verificati.
 
-Sitemap e canonical corrispondono a 62 pagine indicizzabili. Le quattro esclusioni sono 404, offline, Agenda beta e PDF Workspace. I parametri delle azioni puntano alla pagina canonica del Toolkit. Verificati riferimenti interni, robots.txt e sintassi JSON-LD dove presente. Resta da controllare il comportamento HTTP reale di redirect, 404 e canonical sull'hosting. Le pagine di test non vanno esposte nella distribuzione pubblica.
+Sitemap e canonical corrispondono a 62 pagine indicizzabili. Le tre esclusioni sono 404, offline e PDF Workspace. I parametri delle azioni puntano alla pagina canonica del Toolkit. Verificati riferimenti interni, robots.txt e sintassi JSON-LD dove presente. Resta da controllare il comportamento HTTP reale di redirect, 404 e canonical sull'hosting. Le pagine di test non vanno esposte nella distribuzione pubblica.
 
 ### Sovrapposizioni e funzioni difficili da trovare
 
@@ -83,10 +67,10 @@ Sitemap e canonical corrispondono a 62 pagine indicizzabili. Le quattro esclusio
 
 1. **Prima del rilascio** — test manuali Safari/iOS, Android e Firefox per input, tastiera, copia, download, memoria, zoom e focus. Aggiungere prove con lettore di schermo. L'assenza di overflow non garantisce conformità WCAG.
 2. **Dipendenze** — senza CDN, in questo Edge sono rimasti indisponibili formatter JS, sanificazione SVG, lettura EXIF e decodifica QR tramite jsQR. I messaggi di errore attesi sono visibili. SQL e Markdown hanno modalità locali ridotte. Verificare licenze, integrità, aggiornamenti e costo in byte prima di ospitare altre dipendenze. I modelli AI, HEIC e OCR possono richiedere ulteriori risorse.
-3. **Privacy e sicurezza** — nessuna trasmissione di contenuto osservata nelle prove Compose. Altri strumenti caricano codice esterno. Le preferenze, i percorsi recenti o le palette possono rimanere nel browser. I dati dei session file Agenda e degli export vanno trattati come sensibili. Non confondere ritaglio e oscuramento sicuro. Valutare un avviso per CSV provenienti da fonti non fidate che i fogli elettronici possono leggere come formule. Evitare trasformazioni silenziose dei dati.
+3. **Privacy e sicurezza** — nessuna trasmissione di contenuto osservata nelle prove Compose. Altri strumenti caricano codice esterno. Le preferenze, i percorsi recenti o le palette possono rimanere nel browser. Non confondere ritaglio e oscuramento sicuro. Valutare un avviso per CSV provenienti da fonti non fidate che i fogli elettronici possono leggere come formule. Evitare trasformazioni silenziose dei dati.
 4. **Prestazioni** — gli asset JS/CSS locali direttamente referenziati pesano circa 106 KiB nella home, 832 KiB in Word, 1.017 KiB in Spreadsheet e 1.134 KiB nel PDF Toolkit prima dei moduli dinamici. Sono dimensioni su disco, non tempi di caricamento. Il worker PDF.js pesa circa 1.282 KiB. I limiti dei file in ingresso non garantiscono un limite assoluto dopo decompressione. Restano da misurare picchi di memoria e sessioni ripetute su dispositivi con poca RAM.
 5. **PWA** — il funzionamento offline dipende dalla cache già popolata e dai moduli effettivamente richiesti. Il collaudo ha simulato la perdita di rete per l'esportazione da una pagina già caricata. Non certifica un primo avvio offline di ogni strumento.
-6. **Limiti dell'audit** — nessun test manuale con fotocamera, nessuna elaborazione completa dei modelli di upscaling, rimozione sfondo o OCR scansioni, nessun archivio sanitario reale. Il test di Agenda usa sessioni JSON sintetiche. Non sono stati verificati ogni dialetto SQL, ogni formato, ogni pulsante secondario, tutte le combinazioni dei campi, la qualità di ogni conversione o la conformità legale delle informative. Nessuna analisi offensiva o certificazione della sicurezza delle librerie.
+6. **Limiti dell'audit** — nessun test manuale con fotocamera, nessuna elaborazione completa dei modelli di upscaling, rimozione sfondo o OCR scansioni. Non sono stati verificati ogni dialetto SQL, ogni formato, ogni pulsante secondario, tutte le combinazioni dei campi, la qualità di ogni conversione o la conformità legale delle informative. Nessuna analisi offensiva o certificazione della sicurezza delle librerie.
 
 ## Roadmap proposta
 
@@ -126,7 +110,6 @@ La colonna export riporta il formato osservato nel giro principale con CDN dispo
 
 | Pagina | Flusso esercitato | Export o esito |
 |---|---|---|
-| [Agenda & Assistiti](tools/agenda-assistiti.html) | Sessione sintetica valida e non valida, duplicati e suggerimenti | XLSX |
 | [AI Task Brief](tools/ai-brief-builder.html) | Esempio, generazione istruzioni | TXT |
 | [AI Response Reviewer](tools/ai-response-reviewer.html) | Esempio, revisione e piano di controllo | TXT |
 | [Background Remover](tools/background-remover.html) | Caricamento PNG e stato pronto | Parziale, modello non eseguito |

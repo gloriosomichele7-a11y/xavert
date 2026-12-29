@@ -11,7 +11,6 @@ Il nome visibile è **Free up storage space**. La ricerca accetta anche **Storag
 | PDF Workspace | PDF page editor | [Pagina](tools/pdf-workspace.html) |
 | Word Toolkit | Word tools | [Pagina](tools/word-toolkit.html) |
 | ID & Administrative Toolkit | ID and tax tools | [Pagina](tools/id-administrative.html) |
-| Care Schedule Toolkit (Beta) | Care scheduling tools (Beta) | [Pagina](tools/agenda-assistiti.html) |
 | Text Toolkit | Text tools | [Pagina](tools/text-toolkit.html) |
 | Image Toolkit | Image tools | [Pagina](tools/image-toolkit.html) |
 | Color Toolkit | Color tools | [Pagina](tools/color-toolkit.html) |

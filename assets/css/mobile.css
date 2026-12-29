@@ -75,11 +75,6 @@ body :focus-visible {outline:3px solid var(--action);outline-offset:2px}
 body :is(.xavert-shell-brand,.xe-header a,.back-link) {display:inline-flex;align-items:center;min-height:44px}
 body :is(.xavert-save-tool,.btn,.back-link,select) {border-radius:12px}
 body .tool-hero h1 {font-size:clamp(22px,6vw,26px);line-height:1.2;margin-block:12px}
-body .agenda-header {gap:8px}
-.agenda-header .agenda-back {display:flex;align-items:center;min-height:44px;margin-left:auto}
-@media(max-width:380px){
- .agenda-header .agenda-brand {font-size:0;gap:0;letter-spacing:0}
-}
 body .xe-header {gap:4px 8px;padding:4px 0}
 body .xe-header h1 {order:0;font-size:19px;flex:1 1 7rem;overflow-wrap:anywhere}
 body .xe-header .category-return {order:5;min-height:44px;flex:auto}
@@ -141,11 +136,6 @@ body main .xw-shell {gap:12px}
 body main .xw-card {padding:14px;border-radius:16px}
 body main .xw-drop {min-height:120px;padding:14px;gap:6px}
 body main .xw-intro {margin:8px 0;font-size:14px;text-align:start}
-body .agenda-hero,body .agenda-workspace {padding:16px;border-radius:16px;margin-block:10px}
-body .agenda-hero .agenda-chips,body .agenda-hero .agenda-eyebrow {display:none}
-body .agenda-hero h1 {font-size:23px;margin:0}
-body .agenda-hero p {margin:6px 0 0}
-body .agenda-workspace .agenda-drop {min-height:0;padding:14px;gap:6px}
 body main.admin {padding-top:10px}
 body main.admin h1 {font-size:22px;margin:10px 0}
 body .admin .bar {position:static;gap:8px;padding:10px}

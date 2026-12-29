@@ -99,7 +99,7 @@ server.listen(0,"127.0.0.1",async()=>{
     const footer=process.argv.includes("--footer");
     const pickers=["pdf-toolkit","image-toolkit","spreadsheet-toolkit","word-toolkit","file-toolkit","text-toolkit","url-toolkit","color-toolkit","password-toolkit","date-time-toolkit","json-toolkit","data-converter","javascript-formatter-minifier","unix-timestamp-converter","yaml-json-converter"];
     const tools = mobileOnly ? fs.readdirSync("tools").filter(f=>f.endsWith(".html")).map(f=>path.parse(f).name)
-      : [...pickers,"compose-pdf","unit-converter","agenda-assistiti","id-administrative","pdf-workspace"];
+      : [...pickers,"compose-pdf","unit-converter","id-administrative","pdf-workspace"];
     const footerPages=["home",...fs.readdirSync("categorie").map(f=>path.parse(f).name),"pdf-toolkit","compose-pdf","work","ai","privacy-policy","terms-of-use"];
     for(const [device,width,height,mobile] of app?[["app",390,844,true]]:[["desktop",1440,960,false],["tablet",820,1180,true],["mobile",390,844,true]]){
       if((mobileOnly||operations) && device!=="mobile")continue;

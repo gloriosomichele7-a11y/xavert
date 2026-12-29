@@ -3,35 +3,6 @@ const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const path=require("node:path");
 const read=p=>fs.readFileSync(p,"utf8");
-const {suggestAliases,buildModel}=require("../assets/js/agenda-core.js");
-
-test("Agenda preserves matching priority and avoids duplicate suggestions",()=>{
-  const rows=[
-    {patient:"Example A",phone:"123 456",address:"Road 2"},
-    {patient:"Example A",phone:"123456",address:"Road 2"},
-    {patient:"Example B",mobile:"123456",address:"Road 2"},
-    {patient:"Example C",address:"Road 2"},
-    {patient:"Example D"}
-  ];
-  assert.deepEqual(suggestAliases(rows).map(s=>[s.a,s.b,s.reason]),[
-    ["EXAMPLE A","EXAMPLE B","Matching contact"],
-    ["EXAMPLE A","EXAMPLE C","Matching address"],
-    ["EXAMPLE A","EXAMPLE D","Similar name"],
-    ["EXAMPLE B","EXAMPLE C","Matching address"],
-    ["EXAMPLE B","EXAMPLE D","Similar name"],
-    ["EXAMPLE C","EXAMPLE D","Similar name"]
-  ]);
-  assert.equal(suggestAliases(Array.from({length:50},(_,i)=>({patient:"Name "+i,phone:"123456"}))).length,100);
-  assert.equal(suggestAliases(Array.from({length:901},(_,i)=>({patient:"Name "+i}))).length,0);
-});
-test("Agenda keeps distinct visits and the most complete duplicate",()=>{
-  const row={operator:"Example",date:"2026-03-01",time:"12:00",patient:"Demo"};
-  const model=buildModel([row,{...row,phone:"123456"},{...row,time:"12:30"}]);
-  assert.equal(model.patients.length,1);
-  assert.equal(model.visits.length,2);
-  assert.equal(model.duplicates.length,1);
-  assert.equal(model.patients[0].latestPhone,"123456");
-});
 test("Homepage lists every catalogued tool exactly once",()=>{
   const cards=Array.from(read("index.html").matchAll(/href="tools\/([^"]+)"\s+class="card-link"/g),m=>m[1]);
   const publicTools=fs.readdirSync("tools").filter(f=>f.endsWith(".html"));

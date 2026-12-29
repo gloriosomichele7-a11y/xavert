@@ -8,10 +8,10 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; connect-src 'self' blob: data:; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self' data: blob:; object-src 'none'; form-action 'none'; base-uri 'none'"
     />
-    <title>Tax Code | XAVERT</title>
+    <title>Tax ID | XAVERT</title>
     <meta
       name="description"
-      content="Calculate Italian tax codes, decode Italian codes and Polish PESEL, and check tax ID lists locally from Excel and CSV."
+      content="Calculate Italian tax IDs, decode Italian codes and Polish PESEL, and check tax ID lists locally from Excel and CSV."
     />
     <link
       rel="canonical"
@@ -19,11 +19,11 @@
     />
     <meta property="og:type" content="website">
     <meta property="og:image" content="https://xavert.com/assets/images/og-image.png">
-    <meta property="og:title" content="Tax Code | XAVERT">
-    <meta property="og:description" content="Calculate Italian tax codes, decode PESEL and check lists of tax IDs locally.">
+    <meta property="og:title" content="Tax ID | XAVERT">
+    <meta property="og:description" content="Calculate Italian tax IDs, decode PESEL and check lists of tax IDs locally.">
     <meta property="og:url" content="https://xavert.com/tools/international-tax-toolkit.html">
     <script type="application/ld+json">
-      {"@context":"https://schema.org","@type":"WebApplication","name":"Tax Code","url":"https://xavert.com/tools/international-tax-toolkit.html","applicationCategory":"BusinessApplication","operatingSystem":"Any","isAccessibleForFree":true}
+      {"@context":"https://schema.org","@type":"WebApplication","name":"Tax ID","url":"https://xavert.com/tools/international-tax-toolkit.html","applicationCategory":"BusinessApplication","operatingSystem":"Any","isAccessibleForFree":true}
     </script>
     <link rel="icon" href="/favicon.svg" />
     <link rel="manifest" href="/site.webmanifest?v=20261106" />
@@ -48,7 +48,7 @@
         href="/categorie/utilita.html"
         >← Everyday tools</a
       >
-      <h1>Tax Code</h1>
+      <h1>Tax ID</h1>
       <p>
         Check tax identifiers on this device. No account or upload required.
       </p>
@@ -65,8 +65,11 @@
           <button type="button" id="clear">Clear</button>
         </div>
         <nav id="ops" aria-label="Operations"></nav>
+        <details id="advanced" hidden>
+          <summary>Advanced settings</summary>
+          <nav id="advanced-ops" aria-label="Advanced operations"></nav>
+        </details>
         <section>
-
           <p id="scope"></p>
           <div id="fields"></div>
           <div role="status" id="message"></div>

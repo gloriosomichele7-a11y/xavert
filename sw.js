@@ -2,7 +2,7 @@
 
 // XAVERT PWA: a page that is unavailable offline must not silently become
 // the home page. Keep assets fresh while preserving previously visited pages.
-const CACHE_NAME = "xavert-shell-20261229-v51-tax";
+const CACHE_NAME = "xavert-shell-20261229-v52";
 const CACHE_PREFIX = "xavert-shell-";
 const OFFLINE_URL = "/offline.html";
 const CORE_ASSETS = [
@@ -177,7 +177,8 @@ function valid(response, key) {
   return /text\/html/i.test(type) === /(?:\/|\.html)$/.test(key);
 }
 
-async function fill(cache, keys) {
+async function fill(cache, keys, migrating = false) {
+  const retired = new Set();
   // Bound simultaneous downloads. Cache.put commits only complete responses.
   let cursor = 0;
   let stopped = false;
@@ -191,6 +192,10 @@ async function fill(cache, keys) {
       const timer = setTimeout(() => controller.abort(), 90000);
       try {
         const response = await fetch(key, {cache:"reload", signal:controller.signal});
+        if (migrating && !known.has(key) && [404, 410].includes(response.status)) {
+          retired.add(key);
+          continue;
+        }
         if (!valid(response, key)) throw Error("Invalid offline resource " + key);
         await cache.put(key, response);
       } finally {
@@ -208,7 +213,7 @@ async function fill(cache, keys) {
     const url = new URL(request.url);
     return url.pathname + url.search;
   }));
-  if (!keys.every(key => saved.has(key))) throw Error("Incomplete offline cache");
+  if (!keys.every(key => retired.has(key) || saved.has(key))) throw Error("Incomplete offline cache");
 }
 
 self.addEventListener("install", event => {
@@ -224,7 +229,7 @@ self.addEventListener("install", event => {
         if (keys.includes("/assets/js/vendor/mammoth.browser.min.js")) keys.push("/assets/js/vendor/underscore-umd-min.js");
         if (keys.some(key => /\/(word-toolkit|spreadsheet-toolkit|data-converter|compare-worker)\.js$/.test(key)))
           keys.push("/assets/js/file-core.js","/assets/js/zip-core.js");
-        await fill(cache, [...new Set(keys)]);
+        await fill(cache, [...new Set(keys)], true);
       }
     } catch (error) {
       await caches.delete(CACHE_NAME);

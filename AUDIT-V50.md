@@ -4,12 +4,12 @@ Base 3586280 on feature/international-tax-toolkit. No deployment.
 
 ## Findings and changes
 
-- ID document tools still shipped a second Italian calculator, ANPR and VAT UI. The document page now links to Tax Code and redirects the historical #italia fragment. Directory titles, metadata, saved links and search terms follow that division.
+- ID document tools still shipped a second Italian calculator, ANPR and VAT UI. The document page now links to Tax ID and redirects the historical #italia fragment. Directory titles, metadata, saved links and search terms follow that division.
 - The portable search normalization now folds additional Latin letters and ignores invisible formatting characters. Search handles common question prefixes and additional fiscal and PDF aliases. Ambiguous results remain selectable.
 - Country matching now uses ISO codes and Intl.DisplayNames in both the picker and batch worker. A partial country name can suggest multiple choices. Imports require an exact match.
 - Report headings, compatibility messages, mapping defaults and decoded labels were inside translation exclusions. Exclusions now apply to imported data and individual values. Browser translation models for ten languages were downloadable only. Layout tests with substituted text and RTL are simulations.
 - XLSX imports now run the shared sequential Office verification before parsing. It checks paths, sizes, real expansion and CRCs with a 64 MiB uncompressed budget. UTF-8 decoding fails explicitly on malformed CSV. This does not guarantee a maximum heap footprint.
-- The site audit found missing related tools on Tax Code. The page now links to spreadsheet, CSV and PDF tools.
+- The site audit found missing related tools on Tax ID. The page now links to spreadsheet, CSV and PDF tools.
 - Updated the Polish Ministry of Finance link after HTTP 404. The two Italian verification forms and the six decree URLs returned HTTP 200. The Spanish Interior Ministry returned HTTP 403 to the automated request. No replacement from unofficial sources was used.
 - The latest commit returned by the public italia/anpr repository was 649966b55cc1c4f808366198c96d1dce738e6358. Its files remain historical snapshots. They cannot establish current registration or assignment.
 - The restricted-assets test compared against a literal v47 cache. It now checks the configured release. No suspended assets or new application dependencies were added.

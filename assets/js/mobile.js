@@ -10,7 +10,7 @@ new ResizeObserver(() => requestAnimationFrame(() => {
   if (height && root.style.getPropertyValue("--measured-dock") !== height + "px")
     root.style.setProperty("--measured-dock", height + "px");
 })).observe(nav);
-for (const token of document.querySelectorAll(".brand, .agenda-brand, .xavert-shell-brand span, code, kbd, samp")) {
+for (const token of document.querySelectorAll(".brand, .xavert-shell-brand span, code, kbd, samp")) {
   token.translate = false;
 }
 for (const field of document.querySelectorAll("textarea:not([dir]), input[type=search]:not([dir])")) {

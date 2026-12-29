@@ -193,10 +193,6 @@ async function run() {
   click("validateBtn");
   click("downloadJsonBtn");
   check(!downloads.length && el("issueStat").textContent === "1","JSON-LD");
-  await openTool("agenda-assistiti");
-  upload("session-file","session.json",'{"version":1,"version":2}');
-  await tick();
-  check(el("status").textContent.includes("Duplicate"),"session restore");
   for (const csv of [true,false]) {
     await openTool(csv ? "csv-viewer-editor" : "spreadsheet-toolkit");
     click("sampleBtn");

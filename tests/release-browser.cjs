@@ -34,6 +34,12 @@ async function upgrade(browser,baseURL){
   // Recent releases cache tools on first use. Visit the favorite before the upgrade.
   await page.goto("/tools/merge-pdf.html");
   await page.waitForSelector("#mergeTool",{state:"attached"});
+  const taxPage="/tools/international-tax-toolkit.html?tool=validate&country=IT";
+  if(old.includes("-v51-")){
+    await page.goto(taxPage);
+    await page.waitForSelector("#fields input");
+    await page.waitForLoadState("networkidle");
+  }
   await page.goto("/");
   const oldKeys=await page.evaluate(async({old,settings})=>{
     if(!(await caches.keys()).includes(old))throw Error("Expected "+old);
@@ -85,6 +91,14 @@ async function upgrade(browser,baseURL){
   await check(tab);
   await tab.goto("/tools/merge-pdf.html");
   assert.ok(await tab.locator("#mergeTool").count());
+  if(old.includes("-v51-")){
+    await tab.goto(taxPage);
+    assert.equal(await tab.textContent("h1"),"Tax ID");
+    await tab.locator("#fields input").first().fill("RSSMRA80A01H501U");
+    await tab.click("#fields button.primary");
+    assert.equal(await tab.textContent("#result strong"),"RSSMRA80A01H501U");
+    assert.ok(await tab.locator("#flag").evaluate(img=>img.naturalWidth>0));
+  }
   console.log("Upgrade PASS",old,oldKeys.length,next,count,"settings",Object.keys(settings).length);
   await ctx.close();
 }
@@ -151,7 +165,7 @@ async function review(browser,baseURL){
     console.log(name,result);
     assert.deepEqual(result,[1,0,0]);
   }
-  for(const url of ["/work/","/ai/","/tools/agenda-assistiti.html","/tools/compose-pdf.html","/tools/image-to-text-ocr.html"]){
+  for(const url of ["/work/","/ai/","/tools/compose-pdf.html","/tools/image-to-text-ocr.html"]){
     for(const theme of ["light","dark"]){
       await page.goto(url);
       if(await page.getAttribute("html","data-theme")!==theme)await page.click(".theme-toggle");

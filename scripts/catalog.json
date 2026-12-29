@@ -44,10 +44,10 @@
     "previous": "Word Toolkit"
   },
   "international-tax-toolkit": {
-    "title": "Tax Code",
+    "title": "Tax ID",
     "previous": "International Tax ID Toolkit",
     "it": "Codice fiscale inverso, partita IVA e verifica massiva",
-    "en": "Calculate Italian tax codes, decode birth details and check international tax IDs in Excel or CSV.",
+    "en": "Calculate Italian tax IDs, decode birth details and check international tax IDs in Excel or CSV.",
     "legacy": "documents",
     "groups": ["utilita"]
   },
@@ -61,19 +61,6 @@
       "utilita"
     ],
     "previous": "ID & Administrative Toolkit"
-  },
-  "agenda-assistiti": {
-    "title": "Care scheduling tools (Beta)",
-    "it": "Organizza assistiti e turni da PDF ed esporta in Excel",
-    "en": "Combine care schedules from Italian PDF reports, review duplicates and download an Excel workbook.",
-    "legacy": "documents",
-    "groups": [
-      "documenti",
-      "dati",
-      "utilita"
-    ],
-    "summary": "Combine Italian care reports, check duplicates and export to Excel.",
-    "previous": "Care Schedule Toolkit (Beta)"
   },
   "image-to-text-ocr": {
     "title": "Extract text from images",
