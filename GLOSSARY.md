@@ -1,6 +1,6 @@
 # International English for browser tools
 
-The proper name **International Tax ID Toolkit** is an exception to the general label below.
+The proper name **Tax Code** is an exception to the general label below.
 
 Use sentence case and everyday verbs. Name the object of the action. Explain what happens to files before asking users to select, export or remove anything. Give a practical next step when an operation fails.
 

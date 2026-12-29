@@ -44,7 +44,8 @@
     "previous": "Word Toolkit"
   },
   "international-tax-toolkit": {
-    "title": "International Tax ID Toolkit",
+    "title": "Tax Code",
+    "previous": "International Tax ID Toolkit",
     "it": "Codice fiscale inverso, partita IVA e verifica massiva",
     "en": "Calculate Italian tax codes, decode birth details and check international tax IDs in Excel or CSV.",
     "legacy": "documents",

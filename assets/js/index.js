@@ -77,6 +77,12 @@
         "url-toolkit/utm": ["UTM Builder","crea utm","utm campaign builder tracking url parameters"]
       };
 
+      const taxAliases = [
+        "tax", "tax id", "tax ids", "tax number", "tax identifier", "tax identification number",
+        "codice fiscale", "codice fiscale inverso", "partita iva", "vat", "vat number",
+        "tin", "cf", "iva", "dni", "nie", "cpf", "pesel", "tva", "ust idnr",
+        "btw", "nif", "uid", "utr", "ein", "pan", "belfiore", "omocodia"
+      ];
       const extraSearchTerms = {
         "json-toolkit.html": "json editor json formatter validator minifier beautifier compare escape unescape",
         "xml-json-converter.html": "xml json convert transform both ways",
@@ -109,6 +115,7 @@
         "http-header-analyzer.html": "inspect response http security headers server cache",
         "user-agent-parser.html": "user agent parse device browser detector",
         "image-toolkit.html": "image format conversion converter jpeg jpg png webp photo editor",
+        "international-tax-toolkit.html": "TIN tax identifier Italy CF Belfiore omocodia VAT Spain DNI NIE Brazil CPF Poland PESEL France TVA Germany USt IdNr Netherlands BTW Portugal NIF Switzerland UID UK UTR US EIN India PAN batch validation XLSX tax id tax number codice fiscale partita iva",
         "id-administrative.html": "identita copie documenti allegati scanner pdf ocr codice fiscale partita iva",
         "compose-pdf.html": "compose arrange layout sheets pdf jpg png print millimetres",
         "smart-spreadsheet-compare.html": "compare spreadsheets excel xlsx csv diff differences rows keys confronto confronta fogli differenze",
@@ -155,7 +162,7 @@
             previous: card.dataset.previous,
             operation: card.dataset.operation,
             heading: card.querySelector("h3"),
-            names: [title, card.dataset.previous, card.dataset.it, ...(href === "tools/storage-cleaner.html"
+            names: [title, ...(href === "tools/international-tax-toolkit.html" ? taxAliases : []), card.dataset.previous, card.dataset.it, ...(href === "tools/storage-cleaner.html"
               ? ["duplicate files", "similar photos", "large videos", "foto duplicate", "libera spazio"] : [])].map(normalizeSearch),
             category: categoryTitle,
             href,

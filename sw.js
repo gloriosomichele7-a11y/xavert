@@ -2,7 +2,7 @@
 
 // XAVERT PWA: a page that is unavailable offline must not silently become
 // the home page. Keep assets fresh while preserving previously visited pages.
-const CACHE_NAME = "xavert-shell-20261229-v48-tax";
+const CACHE_NAME = "xavert-shell-20261229-v49-tax";
 const CACHE_PREFIX = "xavert-shell-";
 const OFFLINE_URL = "/offline.html";
 const CORE_ASSETS = [
@@ -82,6 +82,18 @@ const TOOL_ASSETS = [
   "/assets/js/tax-places.js",
   "/assets/js/id-scan.js",
   "/tools/international-tax-toolkit.html",
+  "/assets/flags/it.svg",
+  "/assets/flags/es.svg",
+  "/assets/flags/pl.svg",
+  "/assets/flags/br.svg",
+  "/assets/flags/fr.svg",
+  "/assets/flags/de.svg",
+  "/assets/flags/pt.svg",
+  "/assets/flags/nl.svg",
+  "/assets/flags/gb.svg",
+  "/assets/flags/us.svg",
+  "/assets/flags/in.svg",
+  "/assets/flags/ch.svg",
   "/assets/css/tax.css",
   "/assets/js/tax-rules.js",
   "/assets/js/tax-worker.js",

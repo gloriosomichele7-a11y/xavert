@@ -172,12 +172,7 @@
         slug, key, title, description, href: "tools/" + slug + ".html?tool=" + key
       })))
     );
-  for (const [key,title,description] of [
-    ["calculate","Calculate Italian tax code","Italy codice fiscale birth place Belfiore"],
-    ["decode","Decode a tax ID","Italy codice fiscale inverso Poland PESEL"],
-    ["validate","Validate a tax ID","Italian VAT partita IVA Spain DNI NIE Brazil CPF Poland PESEL France Germany Netherlands Portugal Switzerland UK UTR US EIN India PAN"],
-    ["batch","Batch validation of tax IDs","Mixed countries Excel XLSX CSV duplicates omocodia"]
-  ]) window.xavertOperations.push({slug:"international-tax-toolkit",key,title,description,href:"tools/international-tax-toolkit.html?tool="+key});
+
   // A module import requests only the catalog, without mounting a second toolkit.
   if (!document.currentScript || document.getElementById("toolSearch")) return;
 

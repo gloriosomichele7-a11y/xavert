@@ -4,7 +4,7 @@
   const { rules, validate } = TaxRules,
     keys = Object.keys(rules),
     index = createPlaceIndex(anprData);
-  const country = $("country"),
+  const find = $("find"), choices = $("choices"), flag = $("flag"),
     kind = $("kind"),
     fields = $("fields"),
     message = $("message"),
@@ -56,7 +56,7 @@
   }
   function setBusy(value) {
     busy = value;
-    for (const node of [country, kind, $("find")]) node.disabled = value;
+    for (const node of [kind, find]) node.disabled = value;
   }
   function stop() {
     if (worker) worker.onmessage = worker.onerror = null;
@@ -66,65 +66,84 @@
     message.textContent = "";
     result.replaceChildren();
   }
-  function flag(code) {
-    return [...code]
-      .map((c) => String.fromCodePoint(127397 + c.charCodeAt(0)))
-      .join("");
+  const countries = keys.filter(k => rules[k].country === k)
+    .sort((a,b) => rules[a].name.localeCompare(rules[b].name));
+  let selected = "", active = -1;
+  function close() {
+    choices.hidden = true;
+    find.setAttribute("aria-expanded", "false");
+    find.removeAttribute("aria-activedescendant");
+    find.value = selected ? rules[selected].name : "";
+    flag.hidden = !selected;
   }
-  function countries(selected) {
-    country.replaceChildren();
-    for (const k of keys
-      .filter((k) => rules[k].country === k)
-      .sort((a, b) => rules[a].name.localeCompare(rules[b].name)))
-      option(country, k, flag(k) + " " + rules[k].name);
-    country.value = keys.includes(selected)
-      ? rules[selected].country || selected
-      : "IT";
-    types(selected);
-  }
-  function types(selected) {
+  function choose(key) {
+    selected = rules[key].country;
+    flag.src = "/assets/flags/" + selected.toLowerCase() + ".svg";
+    close();
     kind.replaceChildren();
     for (const k of keys)
-      if ((rules[k].country || k) === country.value)
-        option(kind, k, rules[k].label);
-    if ([...kind.options].some((o) => o.value === selected))
-      kind.value = selected;
+      if (rules[k].country === selected) option(kind, k, rules[k].label);
+    kind.value = key;
     render();
   }
-  $("find").oninput = () => {
-    const q = $("find").value.toLowerCase().trim();
-    const match =
-      [...country.options].find((o) => o.value.toLowerCase() === q) ||
-      [...country.options].find(
-        (o) =>
-          o.value.toLowerCase() === q ||
-          rules[o.value].name.toLowerCase().startsWith(q),
-      );
-    $("find").setCustomValidity(match ? "" : "No matching country");
-    $("find").setAttribute("aria-invalid", String(!match));
-    if (q && match && match.value !== country.value) {
-      country.value = match.value;
-      types();
+  function open(q = "") {
+    choices.replaceChildren();
+    active = -1;
+    find.removeAttribute("aria-activedescendant");
+    for (const k of countries) {
+      if (q !== k.toLowerCase() && !rules[k].name.toLowerCase().includes(q)) continue;
+      const item = el(choices, "div", rules[k].name);
+      item.id = "choice-" + k;
+      item.setAttribute("role", "option");
+      const img = document.createElement("img");
+      img.alt = "";
+      img.src = "/assets/flags/" + k.toLowerCase() + ".svg";
+      item.prepend(img);
+      item.onmousedown = e => e.preventDefault();
+      item.onclick = () => choose(k);
+    }
+    if (!choices.children.length) el(choices, "p", "No matching country");
+    choices.hidden = false;
+    find.setAttribute("aria-expanded", "true");
+  }
+  find.oninput = () => {
+    flag.hidden = true;
+    open(find.value.trim().toLowerCase());
+  };
+  find.onclick = find.onfocus = () => {
+    if (choices.hidden) {
+      find.select();
+      open();
     }
   };
-  country.onchange = () => {
-    $("find").value = "";
-    $("find").setCustomValidity("");
-    $("find").removeAttribute("aria-invalid");
-    types();
+  find.onblur = close;
+  find.onkeydown = e => {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      close();
+      return;
+    }
+    if (!["ArrowDown", "ArrowUp", "Enter"].includes(e.key)) return;
+    e.preventDefault();
+    if (choices.hidden) open();
+    const items = choices.querySelectorAll('[role="option"]');
+    if (!items.length) return;
+    if (e.key === "Enter") {
+      if (active >= 0 || items.length === 1) items[Math.max(active, 0)].click();
+      return;
+    }
+    active = active < 0 && e.key === "ArrowUp" ? items.length - 1 : (active + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+    items.forEach((item,i) => item.setAttribute("aria-selected", String(i === active)));
+    find.setAttribute("aria-activedescendant", items[active].id);
+    items[active].scrollIntoView({block:"nearest"});
   };
   kind.onchange = () => render();
-  $("clear").onclick = () => {
-    $("find").value = "";
-    $("find").setCustomValidity("");
-    $("find").removeAttribute("aria-invalid");
-    render();
-  };
+  $("clear").onclick = () => render();
   form.onsubmit = (e) => e.preventDefault();
   addEventListener("pagehide", () => {
     stop();
     fields.replaceChildren();
-    $("find").value = "";
+    close();
   });
   addEventListener("pageshow", (e) => {
     if (e.persisted) render();
@@ -138,17 +157,15 @@
   function render() {
     stop();
     fields.replaceChildren();
+    kind.parentElement.hidden = kind.length < 2;
+    for (const node of [$("clear"), $("ops"), fields.closest("section"), $("sources").closest("aside")])
+      node.hidden = !selected;
+    if (!selected) return;
     const key = kind.value,
       r = rules[key],
       available = r.operations;
     if (!available.includes(op)) op = "validate";
-    if (
-      location.protocol.startsWith("http") &&
-      (params.has("tool") ||
-        op !== "validate" ||
-        key !== "IT" ||
-        location.search)
-    )
+    if (location.protocol.startsWith("http"))
       history.replaceState(null, "", "?tool=" + op + "&country=" + key);
     $("ops").replaceChildren();
     for (const a of available) {
@@ -162,10 +179,10 @@
       if (a === op) link.setAttribute("aria-current", "page");
     }
     const title = actions[op][0] + " · " + r.name + " · " + r.label;
-    document.title = title + " | XAVERT";
+    document.title = "Tax Code ? " + title + " | XAVERT";
     document.querySelector('meta[name="description"]').content =
       title + ". " + r.method;
-    $("heading").textContent = title;
+
     $("scope").textContent =
       (r.check
         ? "Structure and checksum. "
@@ -195,6 +212,7 @@
       link.target = "_blank";
       el(sources, "br");
     }
+    if (key === "IT") el(sources, "p", "ANPR records cover municipalities (2023) and foreign states (2019). Historical coverage may be incomplete.");
     if (op === "batch") {
       $("scope").textContent =
         "Each row uses the rules for its identifier. Format only means the checksum was not tested. Official assignment is never checked.";
@@ -215,33 +233,43 @@
       const line = el(group, "div", "", "line");
       for (const k of r.fields) {
         if (k === "place") {
-          const find = control(line, "Birthplace or country", "search"),
-            list = control(group, "Matching places and periods", "select");
+          const query = control(line, "Town or country of birth", "search");
+          const list = control(group, "Birthplace and period", "select");
+          const details = el(group, "details");
+          el(details, "summary", "Advanced details");
+          const code = inputs.place = el(details, "output");
+          const hint = el(group, "p");
+          hint.setAttribute("role", "status");
           const search = () => {
+            hint.classList.remove("success");
+            code.value = "";
+            details.hidden = list.parentElement.hidden = true;
             list.replaceChildren();
-            option(list, "", "Choose a record or enter a code above");
-            if (find.value.trim().length < 2) return;
-            for (const p of index
-              .search(find.value, "", inputs.birth.value)
-              .filter((p) => p.code !== "ND")
-              .slice(0, 80))
-              option(
-                list,
-                p.code,
-                p.name +
-                  " · " +
-                  p.province +
-                  " · " +
-                  p.code +
-                  (p.province === "EE" ? "" : " · " + p.start + " – " + p.end),
-              );
+            const date = inputs.birth.value;
+            const matches = index.search(query.value, "", date).filter(p => p.valid);
+            hint.textContent = !date ? "Enter the date of birth first." :
+              !query.value.trim() ? "Search by the name used at birth." :
+              !matches.length ? "No local record for this date. Check the historical name and spelling. The archive may be incomplete." :
+              matches.length > 80 ? "Type more letters to narrow the results." :
+              "Select the matching place and province.";
+            if (!matches.length) return;
+            list.parentElement.hidden = false;
+            option(list, "", "Choose a birthplace");
+            for (const p of matches.slice(0, 80))
+              option(list, p.code, p.name + " (" + (p.province === "EE" ? "abroad" : p.province) +
+                ") ? " + p.start + " ? " + (p.end === "9999-12-31" ? "present" : p.end));
           };
-          find.oninput = () => {
-            inputs.place.value = "";
-            search();
+          query.oninput = inputs.birth.oninput = search;
+          list.onchange = () => {
+            code.value = list.value;
+            details.hidden = !list.value;
+            hint.textContent = list.value ? "Birthplace selected" : "Choose a birthplace.";
+            hint.classList.toggle("success", !!list.value);
           };
-          inputs.birth.onchange = search;
-          list.onchange = () => (inputs.place.value = list.value);
+          details.insertBefore(document.createTextNode("Belfiore code "), code);
+          query.id = "birthplace";
+          search();
+          continue;
         }
         const input = (inputs[k] = control(
           line,
@@ -269,6 +297,10 @@
           Object.entries(inputs).map(([k, v]) => [k, v.value.trim()]),
         );
         try {
+          if (inputs.place && !data.place && (calc || $("birthplace").value.trim())) {
+            message.textContent = "Enter the birth date and select a matching birthplace.";
+            return;
+          }
           let output;
           if (calc) {
             output = r.calculate(data);
@@ -520,5 +552,8 @@
         });
     }
   }
-  countries(params.get("country"));
+  const initial = params.get("country");
+  if (keys.includes(initial)) choose(initial);
+  else if (params.has("tool")) choose("IT");
+  else render();
 })();

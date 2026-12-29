@@ -102,3 +102,16 @@ test("Mixed batch distinguishes duplicates from related variants and escapes CSV
   assert.match(data.output, /"'=1\+1"/);
   assert.match(data.output, /"'@unsafe"/);
 });
+
+test("Each tax country has a licensed offline flag and a single directory entry links to the picker", () => {
+  const shell = fs.readFileSync("sw.js", "utf8");
+  const home = fs.readFileSync("index.html", "utf8");
+  assert.equal(home.split('href="tools/international-tax-toolkit.html"').length, 2);
+  for (const country of new Set(Object.values(rules).map(r => r.country))) {
+    const path = "assets/flags/" + country.toLowerCase() + ".svg";
+    assert.ok(shell.includes('"/' + path + '"'));
+    const svg = fs.readFileSync(path, "utf8");
+    assert.match(svg, /MIT License/);
+    assert.doesNotMatch(svg, /<script|href="(?!#)/i);
+  }
+});

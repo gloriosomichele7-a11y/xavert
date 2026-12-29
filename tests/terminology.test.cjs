@@ -3,13 +3,12 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const catalog = require("../scripts/catalog.json");
 const read = file => fs.readFileSync(file, "utf8");
-const generalLabels = value => value.replaceAll("International Tax ID Toolkit", "Tax IDs");
 const legacy = /\b(?:Cleaner|Toolkit|Workspace|Compose PDF|ZIP Manager|Case Converter|Change text case|Unchecked|Savings)\b/i;
 
 test("English labels, metadata and controls use the glossary", () => {
   const issues = [];
   function check(file, value) {
-    if (legacy.test(generalLabels(value))) issues.push(file + " " + value.trim().slice(0,120));
+    if (legacy.test(value)) issues.push(file + " " + value.trim().slice(0,120));
   }
   for (const [slug, item] of Object.entries(catalog)) {
     check(slug, item.title);
@@ -37,6 +36,6 @@ test("Storage name, route, search alias and dynamic messages", () => {
   assert.match(page, /rel="canonical"\s+href="https:\/\/xavert.com\/tools\/storage-cleaner.html"/);
   for (const file of fs.readdirSync("assets/js").filter(n => n.endsWith(".js"))) {
     const js = read("assets/js/" + file);
-    assert.doesNotMatch(generalLabels(js), /["'`][^"'\n`]{0,150}\b(?:Storage Cleaner|ZIP Manager|PDF Workspace|Compose PDF|[A-Z]\w+ Toolkit|Unchecked|Savings)\b(?![-\w])[^"'\n`]*["'`]/, file);
+    assert.doesNotMatch(js, /["'`][^"'\n`]{0,150}\b(?:Storage Cleaner|ZIP Manager|PDF Workspace|Compose PDF|[A-Z]\w+ Toolkit|Unchecked|Savings)\b(?![-\w])[^"'\n`]*["'`]/, file);
   }
 });

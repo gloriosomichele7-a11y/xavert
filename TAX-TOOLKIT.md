@@ -1,4 +1,4 @@
-﻿# International Tax ID Toolkit
+﻿# Tax Code
 
 [Open the tool](tools/international-tax-toolkit.html). The canonical page covers all operations. Direct links use only the operation and a public rule key, for example `?tool=decode&country=PL`. Page titles and descriptions follow the active selection. Country selection leaves the interface language unchanged.
 
@@ -34,3 +34,5 @@ Exports include original ID values and the filtered results. CSV quotes fields a
 ## Maintenance
 
 Add a rule to the registry after verifying its authority, scope and reuse terms. A format-only rule uses the format helper. Add a check for a documented checksum, fields and a comparison method for decoded components, and calculate only where permitted. Update the reviewed date and version for the affected rule and add positive and negative fixtures in [the tests](tests/tax-toolkit.test.cjs). Refresh the application inventory and PWA release after script changes.
+
+Local SVG flags come from flag-icons 7.3.2 (4x3). Each file includes the MIT notice.

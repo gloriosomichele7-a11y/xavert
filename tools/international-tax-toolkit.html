@@ -8,7 +8,7 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; connect-src 'self' blob: data:; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self' data: blob:; object-src 'none'; form-action 'none'; base-uri 'none'"
     />
-    <title>International Tax ID Toolkit | XAVERT</title>
+    <title>Tax Code | XAVERT</title>
     <meta
       name="description"
       content="Calculate Italian tax codes, decode Italian codes and Polish PESEL, and check tax ID lists locally from Excel and CSV."
@@ -19,11 +19,11 @@
     />
     <meta property="og:type" content="website">
     <meta property="og:image" content="https://xavert.com/assets/images/og-image.png">
-    <meta property="og:title" content="International Tax ID Toolkit | XAVERT">
+    <meta property="og:title" content="Tax Code | XAVERT">
     <meta property="og:description" content="Calculate Italian tax codes, decode PESEL and check lists of tax IDs locally.">
     <meta property="og:url" content="https://xavert.com/tools/international-tax-toolkit.html">
     <script type="application/ld+json">
-      {"@context":"https://schema.org","@type":"WebApplication","name":"International Tax ID Toolkit","url":"https://xavert.com/tools/international-tax-toolkit.html","applicationCategory":"BusinessApplication","operatingSystem":"Any","isAccessibleForFree":true}
+      {"@context":"https://schema.org","@type":"WebApplication","name":"Tax Code","url":"https://xavert.com/tools/international-tax-toolkit.html","applicationCategory":"BusinessApplication","operatingSystem":"Any","isAccessibleForFree":true}
     </script>
     <link rel="icon" href="/favicon.svg" />
     <link rel="manifest" href="/site.webmanifest?v=20261106" />
@@ -48,25 +48,25 @@
         data-utilita="Everyday tools"
         >← Documents and PDF</a
       >
-      <h1>International Tax ID Toolkit</h1>
+      <h1>Tax Code</h1>
       <p>
         Check tax identifiers on this device. No account or upload required.
       </p>
       <form autocomplete="off" spellcheck="false">
         <div class="line">
-          <label
-            >Find a country<input
-              id="find"
-              type="search"
-              placeholder="Country or ISO code"
-          /></label>
-          <label>Country<select id="country"></select></label>
+          <div class="picker">
+            <label for="find">Country</label>
+            <img id="flag" alt="" hidden />
+            <input id="find" type="search" placeholder="Search by name or ISO code"
+              aria-expanded="false" aria-controls="choices" role="combobox" aria-autocomplete="list" />
+            <div id="choices" role="listbox" aria-label="Countries" hidden></div>
+          </div>
           <label>Identifier<select id="kind"></select></label>
           <button type="button" id="clear">Clear</button>
         </div>
         <nav id="ops" aria-label="Operations"></nav>
         <section>
-          <h2 id="heading"></h2>
+
           <p id="scope"></p>
           <div id="fields"></div>
           <div role="status" id="message"></div>
@@ -79,9 +79,7 @@
         </svg>
         <strong>Based on official institutional sources</strong>
         <p>
-          Tax ID rules are based on official sources. All processing takes place
-          locally on your device. Formal validation does not replace official
-          verification.
+          A valid format does not confirm official registration.
         </p>
         <details>
           <summary>Sources and methodology</summary>

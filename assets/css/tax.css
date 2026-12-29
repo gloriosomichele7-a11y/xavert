@@ -155,3 +155,45 @@
     flex-basis: 100%;
   }
 }
+
+.tax [hidden] { display: none; }
+.tax { --success: #087343; }
+[data-theme="dark"] .tax { --success: #63e3a8; }
+.tax aside svg { stroke: var(--success); }
+.tax .success, .tax #result strong { color: var(--success); }
+.tax .picker { position: relative; flex: 2 1 270px; min-width: 0; }
+.tax .picker img {
+  width: 26px;
+  height: 20px;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px var(--edge);
+}
+.tax #flag {
+  position: absolute;
+  inset-inline-start: 14px;
+  bottom: 13px;
+  pointer-events: none;
+}
+.tax #flag:not([hidden]) + input { padding-inline-start: 52px; }
+.tax #choices {
+  position: absolute;
+  z-index: 5;
+  width: 100%;
+  max-height: min(45vh, 320px);
+  overflow: auto;
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px #0002;
+}
+.tax #choices > * {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  cursor: pointer;
+}
+.tax #choices :is([aria-selected=true], [role=option]:hover) {
+  background: color-mix(in srgb, var(--accent) 10%, var(--paper));
+}
+.tax :is(input, select) { font-size: 1rem; }
