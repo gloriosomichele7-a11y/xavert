@@ -1,6 +1,6 @@
 {
-  "count": 475,
-  "bytes": 22637507,
+  "count": 476,
+  "bytes": 21126790,
   "files": [
     {
       "name": "404.html",
@@ -83,6 +83,11 @@
       "sha256": "94878e7cb060fe70818a8fbe1e8eca2ae9f065b738b3f53f6e2991fc6df7ac3e"
     },
     {
+      "name": "assets/css/tax.css",
+      "bytes": 2785,
+      "sha256": "cbdb558c0d913c31a75d81cb83af91624a4cc24ed8d7235a5d0d2d26683de0ef"
+    },
+    {
       "name": "assets/css/theme.css",
       "bytes": 6986,
       "sha256": "aac1b6b887e23a45eea51e1c4a0347ba7112d1e9a4e8222ec2a3af0e8393eb18"
@@ -121,26 +126,6 @@
       "name": "assets/images/pwa-icon-maskable-512.png",
       "bytes": 44808,
       "sha256": "37f0dced03f084ad90fdc5ba017c907ee1b623da3621b38b3e5ef9f8a51ceb22"
-    },
-    {
-      "name": "assets/images/store-screenshots/01-xavert-home-1440x1000.png",
-      "bytes": 218556,
-      "sha256": "6769692a17566a6c8b31c567d7edb197331e8b3c74e8229d4f8aecab3fc00c23"
-    },
-    {
-      "name": "assets/images/store-screenshots/02-xavert-tools-1440x1000.png",
-      "bytes": 443048,
-      "sha256": "35f68fc61c17951067fa3e2cc63d56d6accc29656f1b27dabb4d7bc2f09ef6ff"
-    },
-    {
-      "name": "assets/images/store-screenshots/03-xavert-work-1440x1000.png",
-      "bytes": 457296,
-      "sha256": "23c1228a3ce0f52f9f0647c36965b7e06bd720bbe9240b1ea78322e83e31a965"
-    },
-    {
-      "name": "assets/images/store-screenshots/04-xavert-ai-1440x1000.png",
-      "bytes": 434403,
-      "sha256": "3f48246acf7fe611a4038c33a529df7828a70514a4b1bd84b3cc6b62d066cb77"
     },
     {
       "name": "assets/js/agenda-assistiti.js",
@@ -514,13 +499,28 @@
     },
     {
       "name": "assets/js/tax-it.js",
-      "bytes": 3963,
-      "sha256": "c7798e0c8d046fa5c9f18be3203f17c81c38e9faa20bf326d37afd600d3d03b6"
+      "bytes": 4041,
+      "sha256": "ecf889508293f34649f732259326b0241928414e1a9c04a8beb86b36d93db220"
     },
     {
       "name": "assets/js/tax-places.js",
       "bytes": 953,
       "sha256": "3d41c392bcf9b72d245ef882a343efb3691df57f83717b3b3029fa6fc0372f7d"
+    },
+    {
+      "name": "assets/js/tax-rules.js",
+      "bytes": 10946,
+      "sha256": "7104a3193a0e9466c589401204125a9a092522c9f56640598e4317b5ceea2c48"
+    },
+    {
+      "name": "assets/js/tax-ui.js",
+      "bytes": 17187,
+      "sha256": "ad38c698b2362eea1bd331ca47f690d6b52aa999f9719375f0e19fa4e585ca6d"
+    },
+    {
+      "name": "assets/js/tax-worker.js",
+      "bytes": 4843,
+      "sha256": "2181d0b7f6780cf0336e8249b4aa868520e0ad7d65ab53dc578756254132cb38"
     },
     {
       "name": "assets/js/text-toolkit.js",
@@ -534,8 +534,8 @@
     },
     {
       "name": "assets/js/toolkit-navigation.js",
-      "bytes": 20482,
-      "sha256": "c4e4875d6578a60620a1ffe954bba7e299f38a63ead140d718b47285fee4ba8d"
+      "bytes": 21112,
+      "sha256": "d1c429d240f7e4c43c2f5d97dda740ae6c3098f2f5bf145ce6e8988e9b91b818"
     },
     {
       "name": "assets/js/unit-converter.js",
@@ -1849,8 +1849,8 @@
     },
     {
       "name": "assets/js/xavert-smart.js",
-      "bytes": 5388,
-      "sha256": "5e82a097d36361831d265f130a0daa336a40b3b7a87262eba2396fc1432e77a4"
+      "bytes": 5460,
+      "sha256": "d033435ec7100ef53dd840901b434666aa6c6aade9fc35d2575580d6e83272d6"
     },
     {
       "name": "assets/js/xml-formatter-validator.js",
@@ -1879,8 +1879,8 @@
     },
     {
       "name": "categorie/documenti.html",
-      "bytes": 6780,
-      "sha256": "9c1b0a0a53ca54d6582d391485efe2faaed190dc9002896e1e090e0628a83ece"
+      "bytes": 7129,
+      "sha256": "4f039c09c1cd9bc685fc1622582b1c81a088149d8b650429e73c38f6622c2f00"
     },
     {
       "name": "categorie/file.html",
@@ -1904,8 +1904,8 @@
     },
     {
       "name": "categorie/utilita.html",
-      "bytes": 7166,
-      "sha256": "f89a622fcc5a3f8c8f3b6083020b004275ddc00b33ef66909c6533c8daa5d74c"
+      "bytes": 7515,
+      "sha256": "efe97fe8e5c0f26b66df15d24f19332d38d69197412f56abb2099c264141b8ab"
     },
     {
       "name": "favicon.svg",
@@ -1914,8 +1914,8 @@
     },
     {
       "name": "index.html",
-      "bytes": 50119,
-      "sha256": "49e54cd739cb2057f7e501fc51d20ef68af44e40cf31cf0c9038bf5fd8996551"
+      "bytes": 50659,
+      "sha256": "829c13c203a5d82e692c5779383d7705f554d8a3d283a947d7dea51588847e5c"
     },
     {
       "name": "logo-hero.svg",
@@ -1939,18 +1939,18 @@
     },
     {
       "name": "site.webmanifest",
-      "bytes": 2877,
-      "sha256": "239fa1a6e5330274ec9c03c79fa1c22d0cb56793273c55f9de1002de83d84dd7"
+      "bytes": 1997,
+      "sha256": "e24d16b94b6c092d4782e373d90e5158823d90e160b4095aa19b376256db37dc"
     },
     {
       "name": "sitemap.xml",
-      "bytes": 7139,
-      "sha256": "22685df6cc5f66d5bee4ad50f40a4407ea6535ccc0addde53f92cde1acff8e97"
+      "bytes": 7219,
+      "sha256": "3689d4a1650de9cce364dc76e855db1dd227ff9d9eb7538cecd3ee1e74809c6e"
     },
     {
       "name": "sw.js",
-      "bytes": 10515,
-      "sha256": "222fc86ce3b46c9344678f4f299fc2558d4bc1ee7af9e26950e786197ded3496"
+      "bytes": 10825,
+      "sha256": "1d5eed9d164a7139c24a543fdcc6126e1cdc866db108bbcf778609926c4e814c"
     },
     {
       "name": "terms-of-use.html",
@@ -2139,8 +2139,8 @@
     },
     {
       "name": "tools/id-administrative.html",
-      "bytes": 13981,
-      "sha256": "ca15f861566f2c77d6cc9d1b968c0d5885c83bef3423e19b8e2a26856ac3cf56"
+      "bytes": 14058,
+      "sha256": "1bb9728e9a55e383dc2743c7d70076b666cb4e7e8d41a435577e107cf927877c"
     },
     {
       "name": "tools/image-metadata-exif-cleaner.html",
@@ -2166,6 +2166,11 @@
       "name": "tools/image-upscaler.html",
       "bytes": 2279,
       "sha256": "fbe90904c1edf1aea080b18c2dd403f343aebe1807c7c9ea9916a81d05f5b596"
+    },
+    {
+      "name": "tools/international-tax-toolkit.html",
+      "bytes": 5142,
+      "sha256": "03c29dccb4c17250937ac527f29c54e83b90817a620024019bc9875cd2efef2b"
     },
     {
       "name": "tools/javascript-formatter-minifier.html",
@@ -2369,8 +2374,8 @@
     },
     {
       "name": "vercel.json",
-      "bytes": 2143,
-      "sha256": "17170497b041b930f0e39604bf8d01450d30ab8f94d832b2862170071ae60953"
+      "bytes": 2221,
+      "sha256": "ff3572f7b73e8501b21bcb91a5f74cc47578f9a3d9103e85666310125ba1ab2d"
     },
     {
       "name": "work/index.html",
@@ -2378,5 +2383,5 @@
       "sha256": "0e25904f52796d7fecf3e41ea642271ab178023f5cb8acb1f88e42b8355ed927"
     }
   ],
-  "cache": "xavert-shell-20261228-v47-saved"
+  "cache": "xavert-shell-20261229-v48-tax"
 }

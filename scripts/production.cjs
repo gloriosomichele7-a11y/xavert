@@ -3,32 +3,36 @@ const path = require("node:path");
 const assert = require("node:assert/strict");
 const crypto = require("node:crypto");
 const inventory = require("./inventory.json");
-const denied = require("./excluded.json").excluded;
+const inspect = require("./inspect-release.cjs");
 const qa = process.argv.includes("--qa");
 const out = qa ? ".release/final/site" : "dist";
-const config = '  "buildCommand": "node scripts/production.cjs",\n  "outputDirectory": "dist",\n';
-assert.equal(inventory.files.length,475);
-let bytes=0;
-const expected=new Set();
-for(const {name,sha256} of inventory.files){
-  assert(!path.isAbsolute(name) && !name.includes("..") && !(name in denied));
-  let data=fs.readFileSync(name);
-  if(name==="vercel.json"){
-    assert(data.toString().includes(config));
-    data=Buffer.from(data.toString().replace(config,""));
-  }
-  assert.equal(crypto.createHash("sha256").update(data).digest("hex"),sha256,name);
-  if(!qa && name==="vercel.json")continue;
-  const target=path.join(out,name);
+
+const actual = inspect(inventory.files.map(f => f.name));
+assert.equal(actual.count, inventory.count);
+assert.equal(actual.cache, inventory.cache);
+for (const [i,file] of actual.files.entries())
+  assert.deepEqual(file, inventory.files[i], file.name);
+assert.equal(actual.bytes, inventory.bytes);
+
+assert(!fs.existsSync(out) || (!fs.lstatSync(out).isSymbolicLink() && !fs.readdirSync(out).length),
+  "Build requires an empty output directory: " + out);
+const expected = new Set();
+let bytes = 0;
+for (const {name,sha256} of inventory.files) {
+  if (!qa && name === "vercel.json") continue;
+  const target = path.join(out,name);
   fs.mkdirSync(path.dirname(target),{recursive:true});
-  fs.writeFileSync(target,data);
-  bytes+=data.length;
+  fs.copyFileSync(name,target,fs.constants.COPYFILE_EXCL);
+  const data = fs.readFileSync(target);
+  assert.equal(crypto.createHash("sha256").update(data).digest("hex"),sha256,name);
+  bytes += data.length;
   expected.add(name);
 }
-for(const file of fs.readdirSync(out,{recursive:true})){
-  const stat=fs.lstatSync(path.join(out,file));
-  assert(stat.isDirectory() || (stat.isFile() && expected.has(file.replaceAll("\\","/"))),file);
+for (const file of fs.readdirSync(out,{recursive:true})) {
+  const stat = fs.lstatSync(path.join(out,file));
+  assert(stat.isDirectory() || (stat.isFile() && expected.delete(file.replaceAll("\\","/"))),file);
 }
-if(qa)for(const key of ["inventory","excluded"])
+assert.equal(expected.size,0);
+if (qa) for (const key of ["inventory","excluded"])
   fs.copyFileSync("scripts/"+key+".json",".release/final/"+key+".json");
-console.log(out,expected.size,bytes);
+console.log(out,inventory.count - (qa ? 0 : 1),bytes,inventory.cache);
