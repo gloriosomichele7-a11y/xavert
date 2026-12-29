@@ -36,3 +36,14 @@ Exports include original ID values and the filtered results. CSV quotes fields a
 Add a rule to the registry after verifying its authority, scope and reuse terms. A format-only rule uses the format helper. Add a check for a documented checksum, fields and a comparison method for decoded components, and calculate only where permitted. Update the reviewed date and version for the affected rule and add positive and negative fixtures in [the tests](tests/tax-toolkit.test.cjs). Refresh the application inventory and PWA release after script changes.
 
 Local SVG flags come from flag-icons 7.3.2 (4x3). Each file includes the MIT notice.
+
+## v50 maintenance
+
+The country picker and imports share local region names from Intl.DisplayNames.
+Use exact names for imports and prefixes or substrings in the picker.
+Two-letter ISO codes are the portable option across engines. CSV must be UTF-8.
+Before parsing an XLSX, the worker verifies ZIP paths, expansion and CRCs with
+ZipTools.verifyOffice and a 64 MiB uncompressed budget. The input limit remains
+20 MiB. These limits do not bound total browser memory during parsing or export.
+Run node tests/tax-browser.cjs with the existing Playwright QA environment.
+It uses synthetic data on loopback. Add --capture to save the desktop picker.

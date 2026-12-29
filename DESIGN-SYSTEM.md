@@ -172,3 +172,16 @@ Use Home, Search, Saved (bookmark) and the theme toggle in that order on desktop
 Show Favorites and Recently used with separate empty messages. Remove affects only favorites. Clear recent tools leaves favorites intact. Return focus to the opener on Escape or Close. Confirm navigation away from active editors. Keep the dialog scrollable, allow labels to wrap and use logical spacing in both directions.
 
 `AppShell.savedTools` accepts a trusted catalog, local storage keys and an optional star. XAVERT keeps `xavert-favs-v1` and `xavert-recent-v1` (12 recent tools). Only catalog entries can become links. Run `node scripts/platform.cjs --write` after catalog or shared component changes. Cache v47 includes the panel and catalog for offline use.
+
+## Tax Code and search · v50
+
+Keep a single Tax Code entry. ID document tools owns document copies and OCR.
+Its historical #italia link opens the Italian selection in Tax Code.
+Use the same normalized search index on the home page and in the shell.
+Exact aliases may open one operation. Show choices for conflicting routes.
+Country search uses Intl.DisplayNames and ISO codes offline. These names are
+lookup terms only. Keep UI labels, status text and report headings available
+to the browser translator. Apply translate="no" to individual identifiers,
+personal values and imported cells. Never apply it to a whole results table.
+Retain local flags and the green shield. It identifies sources and does not
+indicate official assignment.

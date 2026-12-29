@@ -9,11 +9,11 @@
       content="default-src 'self'; connect-src 'self' blob: data:; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self' data: blob:; object-src 'none'; form-action 'none'; base-uri 'none'"
     />
     <title>
-      ID and tax tools | Copies and Italian tax codes | XAVERT
+      ID document tools | Front and back copies | XAVERT
     </title>
     <meta
       name="description"
-      content="Prepare front and back copies, cover private details, recognise text and check Italian tax codes and VAT numbers locally."
+      content="Prepare front and back copies, cover private details, and recognise text locally."
     />
     <meta name="theme-color" content="#111827" />
     <link
@@ -22,14 +22,14 @@
     />
     <meta property="og:url" content="https://xavert.com/tools/id-administrative.html" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="ID and tax tools | XAVERT" />
-    <meta property="og:description" content="Prepare copies, hide private details and check Italian tax identifiers locally." />
+    <meta property="og:title" content="ID document tools | XAVERT" />
+    <meta property="og:description" content="Prepare copies, hide private details and recognise text locally." />
     <meta property="og:image" content="https://xavert.com/assets/images/pwa-icon-512.png" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "WebApplication",
-        "name": "XAVERT ID and tax tools",
+        "name": "XAVERT ID document tools",
         "url": "https://xavert.com/tools/id-administrative.html",
         "inLanguage": "en",
         "operatingSystem": "Any",
@@ -49,9 +49,6 @@
     <script defer src="../assets/js/document-media.js"></script>
     <script defer src="../assets/js/vendor/jszip.min.js"></script>
     <script defer src="../assets/js/utils.js"></script>
-    <script defer src="../assets/js/tax-it.js"></script>
-    <script defer src="../assets/js/anpr-data.js"></script>
-    <script defer src="../assets/js/tax-places.js"></script>
     <script defer src="../assets/js/id-scan.js"></script>
     <script defer src="../assets/js/id-administrative.js"></script>
   <link rel="stylesheet" href="/assets/css/site-footer.css">
@@ -59,9 +56,9 @@
   <body data-tool="id-administrative" data-related-tools="pdf-toolkit,image-redact,zip-manager">
     <main class="admin">
       <a class="back-link category-return" lang="en" href="/categorie/documenti.html" data-utilita="Everyday tools">← Documents and PDF</a>
-      <h1>XAVERT ID and tax tools</h1>
+      <h1>XAVERT ID document tools</h1>
       <p>
-        Prepare document copies locally. Files stay on this device. <a href="international-tax-toolkit.html">Tax Code</a> · <a href="#italia">Italian tax codes and VAT numbers ↓</a>
+        Prepare document copies locally. Files stay on this device. <a href="international-tax-toolkit.html">Tax Code</a>
       </p>
       <form autocomplete="off" spellcheck="false">
         <div class="bar">
@@ -209,89 +206,6 @@
             </section>
           </div>
         </fieldset>
-        <section id="italia">
-          <h2>Italy · Tax identifiers</h2>
-          <h3>Estimate an Italian tax code</h3>
-          <p>
-            Use the surname at birth and registered given names in their official Latin spelling. Check accents and compound names. For former municipalities or foreign countries, check the code valid at birth in the <a
-              target="_blank"
-              rel="noopener noreferrer"
-              href="https://arcom.agenziaentrate.gov.it/CitizenArCom/"
-              >official register of municipalities and countries</a
-            >.
-          </p>
-          <div class="row">
-            <label>Surname<input id="surname" /></label
-            ><label>Given names<input id="name" /></label
-            ><label>Date of birth<input type="date" id="birth" /></label
-            ><label
-              >Registered sex<select id="sex">
-                <option value="">—</option>
-                <option>M</option>
-                <option>F</option>
-              </select></label
-            >
-          </div>
-          <h3>Place of birth</h3>
-          <p>Local data from the Italian Ministry of the Interior ·
-            <a href="https://github.com/italia/anpr" target="_blank" rel="noopener noreferrer">ANPR</a>
-            (adapted extract, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>). Municipalities through May 2023. Foreign countries use a 2019 list without reliable historical dates. Search the name at birth or enter the code directly.</p>
-          <div class="row">
-            <label>Province at birth<select id="province"><option value="">All provinces and countries</option></select></label>
-            <label>Municipality or country<input type="search" id="locality" autocomplete="off" placeholder="For example, Castro or Francia" /></label>
-          </div>
-          <div id="places" class="row"></div>
-          <p role="status" id="placeNote"></p>
-          <div class="row">
-            <label
-              >Place code (editable)<input
-                id="place"
-                maxlength="4"
-                placeholder="A000 / Z000"
-            /></label>
-            <label
-              >Duplicate code variant (0–127)<input
-                type="number"
-                id="variant"
-                value="0"
-                min="0"
-                max="127" /></label
-            ><button id="calculate">Calculate</button>
-          </div>
-          <p>
-            0 gives the base code. Variants simulate digit substitutions without confirming the assigned code. The place is not verified.
-          </p>
-          <output id="theory"></output>
-          <h3>Format checks</h3>
-          <div class="row">
-            <label
-              >Personal tax code<input id="cf" maxlength="16" /></label
-            ><button id="validate">Check tax code</button
-            ><output id="cfResult"></output>
-          </div>
-          <div class="row">
-            <label>Italian VAT number<input id="vat" maxlength="13" /></label
-            ><button id="checkVat">Check VAT number</button
-            ><output id="vatResult"></output>
-          </div>
-          <h3>Official verification</h3>
-          <p>
-            Local checks cannot confirm assignment, identity or activity. Enter details directly on the Italian Revenue Agency website.
-          </p>
-          <div class="row">
-            <a
-              href="https://telematici.agenziaentrate.gov.it/VerificaCF/Scegli.jsp"
-              target="_blank"
-              rel="noopener noreferrer"
-              >Verify tax code ↗</a
-            ><a
-              href="https://telemanagrafici.agenziaentrate.gov.it/VerificaPIVA/Scegli.jsp"
-              target="_blank"
-              rel="noopener noreferrer"
-              >Verify VAT number ↗</a
-            >
-          </div>
-        </section>
       </form>
       <section class="info" aria-labelledby="related-tools-title" hidden>
         <h2 id="related-tools-title">Related tools</h2>

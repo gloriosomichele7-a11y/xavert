@@ -115,3 +115,11 @@ test("Each tax country has a licensed offline flag and a single directory entry 
     assert.doesNotMatch(svg, /<script|href="(?!#)/i);
   }
 });
+
+test("Country lookup shares localized names and exact ISO matches with batch imports", () => {
+  const resolve = vm.runInContext("TaxRules.countriesFor", context);
+  for (const [q,k] of [["Italia","IT"],["España","ES"],["Deutschland","DE"],["Suisse","CH"],["Brasil","BR"],["États-Unis","US"],["Polska","PL"],["in","IN"],["UK","GB"]])
+    assert.deepEqual([...resolve(q,true)], [k], q);
+  assert.equal(resolve("United",true).length,2);
+  assert.equal(resolve("United").length,0);
+});

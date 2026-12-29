@@ -67,6 +67,8 @@ const AppShell = (() => {
       .normalize("NFKD")
       .replace(/[\u0300-\u036f]/g, "")
       .toLowerCase()
+      .replace(/ß/g, "ss").replace(/ł/g, "l").replace(/ø/g, "o")
+      .replace(/[\u200b-\u200f\u2060\ufeff]/g, "")
       .replace(/[^\p{L}\p{M}\p{N}]+/gu, " ")
       .replace(/\s+/g, " ")
       .trim();

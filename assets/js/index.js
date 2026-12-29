@@ -81,7 +81,9 @@
         "tax", "tax id", "tax ids", "tax number", "tax identifier", "tax identification number",
         "codice fiscale", "codice fiscale inverso", "partita iva", "vat", "vat number",
         "tin", "cf", "iva", "dni", "nie", "cpf", "pesel", "tva", "ust idnr",
-        "btw", "nif", "uid", "utr", "ein", "pan", "belfiore", "omocodia"
+        "btw", "nif", "uid", "utr", "ein", "pan", "belfiore", "omocodia",
+        "numéro fiscal", "identifiant fiscal", "código fiscal", "número de identificación fiscal",
+        "steueridentifikationsnummer", "steuernummer", "código tributário", "رقم التعريف الضريبي", "纳税人识别号"
       ];
       const extraSearchTerms = {
         "json-toolkit.html": "json editor json formatter validator minifier beautifier compare escape unescape",
@@ -116,7 +118,7 @@
         "user-agent-parser.html": "user agent parse device browser detector",
         "image-toolkit.html": "image format conversion converter jpeg jpg png webp photo editor",
         "international-tax-toolkit.html": "TIN tax identifier Italy CF Belfiore omocodia VAT Spain DNI NIE Brazil CPF Poland PESEL France TVA Germany USt IdNr Netherlands BTW Portugal NIF Switzerland UID UK UTR US EIN India PAN batch validation XLSX tax id tax number codice fiscale partita iva",
-        "id-administrative.html": "identita copie documenti allegati scanner pdf ocr codice fiscale partita iva",
+        "id-administrative.html": "identita copie documenti allegati scanner pdf ocr",
         "compose-pdf.html": "compose arrange layout sheets pdf jpg png print millimetres",
         "smart-spreadsheet-compare.html": "compare spreadsheets excel xlsx csv diff differences rows keys confronto confronta fogli differenze",
         "image-redact-annotate.html": "blackout redact annotate privacy blur pixelate arrow highlight oscurare foto annotare",
@@ -180,7 +182,7 @@
 
         "pdf-toolkit/watermark": ["watermark"],
         "image-toolkit/watermark": ["watermark"],
-        "pdf-toolkit/merge": ["join pdf", "combine pdf", "merge pdf files"],
+        "pdf-toolkit/merge": ["join pdf", "combine pdf", "merge pdf files", "fusionner des pdf", "unir pdf", "pdf zusammenfügen", "połącz pdf", "دمج pdf", "合并pdf"],
         "pdf-toolkit/ocr": ["pdf ocr", "ocr pdf", "extract text from pdf"],
         "pdf-toolkit/delete": ["remove pdf pages"],
         "image-toolkit/resize": ["resize photo", "resize picture"],
@@ -290,7 +292,8 @@
       }
 
       function renderResults() {
-        const query = normalizeSearch(toolSearch.value);
+        const raw = normalizeSearch(toolSearch.value);
+        const query = raw.replace(/^(?:how (?:can|do) i|can you|please|come posso|vorrei|comment|como puedo) /, "").replace(/ (?:please|per favore|por favor)$/, "") || raw;
         const aliases = {
           unisci:"merge", unire:"merge", dividi:"split", dividere:"split", comprimi:"compress",
           comprimere:"compress", immagini:"images", foto:"image", ruota:"rotate", estrai:"extract",

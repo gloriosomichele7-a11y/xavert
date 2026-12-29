@@ -113,3 +113,12 @@ test("direction, legacy names, weak matches and ambiguous queries", () => {
   for (const query of ["pdf","image","convert","compare","jpg","rotate pages","watermark","add a watermark","unzi","csv json","toString"])
     assert.equal(search(query).destination, undefined, query);
 });
+
+test("Natural tasks, Unicode and ambiguous requests", () => {
+  const {search} = fixture();
+  for (const q of ["Comment fusionner des PDF ?", "ＰＤＦ zusammenfügen", "połącz PDF", "合并PDF", "How can I merge PDF files?"])
+    assert.equal(search(q).destination, "tools/merge-pdf.html", q);
+  for (const q of ["número fiscal", "nume\u0301ro fiscal", "رقم التعريف الضريبي", "Steueridentifikationsnummer"])
+    assert.deepEqual(search(q).results, ["tools/international-tax-toolkit.html"], q);
+  assert.equal(search("please convert").destination, undefined);
+});

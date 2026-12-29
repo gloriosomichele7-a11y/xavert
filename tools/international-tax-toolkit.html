@@ -39,9 +39,10 @@
     <script defer src="/assets/js/anpr-data.js"></script>
     <script defer src="/assets/js/tax-places.js"></script>
     <script defer src="/assets/js/tax-rules.js"></script>
+    <script defer src="/assets/js/related-tools.js"></script>
     <script defer src="/assets/js/tax-ui.js"></script>
   </head>
-  <body data-tool="international-tax-toolkit">
+  <body data-tool="international-tax-toolkit" data-related-tools="spreadsheet-toolkit,csv-viewer-editor,pdf-toolkit">
     <main class="tax">
       <a class="back-link category-return"
         href="/categorie/documenti.html"
@@ -86,6 +87,10 @@
           <div id="sources"></div>
         </details>
       </aside>
+      <section class="info" aria-labelledby="related-tools-title" hidden>
+        <h2 id="related-tools-title">Related tools</h2>
+        <div id="related-tools"></div>
+      </section>
     </main>
     <footer class="xavert-site-footer">
       <nav class="xavert-site-footer__links" aria-label="Site information">

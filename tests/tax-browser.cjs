@@ -1,0 +1,56 @@
+﻿const fs=require('node:fs'),http=require('node:http'),assert=require('node:assert/strict');
+const pw=require('playwright'), XLSX=require('../assets/js/vendor/xlsx.full.min.js');
+const headers=Object.fromEntries(require('../vercel.json').headers[0].headers.map(h=>[h.key,h.value]));
+const server=http.createServer((req,res)=>{
+ const path=new URL(req.url,'http://localhost').pathname;
+ if(path!=="/favicon.svg" && !/^\/(tools|assets)\/[\w./-]+$/.test(path)||path.includes('..'))return res.writeHead(404).end();
+ fs.readFile('.'+path,(err,data)=>{
+  if(err)return res.writeHead(404).end();
+  res.writeHead(200,{...headers,'Content-Type':({html:'text/html; charset=utf-8',js:'application/javascript',css:'text/css',svg:'image/svg+xml'})[path.split('.').pop()]||'application/octet-stream'});
+  res.end(data);
+ });
+});
+server.listen(0,'127.0.0.1',async()=>{
+ try {
+ for(const engine of ['chromium','firefox','webkit']){
+ const browser=await pw[engine].launch();
+ try {
+ const page=await browser.newPage({baseURL:'http://127.0.0.1:'+server.address().port,viewport:{width:1280,height:910}});
+ page.setDefaultTimeout(60000);
+ const errors=[];
+ page.on('pageerror',e=>errors.push(String(e)));
+ await page.goto('/tools/id-administrative.html#italia',{waitUntil:'commit'});
+ await page.waitForURL('**/international-tax-toolkit.html?country=IT');
+ await page.waitForLoadState("networkidle");
+ await page.fill('#find','España');
+ await page.click('#choice-ES');
+ if(engine==='chromium' && process.argv.includes('--capture')){
+   await page.evaluate(() => Promise.all(Array.from(document.images).filter(i=>!i.hidden && i.src).map(i=>i.decode())));
+   await page.screenshot({path:'screenshots/tax-v50.png'});
+ }
+ await page.waitForLoadState('networkidle');
+ await page.goto('/tools/international-tax-toolkit.html?tool=batch&country=IT');
+ const rows=[['Country','ID'],['Polska','44051401458'],['PL','44051401458']];
+ const book=XLSX.utils.book_new();
+ XLSX.utils.book_append_sheet(book,XLSX.utils.aoa_to_sheet(rows),'Sheet1');
+ for(const ext of ['csv','xlsx']){
+   const data=ext==='csv'?Buffer.from(rows.map(r=>r.join(',')).join('\n')):XLSX.write(book,{type:'buffer',bookType:'xlsx',compression:true});
+ console.log(engine,ext,'input');
+ await page.setInputFiles('input[type=file]',{name:'sample.'+ext,mimeType:'application/octet-stream',buffer:Buffer.from(data)});
+ await page.getByText('Validate rows',{exact:true}).click();
+ await page.locator('td').filter({hasText:'Duplicate'}).first().waitFor();
+ assert.equal(await page.locator('td').filter({hasText:'Formal pass'}).count(),2);
+ const download=page.waitForEvent('download');
+ await page.getByText('Export filtered '+ext.toUpperCase()).click();
+ const file=await (await download).path();
+ const report=XLSX.read(new Uint8Array(fs.readFileSync(file)),{type:'array',raw:true});
+ const matrix=XLSX.utils.sheet_to_json(report.Sheets[report.SheetNames[0]],{header:1});
+ assert.equal(matrix.length,3);
+ assert.equal(String(matrix[1][3]),rows[1][1]);
+ console.log(engine,ext,'PASS');
+ }
+ assert.deepEqual(errors,[]);
+ }finally{await browser.close()}
+ }
+ }catch(e){console.error(e);process.exitCode=1}finally{server.close();server.closeAllConnections()}
+});

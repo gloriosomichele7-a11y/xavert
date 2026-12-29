@@ -1,5 +1,7 @@
 "use strict";
 importScripts(
+  "file-core.js",
+  "zip-core.js",
   "vendor/xlsx.full.min.js",
   "tax-it.js",
   "anpr-data.js",
@@ -18,25 +20,22 @@ const columns = [
   "Omocodia",
   "Official assignment",
 ];
-const keys = Object.keys(TaxRules.rules);
+
 function run({ map, header, key }) {
   const seen = new Map(),
     families = new Map();
+  const resolved = new Map();
   report = [];
   for (let i = Number(header); i < rows.length; i++) {
     const get = (k) => String(rows[i][map[k]] ?? "").trim();
     const country = get("country").toUpperCase(),
       id = get("id");
     const requested = get("type").toUpperCase();
-    let type =
-      map.country < 0
-        ? key
-        : keys.find(
-            (k) =>
-              TaxRules.rules[k].country === k &&
-              (k === country ||
-                TaxRules.rules[k].name.toUpperCase() === country),
-          );
+    if (map.country >= 0 && !resolved.has(country)) {
+      const matches = TaxRules.countriesFor(country);
+      resolved.set(country, matches.length === 1 ? matches[0] : undefined);
+    }
+    let type = map.country < 0 ? key : resolved.get(country);
     if (type === "IT" || type === "IVA") {
       if (/^(IVA|VAT|PARTITA IVA|PIVA)$/.test(requested)) type = "IVA";
       else if (/^(CF|CODICE FISCALE)$/.test(requested)) type = "IT";
@@ -90,7 +89,7 @@ function run({ map, header, key }) {
         for (const row of list) row[8] = "Related variants";
   postMessage({ columns, report });
 }
-onmessage = ({ data }) => {
+onmessage = async ({ data }) => {
   try {
     if (data.file) {
       const file = data.file;
@@ -98,7 +97,8 @@ onmessage = ({ data }) => {
         throw Error();
       const bytes = new FileReaderSync().readAsArrayBuffer(file);
       const csv = /\.csv$/i.test(file.name);
-      const book = XLSX.read(csv ? new TextDecoder().decode(bytes) : bytes, {
+      if (!csv) await ZipTools.verifyOffice(bytes, 64 * 1024 * 1024);
+      const book = XLSX.read(csv ? new TextDecoder("utf-8", {fatal:true}).decode(bytes) : bytes, {
         type: csv ? "string" : "array",
         raw: true,
         dense: true,

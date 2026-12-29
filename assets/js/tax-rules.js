@@ -171,7 +171,7 @@ const TaxRules = (() => {
         "Eleven digits. Month offsets encode centuries 1800–2299. Digit ten encodes sex. Weights 1379137913, complement modulo 10. PESEL alone does not establish tax status.",
       sources: {
         "Ministry of Finance · PESEL or NIP":
-          "https://www.podatki.gov.pl/pit/dla-pracodawcy-platnika/jak-otrzymac-pesel-albo-nip-ang/",
+          "https://podatki.gov.pl/podatki-osobiste/pit/platnik",
         "Gov.pl": "https://www.gov.pl/web/gov/czym-jest-numer-pesel",
       },
       fields: ["birth", "sex"],
@@ -303,7 +303,7 @@ const TaxRules = (() => {
     return r;
   }
   for (const [key, rule] of Object.entries(rules)) {
-    rule.version = "1.0";
+    rule.version = key === "PL" ? "1.1" : "1.0";
     rule.reviewed = "2026-12-29";
     rule.country ??= key;
     rule.operations = [
@@ -313,5 +313,23 @@ const TaxRules = (() => {
       "batch",
     ];
   }
-  return { rules, validate };
+  // Search terms only. Keep the interface in English for browser translation.
+  const fold = value => value.normalize("NFKD").toLowerCase().replace(/\p{M}/gu, "").trim();
+  const names = new Map();
+  for (const [k, rule] of Object.entries(rules)) {
+    if (rule.country !== k) continue;
+    const terms = [rule.name];
+    for (const locale of ["it","fr","es","pt","de","pl","nl","hi","ar","zh","ja","ru","en"]) {
+      try { terms.push(new Intl.DisplayNames(locale, {type:"region"}).of(k)); }
+      catch { /* Older engines still support the English name and ISO code. */ }
+    }
+    names.set(k, terms.map(fold));
+  }
+  function countriesFor(value, partial = false) {
+    const q = fold(value);
+    const code = ({uk:"GB",usa:"US"})[q] || q.toUpperCase();
+    if (names.has(code)) return [code];
+    return [...names.keys()].filter(k => names.get(k).some(n => partial ? n.includes(q) : n === q));
+  }
+  return { rules, validate, countriesFor };
 })();

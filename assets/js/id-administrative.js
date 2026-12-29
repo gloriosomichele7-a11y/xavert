@@ -63,8 +63,6 @@
     index = 0;
     drag = null;
     form.reset();
-    $("places").replaceChildren();
-    $("placeNote").textContent = "";
     $("target").disabled = false;
     for (const el of form.querySelectorAll("output,textarea")) el.value = "";
     $("work").disabled = false;
@@ -568,91 +566,11 @@
       $("save").href = url = URL.createObjectURL(blob);
       $("save").hidden = false;
     });
-  const it = TaxModules.IT;
-  const archive = createPlaceIndex(globalThis.anprData || []);
-  const note = $("placeNote");
-  for (const p of archive.provinces)
-    $("province").add(new Option(p === "EE" ? "EE · Foreign countries" : p, p));
-
-  function lookup() {
-    const date = $("birth").value;
-    const query = $("locality").value.trim();
-    const list = $("places");
-    list.replaceChildren();
-    $("place").value = "";
-    const rows = archive.search(query, $("province").value, date);
-    const matches = rows.filter(r => r.exact && r.valid);
-    function choose(r) {
-      $("place").value = r.code;
-      $("theory").value = "";
-      note.textContent = r.name + " (" + r.province + ") · " + r.code +
-        (r.province === "EE" ? " · Historical validity abroad cannot be verified. Check the official register."
-          : date > "2023-05-16" ? " · Birth date after the last update. Verify the code." : "");
-    }
-    for (const r of rows.slice(0, 12)) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.disabled = !r.valid;
-      button.textContent = r.name + " (" + r.province + ") · " +
-        (r.code === "ND" ? "missing code" : r.code) +
-        (r.province === "EE" ? "" : " · dal " + r.start +
-          (r.end === "9999-12-31" ? "" : " al " + r.end));
-      button.onclick = () => {
-        $("locality").value = r.name;
-        list.replaceChildren();
-        choose(r);
-      };
-      list.append(button);
-    }
-    if (matches.length === 1) return choose(matches[0]);
-    note.textContent = !archive.provinces.length ? "Register unavailable. Enter the code manually."
-      : !query ? "Search for a place or enter the code manually."
-      : !rows.length ? "Place not found. Check the historical name and province."
-      : !date ? "Enter a date of birth to select a place."
-      : matches.length > 1 ? "Ambiguous name. Select a place or specify a province."
-      : !rows.some(r => r.valid) ? "No code for this date. Check the historical name."
-      : rows.length > 12 ? "First 12 results. Narrow your search."
-      : "Choose a place from the list.";
+  // Allow the shell's asynchronous modules to finish before leaving this page.
+  function openLegacyTaxLink() {
+    if (location.hash === "#italia")
+      location.replace("international-tax-toolkit.html?country=IT");
   }
-  $("locality").oninput = $("province").oninput = lookup;
-  $("birth").oninput = () => {
-    if ($("locality").value) lookup();
-  };
-  $("place").oninput = () => {
-    $("locality").value = $("province").value = "";
-    $("places").replaceChildren();
-    note.textContent = "Manual code. Existence and validity at birth have not been verified.";
-  };
-  $("italia").oninput = () => {
-    for (const output of $("italia").querySelectorAll("output"))
-      output.value = "";
-  };
-  $("calculate").onclick = () => {
-    try {
-      if (!$("place").value.trim()) throw Error("Select a valid place or enter the place code.");
-      const values = Object.fromEntries(
-        ["surname", "name", "birth", "sex", "place"].map((k) => [
-          k,
-          $(k).value,
-        ]),
-      );
-      $("theory").value =
-        "Estimated · " +
-        it.calculate({ ...values, mask: $("variant").valueAsNumber });
-    } catch (e) {
-      $("theory").value = e.message;
-    }
-  };
-  $("validate").onclick = () => {
-    const result = it.validate($("cf").value);
-    $("cfResult").value = result
-      ? "Valid format, date and check character · variant " +
-        result.mask +
-        " · century unknown"
-      : "Invalid format, date or check character";
-  };
-  $("checkVat").onclick = () =>
-    ($("vatResult").value = it.vat($("vat").value)
-      ? "Valid format and check digit"
-      : "Invalid format or check digit");
+  window.addEventListener("load", openLegacyTaxLink, { once: true });
+  window.addEventListener("hashchange", openLegacyTaxLink);
 })();

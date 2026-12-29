@@ -52,7 +52,9 @@
     return node;
   }
   function option(parent, value, text) {
-    parent.add(new Option(text, value));
+    const item = new Option(text, value);
+    if (typeof value === 'number' && value >= 0) item.translate = false;
+    parent.add(item);
   }
   function setBusy(value) {
     busy = value;
@@ -90,8 +92,9 @@
     choices.replaceChildren();
     active = -1;
     find.removeAttribute("aria-activedescendant");
+    const matches = TaxRules.countriesFor(q, true);
     for (const k of countries) {
-      if (q !== k.toLowerCase() && !rules[k].name.toLowerCase().includes(q)) continue;
+      if (!matches.includes(k)) continue;
       const item = el(choices, "div", rules[k].name);
       item.id = "choice-" + k;
       item.setAttribute("role", "option");
@@ -301,13 +304,13 @@
             message.textContent = "Enter the birth date and select a matching birthplace.";
             return;
           }
-          let output;
+          let output, decoded;
           if (calc) {
             output = r.calculate(data);
             message.textContent =
               "Calculated code only. The assigned code may differ due to omocodia.";
           } else {
-            const v = validate(key, data.id, data);
+            const v = decoded = validate(key, data.id, data);
             message.textContent = [v.status, ...v.errors, v.note]
               .filter(Boolean)
               .join(" · ");
@@ -320,7 +323,15 @@
               "Compatibility · " + v.compatibility,
             ].join("\n");
           }
-          el(result, "strong", output).translate = false;
+          el(result, "strong", decoded ? decoded.id : output).translate = false;
+          if (decoded) {
+            for (const [label, value] of Object.entries(decoded.details || {})) {
+              const line = el(result, "div", label + " · ");
+              const field = el(line, "span", value);
+              if (label === "Place" || label === "Sex") field.translate = false;
+            }
+            el(result, "div", "Compatibility · " + decoded.compatibility);
+          }
           button(el(result, "div"), "Copy", async (e) => {
             const b = e.currentTarget;
             try {
@@ -337,12 +348,14 @@
       true,
     );
   }
-  function table(parent, head, rows) {
+  function table(parent, head, rows, preview = false) {
     const t = el(el(parent, "div", "", "scroll"), "table");
-    t.translate = false;
     for (const [i, row] of [head, ...rows].entries()) {
       const tr = el(t, "tr");
-      for (const cell of row) el(tr, i ? "td" : "th", cell);
+      row.forEach((value, j) => {
+        const cell = el(tr, i ? "td" : "th", value);
+        if (i && (preview || j === 1 || j === 3)) cell.translate = false;
+      });
     }
   }
   const aliases = {
@@ -428,7 +441,7 @@
     function mapping({ preview, width, count }) {
       message.textContent = count + " rows · Preview";
       const nums = Array.from({ length: width }, (_, i) => "Column " + (i + 1));
-      table(panel, nums, preview);
+      table(panel, nums, preview, true);
       const first = preview[0].map((x) =>
         String(x)
           .toLowerCase()
@@ -442,7 +455,6 @@
         selects = {};
       for (const [k, re] of Object.entries(aliases)) {
         const s = (selects[k] = control(line, labels[k], "select"));
-        s.translate = false;
         option(s, -1, k === "country" ? "Use selected identifier" : "Skip");
         nums.forEach((n, i) =>
           option(s, i, n + " · " + String(preview[0][i] ?? "").slice(0, 48)),
@@ -491,7 +503,6 @@
       ])
         option(filter, x, x);
       option(region, "", "All countries");
-      region.translate = false;
       for (const x of new Set(report.map((row) => row[1])))
         if (x) option(region, x, x);
       const view = el(panel, "div");
