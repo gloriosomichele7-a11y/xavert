@@ -1,0 +1,131 @@
+{
+  "pdf": [
+    "PDF",
+    "Merge, edit, sign and organize PDF documents.",
+    "M5 3h9l5 5v13H5z M14 3v6h5 M7 17q6-2 5-7-2 6 5 6-4-3-10 1",
+    [
+      "pdf-toolkit",
+      "pdf-workspace"
+    ]
+  ],
+  "documenti": [
+    "Documents and text",
+    "Work with Word documents, extract and edit text.",
+    "M5 3h9l5 5v13H5z M14 3v6h5 M8 9h3 M8 13h8 M8 17h6",
+    [
+      "word-toolkit",
+      "text-toolkit",
+      "image-to-text-ocr",
+      "markdown-editor",
+      "diff-checker",
+      "word-character-counter",
+      "case-converter",
+      "id-administrative",
+      "lorem-ipsum-generator"
+    ]
+  ],
+  "foto": [
+    "Images and graphics",
+    "Edit, compress and convert images.",
+    "M3 4h18v16H3z M3 17l6-6 5 5 3-3 4 4 M16 8a1 1 0 1 0 .1 0",
+    [
+      "image-toolkit",
+      "image-metadata-exif-cleaner",
+      "color-palette-extractor",
+      "color-toolkit",
+      "svg-toolkit",
+      "favicon-generator",
+      "image-to-text-ocr",
+      "storage-cleaner"
+    ]
+  ],
+  "file": [
+    "Files and storage",
+    "Organize files, ZIP archives and duplicates.",
+    "M2 6q0-2 2-2h6l3 3h7q2 0 2 2v9q0 2-2 2H4q-2 0-2-2z M3 11h18",
+    [
+      "file-toolkit",
+      "storage-cleaner",
+      "file-hash-checker",
+      "base64-toolkit",
+      "image-metadata-exif-cleaner"
+    ]
+  ],
+  "dati": [
+    "Excel and data",
+    "Compare, analyze and convert spreadsheets and data.",
+    "M3 4h18v16H3z M3 10h18 M3 15h18 M10 10v10",
+    [
+      "spreadsheet-toolkit",
+      "csv-viewer-editor",
+      "data-converter",
+      "json-toolkit",
+      "xml-json-converter",
+      "yaml-json-converter",
+      "sql-formatter",
+      "sql-minifier"
+    ]
+  ],
+  "utilita": [
+    "Everyday tools",
+    "Calculate, convert and generate codes.",
+    "M5 2h14v20H5z M8 5h8v4H8z M9 13h.2 M15 13h.2 M9 17h.2 M15 17h.2",
+    [
+      "date-time-toolkit",
+      "international-tax-toolkit",
+      "unit-converter",
+      "qr-generator",
+      "qr-code-scanner-reader",
+      "barcode-generator",
+      "id-administrative"
+    ]
+  ],
+  "privacy": [
+    "Privacy and security",
+    "Protect personal information and verify file integrity.",
+    "M12 2l9 4v5q-1 7-9 11-8-4-9-11V6z M8 12l3 3 5-6",
+    [
+      "password-toolkit",
+      "file-hash-checker",
+      "hash-generator",
+      "image-metadata-exif-cleaner",
+      "image-redact-annotate",
+      "jwt-decoder",
+      "jwt-generator",
+      "http-header-analyzer"
+    ]
+  ],
+  "sviluppo": [
+    "Development",
+    "Format code and work with web development tools.",
+    "M7 7l-5 5 5 5 M17 7l5 5-5 5 M14 4l-4 16",
+    [
+      "json-toolkit",
+      "xml-formatter-validator",
+      "xml-json-converter",
+      "yaml-json-converter",
+      "sql-formatter",
+      "sql-minifier",
+      "javascript-formatter-minifier",
+      "html-minifier",
+      "css-minifier",
+      "regex-tester",
+      "url-toolkit",
+      "base64-toolkit",
+      "html-entity-encoder-decoder",
+      "uuid-generator",
+      "unix-timestamp-converter",
+      "user-agent-parser",
+      "meta-tag-generator",
+      "open-graph-generator",
+      "markup-generator",
+      "robots-generator",
+      "sitemap-generator",
+      "cron-expression-generator",
+      "htaccess-generator",
+      "env-generator",
+      "ai-brief-builder",
+      "ai-response-reviewer"
+    ]
+  ]
+}

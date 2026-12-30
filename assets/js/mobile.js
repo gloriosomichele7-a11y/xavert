@@ -70,52 +70,6 @@ if (search) {
   window.addEventListener("pageshow", route);
 }
 
-function operations(menu) {
-  const grids = [...menu.querySelectorAll(".op-grid")];
-  const cards = [...menu.querySelectorAll(".op-card")];
-  const wrappers = [];
-  for (const grid of grids) {
-    const heading = grid.previousElementSibling;
-    if (!heading?.matches(".op-group")) continue;
-    const details = document.createElement("details");
-    const summary = document.createElement("summary");
-    summary.textContent = heading.textContent;
-    heading.after(details);
-    details.append(summary, grid);
-    details.open = true;
-    heading.hidden = true;
-    wrappers.push({heading, details, grid});
-  }
-  const input = document.createElement("input");
-  input.type = "search";
-  input.placeholder = "Find an operation";
-  input.setAttribute("aria-label", input.placeholder);
-  const status = document.createElement("p");
-  status.setAttribute("role", "status");
-  if (cards.length >= 5) menu.firstElementChild.after(input, status);
-  input.oninput = () => {
-    const terms = input.value.toLowerCase().trim().split(/\s+/);
-    for (const card of cards) {
-      const text = [...card.children].map(node => node.textContent).join(" ");
-      card.hidden = !terms.every(term => text.toLowerCase().includes(term));
-    }
-    for (const {details, grid} of wrappers) {
-      details.hidden = !grid.querySelector(".op-card:not([hidden])");
-      if (!details.hidden) details.open = true;
-    }
-    status.textContent = cards.every(card => card.hidden) ? "No matches. Try another word." : "";
-  };
-  return () => {
-    input.remove();
-    status.remove();
-    for (const card of cards) card.hidden = false;
-    for (const {heading, details, grid} of wrappers) {
-      details.replaceWith(grid);
-      heading.hidden = false;
-    }
-  };
-}
-
 function adjustViewport() {
   const view = window.visualViewport;
   const field = document.activeElement;
@@ -172,16 +126,10 @@ function toolLayout(main) {
   return () => undo.reverse().forEach(fn => fn());
 }
 
-// Preserve form values, event listeners and focus when the viewport changes.
 function disclosure(node, label, ...rest) {
-  const details = document.createElement("details");
-  details.className = "workspace-options mobile-options";
-  const summary = document.createElement("summary");
-  summary.textContent = label;
-  node.before(details);
-  details.append(summary, node, ...rest);
-  details.addEventListener("invalid", () => { details.open = true; }, true);
-  return details;
+  const panel = AppShell.disclosure(node, label, ...rest);
+  panel.classList.add("mobile-options");
+  return panel;
 }
 
 function prepareWorkspace(main) {
@@ -240,7 +188,6 @@ function prepareWorkspace(main) {
 }
 
 let restoreTool;
-let restore;
 function layout() {
   if (!small.matches) {
     if (!root.classList.contains('mobile-app')) return;
@@ -253,8 +200,6 @@ function layout() {
     root.style.removeProperty("--measured-dock");
     more.remove();
     root.classList.remove("mobile-app");
-    restore?.();
-    restore = null;
     return;
   }
   if (!find("#mobile-style")) {
@@ -266,7 +211,6 @@ function layout() {
   }
   root.classList.add("mobile-app");
   document.body.append(nav, more);
-  if (find(".op-menu")) restore = operations(find(".op-menu"));
   const main = find("main:has(.tool-hero)");
   if (main) restoreTool = toolLayout(main);
   route();

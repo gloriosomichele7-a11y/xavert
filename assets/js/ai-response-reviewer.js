@@ -39,7 +39,7 @@
     [[`${words} words`], [`${items.filter(i => i.level === "check").length} checks`], [`${urls} URLs`]].forEach(([label]) => { const chip = document.createElement("span"); chip.className = "review-chip"; chip.textContent = label; $("reviewSummary").appendChild(chip); });
     $("reviewResults").textContent = "";
     items.forEach((item) => { const card = document.createElement("article"); card.className = "review-item"; card.dataset.level = item.level; const title = document.createElement("strong"); title.textContent = item.title; const text = document.createElement("p"); text.textContent = item.text; card.append(title, text); $("reviewResults").appendChild(card); });
-    reportText = ["XAVERT AI RESPONSE REVIEW", "", `Original task: ${task || "Not supplied"}`, `Response length: ${words} words`, "", ...items.flatMap(item => [`${item.title.toUpperCase()}: ${item.text}`, ""]), "Reminder: This is a textual risk review, not a factual guarantee."].join("\n");
+    reportText = ["Xavert AI RESPONSE REVIEW", "", `Original task: ${task || "Not supplied"}`, `Response length: ${words} words`, "", ...items.flatMap(item => [`${item.title.toUpperCase()}: ${item.text}`, ""]), "Reminder: This is a textual risk review, not a factual guarantee."].join("\n");
     setMessage("Review completed. Verify every highlighted point before relying on the response.");
   }
 

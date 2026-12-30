@@ -18,7 +18,7 @@ groups = [
     ('dati','Excel and data','M3 4h18v16H3z M3 10h18 M3 15h18 M10 10v10'),
     ('utilita','Everyday tools','M12 2a10 10 0 1 0 .1 0 M12 7v5l4 2'),
     ('privacy','Privacy and security','M12 2l9 4v5q-1 7-9 11-8-4-9-11V6z M8 12l3 3 5-6'),
-    ('sviluppo','Development and AI','M7 7l-5 5 5 5 M17 7l5 5-5 5 M14 4l-4 16')
+    ('sviluppo','Development','M7 7l-5 5 5 5 M17 7l5 5-5 5 M14 4l-4 16')
 ]
 
 summaries = {
@@ -28,7 +28,7 @@ summaries = {
     'dati': 'Compare spreadsheets and convert data between formats.',
     'utilita': 'Calculate intervals, convert units and create QR codes.',
     'privacy': 'Hide sensitive details, remove metadata and generate passwords.',
-    'sviluppo': 'Format code, configure websites and write AI prompts.'
+    'sviluppo': 'Format code, configure websites and prepare prompts.'
 }
 sections = {
     'documenti': [
@@ -57,7 +57,7 @@ sections = {
         ('Personal data and files', 'image-redact-annotate image-metadata-exif-cleaner file-hash-checker password-toolkit'),
     ],
     'sviluppo': [
-        ('Artificial intelligence', 'ai-brief-builder ai-response-reviewer'),
+        ('Prompt writing and manual review', 'ai-brief-builder ai-response-reviewer'),
         ('Markup and search visibility', 'xml-formatter-validator meta-tag-generator open-graph-generator markup-generator robots-generator sitemap-generator'),
         ('Code optimization', 'css-minifier html-minifier javascript-formatter-minifier'),
         ('Servers and configuration', 'cron-expression-generator htaccess-generator env-generator'),
@@ -84,7 +84,7 @@ for slug, item in catalog.items():
 def icon(path):
     return f'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="{path}"/></svg>'
 
-def tool_icon(key):
+def tool_icon(key, raw=False):
     groups = {
         'pdf-toolkit': 'M5 3h9l5 5v13H5z M14 3v6h5 M8 14h8 M8 17h5',
         'compose-pdf': 'M5 3h9l5 5v13H5z M14 3v6h5 M9 13h6 M9 17h6',
@@ -170,6 +170,7 @@ def tool_icon(key):
         'age-calculator': 'M3 9h18v12H3z M3 15q3 4 6 0 3 4 6 0 3 4 6 0 M7 5v4 M12 3v6 M17 5v4',
     }
     path = groups[key]
+    if raw: return path
     return f'<span class="tool-icon">{icon(path)}</span>'
 
 site_footer = '''<footer class="xavert-site-footer">
@@ -182,12 +183,13 @@ site_footer = '''<footer class="xavert-site-footer">
 
 header = f"""
 <link rel="stylesheet" href="/assets/css/directory.css">
+<link rel="stylesheet" href="/assets/css/workspace.css">
 <script src="/assets/js/theme.js"></script>
 <link rel="stylesheet" href="/assets/css/site-footer.css">
 </head><body>
 <a class="skip" href="#main-content">Skip to content</a>
 <header id="top"><nav aria-label="Main">
-<a class="brand" href="/"><img src="/favicon.svg" width="36" height="36" alt="">XAVERT</a>
+<a class="brand" aria-label="Xavert" translate="no" href="/"><img src="/favicon.svg" width="36" height="36" alt="" aria-hidden="true"><span>AVERT</span></a>
 </nav></header>
 <main id="main-content">
 """
@@ -196,7 +198,7 @@ footer = """
 <script defer src="/assets/js/pwa-install.js"></script>
 """
 search = f"""
-<h1>Convert files, edit photos and organize data.</h1>
+<h1>Workspaces</h1>
 <div class="search" id="toolSearchCombobox">{icon('M10 3a7 7 0 1 0 .1 0 M16 16l5 5')}
 <input type="search" id="toolSearch" role="combobox" aria-expanded="false" aria-controls="searchResults"
  aria-autocomplete="list" autocomplete="off" placeholder="Find a tool or task" aria-label="Find a tool or task">
@@ -205,7 +207,28 @@ search = f"""
 # Keep bookmarks to the former category headings on the new tiles.
 bookmarks = dict(documenti="document-tools", foto="image-tools", dati="data-tools",
                  utilita="utility-tools", sviluppo="developer-tools")
+spaces = json.loads(read("scripts/workspaces.json"))
+tile_template = read('portable/index.html').split('<template id="workspace-card">',1)[1].split('</template>',1)[0].strip()
 tiles, directory = [], []
+routes = {}
+for slug, (name, summary, path, engines) in spaces.items():
+    first = engines[0]
+    anchor = f' id="{bookmarks[slug]}"' if slug in bookmarks else ''
+    nested = {'sviluppo':' id="ai-tools"', 'utilita':' id="utility-tools-grid"'}.get(slug, '')
+    tiles.append(tile_template.format(slug=slug, anchor=anchor, url=f'/tools/{first}.html',
+                                     icon=icon(path), nested=nested, name=escape(name), summary=escape(summary)))
+    for key in engines:
+        assert not catalog[key].get('suspended')
+        routes[key] = [catalog[key]['title'], tool_icon(key, True)]
+aliases = {k:t['operation'] for k,t in catalog.items() if 'operation' in t}
+assert set(routes) | set(aliases) == {k for k,t in catalog.items() if not t.get('suspended')}
+config = dict(spaces=spaces, routes=routes, aliases=aliases)
+write('assets/js/workspace.js', read('portable/workspace.js') + '\nmountWorkspace(' + json.dumps(config,ensure_ascii=False,separators=(',',':')) + ''', async () => {
+  if (!window.xavertOperations) await import("/assets/js/toolkit-navigation.js");
+  return window.xavertOperations;
+});''')
+write('assets/css/workspace.css', read('portable/workspace.css') + read('scripts/workspace-colors.css'))
+
 (root/'categorie').mkdir(exist_ok=True)
 for slug,name,path in groups:
     tools = [(key,t) for key,t in catalog.items() if slug in t['groups'] and not t.get("suspended")]
@@ -214,9 +237,6 @@ for slug,name,path in groups:
     url = f'/categorie/{slug}.html'
     canonical = 'https://xavert.com'+url
     badge = f'<span class="icon">{icon(path)}</span>'
-    anchor = f' id="{bookmarks[slug]}"' if slug in bookmarks else ''
-    nested = {'sviluppo':' id="ai-tools"', 'utilita':' id="utility-tools-grid"'}.get(slug, '')
-    tiles.append(f'<a class="tile {slug}"{anchor} href="{url}">{badge}<strong{nested}>{name}</strong><small>{summaries[slug]}</small></a>')
     cards = {}
     directory.append(f'<section class="tool-category" data-category="{slug}"><h2 class="category-title section-heading {slug}">{icon(path)}{name}</h2>')
     for key,t in tools:
@@ -245,18 +265,18 @@ for slug,name,path in groups:
     write(url[1:],f"""<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{name} | XAVERT</title>
+<title>{name} | Xavert</title>
 <meta name="description" content="{description}">
 <link rel="canonical" href="{canonical}">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://xavert.com/assets/images/og-image.png">
 <meta property="og:url" content="{canonical}">
-<meta property="og:title" content="{name} | XAVERT">
+<meta property="og:title" content="{name} | Xavert">
 <meta property="og:description" content="{description}">
 <link rel="icon" href="/favicon.svg">
 <script type="application/ld+json">{json.dumps(schema,ensure_ascii=False)}</script>
 {header}
-<a class="back" href="/#services">← All categories</a>
+<a class="back" href="/#services">← Workspaces</a>
 <div class="{slug}"><h1>{badge}{name}</h1>
 {chr(10).join(blocks)}</div>
 {footer}</body></html>""")

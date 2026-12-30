@@ -40,11 +40,13 @@ html {scrollbar-gutter:stable}
 }
 #top.site-header .brand {
   margin-inline-end:auto;
-  gap:7px;
-  font:800 20px/1 system-ui,sans-serif;
+  gap:1px;
+  font:800 24px/1 system-ui,sans-serif;
   letter-spacing:.04em;
 }
-#top.site-header img {width:36px;height:36px;margin:0}
+#top.site-header .brand-letters::after {content:"AVERT"}
+[data-theme=dark] #top.site-header .brand {color:white}
+#top.site-header .brand img {width:1em;height:1em;margin:0}
 html {padding-inline-start:64px}
 nav.xavert-shell-actions {
   --bar-line:#dce4ef;

@@ -978,6 +978,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       imageStats.textContent = details;
 
+      reuseImage.hidden = result.isPdf;
       resultBox.hidden = false;
       downloadBtn.disabled = false;
       copyImageBtn.disabled =
@@ -1163,6 +1164,22 @@ document.addEventListener("DOMContentLoaded", () => {
     setInlineMessage("");
     dropZone.focus();
   }
+
+  const reuseImage = document.createElement("button");
+  reuseImage.type = "button";
+  reuseImage.className = "btn btn-secondary";
+  reuseImage.textContent = "Use result as input";
+  resultBox.append(reuseImage);
+  reuseImage.onclick = () => {
+    if (!processedBlob || !processedMimeType.startsWith("image/")) return;
+    const next = new File([processedBlob], processedFileName, {type:processedMimeType});
+    if (validateFile(next)) return setInlineMessage(validateFile(next), "error");
+    const transfer = new DataTransfer();
+    transfer.items.add(next);
+    imageFile.files = transfer.files;
+    imageFile.dispatchEvent(new Event("change", {bubbles:true}));
+    imageFile.focus();
+  };
 
   toolSelector.addEventListener("change", () => {
     updateToolOptions();

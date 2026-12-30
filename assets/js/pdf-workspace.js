@@ -219,7 +219,7 @@
     elements.apply.disabled = busy || !loaded;
     elements.download.disabled = busy || !loaded;
     elements.reset.disabled = busy;
-    elements.operation.disabled = busy || !loaded;
+    elements.operation.disabled = busy;
     elements.file.disabled = busy;
     elements.append.disabled = busy;
     elements.drop.setAttribute("aria-disabled", String(busy));

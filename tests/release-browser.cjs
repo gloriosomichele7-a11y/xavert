@@ -135,10 +135,30 @@ async function vitals(browser,baseURL){
     await ctx.close();
   }
 }
+async function manifest(browser,baseURL){
+  // Incognito profiles cannot install a PWA. Use a disposable regular profile.
+  const ctx=await chromium.launchPersistentContext("",{channel:"msedge",baseURL});
+  try {
+    const page=await ctx.newPage();
+    const cdp=await ctx.newCDPSession(page);
+    await page.goto("/");
+    await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
+    const result=await cdp.send("Page.getAppManifest");
+    const parsed=JSON.parse(result.data);
+    assert.deepEqual(result.errors,[]);
+    assert.equal(parsed.name,"Xavert");
+    assert.equal(parsed.short_name,"Xavert");
+    for (const key of ["start_url","scope","id"]) assert.equal(parsed[key],"/");
+    assert.equal(await page.getAttribute('meta[name="apple-mobile-web-app-title"]',"content"),parsed.name);
+    const {installabilityErrors}=await cdp.send("Page.getInstallabilityErrors");
+    console.log("Fresh profile",parsed.name,parsed.short_name,installabilityErrors);
+    assert.deepEqual(installabilityErrors,[]);
+  } finally {await ctx.close();}
+}
 async function main(){
   const browser=await chromium.launch({channel:"msedge",args:["--disable-gpu"]});
   try {
-    const run={upgrade,vitals,review,saved}[mode];
+    const run={upgrade,vitals,review,saved,manifest}[mode];
     await run(browser,"http://127.0.0.1:"+server.address().port);
   } finally {if(missing.length)console.log("Missing",missing);await browser.close();}
 }
@@ -176,6 +196,9 @@ async function review(browser,baseURL){
         assert.deepEqual(zoom,[["−","Zoom out"],["+","Zoom in"]]);
       }
       const samples=await page.evaluate(async()=>{
+        // Expose the entire scroller so offscreen rows are sampled over their own background.
+        const list=document.querySelector(".ws-nav details>div:last-child");
+        if(list) list.style.maxHeight="none";
         const result=await axe.run({runOnly:["color-contrast"]});
         const nodes=result.incomplete.flatMap(r=>r.nodes.map(n=>n.target[0]));
         if(document.querySelector("#xePlus"))nodes.push("#xePlus");
@@ -183,7 +206,13 @@ async function review(browser,baseURL){
         for(const selector of new Set(nodes)){
           const node=document.querySelector(selector);
           const css=getComputedStyle(node);
-          const rect=node.getBoundingClientRect();
+          let rect=node.getBoundingClientRect();
+          if (node.matches(".ws-nav a,.ws-nav strong")) {
+            // Exclude the SVG. Only pixels behind the label measure text contrast.
+            const range=document.createRange();
+            range.selectNodeContents(node.lastChild);
+            rect=range.getBoundingClientRect();
+          }
           rows.push({selector,color:css.color,rect:[rect.left,rect.top,rect.right,rect.bottom],
             threshold:parseFloat(css.fontSize)>=(Number(css.fontWeight)>=700?18.67:24)?3:4.5});
           node.style.webkitTextFillColor="transparent";

@@ -156,7 +156,7 @@ async function run(engine){
             await document.fonts.ready;
             await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
             const visible=selector=>Array.from(document.querySelectorAll(selector)).filter(e=>e.getClientRects().length);
-            const cards=visible("main .grid .tool,main .op-card");
+            const cards=visible("main .grid .tool,.ws-nav a");
             const actions=visible("main .button-grid");
             return {
               overflow:document.documentElement.scrollWidth-innerWidth,

@@ -1,10 +1,10 @@
 {
-  "brand": "XAVERT",
+  "brand": "Xavert",
   "email": "support@xavert.com",
   "themeKey": "xavert-home-theme-v1",
   "light": "#f7f8fb",
   "dark": "#101827",
   "labels": {"light": "Light theme", "dark": "Dark theme", "contact": "Contact", "search": "Search", "home": "Home", "saved": "Saved", "more": "More"},
   "cachePrefix": "xavert-shell-",
-  "release": "20261230-v56"
+  "release": "20261230-v57"
 }

@@ -1,5 +1,5 @@
 // =====================================
-// XAVERT Global JavaScript
+// Xavert Global JavaScript
 // =====================================
 
 "use strict";
@@ -212,7 +212,7 @@
     const footer = document.querySelector(".xavert-footer-note");
     if (footer) {
       footer.textContent = "";
-      footer.appendChild(element("span", "xavert-footer-brand", "XAVERT"));
+      footer.appendChild(element("span", "xavert-footer-brand", "Xavert"));
       const links = element("span", "xavert-footer-links");
       const privacy = element("a", "", shellCopy.en.privacy);
       privacy.href = "../privacy-policy.html";
@@ -224,7 +224,7 @@
       const support = element("a", "xavert-footer-support", "support@xavert.com");
       support.translate = false;
       support.href = "mailto:support@xavert.com";
-      support.setAttribute("aria-label", "Email XAVERT support");
+      support.setAttribute("aria-label", "Email Xavert support");
       footer.append(links, support);
     }
 
@@ -261,7 +261,7 @@
           try {
             loadDeclaredSample(key);
           } catch (error) {
-            console.error("XAVERT Sample Loader:", error);
+            console.error("Xavert Sample Loader:", error);
 
             if (typeof window.showMessage === "function") {
               window.showMessage(
@@ -307,7 +307,7 @@
       if (target.closest("#universal-search")) return;
 
       /*
-       * XAVERT keyboard standard:
+       * Xavert keyboard standard:
        *
        * Enter         -> run the primary action
        * Shift + Enter -> insert a new line in a textarea

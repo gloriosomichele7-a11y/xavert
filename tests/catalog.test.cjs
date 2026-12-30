@@ -36,11 +36,15 @@ test("PWA precaches local home assets with their actual query strings",()=>{
 
 test("Every card links back to its own category and Workspace stays inside PDF navigation", () => {
   const catalog=require("../scripts/catalog.json");
-  const tiles=Array.from(read("index.html").matchAll(/href="\/categorie\/(.+?)\.html"/g),m=>m[1]);
+  const spaces=require("../scripts/workspaces.json");
+  const home=read("index.html");
+  const urls=Array.from(home.matchAll(/class="tile [^"]+"[^>]*href="([^"]+)"/g),m=>m[1]);
+  assert.equal(urls.length,8);
+  assert.deepEqual(urls,Object.values(spaces).map(([, , , keys])=>"/tools/"+keys[0]+".html"));
+  assert.equal([...home.matchAll(/<small>[^<]+<\/small>/g)].length,8);
+  assert.ok(home.includes(">Development</strong>"));
+  const tiles=fs.readdirSync("categorie").map(file=>file.slice(0,-5));
   assert.equal(tiles.length,7);
-  assert.equal([...read("index.html").matchAll(/<small>[^<]+<\/small>/g)].length,7);
-  assert.ok(read("index.html").includes(">Development and AI</strong>"));
-  assert.equal(new Set(tiles).size,7);
   assert.deepEqual(Object.keys(catalog).sort(), fs.readdirSync("tools")
     .filter(f=>f.endsWith(".html")).map(f=>f.slice(0,-5)).sort());
   for(const key of tiles){
@@ -52,7 +56,7 @@ test("Every card links back to its own category and Workspace stays inside PDF n
   for(const [slug,tool] of Object.entries(catalog)){
     if(["image-upscaler","background-remover"].includes(slug)){
       const notice=read("tools/"+slug+".html");
-      assert.ok(notice.includes('href="/">XAVERT') && notice.includes("temporarily unavailable"));
+      assert.ok(notice.includes('href="/">Xavert') && notice.includes("temporarily unavailable"));
       assert.ok(!notice.includes("/js/"+slug+".js"));
       continue;
     }

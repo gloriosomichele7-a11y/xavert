@@ -23,14 +23,14 @@ let workStarted = false;
 if (location.pathname.startsWith("/tools/")) {
   document.addEventListener("click", event => {
     if (!workStarted || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    const link = event.target.closest?.("#top a, .xavert-shell-actions a, #mobile-tabs a, #mobile-more a, #saved-tools a");
+    const link = event.target.closest?.(".ws-nav a, .related-tools-grid a, #top a, .xavert-shell-actions a, #mobile-tabs a, #mobile-more a, #saved-tools a");
     if (!link || link.hash === "#search" || link.origin !== location.origin) return;
     if (!confirm("Leave this tool? Unsaved changes may be lost.")) event.preventDefault();
   });
   const markWork = event => {
-    if (dialog.contains(event.target) || event.target.closest?.("#top, .xavert-shell-actions, #mobile-tabs, #mobile-more, #saved-tools, .op-menu")) return;
+    if ((event.type === "change" && !event.isTrusted && event.target.matches("select")) || dialog.contains(event.target) || event.target.closest?.("#top, .xavert-shell-actions, #mobile-tabs, #mobile-more, #saved-tools, .ws-nav")) return;
     if (event.type === "pointerdown" && !event.target.closest?.("canvas, [contenteditable], [draggable=true]")) return;
-    if (event.type === "click" && !event.target.closest?.("main button:not(.op-card,.op-back)")) return;
+    if (event.type === "click" && !event.target.closest?.("main button")) return;
     workStarted = true;
   };
   for (const type of ["input", "change", "drop", "paste", "pointerdown", "click"])

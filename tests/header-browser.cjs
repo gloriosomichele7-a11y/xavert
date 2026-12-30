@@ -30,7 +30,7 @@ module.exports = async function headers(call,navigate) {
         const logo=bar.querySelector("img").getBoundingClientRect();
         const rail=bar.clientWidth;
         if(Math.abs(logo.left-bar.getBoundingClientRect().left-(rail-Math.min(1112,rail*.92))/2)>1 ||
-          Math.abs(logo.top-(innerWidth<769?10:17))>1)issues.push(["logo",logo.left,logo.top]);
+          Math.abs(logo.top + logo.height/2 - bar.getBoundingClientRect().height/2)>1 || bar.querySelector(".brand").ariaLabel!=="Xavert")issues.push(["logo",logo.left,logo.top]);
         if(innerWidth<769 && !document.querySelector("#mobile-tabs"))issues.push("tabs");
         if(innerWidth>768)for(const el of document.querySelectorAll(".xavert-shell-actions > *")){
           if(!el.title || !el.ariaLabel || el.offsetWidth!==44 || el.offsetHeight!==44)issues.push(el.outerHTML.slice(0,100));

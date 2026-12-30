@@ -48,6 +48,8 @@ async function inspect(pages,actions,online) {
       const ready = () => frame.contentWindow.performance.getEntriesByName(url).length;
       for(let n=0;n<100 && !ready();n++) await sleep(20);
       if(!ready()) throw Error("Missing search module on "+p);
+      if (p.startsWith("/tools/") && !/background-remover|image-upscaler/.test(p))
+        for(let i=0;i<100 && !frame.contentDocument.querySelector(".ws-nav");i++) await sleep(20);
     }
   };
   const broken=[],search=[],deep=[],seo=[];
@@ -79,7 +81,7 @@ async function inspect(pages,actions,online) {
       "/tools/decode-url.html":"#decodeInput"
     }[p];
     if(direct && (!$(direct)?.getClientRects().length || w.problems.length))row.alerts.push("direct access "+direct);
-    if(d.body.dataset.startOperation && (!direct || !$(".op-menu")?.hidden || !$(".op-bar a")?.offsetHeight))
+    if(d.body.dataset.startOperation && (!direct || !$(".ws-nav [aria-current]")))
       row.alerts.push("standalone operation");
     const ids=all("[id]").map(e=>e.id);
     row.ids=ids;
@@ -137,7 +139,7 @@ async function inspect(pages,actions,online) {
       }
       $("#toolSearch").value="";
       $("#toolSearch").dispatchEvent(new w.Event("input"));
-      if(all(".tile").length!==7)row.alerts.push("category links");
+      if(all(".tile").length!==8)row.alerts.push("category links");
       for(const [query,target] of [["unisci pdf","merge-pdf.html"],["ocr","image-to-text-ocr.html"]]){
         field.value=query;
         field.dispatchEvent(new w.Event("input"));
@@ -221,7 +223,7 @@ async function inspect(pages,actions,online) {
       footerLabels.forEach((label,i)=>label.textContent=nativeLabels[i]);
       if(dark)mode.click();
     }
-    const badge=p==="/" ? $('.tile.foto strong') : $(".tool strong, .tool-hero h1");
+    const badge=p==="/" ? $('.tile.foto strong') : $(".ws-nav strong, .tool strong, .tool-hero h1");
     if(badge && !badge.translate)row.alerts.push("translation disabled");
     if(p==="/" && (!badge || !badge.translate))row.alerts.push("image shortcut translation");
     const original=badge?.textContent;
@@ -240,12 +242,10 @@ async function inspect(pages,actions,online) {
     frame.width=375;
     const slug=p.split("/").pop().split(".")[0];
     const visible=e=>e&&!e.disabled&&e.getClientRects().length;
-    const picker=$(".op-menu");
-    if(visible(picker)){
-      const cards=all(".op-card");
-      if(cards.length<2 || !cards.every(c=>c.querySelector("svg path") && c.querySelector("strong") && c.querySelector("span")))row.alerts.push("operation cards");
-      cards[0].click();
-      if(visible(picker) || !visible($(".op-back")))row.alerts.push("operation navigation");
+    if(w.workspaceAdapter && !w.workspaceAdapter.fixed) {
+      const cards=all(".ws-nav [data-operation-key]");
+      if(cards.length<2 || !cards.every(c=>c.querySelector("svg path") && c.title && c.textContent))row.alerts.push("operation links");
+      if(!$(".ws-nav [aria-current]") || !$(".op-current"))row.alerts.push("operation navigation");
     }
     const upload=(selector,data,name,type)=>{
       const dt=new w.DataTransfer();
@@ -335,8 +335,8 @@ async function inspect(pages,actions,online) {
       for(let n=0;n<100&&$("#generateBtn").disabled;n++)await sleep(50);
     }
     if(slug==="pdf-workspace"){
-      for(let n=0;n<100&&!visible($(".op-card"));n++)await sleep(30);
-      $(".op-card").click();
+      for(let n=0;n<100&&!visible($("#xw-apply"));n++)await sleep(30);
+      $(".ws-nav [data-operation-key=rotate]").dispatchEvent(new w.MouseEvent("click",{bubbles:true,cancelable:true}));
     }
     const primary=all("button[data-primary-action],#xw-apply").find(visible);
     const outputs=()=>JSON.stringify(all("textarea,input").map(e=>e.value))+d.body.innerText;
@@ -423,7 +423,10 @@ async function inspect(pages,actions,online) {
     row.errors=[...w.problems];
     row.alerts.push(...row.errors.filter(e=>e.startsWith("CSP ")));
     if(row.errors.length)row.alerts.push("runtime error");
-    if(p.startsWith("/tools/")&&!["pdf-workspace"].includes(slug)&&!row.related)row.alerts.push("missing related");
+    if(p.startsWith("/tools/") && !row.related && !$(".ws-nav a") && !["background-remover","image-upscaler"].includes(slug))
+      row.alerts.push("missing navigation");
+    const destinations=new Set(all(".ws-nav a").map(link=>link.pathname));
+    if(all(".related-tools-grid a").some(link=>destinations.has(link.pathname)))row.alerts.push("duplicate related links");
   }
   for(const [from,to,hash] of links){
     if(!pages.includes(to)&&!to.startsWith("/assets/")&&!/\.(svg|png|ico)$/.test(to))broken.push([from,to]);
@@ -439,12 +442,12 @@ async function inspect(pages,actions,online) {
       if(!d.querySelector("#compare:target #compareOpen"))deep.push([entry.href,"missing compare target"]);
       continue;
     }
-    const button=[...d.querySelectorAll(".op-card")].find(b=>b.dataset.operationKey===target);
+    const button=[...d.querySelectorAll(".ws-nav [data-operation-key]")].find(b=>b.dataset.operationKey===target);
     const preferred=[...d.querySelectorAll("[data-mode-link]")].find(a=>a.dataset.modeLink===target);
     if(preferred && d.querySelector("link[rel=canonical]").href!=="https://xavert.com"+preferred.pathname)
       deep.push([entry.href,"wrong preferred URL"]);
     if(!button || d.querySelector(".op-bar")?.hidden!==false ||
-      d.querySelector(".op-current")?.textContent!==button.querySelector("strong").textContent)
+      !button.textContent.endsWith(d.querySelector(".op-current")?.textContent))
       deep.push([entry.href,"wrong active operation"]);
     if(selectors.length && !selectors.some(s=>s.value===target))deep.push([entry.href,selectors.map(s=>s.id+"="+s.value)]);
     const page=report[new URL(frame.src).pathname],w=frame.contentWindow;

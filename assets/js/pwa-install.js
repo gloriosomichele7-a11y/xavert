@@ -5,7 +5,7 @@ let installPromptEvent = null;
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).catch((error) => {
-      console.warn("XAVERT service worker was not registered:", error);
+      console.warn("Xavert service worker was not registered:", error);
     });
   });
 }

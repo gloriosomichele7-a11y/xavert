@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "XAVERT — Tools, Workflows & AI",
-  "short_name": "XAVERT",
-  "description": "Use tools in your browser, follow step-by-step guides and work with AI.",
+  "name": "Xavert",
+  "short_name": "Xavert",
+  "description": "Work with documents, images, files and data in your browser.",
   "start_url": "/",
   "scope": "/",
   "lang": "en",
@@ -21,9 +21,9 @@
   },
   "shortcuts": [
     {
-      "name": "XAVERT Tools",
-      "short_name": "Tools",
-      "description": "Open the XAVERT tools directory.",
+      "name": "Workspaces",
+      "short_name": "Workspaces",
+      "description": "Open workspaces.",
       "url": "/#services",
       "icons": [
         {
@@ -34,23 +34,10 @@
       ]
     },
     {
-      "name": "XAVERT Work",
-      "short_name": "Work",
-      "description": "Open guided document workflows.",
+      "name": "Document guides",
+      "short_name": "Document guides",
+      "description": "Open document guides.",
       "url": "/work/",
-      "icons": [
-        {
-          "src": "/assets/images/pwa-icon-192.png?v=20261106",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
-    },
-    {
-      "name": "XAVERT AI",
-      "short_name": "AI",
-      "description": "Open the human-centered AI collaboration workspace.",
-      "url": "/ai/",
       "icons": [
         {
           "src": "/assets/images/pwa-icon-192.png?v=20261106",

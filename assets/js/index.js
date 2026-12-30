@@ -235,7 +235,7 @@
 
       const tools = categories.flatMap((category) => {
         const categoryTitle =
-          category.querySelector(".category-title")?.textContent.trim() || "XAVERT";
+          category.querySelector(".category-title")?.textContent.trim() || "Xavert";
 
         return getCards(category).map((card) => {
           const title = card.querySelector("h3")?.textContent.trim() || "Tool";
@@ -262,6 +262,7 @@
       });
 
       const synonyms = {
+        "pdf-toolkit/sign": ["sign a pdf"],
         "data-converter/jsonformat": ["formatear json", "formater json", "json formatieren", "formatar json"],
         "pdf-toolkit/images": ["jpg to pdf", "jpeg to pdf", "png to pdf", "photos to pdf", "jpg in pdf", "jpeg in pdf", "png in pdf"],
         "pdf-toolkit/pdfjpg": ["pdf to jpeg", "pdf in jpeg"],

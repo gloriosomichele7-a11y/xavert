@@ -20,7 +20,7 @@
         ["crop","crop","Crop pages","Adjust the visible margins of each page."],
         ["numbers","number","Add page numbers","Place a running number on each page."],
         ["watermark","stamp","Add a watermark","Add a text label across the pages."],
-        ["sign","pen","Sign a PDF","Place a visible signature on a page."],
+        ["sign","pen","Add a visual signature","Place a signature image on a page without digital certification."],
         ["compress","compress","Compress a PDF","Reduce file size for sharing."]
       ]],
       ["Convert and read",[
@@ -166,16 +166,6 @@
     ]]]
   };
 
-  // The directory and the tool pages use the same operation keys and names.
-  window.xavertOperations = Object.entries(catalog).flatMap(([slug, groups]) =>
-      groups.flatMap(([, entries]) => entries.map(([key, , title, description]) => ({
-        slug, key, title, description, href: "tools/" + slug + ".html?tool=" + key
-      })))
-    );
-
-  // A module import requests only the catalog, without mounting a second toolkit.
-  if (!document.currentScript || document.getElementById("toolSearch")) return;
-
   // A single, local set of line icons. Each is paired with an accessible text label.
   const paths = {
     join:"M4 3v4l8 6 8-6V3M12 13v8m-4-4 4 4 4-4",
@@ -214,26 +204,21 @@
     link:"M10 14l4-4m-6 1-3 3a4 4 0 0 0 6 6l3-3m2-4 3-3a4 4 0 0 0-6-6l-3 3"
   };
 
+  // The directory and the tool pages use the same operation keys and names.
+  window.xavertOperations = Object.entries(catalog).flatMap(([slug, groups]) =>
+      groups.flatMap(([, entries]) => entries.map(([key, icon, title, description]) => ({
+        slug, key, title, description, path:paths[icon], href: "tools/" + slug + ".html?tool=" + key
+      })))
+    );
+
+  if (!document.currentScript || document.getElementById("toolSearch")) return;
+
   function node(tag, className, text) {
     const el = document.createElement(tag);
     if (className) el.className = className;
     if (text) el.textContent = text;
     return el;
   }
-  function card(key,icon,title,description) {
-    const button=node("button","op-card");
-    button.type="button";
-    button.dataset.operationKey=key;
-    const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
-    svg.setAttribute("aria-hidden","true");
-    svg.setAttribute("viewBox","0 0 24 24");
-    const path=document.createElementNS(svg.namespaceURI,"path");
-    path.setAttribute("d",paths[icon]);
-    svg.append(path);
-    button.append(svg,node("strong",null,title),node("span",null,description));
-    return button;
-  }
-
   function init() {
     const groups=catalog[name];
     if(!groups)return;
@@ -242,29 +227,13 @@
     const json=name==="json-toolkit", files=name==="file-toolkit", workspace=name==="pdf-workspace";
     const select=document.querySelector("#toolSelector,#fileMode,#operationSelect,#conversionMode,#xw-operation");
     const hero=document.querySelector(".tool-hero");
-    const choices=new Map(), menu=node("section","op-menu");
-    const heading=node("h2","op-heading","Choose an operation");
-    heading.id="operation-heading";
-    menu.setAttribute("aria-labelledby",heading.id);
-    menu.append(heading);
+    const choices=new Map(groups.flatMap(([,items])=>items.map(([id,,label])=>[id,label])));
     const bar=node("div","op-bar");
-    const back=node(published?"a":"button","op-back","← All operations");
-    if (published) back.href=name+".html";
-    else back.type="button";
     const title=node("strong","op-current");
-    bar.append(back,title);
-    for(const [label,entries] of groups){
-      if(label)menu.append(node("h3","op-group",label));
-      const grid=node("div","op-grid");
-      for(const entry of entries){
-        const button=card(...entry);
-        choices.set(entry[0],button);
-        grid.append(button);
-      }
-      menu.append(grid);
-    }
+    title.tabIndex=-1;
+    bar.append(title);
 
-    // Only enhance the selector once every native operation has a card.
+    // Keep the native control if the shared catalog does not cover every option.
     if(select && [...select.options].some(o=>!choices.has(o.value)))return;
     const main=hero.closest("main");
     const panels=new Map();
@@ -295,14 +264,14 @@
         if(files && byId("renamePanel").contains(hash))return "rename";
         if(surfaces.some(s=>s.contains(hash)) && !choices.has(key))return selected()||initial||choices.keys().next().value;
       }
-      return choices.has(key)?key:initial;
+      return choices.has(key)?key:initial || choices.keys().next().value;
     };
     if(workspace){
-      select.before(menu,bar);
+      select.before(bar);
       select.hidden=true;
       main.querySelector('label[for="xw-operation"]').hidden=true;
     }else{
-      hero.after(menu,bar);
+      hero.after(bar);
       if(select){
         const holder=select.closest(".form-group,.file-fields");
         (holder.closest('[aria-labelledby="selector-title"]') || holder).classList.add("op-off");
@@ -326,30 +295,30 @@
     const canonical = document.querySelector('link[rel="canonical"]');
     const baseUrl = canonical?.href;
     function show(key,focus){
-      if (canonical && !initial) {
+      if (canonical && !initial && new URL(location.href).searchParams.has("tool")) {
         const preferred = [...main.querySelectorAll("a[data-mode-link]")].find(a=>a.dataset.modeLink===key);
         canonical.href = preferred ? new URL(preferred.getAttribute("href"),baseUrl).href : baseUrl;
       }
       if(published)key=initial;
+      if(!new URL(location.href).searchParams.has("tool") && canonical)canonical.href=baseUrl;
       const choice=choices.get(key);
-      menu.hidden=!!choice;
       if(!initial)hero.querySelectorAll(".tool-route:not(:has(a))").forEach(note=>note.classList.toggle("op-off",!choice));
       bar.hidden=!choice;
       surfaces.forEach(s=>s.classList.toggle("op-off",!choice));
       for(const [k,panel] of panels)panel.classList.toggle("op-off",key!==k);
       if(choice){
         active=key;
-        title.textContent=choice.querySelector("strong").textContent;
+        title.textContent=choice;
         if(files){
           setValue(select,key==="rename"?"rename":"zip");
           if(key!=="rename")setValue(byId("zipTask"),key==="open"?"open":"create");
         }else if(select)setValue(select,key);
         if(word)wordView();
       }
+      window.dispatchEvent(new Event("workspacechange"));
       if(focus){
-        const target=choice?back:choices.get(active)||menu.querySelector("button");
-        target.focus({preventScroll:true});
-        (choice?bar:target).scrollIntoView({block:choice?"start":"center",behavior:"instant"});
+        title.focus({preventScroll:true});
+        bar.scrollIntoView({block:"start",behavior:"instant"});
       }
     }
 
@@ -358,27 +327,36 @@
       "javascript-formatter-minifier":"#resultSection","unix-timestamp-converter":"#resultBox",
       "yaml-json-converter":"#outputText"
     }[name];
-    function navigate(key){
-      if(select?.matches(":disabled"))return;
+    function canSwitch(key){
+      if(!active || active===key) return true;
+      if(select?.matches(":disabled"))return false;
+      if (main.querySelector('[aria-busy="true"]') &&
+          !confirm("Changing operations may stop the current task. Continue?")) return;
       if(key && active && key!==active && resultSelector){
         const result=byId(resultSelector.slice(1));
         if(result && (result.tagName==="TEXTAREA"?result.value:!result.hidden) &&
           !confirm("Changing operations clears the current result. Save it first if needed. Continue?"))return;
       }
+      return true;
+    }
+    function navigate(key){
+      if (!choices.has(key) || active===key || !canSwitch(key)) return;
       const url=new URL(location.href);
       url.hash="";
-      if(key)url.searchParams.set("tool",key);
-      else url.searchParams.delete("tool");
+      url.searchParams.set("tool",key);
       history.pushState({xavertOperation:key},"",url);
       show(key,true);
     }
-    if(!published)back.onclick=()=>navigate(null);
-    menu.onclick=e=>{
-      const button=e.target.closest(".op-card");
-      if(button)navigate(button.dataset.operationKey);
-    };
+    window.workspaceAdapter = {engine:name, fixed:!!published, current:()=>active, navigate};
     function follow(){
-      const key=history.state?.xavertOperation===null?null:route();
+      const key=route();
+      if (!canSwitch(key)) {
+        const url=new URL(location.href);
+        url.hash="";
+        url.searchParams.set("tool",active);
+        history.replaceState({xavertOperation:active},"",url);
+        return;
+      }
       show(key,false);
       if(location.hash)byId(location.hash.slice(1))?.scrollIntoView();
     }

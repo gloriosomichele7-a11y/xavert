@@ -219,5 +219,17 @@ const AppShell = (() => {
     return {open, visit};
   }
 
-  return Object.freeze({savedTools, navigation, normalizeSearch, theme, openDialog, identify});
+  // Preserve form values, event listeners and focus when the viewport changes.
+  function disclosure(node, label, ...rest) {
+    const details = document.createElement("details");
+    details.className = "workspace-options";
+    const summary = document.createElement("summary");
+    summary.textContent = label;
+    node.before(details);
+    details.append(summary, node, ...rest);
+    details.addEventListener("invalid", () => { details.open = true; }, true);
+    return details;
+  }
+
+  return Object.freeze({disclosure, savedTools, navigation, normalizeSearch, theme, openDialog, identify});
 })();

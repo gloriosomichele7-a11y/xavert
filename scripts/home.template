@@ -3,15 +3,16 @@
       <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Free PDF, image and Excel tools | XAVERT</title>
+        <title>Free PDF, image and Excel tools | Xavert</title>
         <meta
           name="description"
           content="Create PDFs, compare spreadsheets, edit photos and manage ZIP files in your browser. Free tools for everyday tasks and development."
         />
-        <meta name="application-name" content="XAVERT" />
+        <meta name="apple-mobile-web-app-title" content="Xavert" />
+        <meta name="application-name" content="Xavert" />
         <meta name="robots" content="index, follow" />
         <meta name="referrer" content="strict-origin-when-cross-origin" />
-        <meta name="author" content="XAVERT" />
+        <meta name="author" content="Xavert" />
         <meta name="theme-color" content="#111827" />
         <meta name="color-scheme" content="light dark" />
         <link rel="canonical" href="https://xavert.com/" />
@@ -19,7 +20,7 @@
         <meta property="og:type" content="website" />
         <meta
           property="og:title"
-          content="Free PDF, image and Excel tools | XAVERT"
+          content="Free PDF, image and Excel tools | Xavert"
         />
         <meta
           property="og:description"
@@ -30,12 +31,12 @@
           property="og:image"
           content="https://xavert.com/assets/images/og-image.png"
         />
-        <meta property="og:site_name" content="XAVERT" />
+        <meta property="og:site_name" content="Xavert" />
 
         <meta name="twitter:card" content="summary_large_image" />
         <meta
           name="twitter:title"
-          content="Free PDF, image and Excel tools | XAVERT"
+          content="Free PDF, image and Excel tools | Xavert"
         />
         <meta
           name="twitter:description"
@@ -55,7 +56,7 @@
             "@graph": [
               {
                 "@type": "WebApplication",
-                "name": "XAVERT",
+                "name": "Xavert",
                 "url": "https://xavert.com/",
                 "description": "Browser-based tools, guided document workflows and human-centered AI collaboration utilities.",
                 "applicationCategory": "UtilitiesApplication",
@@ -76,7 +77,7 @@
               },
               {
                 "@type": "WebSite",
-                "name": "XAVERT",
+                "name": "Xavert",
                 "url": "https://xavert.com/",
                 "description": "Browser tools, guided workflows and human-centered AI collaboration.",
                 "inLanguage": "en"
@@ -85,16 +86,16 @@
           }
         </script>
         @HOME@
-<details><summary>Install XAVERT</summary><div lang="en"><section class="install-card">
+<details><summary>Install Xavert</summary><div lang="en"><section class="install-card">
           <div>
-            <span class="install-eyebrow" data-i18n="installEyebrow">XAVERT on every device</span>
-            <strong data-i18n="installTitle">Open XAVERT from your home screen.</strong>
-            <p data-i18n="installText">Add XAVERT to your phone or install it on your computer.</p>
+            <span class="install-eyebrow" data-i18n="installEyebrow">Xavert on every device</span>
+            <strong data-i18n="installTitle">Open Xavert from your home screen.</strong>
+            <p data-i18n="installText">Add Xavert to your phone or install it on your computer.</p>
           </div>
           <div class="install-actions">
-            <button class="install-app-button" id="installAppButton" type="button" hidden data-i18n="installButton">Install XAVERT</button>
+            <button class="install-app-button" id="installAppButton" type="button" hidden data-i18n="installButton">Install Xavert</button>
             <details class="install-guide">
-              <summary data-i18n="installGuide">How to install XAVERT</summary>
+              <summary data-i18n="installGuide">How to install Xavert</summary>
               <ul>
                 <li data-i18n="installIos"><strong>iPhone or iPad:</strong> In Safari, tap Share, then “Add to Home Screen”. In Chrome, tap Share beside the address bar, then “Add to Home Screen”.</li>
                 <li data-i18n="installAndroid"><strong>Android:</strong> Open the browser menu and choose “Install app” or “Add to Home screen”.</li>

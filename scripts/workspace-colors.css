@@ -1,0 +1,16 @@
+.ws-nav.pdf,#services .tile.pdf {--space-color:#bc293a}
+[data-theme=dark] .ws-nav.pdf,[data-theme=dark] #services .tile.pdf {--space-color:#ff9aa6}
+.ws-nav.documenti,#services .tile.documenti {--space-color:#215ac1}
+[data-theme=dark] .ws-nav.documenti,[data-theme=dark] #services .tile.documenti {--space-color:#96c6ff}
+.ws-nav.foto,#services .tile.foto {--space-color:#7934bb}
+[data-theme=dark] .ws-nav.foto,[data-theme=dark] #services .tile.foto {--space-color:#d6acff}
+.ws-nav.file,#services .tile.file {--space-color:#925100}
+[data-theme=dark] .ws-nav.file,[data-theme=dark] #services .tile.file {--space-color:#ffca77}
+.ws-nav.dati,#services .tile.dati {--space-color:#137347}
+[data-theme=dark] .ws-nav.dati,[data-theme=dark] #services .tile.dati {--space-color:#81e8ac}
+.ws-nav.utilita,#services .tile.utilita {--space-color:#a31c76}
+[data-theme=dark] .ws-nav.utilita,[data-theme=dark] #services .tile.utilita {--space-color:#ffa5df}
+.ws-nav.privacy,#services .tile.privacy {--space-color:#006e70}
+[data-theme=dark] .ws-nav.privacy,[data-theme=dark] #services .tile.privacy {--space-color:#74e3dc}
+.ws-nav.sviluppo,#services .tile.sviluppo {--space-color:#4840b2}
+[data-theme=dark] .ws-nav.sviluppo,[data-theme=dark] #services .tile.sviluppo {--space-color:#b9b5ff}

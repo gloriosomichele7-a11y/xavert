@@ -1,4 +1,4 @@
-// Optional Playwright smoke test. Serve only the eight demo files on loopback.
+// Optional Playwright smoke test. Serve only the demo files on loopback.
 const http = require("node:http");
 const fs = require("node:fs");
 const assert = require("node:assert/strict");
@@ -58,7 +58,7 @@ async function run(){
     assert.equal(await page.getAttribute("header button","aria-pressed"),"false");
     assert.equal(await page.locator("#xsmart-recents a").count(),1);
     assert.deepEqual(errors,[]);
-    console.log("PASS independent shell, search, dialog, theme, UTF-8 import, export, eight offline assets");
+    console.log("PASS independent shell, search, dialog, theme, UTF-8 import, export, ten offline assets");
   } finally { await browser.close(); }
 }
 server.listen(0,"127.0.0.1",()=>run().catch(error=>{console.error(error);process.exitCode=1;}).finally(()=>server.close()));

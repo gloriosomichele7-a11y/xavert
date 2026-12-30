@@ -192,7 +192,7 @@
       if (a === op) link.setAttribute("aria-current", "page");
     }
     const title = actions[op][0] + " · " + r.name + " · " + r.label;
-    document.title = "Tax ID · " + title + " | XAVERT";
+    document.title = "Tax ID · " + title + " | Xavert";
     document.querySelector('meta[name="description"]').content =
       title + ". " + r.method;
 

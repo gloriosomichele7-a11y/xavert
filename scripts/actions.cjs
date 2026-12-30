@@ -55,7 +55,7 @@ for (const [group,slug,mode,name,subtitle,description,guide] of actions) {
   destinations.add(parent+"?tool="+mode);
   const file = "tools/"+slug+".html";
   const url = "https://xavert.com/"+file;
-  const title = escape(name+(subtitle ? " – "+subtitle : "")+" | XAVERT");
+  const title = escape(name+(subtitle ? " – "+subtitle : "")+" | Xavert");
   const heading = catalog[slug]?.title || name;
   const schema = {
     "@context":"https://schema.org", "@type":"WebApplication", name:heading, url, description,

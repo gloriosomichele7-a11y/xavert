@@ -1,4 +1,24 @@
-# XAVERT design system
+# Xavert design system
+
+## Workspaces in v57
+
+The eight home destinations use a single semantic link per card. The icon is decorative and the title and description are real text. Use the original coral X once, followed by AVERT. The accessible name is Xavert. Keep the brand outside translated content. On light backgrounds use navy for the letters. On dark backgrounds use white.
+
+The workspace palette is defined in scripts/workspace-colors.css. Use the same SVG path from scripts/workspaces.json in the card and the operation selector. A current operation has aria-current, stronger text and a tinted background. The active state remains recognizable without color. Wrap long labels, use logical spacing and keep targets at least 44 CSS pixels high. On narrow screens the selector uses native details and summary. The operation area follows it in reading order. Keep the global navigation independent of this selector.
+
+Desktop navigation stays beside the editor when at least 1060 CSS pixels are available to the layout. The global navigation and browser zoom can reduce that space. The operation list scrolls independently and includes a filter for more than twelve entries. Essential controls stay outside collapsed panels. AppShell.disclosure preserves field nodes and reveals them on validation errors.
+
+## Reusing the components
+
+- The workspace-card template in portable/index.html takes the route, optional legacy anchors, display name, summary and decorative SVG. Use trusted configuration for paths and escape visible text.
+- portable/workspace.js accepts a spaces map, route metadata, an alias map and a loader for the operation records. Each space contains a title, description, SVG path and ordered engine keys. Its first key supplies the direct home URL. The optional workspaceAdapter exposes engine, fixed, current() and navigate(key). Dispatch workspacechange after updating a panel.
+- portable/workspace.css holds layout and controls. Set --space-color per theme in the host. portable/shell.js provides theme, navigation, dialogs, disclosure, history and bookmarks. portable/files.js provides file handling and progress. connectInputs is an example of opt-in transfer between compatible fields. Adapt its selectors for another project.
+- scripts/site.json owns the name, support address, theme key and cache namespace. scripts/catalog.json retains the historical search vocabulary. Every active slug must have a route or an operation alias. The generator rejects missing entries and suspended destinations.
+
+## Regenerating a release
+
+Run python scripts/build-directory.py, node scripts/platform.cjs --write and node scripts/actions.cjs --check. Regenerate PNGs with node scripts/brand.cjs only in an existing QA environment with sharp. This package is absent from the shipped runtime. Update application hashes with node scripts/dependencies.cjs --write and the allowlist with node scripts/update-inventory.cjs --write. Stage newly allowed assets before adding them to the inventory. Build in an empty output directory using node scripts/production.cjs. Run node --test tests/*.test.cjs and the browser suites in AUDIT-V57.md. Keep generated screenshots out of the public inventory.
+
 
 ## Directory and tool copy
 

@@ -12,7 +12,7 @@ const server=http.createServer((req,res)=>{
 });
 server.listen(0,'127.0.0.1',async()=>{
  try {
- for(const engine of ['chromium','firefox','webkit']){
+ for(const engine of (process.argv.find(a=>a.startsWith('--engine='))?.slice(9) || 'chromium,firefox,webkit').split(',')){
  const browser=await pw[engine].launch();
  try {
  const page=await browser.newPage({baseURL:'http://127.0.0.1:'+server.address().port,viewport:{width:1280,height:910}});
@@ -28,6 +28,8 @@ server.listen(0,'127.0.0.1',async()=>{
  assert.deepEqual(await page.locator('#ops a').allTextContents(),['Calculate','Check','Decode']);
  assert.ok(await page.locator('#advanced-ops a').isHidden());
  await page.click('#ops a[href*="calculate"]');
+ await page.waitForURL('**/international-tax-toolkit.html?tool=calculate&country=IT');
+ await page.waitForSelector('#birthplace');
  const fields=page.locator('#fields input');
  await fields.nth(0).fill('Rossi');
  await fields.nth(1).fill('Mario Luigi');
@@ -38,16 +40,23 @@ server.listen(0,'127.0.0.1',async()=>{
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  assert.equal(await page.locator('#fields output').textContent(),'H501');
  assert.ok(await page.locator('#fields select').last().isHidden());
+ await page.locator('#fields button.primary').evaluate(button=>button.scrollIntoView({block:'center'}));
  await page.click('#fields button.primary');
+ if(!await page.locator('#result strong').count()) console.log(engine,page.url(),await page.textContent('#message'),errors);
  assert.match(await page.textContent('#result strong'),/^RSSMLG80A01H501[A-Z]$/);
  await fields.nth(1).fill('Mario');
+ await page.locator('#fields button.primary').evaluate(button=>button.scrollIntoView({block:'center'}));
  await page.click('#fields button.primary');
+ if(!await page.locator('#result strong').count()) console.log(engine,page.url(),await page.textContent('#message'),errors);
  const id='RSSMRA80A01H501U';
  assert.equal(await page.textContent('#result strong'),id);
  for(const action of ['validate','decode']){
    await page.click('#ops a[href*="'+action+'"]');
+   await page.waitForURL('**/international-tax-toolkit.html?tool='+action+'&country=IT');
    await page.locator('#fields input').first().fill(id);
+   await page.locator('#fields button.primary').evaluate(button=>button.scrollIntoView({block:'center'}));
    await page.click('#fields button.primary');
+   if(!await page.locator('#result strong').count()) console.log(engine,page.url(),await page.textContent('#message'),errors);
    assert.equal(await page.textContent('#result strong'),id);
    assert.equal(await page.locator('#result span').count()>0,action==='decode');
    assert.ok(!(await page.textContent('#result')).includes('Not checked'));

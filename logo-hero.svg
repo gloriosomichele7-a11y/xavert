@@ -1,14 +1,7 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="280" height="230" viewBox="0 0 280 230" role="img" aria-labelledby="xavert-title">
-  <title id="xavert-title">XAVERT</title>
-  <!-- Same original icon mark; compact, optically balanced stacked logo. -->
-  <g id="mark" fill="#ff4b4b" stroke="none" transform="translate(65 0) scale(0.1875)">
-    <polygon points="162,11 33,144 271,373 398,243"/>
-    <polygon points="639,12 408,245 534,375 770,140"/>
-    <polygon points="270,384 34,613 162,744 398,513"/>
-    <polygon points="530,386 408,514 646,746 772,617"/>
-  </g>
-  <g id="wordmark" fill="#111827" font-family="Inter, Aptos, ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-weight="900" text-anchor="middle">
-    <text x="140" y="211" font-size="48" letter-spacing="0.08em">XAVERT</text>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="370" height="88" viewBox="0 0 370 88" role="img" aria-label="Xavert"><g transform="scale(.104)"><g fill="#ff4b4b" transform="translate(0 24)">
+    <polygon points="162,11 33,144 271,373 398,243" />
+    <polygon points="639,12 408,245 534,375 770,140" />
+    <polygon points="270,384 34,613 162,744 398,513" />
+    <polygon points="530,386 408,514 646,746 772,617" />
+  </g></g>
+<text x="84" y="71" fill="#112b55" font-family="Arial, sans-serif" font-weight="bold" font-size="82" letter-spacing="1">AVERT</text></svg>

@@ -21,24 +21,25 @@ const visible=e=>!!e?.getClientRects().length;
 async function load(page,suffix=""){
   await new Promise(resolve=>{frame.onload=resolve;frame.src="/tools/"+page+".html"+suffix;});
   d=frame.contentDocument;w=frame.contentWindow;
-  await sleep(60);
+  for (let i=0;i<100 && !q(".ws-nav");i++) await sleep(25);
   w.confirm=()=>{throw Error("Unexpected confirmation");};
 }
 function openCard(key){
-  const button=q('[data-operation-key="'+key+'"]');
+  q(".ws-nav details").open=true;
+  const button=q('.ws-nav [data-operation-key="'+key+'"]');
   check(visible(button),"missing "+key);
-  button.querySelector("span").click();
-  check(visible(q(".op-back")) && !visible(button),"cannot open "+key);
-  check(d.activeElement===q(".op-back"),"focus after opening "+key);
+  button.click();
+  check(button.matches("[aria-current]") && visible(q(".op-current")),"cannot open "+key);
+  check(d.activeElement===q(".op-current"),"focus after opening "+key);
 }
 function back(){
-  q(".op-back").click();
-  check(visible(q(".op-menu")) && d.activeElement.matches(".op-card"),"focus after returning");
+  q(".ws-nav details").open=true;
+  check(visible(q(".ws-nav [aria-current]")),"active operation missing");
 }
 async function run(){
   for(const [page,count] of Object.entries(counts)){
     await load(page);
-    const cards=[...d.querySelectorAll(".op-card")];
+    const cards=[...d.querySelectorAll(".ws-nav [data-operation-key]")];
     if(page==="word-toolkit"){
       openCard("text");
       await w.loadToolLibrary("JSZip");
@@ -59,6 +60,8 @@ async function run(){
     const selector=q("#toolSelector,#operationSelect,#fileMode,#conversionMode");
     for(const width of [320,375,390,768,1024,1366,1920]){
       frame.width=width;
+      await sleep(60);
+      q(".ws-nav details").open=true;
       for(const dark of [false,true]){
         const theme=q(".theme-toggle");
         if(theme.getAttribute("aria-pressed")!==String(dark))theme.click();
@@ -81,7 +84,7 @@ async function run(){
       if(page==="json-toolkit")check(visible(id((key==="format"?"main":key)+"-workspace-title")),key);
       if(page==="pdf-toolkit" || page==="text-toolkit")check(visible(id(key+"Tool")),"panel "+key);
       back();
-      check(![...d.querySelectorAll(".tool-card")].some(visible),"visible form under chooser");
+      check([...d.querySelectorAll(".tool-card")].some(visible),"workspace lost while selecting");
     }
     const ids=[...d.querySelectorAll("[id]")].map(e=>e.id);
     check(new Set(ids).size===ids.length,"duplicate IDs after switches");

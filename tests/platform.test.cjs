@@ -22,8 +22,8 @@ test("Generated shell, file helpers and cache match portable sources and project
 
 test("Template contains only first-party demo files and no project identifiers", () => {
   const files = fs.readdirSync("portable").sort();
-  assert.deepEqual(files, ["app.js","config.js","files.js","index.html","shell.js","site.webmanifest","style.css","sw.js"]);
-  for (const file of files) assert.doesNotMatch(read("portable/"+file), /xavert|vendor\/|https?:\/\//i);
+  assert.deepEqual(files, ["app.js","config.js","files.js","index.html","shell.js","site.webmanifest","style.css","sw.js","workspace.css","workspace.js"]);
+  for (const file of files) assert.doesNotMatch(read("portable/"+file).replaceAll("http://www.w3.org/2000/svg",""), /xavert|vendor\/|https?:\/\//i);
   const api = vm.runInNewContext(read("portable/shell.js")+"\nAppShell");
   assert.equal(api.normalizeSearch("  CAF\u00c9 / PDF  "),"cafe pdf");
   assert.equal(api.normalizeSearch("\u6771\u4eac"),"\u6771\u4eac");
