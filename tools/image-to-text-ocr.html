@@ -528,15 +528,8 @@
         <h1 id="tool-title" class="tool-title">Extract text from images</h1>
       </section>
 
-      <section class="tool-card" aria-labelledby="workspace-title">
-        <header class="tool-card-header">
-          <h2 id="workspace-title" class="tool-card-title">Extract text with OCR</h2>
-          <p class="tool-card-description">
-            Extract editable text from images with multilingual OCR, image
-            preprocessing and confidence analysis.
-          </p>
-        </header>
-
+      <section class="tool-card ocr-workbench" aria-labelledby="tool-title">
+        <div class="ocr-import">
         <div
           id="dropZone"
           class="ocr-drop-zone"
@@ -548,7 +541,7 @@
           <div>
             <span class="ocr-drop-title">Choose or drop an image</span>
             <span class="ocr-drop-help">
-              JPG, PNG, WebP or BMP. You can also paste an image from the clipboard.
+              JPG, PNG, WebP or BMP
             </span>
             <div id="fileInfo" class="ocr-file-info">No image selected.</div>
           </div>
@@ -564,30 +557,21 @@
 
         <div class="ocr-source-actions">
           <button id="pasteBtn" class="btn btn-secondary" type="button">
-            Paste Image
+            Paste image
           </button>
           <button id="sampleBtn" class="btn btn-secondary" type="button">
             Load example
           </button>
-          <button id="replaceBtn" class="btn btn-secondary" type="button">
+          <button id="replaceBtn" hidden class="btn btn-secondary" type="button">
             Replace image
           </button>
         </div>
 
-        <div class="ocr-settings-grid">
-          <div
-            class="ocr-language-box"
-            role="group"
-            aria-labelledby="ocr-language-title"
-          >
-            <div id="ocr-language-title" class="ocr-language-title">
-              Recognition Languages
-            </div>
-            <p class="ocr-language-help">
-              Select up to 3 languages. More languages require additional model
-              downloads and can make recognition slower.
-            </p>
-
+        </div>
+        <div class="ocr-run">
+          <details class="workspace-options">
+            <summary>Languages &middot; <span id="selectedLanguages">English</span></summary>
+            <p class="ocr-language-help">Choose up to three languages. Additional models may require a download.</p>
             <div class="ocr-language-grid" id="languageGrid">
               <label class="ocr-language-option">
                 <input type="checkbox" name="ocrLanguage" value="eng" checked />
@@ -674,8 +658,34 @@
                 Chinese (Traditional)
               </label>
             </div>
-          </div>
+          </details>
+        <div class="ocr-primary-actions">
+          <button
+            id="extractBtn"
+            class="btn"
+            type="button"
+            data-primary-action
+            disabled
+          >
+            Extract text
+          </button>
+          <button id="cancelBtn" class="btn btn-secondary" type="button" hidden>
+            Cancel OCR
+          </button>
+          <button
+            id="clearBtn"
+            class="btn btn-secondary"
+            type="button"
+            data-clear-action
+          >
+            Clear all
+          </button>
+        </div>
 
+        </div>
+        <details class="workspace-options">
+          <summary>Image enhancement, rotation and scale</summary>
+          <div class="ocr-settings-grid">
           <div class="form-group">
             <label for="preprocessSelect">Image Enhancement</label>
             <select id="preprocessSelect">
@@ -706,6 +716,11 @@
             </select>
           </div>
 
+          </div>
+        </details>
+        <details class="workspace-options">
+          <summary>Text recognition and review</summary>
+          <div class="ocr-settings-grid">
           <div class="form-group">
             <label for="layoutSelect">Text Layout</label>
             <select id="layoutSelect">
@@ -757,48 +772,8 @@
               Show detected word boxes
             </label>
           </div>
-        </div>
-
-        <section class="ocr-preview-section" aria-labelledby="preview-title">
-          <h3 id="preview-title">Image Preview</h3>
-          <div class="ocr-preview-frame">
-            <canvas
-              id="previewCanvas"
-              width="1"
-              height="1"
-              aria-label="OCR image preview"
-              hidden
-            ></canvas>
-            <div id="previewEmpty" class="ocr-preview-empty">
-              Select an image to preview OCR preprocessing.
-            </div>
           </div>
-          <p id="previewInfo" class="ocr-note"></p>
-        </section>
-
-        <div class="ocr-primary-actions">
-          <button
-            id="extractBtn"
-            class="btn"
-            type="button"
-            data-primary-action
-            disabled
-          >
-            Extract Text
-          </button>
-          <button id="cancelBtn" class="btn btn-secondary" type="button" hidden>
-            Cancel OCR
-          </button>
-          <button
-            id="clearBtn"
-            class="btn btn-secondary"
-            type="button"
-            data-clear-action
-          >
-            Clear all
-          </button>
-        </div>
-
+        </details>
         <div id="progressWrap" class="ocr-progress-wrap" hidden>
           <div id="progressLabel" class="ocr-progress-label">
             Preparing OCR…
@@ -814,10 +789,23 @@
           aria-atomic="true"
         ></div>
 
-        <p class="ocr-note">
-          OCR accuracy depends on image quality, text size, language selection and
-          layout. Clear, high-resolution text generally produces better results.
-        </p>
+        <div class="ocr-comparison">
+        <section class="ocr-preview-section" aria-labelledby="preview-title">
+          <h2 id="preview-title">Image preview</h2>
+          <div class="ocr-preview-frame">
+            <canvas
+              id="previewCanvas"
+              width="1"
+              height="1"
+              aria-label="OCR image preview"
+              hidden
+            ></canvas>
+            <div id="previewEmpty" class="ocr-preview-empty">
+              Select an image to preview OCR preprocessing.
+            </div>
+          </div>
+          <p id="previewInfo" class="ocr-note"></p>
+        </section>
 
         <section
           id="resultSection"
@@ -825,8 +813,28 @@
           aria-labelledby="result-title"
           hidden
         >
-          <h2 id="result-title">OCR Result</h2>
+          <h2 id="result-title">Recognized text</h2>
 
+          <div class="ocr-result-grid">
+            <div>
+
+              <textarea
+                id="textOutput"
+                class="ocr-result-text"
+                spellcheck="false"
+                aria-label="Extracted OCR text"
+              ></textarea>
+            </div>
+
+          <div class="ocr-result-actions">
+            <button id="copyBtn" class="btn" type="button">Copy text</button>
+            <button id="downloadTxtBtn" class="btn btn-secondary" type="button">
+              Download text file
+            </button>
+            <button id="downloadJsonBtn" class="btn btn-secondary" type="button">
+              Download OCR JSON
+            </button>
+          </div>
           <div class="stats-grid ocr-stats">
             <div class="stat-card">
               <strong id="confidenceStat" class="stat-value">0%</strong>
@@ -854,17 +862,6 @@
             </div>
           </div>
 
-          <div class="ocr-result-grid">
-            <div>
-              <label for="textOutput"><strong>Extracted Text</strong></label>
-              <textarea
-                id="textOutput"
-                class="ocr-result-text"
-                spellcheck="false"
-                aria-label="Extracted OCR text"
-              ></textarea>
-            </div>
-
             <aside class="ocr-review-card" aria-labelledby="review-title">
               <h3 id="review-title" class="ocr-review-title">
                 Accuracy Review
@@ -877,16 +874,8 @@
             </aside>
           </div>
 
-          <div class="ocr-result-actions">
-            <button id="copyBtn" class="btn" type="button">Copy text</button>
-            <button id="downloadTxtBtn" class="btn btn-secondary" type="button">
-              Download text file
-            </button>
-            <button id="downloadJsonBtn" class="btn btn-secondary" type="button">
-              Download OCR JSON
-            </button>
-          </div>
         </section>
+        </div>
       </section>
 
       <section class="info about-card" aria-labelledby="about-title">

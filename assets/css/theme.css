@@ -142,3 +142,86 @@ body main .tool-card-header {
   align-items: center;
 }
 body main .tool-card-title { margin-block: 0; overflow-wrap: anywhere; }
+
+/* Workspace density is independent of pointer target size. */
+body main.container:has(.tool-hero),body main:is(.admin,.tax) {padding-block-start:12px}
+body main .category-return.back-link {margin-block:0 4px;padding-block:6px}
+body main .tool-hero {margin:0 0 10px;gap:4px 10px}
+body main .tool-hero h1.tool-title,body main:is(.admin,.tax) h1 {font-size:clamp(1.38rem,2.15vw,1.9rem);margin-block:0}
+body main .tool-sections {margin-top:0;gap:14px}
+body main .tool-card,body main .about-card {padding:clamp(12px,1.3vw,18px);border-radius:15px;min-inline-size:0}
+body main .tool-card-header {margin-bottom:10px;gap:6px}
+body main .tool-card-header:has(> .repeat-title:only-child) {margin:0}
+body main .tool-card-title {font-size:1.12rem}
+body main .tool-card-description {margin:2px 0;line-height:1.4}
+body main .repeat-title {position:absolute;inline-size:1px;block-size:1px;clip-path:inset(50%);overflow:hidden}
+body main .tool-card :is(.form-grid,.stats-grid,.brief-grid,.review-grid,.schema-fields-grid,.jsfm-settings-grid,.regex-input-grid,.css-editor-grid,.qrs-grid,.fav-workspace-grid,.svg-source-grid,.meta-preview-grid) {gap:10px 14px;min-inline-size:0}
+body main .tool-card .form-group {min-inline-size:0;gap:5px}
+body main .tool-card .form-group label {margin-block-end:3px;line-height:1.4}
+body main .tool-card .button-grid {gap:8px;margin-block:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr))}
+body main .tool-card .btn {padding:9px 12px;height:auto;min-block-size:44px}
+body main .tool-card :is(.tool-card-result,.stats-grid,.message:not(:empty)) {margin-block-start:12px}
+body main .tool-card .stat-card {padding:10px}
+body main .tool-card :is(.pdf-drop-zone,.image-drop-zone,.json-drop-zone,.drop-zone,.word-drop-zone,.sheet-drop-zone,.jsfm-drop-zone,.hash-drop-zone,.meta-drop-zone,.svg-drop-zone,.fav-drop-zone) {min-height:88px;padding:14px;gap:6px;margin-block:8px}
+body main .tool-card :is(.image-preview,.meta-preview-grid,.fav-workspace-grid) {margin-block:10px}
+body main .tool-card .image-preview :is(canvas,img) {max-inline-size:100%;object-fit:contain}
+body main .tool-card .workspace-options {margin-block:6px}
+body main .tool-card .workspace-options summary {line-height:1.45;min-height:44px}
+body main .tool-card :is(.form-grid,.button-grid,.stats-grid)>* {min-inline-size:0}
+body main .tool-card .tool-card-result {padding:14px}
+body main.tax :is(.line,nav) {margin-block:12px;gap:10px}
+body main.tax :is(section,aside) {padding:14px}
+body main .xw-shell {gap:12px}
+body main .xw-card,body main #cleaner>section {padding:14px}
+body main .xw-drop {min-height:112px;padding:14px}
+body main .workflow-shell {margin-block:8px}
+@media(min-width:769px) {
+  body main.container:has(.markdown-editor,.css-editor,.jsfm-panel,.json-editor,.sql-editor,.xml-editor,.svg-source-editor,.xw-shell,.sheet-drop-zone,.image-preview,.ocr-workbench) {max-width:1480px}
+  body main .tool-card .form-grid:has(> .form-group textarea):has(> .form-group + .form-group textarea) {grid-template-columns:repeat(2,minmax(0,1fr))}
+  body main .tool-card :is(.markdown-editor,.css-editor,.json-editor,.sql-editor,.xml-editor,.yaml-json-editor,.xml-json-editor):is(textarea) {min-height:clamp(260px,43vh,640px)}
+  body main .tool-card .form-grid:has(#favoriteConversion) {grid-template-columns:repeat(6,minmax(0,1fr))}
+  body main .form-grid:has(#favoriteConversion)>.form-group {grid-column:span 2}
+  body main .form-grid:has(#favoriteConversion)>.form-group:nth-child(-n+2) {grid-column:span 3}
+  body main .tool-card-body:has(> .unit-result:not([hidden])) {display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:10px 18px;align-items:start}
+  body main .tool-card-body:has(> .unit-result) > :not(.unit-result) {grid-column:1}
+  body main .tool-card-body > .unit-result:not([hidden]) {grid-column:2;grid-row:1/4;margin:0}
+}
+/* OCR keeps file selection, language and recognition together. */
+.ocr-workbench :is(.ocr-import,.ocr-run,.ocr-comparison) {display:grid;align-items:center;gap:8px 14px;min-width:0}
+.ocr-workbench :is(.ocr-import,.ocr-run,.ocr-comparison,.ocr-result-grid)>* {min-width:0}
+.ocr-workbench :is(.ocr-source-actions,.ocr-primary-actions,.ocr-result-actions) {margin:0;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr))}
+.ocr-workbench .ocr-drop-zone {min-height:84px;padding:10px;margin:0}
+.ocr-workbench .ocr-file-info:empty,.ocr-workbench .ocr-note:empty {display:none}
+.ocr-workbench .ocr-settings-grid {margin:4px 0 12px;gap:10px}
+.ocr-workbench .ocr-language-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:6px;max-height:none;overflow:visible}
+.ocr-workbench .ocr-language-option,.ocr-workbench .ocr-checkbox {min-height:44px}
+.ocr-workbench .ocr-comparison {align-items:start}
+.ocr-workbench :is(.ocr-preview-section,.ocr-result-section) {margin:0;padding:0;border:0}
+.ocr-comparison h2 {font-size:1.1rem;margin:10px 0}
+.ocr-workbench .ocr-preview-frame {min-height:130px}
+.ocr-workbench .ocr-result-grid {grid-template-columns:minmax(0,1fr);gap:10px}
+body main .ocr-workbench .ocr-result-text {width:100%;min-height:clamp(220px,34vh,440px)}
+.ocr-workbench .ocr-stats {grid-template-columns:repeat(auto-fit,minmax(min(100%,7.5rem),1fr))}
+@media(min-width:900px) {
+  .ocr-workbench :is(.ocr-import,.ocr-run,.ocr-comparison:has(#resultSection:not([hidden]))) {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ocr-workbench .ocr-run {align-items:start;margin-top:12px}
+  .ocr-workbench .ocr-run details.workspace-options {grid-column:auto;margin:0}
+}
+
+body main .tool-hero:has(+ .op-menu) {margin-block-end:6px}
+body main .op-bar {margin-block:4px 10px}
+body main .op-menu :is(.op-heading,.op-group) {margin-block:10px 8px;font-size:1.04rem}
+body main .workflow-shell {padding:0;border:0;box-shadow:none}
+body main .workflow-header {margin:0 0 8px;padding:0}
+body main .workflow-header .tool-description {margin:0;line-height:1.4}
+body main:has(.op-bar:not([hidden])) :is(#workflowTitle,.tool-section-title,#renameTitle,#zipTitle) {
+  position:absolute;inline-size:1px;block-size:1px;clip-path:inset(50%);overflow:hidden
+}
+body main .tool-card .workflow-shell .drop-zone {min-height:88px;padding:12px}
+body main .tool-card :is(.brief-grid,.review-grid,.schema-top-grid,.fav-settings-grid,.regex-options-grid) {margin-block:10px}
+body main .tool-card :is(.ocr-source-actions,.ocr-primary-actions) [hidden] {display:none}
+body main .tool-card .ocr-run .workspace-options summary {padding-block:10px}
+body main .tool-card :is(.ocr-primary-actions,.ocr-source-actions) {align-self:center}
+body main .tool-card .ocr-settings-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr))}
+body main .tool-card :is(.ocr-settings-grid,.ocr-checkbox-row)>* {min-inline-size:0}
+body main .tool-card .ocr-checkbox-row {grid-column:1/-1}

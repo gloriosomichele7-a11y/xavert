@@ -273,6 +273,8 @@ document.addEventListener("DOMContentLoaded", () => {
       return false;
     }
 
+    $("selectedLanguages").textContent = checked
+      .map(input => input.closest("label").textContent.trim()).join(", ");
     return true;
   }
 
@@ -721,6 +723,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       releaseSource();
       state.file = file;
+      elements.replaceBtn.hidden = false;
       state.source = decoded;
       state.sourceWidth = dimensions.width;
       state.sourceHeight = dimensions.height;
@@ -1373,6 +1376,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function clearTool() {
     state.operationToken += 1;
     state.file = null;
+    elements.replaceBtn.hidden = true;
     elements.imageInput.value = "";
     elements.fileInfo.textContent = "No image selected.";
     elements.extractBtn.disabled = true;

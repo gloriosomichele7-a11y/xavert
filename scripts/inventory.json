@@ -1,6 +1,6 @@
 {
   "count": 484,
-  "bytes": 21192594,
+  "bytes": 21201690,
   "files": [
     {
       "name": "404.html",
@@ -19,8 +19,8 @@
     },
     {
       "name": "assets/css/directory.css",
-      "bytes": 6663,
-      "sha256": "d18d64eba2b099f599e6b39c38b8a2e22c5acc7b0f310c0556aecfebd19152f1"
+      "bytes": 7973,
+      "sha256": "f9b359eba071d1a1059e5add9e3e7d07c9c05fa73a4ebd84e4b6bb116c3bf23c"
     },
     {
       "name": "assets/css/editor.css",
@@ -39,8 +39,8 @@
     },
     {
       "name": "assets/css/hub.css",
-      "bytes": 5875,
-      "sha256": "d69125897c0484ff665b00ca3780e3fe53a3c7cfe230d13f7b86a4671566bb8a"
+      "bytes": 5797,
+      "sha256": "2576908470b7c3d09750577dadf2435dad852793b4cba41daa2c544c960b74e2"
     },
     {
       "name": "assets/css/id-administrative.css",
@@ -84,13 +84,13 @@
     },
     {
       "name": "assets/css/theme.css",
-      "bytes": 6723,
-      "sha256": "a6a9e498fc775587396ea4424c6e8202401094dc751193cbecb2295a69a6e07e"
+      "bytes": 13574,
+      "sha256": "aa27c120b813848c7a7bb3739df98d657317012a3bc75b8f3dc4cddd04aae474"
     },
     {
       "name": "assets/css/toolkit-navigation.css",
-      "bytes": 2972,
-      "sha256": "7f45523a6e30f052befabf985a7679844ac9c73f9c8652419b564f52fe7b061c"
+      "bytes": 3421,
+      "sha256": "20f164dd4244c196131e545c8c0484de254fc80fbdc765b246d3a818a7f52e75"
     },
     {
       "name": "assets/css/xavert-smart.css",
@@ -379,8 +379,8 @@
     },
     {
       "name": "assets/js/image-to-text-ocr.js",
-      "bytes": 42441,
-      "sha256": "beed8c04e6ac819d28b61dbd8df06baf9cab71767997911136516a8185140d4f"
+      "bytes": 42646,
+      "sha256": "94029b7c08e2f6f9be970e640d7c2e09e0a8353f9dea29f5acf2ab8a33f6ce5a"
     },
     {
       "name": "assets/js/image-toolkit.js",
@@ -434,8 +434,8 @@
     },
     {
       "name": "assets/js/mobile.js",
-      "bytes": 10176,
-      "sha256": "68602e524868f8629d9e3ce588409e38b00e9a162136dad36abf6669266df71e"
+      "bytes": 11742,
+      "sha256": "80f0b0096924f76dea67bea13485953732af3d14cb39fa6c6b587bb4baa615b3"
     },
     {
       "name": "assets/js/open-graph-generator.js",
@@ -1919,13 +1919,13 @@
     },
     {
       "name": "categorie/dati.html",
-      "bytes": 6441,
-      "sha256": "39dfdf341e0c88cccdf1898472ecdc1ca052c7099e38314623755c8f7045bc2c"
+      "bytes": 6425,
+      "sha256": "70c351bbc7f7cfc0b555aa7783ccaffaa17c5df5940655c2d41e3099f182adfa"
     },
     {
       "name": "categorie/documenti.html",
-      "bytes": 6449,
-      "sha256": "da1d69cfb62116a442dbe0bc35c8e479d90af71bc53f9c4fb7d369286af7c028"
+      "bytes": 6351,
+      "sha256": "57ef0c5fda77146f6921f7d2986442415f6f70e58f82e6df5bf8bd2bf076b17e"
     },
     {
       "name": "categorie/file.html",
@@ -1934,23 +1934,23 @@
     },
     {
       "name": "categorie/foto.html",
-      "bytes": 6914,
-      "sha256": "fee3f81add6c804dadd3a07729bf915aa2fca070c16f4ff166bd68b26d1a4434"
+      "bytes": 6808,
+      "sha256": "839ca9e552167446c2a904a658065124b21acf423d3bea7a9dc89aa6a0004caa"
     },
     {
       "name": "categorie/privacy.html",
-      "bytes": 5303,
-      "sha256": "636884500828a6d7713f165161bd961c71e680f317ebe4f2369b2d7d0823e556"
+      "bytes": 5288,
+      "sha256": "cf64f58f1fa4d3dd128406ec7f4cd6ebaecb30ec7dfed8a51774e132fa7f99ad"
     },
     {
       "name": "categorie/sviluppo.html",
-      "bytes": 15843,
-      "sha256": "5afb57da0990efebf845b8361face29dd9ecd20de2816ffe765fb23732aa3809"
+      "bytes": 15706,
+      "sha256": "ea800413b46bf716fa293242996c596540308ae828363ba84add50d16a67318e"
     },
     {
       "name": "categorie/utilita.html",
-      "bytes": 7160,
-      "sha256": "fd3d679c80ed9059952151bc09829dc7960f561b93b2aaef52aef0e45de2d41c"
+      "bytes": 7084,
+      "sha256": "1a1a72361b5d58aed68151779c553c1b57fb92c65f8f3c1846f0828bbf99347d"
     },
     {
       "name": "favicon.svg",
@@ -1959,8 +1959,8 @@
     },
     {
       "name": "index.html",
-      "bytes": 50087,
-      "sha256": "75b693379539e88cf9883393813840734ebfc91830d4d1990ce4f631f9827352"
+      "bytes": 49714,
+      "sha256": "415303aa525e1cb4d2cb5cefcc850a521913727f8aed3e2fe492978d4aebbf5a"
     },
     {
       "name": "logo-hero.svg",
@@ -1995,7 +1995,7 @@
     {
       "name": "sw.js",
       "bytes": 11349,
-      "sha256": "0ae08e49f2d1df56e9f3d6bc9e80ba93f1a808368ec63ec33c4f69f657af4a4e"
+      "sha256": "873139e905a8b9fc4014c394c5afae5e85ecd9fc1e6825308969fdeea524265e"
     },
     {
       "name": "terms-of-use.html",
@@ -2194,8 +2194,8 @@
     },
     {
       "name": "tools/image-to-text-ocr.html",
-      "bytes": 30372,
-      "sha256": "d8de9234dc63ccbe60efa875da393bad83f69a1c1600d3be8d7306954af4db02"
+      "bytes": 29986,
+      "sha256": "459564f921ea05f8765955e039cd44ec7be4b62a6eca36a57a44f1386befe0eb"
     },
     {
       "name": "tools/image-toolkit.html",
@@ -2423,5 +2423,5 @@
       "sha256": "0e25904f52796d7fecf3e41ea642271ab178023f5cb8acb1f88e42b8355ed927"
     }
   ],
-  "cache": "xavert-shell-20261229-v53"
+  "cache": "xavert-shell-20261229-v54"
 }

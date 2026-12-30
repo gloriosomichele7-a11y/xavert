@@ -1,7 +1,7 @@
 "use strict";
 // Use a dedicated origin. Cache only the fixed application allowlist.
 const prefix = "lime-atlas:" + self.registration.scope + ":";
-const name = prefix + "4";
+const name = prefix + "5";
 const urls = ["./","index.html","style.css","app.js","config.js","shell.js","files.js","site.webmanifest"]
   .map(path => new URL(path, self.registration.scope).href);
 self.addEventListener("install", event => {

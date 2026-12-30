@@ -153,35 +153,69 @@ function toolLayout(main) {
     target.before(node);
     undo.push(() => marker.replaceWith(node));
   }
-  moveBefore(main.querySelector(".tool-hero .route-guide"), main.querySelector(".about-card, .info[aria-labelledby=related-tools-title]"));
   for (const result of main.querySelectorAll(".form-group:has(> #jsonOutput, > #escapeOutput)")) {
     moveBefore(result, result.closest(".tool-card-body").querySelector(".json-result-actions"));
   }
   moveBefore(main.querySelector(".css-editor-panel:has(#outputCss)"), main.querySelector("#css-message"));
 
-  // Keep the original controls, event listeners and form values across rotations.
-  function disclosure(node, label, ...rest) {
-    const details = document.createElement("details");
-    details.className = "mobile-options";
-    const summary = document.createElement("summary");
-    summary.textContent = label;
-    node.before(details);
-    details.append(summary, node, ...rest);
-    details.addEventListener("invalid", () => { details.open = true; }, true);
-    undo.push(() => details.replaceWith(node, ...rest));
+  const format = main.querySelector(".form-group:has(> #downloadFormat)");
+  if (format && !format.closest("details")) {
+    const panel = disclosure(format, "Export format");
+    undo.push(() => panel.replaceWith(format));
   }
   const optionalBrief = [...main.querySelectorAll(".brief-grid > .form-group:has(#briefContext), .brief-grid > .form-group:has(#briefContext) ~ .form-group")];
   if (optionalBrief.length) {
     const [context, ...fields] = optionalBrief;
-    disclosure(context, "Context, sources and preferences", ...fields);
+    const panel = disclosure(context, "Context, sources and preferences", ...fields);
+    undo.push(() => panel.replaceWith(context, ...fields));
+  }
+  return () => undo.reverse().forEach(fn => fn());
+}
+
+// Preserve form values, event listeners and focus when the viewport changes.
+function disclosure(node, label, ...rest) {
+  const details = document.createElement("details");
+  details.className = "workspace-options mobile-options";
+  const summary = document.createElement("summary");
+  summary.textContent = label;
+  node.before(details);
+  details.append(summary, node, ...rest);
+  details.addEventListener("invalid", () => { details.open = true; }, true);
+  return details;
+}
+
+function prepareWorkspace(main) {
+  // Direct routes already identify the operation. Keep their supporting text
+  // with the tips, after the controls, without duplicating it on rotation.
+  const guide = main.querySelector(".tool-hero .route-guide");
+  const reference = main.querySelector(".about-card, .info[aria-labelledby=related-tools-title]");
+  if (guide && reference) {
+    const intro = main.querySelector(".tool-hero > .tool-route");
+    if (intro) guide.querySelector("summary").after(intro);
+    reference.before(guide);
+  }
+  const title = main.querySelector("h1")?.textContent.trim().toLowerCase();
+  // These pages use a paraphrase of the page title above a single form.
+  const singleTask = new Set([
+    "unit-converter", "ai-brief-builder", "ai-response-reviewer", "color-palette-extractor",
+    "csv-viewer-editor", "diff-checker", "hash-generator", "html-minifier", "jwt-decoder",
+    "lorem-ipsum-generator", "markdown-editor", "meta-tag-generator", "open-graph-generator",
+    "qr-generator", "robots-generator", "sitemap-generator", "smart-spreadsheet-compare",
+    "unix-timestamp-converter", "user-agent-parser", "word-character-counter",
+    "xml-json-converter", "yaml-json-converter", "file-hash-checker"
+  ]);
+  const headings = main.querySelectorAll(".tool-card-header > .tool-card-title");
+  for (const heading of headings) {
+    if (document.body.dataset.startOperation ||
+        heading.textContent.trim().toLowerCase() === title ||
+        (headings.length === 1 && singleTask.has(document.body.dataset.tool)))
+      heading.classList.add("repeat-title");
   }
   const groups = [
     [".form-group:has(> .password-checkbox-row)", "Character options"],
     [".css-options, .diff-options, .sql-settings, .regex-options-grid", "Advanced settings"],
     [".jsfm-top-grid > aside.jsfm-panel:has(#operationSelect)", "Processing settings"],
-    [".form-group:has(> #downloadFormat)", "Export format"],
     [".fav-settings-grid, .bg-settings, .palette-settings", "Image settings"],
-    [".ocr-settings-grid", "Language and recognition settings"],
     [".xw-intro", "How the PDF page editor works"]
   ];
   for (const [selector, label] of groups) {
@@ -191,16 +225,11 @@ function toolLayout(main) {
     }
   }
   for (const description of main.querySelectorAll(".tool-card-header > .tool-card-description")) {
-    if (description.textContent.trim().length > 105 && !description.children.length)
+    if (guide && document.body.dataset.startOperation && headings.length === 1 && !description.children.length)
+      guide.append(description);
+    else if (description.textContent.trim().length > 105 && !description.children.length)
       disclosure(description, "How it works");
   }
-  const title = main.querySelector("h1");
-  for (const heading of main.querySelectorAll(".tool-card-title")) {
-    if (heading.textContent.trim() !== title?.textContent.trim()) continue;
-    heading.classList.add("mobile-duplicate");
-    undo.push(() => heading.classList.remove("mobile-duplicate"));
-  }
-  return () => undo.reverse().forEach(fn => fn());
 }
 
 let restoreTool;
@@ -238,5 +267,10 @@ function layout() {
 }
 small.addEventListener("change", layout);
 // Deferred tool scripts build their controls during DOMContentLoaded.
-if (document.readyState === "complete") layout();
-else window.addEventListener("load", layout, {once:true});
+function startLayout() {
+  const main = find("main:has(.tool-hero)");
+  if (main) prepareWorkspace(main);
+  layout();
+}
+if (document.readyState === "complete") startLayout();
+else window.addEventListener("load", startLayout, {once:true});

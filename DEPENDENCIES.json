@@ -446,7 +446,7 @@
     "tesseract.js@7.0.0/worker.min.js"
   ],
   "application": {
-    "sw.js": "0ae08e49f2d1df56e9f3d6bc9e80ba93f1a808368ec63ec33c4f69f657af4a4e",
+    "sw.js": "873139e905a8b9fc4014c394c5afae5e85ecd9fc1e6825308969fdeea524265e",
     "assets/js/ai-brief-builder.js": "997f8f357338da12d550e8cab2579c253f98c3daa46b1563898bee5ccbb83ca6",
     "assets/js/ai-response-reviewer.js": "4a51a67755e467001ce3086bc0841b86cd6d2bfcfe0b45c4e079e9cfc4103ef9",
     "assets/js/anpr-data.js": "0393bc03209651e99ca3cd87b253d2985eb3812bbb4f2490fe109ad08415fbfe",
@@ -486,7 +486,7 @@
     "assets/js/id-scan.js": "7158f120c5e5d6feedf3f1b9ad686bfaf5862497509e0f1f6c0e2062d6ec1dad",
     "assets/js/image-metadata-exif-cleaner.js": "851515f9febd58bc30230636f68f31cb0a8867c86c0c27c88ea7bd43a7e770da",
     "assets/js/image-redact.js": "000b1fbf716a8f3a465db225c6b48a07836ab4031bfb9cc51013b1a0a160656e",
-    "assets/js/image-to-text-ocr.js": "beed8c04e6ac819d28b61dbd8df06baf9cab71767997911136516a8185140d4f",
+    "assets/js/image-to-text-ocr.js": "94029b7c08e2f6f9be970e640d7c2e09e0a8353f9dea29f5acf2ab8a33f6ce5a",
     "assets/js/image-toolkit.js": "9905d2781a2268c68680d26bca8c08f5ae8ab336287f096d9650c03d0120cb45",
     "assets/js/index.js": "7c9b46576d678edb58d0c4ebf5ece35710ddccfb511dafe85af8fbafe3cafd6d",
     "assets/js/javascript-formatter-minifier.js": "2c662e7a21b002550d122fab92abdbbd0167765beda4d2a537e03d7e4e7c21b8",
@@ -497,7 +497,7 @@
     "assets/js/markdown-editor.js": "0ab4778e7cf72d75bd74ef5c88952afa762d1ae0c11d452c1484b90bbeebfac5",
     "assets/js/markup-generator.js": "07116831f29dfc735edffe93d62ef96b540454078f7e70b4b747cdcb9946dfc5",
     "assets/js/meta-tag-generator.js": "30610d0aa13689f9fc71305bf752d0adf932185ef6a34e57b5c68868cf78682b",
-    "assets/js/mobile.js": "68602e524868f8629d9e3ce588409e38b00e9a162136dad36abf6669266df71e",
+    "assets/js/mobile.js": "80f0b0096924f76dea67bea13485953732af3d14cb39fa6c6b587bb4baa615b3",
     "assets/js/open-graph-generator.js": "dc76f1768b89e5fc995d355813639db9212cc430395cbebe419d5775150e6b3e",
     "assets/js/password-toolkit.js": "4d605c195584d28bd4bb40fc00dfd27706a6e05d0df044c753764967389c7a7b",
     "assets/js/pdf-compose-worker.js": "0f6adc4993f6d7e93deadea38e3dd0e4756bda435466bad35e343f6bfee935c7",

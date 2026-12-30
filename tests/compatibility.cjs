@@ -84,6 +84,8 @@ async function ocr(page,language,size){
     fra:["La ville a trois ponts.","Le train part \u00e0 8:45.","Num\u00e9ro de page 12345."]
   }[language];
   await page.goto("/tools/image-to-text-ocr.html");
+  assert.ok(await page.isHidden("#replaceBtn"));
+  assert.equal(await page.locator(".ocr-workbench .tool-card-title").count(),0);
   await page.evaluate(async({language,size,lines})=>{
     if(language!=="ita"){
       const options=window.ocrWorkerOptions;
@@ -102,10 +104,16 @@ async function ocr(page,language,size){
     const input=document.querySelector("#imageInput");input.files=dt.files;
     input.dispatchEvent(new Event("change",{bubbles:true}));
   },{language,size,lines});
+  await page.waitForSelector("#replaceBtn");
   await page.click("#extractBtn");
   await page.waitForFunction(()=>document.querySelector("#textOutput").value||document.querySelector(".message-error"),null,{timeout:45000});
   const actual=(await page.inputValue("#textOutput")).trim().normalize("NFC").replace(/\s+/g," ");
   if(!actual)throw Error(await page.textContent("#message"));
+  if(page.viewportSize().width>=900){
+    const preview=await page.locator(".ocr-preview-section").boundingBox();
+    const text=await page.locator("#textOutput").boundingBox();
+    assert.ok(text.height>=220 && preview.x+preview.width<=text.x+1,"Readable side-by-side OCR output");
+  }
   const expected=lines.join(" "),errors=distance(expected,actual);
   if(size>=20)assert.ok(errors<=3,actual);
   return {language,size,characters:expected.length,errors,actual};

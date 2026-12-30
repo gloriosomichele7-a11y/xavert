@@ -4,7 +4,17 @@
 
 Use short English verbs for tasks. The search prompt is "Find a tool or task". Use "Enlarge images with AI" for the visible heading and keep "AI Image Upscaler" searchable. In scripts/catalog.json, use title for the visible name, previous for a historical name, summary for the short card description and en for the full search text. Keep existing aliases, route keys and metadata. Describe the result or the next choice in a sentence. Match button labels in instructions and name the action that failed in error messages.
 
-Define a dedicated 24 by 24 SVG path for each tool in scripts/build-directory.py. Directory and category cards share the same decorative icon and use the title as the accessible name of the task. Use rounded strokes, logical spacing, wrapping headings and a 16 px card radius. Let advanced editors keep their workspace widths.
+Define a dedicated 24 by 24 SVG path for each tool in scripts/build-directory.py. Directory and category cards share the same decorative icon and use the title as the accessible name of the task. Use rounded strokes, logical spacing and wrapping headings. Desktop category cards use a 12 px radius. Let advanced editors keep their workspace widths.
+
+## Compact workspaces in v54
+
+Keep the first input, file picker or operation menu near the page title. Use the shared rules in directory.css for the catalog, toolkit-navigation.css for operation menus and theme.css for forms. In hub.css let AI and Work cards grow with their content. Check long translated titles before reducing spacing further.
+
+Keep buttons at least 44 CSS pixels high in tool cards. Group optional settings in native disclosures. Leave required fields and file inputs visible. Move supporting instructions once, preserving the original controls and their state across viewport changes. Keep redundant section headings available to assistive technology.
+
+In OCR, keep the selected languages visible when settings are closed. Show Replace only after loading an image. At 900 CSS pixels and above, place the preview beside the extracted text when results are available. Stack them on narrow screens.
+
+See the [v54 comparisons and checks](RELEASE-NOTES.md#v54).
 
 ## Browser verification
 
