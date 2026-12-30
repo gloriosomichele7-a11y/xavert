@@ -170,7 +170,7 @@ async function run(engine){
           console.log(url,width,JSON.stringify(result));
           if(process.argv.includes("--shots") && [1366,768,390].includes(width) &&
              /^(foto|sviluppo|image-toolkit|image-redact-annotate|international-tax-toolkit|image-to-text-ocr|meta-tag-generator|open-graph-generator|color-palette-extractor|pdf-toolkit)\.html$/.test(file))
-            await page.screenshot({path:"screenshots/v55/"+file.slice(0,-5)+"-"+width+"-after.png"});
+            await page.screenshot({path:"screenshots/v56/"+file.slice(0,-5)+"-"+width+"-after.png"});
         }
       }
       assert.deepEqual(failures,[]);

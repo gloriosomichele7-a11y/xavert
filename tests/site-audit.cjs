@@ -138,7 +138,7 @@ async function inspect(pages,actions,online) {
       $("#toolSearch").value="";
       $("#toolSearch").dispatchEvent(new w.Event("input"));
       if(all(".tile").length!==7)row.alerts.push("category links");
-      for(const [query,target] of [["unisci pdf","merge-pdf.html"],["rimuovi sfondo","background-remover.html"]]){
+      for(const [query,target] of [["unisci pdf","merge-pdf.html"],["ocr","image-to-text-ocr.html"]]){
         field.value=query;
         field.dispatchEvent(new w.Event("input"));
         if(!all(".search-result-item").some(a=>a.href.endsWith(target)))search.push(query);

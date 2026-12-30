@@ -24,8 +24,8 @@ groups = [
 summaries = {
     'documenti': 'Combine PDFs, extract text and edit documents.',
     'foto': 'Crop and resize images, remove metadata and create color palettes.',
-    'file': 'Create ZIP archives, rename files and verify their contents.',
-    'dati': 'Compare spreadsheets and convert tables and data.',
+    'file': 'Create ZIP archives, rename files and check file integrity.',
+    'dati': 'Compare spreadsheets and convert data between formats.',
     'utilita': 'Calculate intervals, convert units and create QR codes.',
     'privacy': 'Hide sensitive details, remove metadata and generate passwords.',
     'sviluppo': 'Format code, configure websites and write AI prompts.'
@@ -34,7 +34,7 @@ sections = {
     'documenti': [
         ('PDF', 'pdf-toolkit compose-pdf pdf-workspace'),
         ('Documents and records', 'word-toolkit id-administrative'),
-        ('Text and text recognition', 'image-to-text-ocr markdown-editor word-character-counter text-toolkit'),
+        ('Text editing and OCR', 'image-to-text-ocr markdown-editor word-character-counter text-toolkit'),
     ],
     'foto': [
         ('Editing, privacy and text recognition', 'image-toolkit background-remover image-upscaler image-redact-annotate image-metadata-exif-cleaner image-to-text-ocr'),
@@ -59,10 +59,10 @@ sections = {
     'sviluppo': [
         ('Artificial intelligence', 'ai-brief-builder ai-response-reviewer'),
         ('Markup and search visibility', 'xml-formatter-validator meta-tag-generator open-graph-generator markup-generator robots-generator sitemap-generator'),
-        ('Code optimisation', 'css-minifier html-minifier javascript-formatter-minifier'),
+        ('Code optimization', 'css-minifier html-minifier javascript-formatter-minifier'),
         ('Servers and configuration', 'cron-expression-generator htaccess-generator env-generator'),
         ('Expressions, encoding and identifiers', 'regex-tester html-entity-encoder-decoder uuid-generator'),
-        ('Web and time', 'url-toolkit user-agent-parser unix-timestamp-converter'),
+        ('URLs, browser details and timestamps', 'url-toolkit user-agent-parser unix-timestamp-converter'),
         ('Writing and graphics', 'markdown-editor color-toolkit favicon-generator svg-toolkit'),
         ('Data and SQL', 'base64-toolkit data-converter json-toolkit xml-json-converter yaml-json-converter sql-formatter sql-minifier'),
         ('Text', 'diff-checker lorem-ipsum-generator'),
@@ -208,7 +208,7 @@ bookmarks = dict(documenti="document-tools", foto="image-tools", dati="data-tool
 tiles, directory = [], []
 (root/'categorie').mkdir(exist_ok=True)
 for slug,name,path in groups:
-    tools = [(key,t) for key,t in catalog.items() if slug in t['groups']]
+    tools = [(key,t) for key,t in catalog.items() if slug in t['groups'] and not t.get("suspended")]
     tools.sort(key=lambda pair: pair[1]["groups"][0] != slug)
 
     url = f'/categorie/{slug}.html'
@@ -218,24 +218,25 @@ for slug,name,path in groups:
     nested = {'sviluppo':' id="ai-tools"', 'utilita':' id="utility-tools-grid"'}.get(slug, '')
     tiles.append(f'<a class="tile {slug}"{anchor} href="{url}">{badge}<strong{nested}>{name}</strong><small>{summaries[slug]}</small></a>')
     cards = {}
-    directory.append(f'<section class="tool-category" data-category="{slug}"><h2 class="category-title">{name}</h2>')
+    directory.append(f'<section class="tool-category" data-category="{slug}"><h2 class="category-title section-heading {slug}">{icon(path)}{name}</h2>')
     for key,t in tools:
         title,desc = escape(t['title']),escape(t.get('summary',t['en']))
-        suspended = key in ('background-remover', 'image-upscaler')
-        notice = '<strong>Temporarily unavailable</strong>'
-        cards[key] = f'<a class="tool" href="/tools/{key}.html">{tool_icon(key)}<strong>{title}</strong>{notice if suspended else f"<span>{desc}</span>"}</a>'
+        cards[key] = f'<a class="tool" href="/tools/{key}.html">{tool_icon(key)}<strong>{title}</strong><span>{desc}</span></a>'
         if t['groups'][0]==slug:
             route = f' data-operation="{t["operation"]}"' if "operation" in t else ""
             alias = f' data-it="{escape(t["it"])}"' if t.get("it") else ""
             if t.get("previous"):
                 alias += f' data-previous="{escape(t["previous"])}"'
-            directory.append(f'<a href="tools/{key}.html" class="card-link" data-legacy="{t["legacy"]}"{alias}{route} data-terms="{escape(t["en"])}">{tool_icon(key)}<h3>{title}</h3>{notice if suspended else f"<p>{desc}</p>"}</a>')
+            directory.append(f'<a href="tools/{key}.html" class="card-link" data-legacy="{t["legacy"]}"{alias}{route} data-terms="{escape(t["en"])}">{tool_icon(key)}<h3>{title}</h3><p>{desc}</p></a>')
     directory.append('</section>')
     blocks = []
     for label, keys in sections.get(slug, [('', ' '.join(cards))]):
+        active = [key for key in keys.split() if not catalog[key].get('suspended')]
+        if not active:
+            continue
         if label:
-            blocks.append(f'<h2>{label}</h2>')
-        content = '\n'.join(cards.pop(key) for key in keys.split())
+            blocks.append(f'<h2 class="section-heading">{tool_icon(active[0])}{label}</h2>')
+        content = '\n'.join(cards.pop(key) for key in active)
         blocks.append(f'<div class="grid">{content}</div>')
     if cards:
         raise ValueError(f'Unassigned tools in {slug}: {list(cards)}')

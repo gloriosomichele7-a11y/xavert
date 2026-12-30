@@ -32,9 +32,8 @@ test("all seven category pages use icon cards with a title and concrete descript
     for (const [card] of cards) {
       assert.match(card, /<span class="tool-icon"><svg aria-hidden="true"/, `${file} icon`);
       assert.match(card, /<strong>[^<]+<\/strong>/, `${file} title`);
-      if(/href="\/tools\/(background-remover|image-upscaler)\.html"/.test(card))
-        assert.ok(card.includes("<strong>Temporarily unavailable</strong>"));
-      else assert.match(card, /<span>[^<]{12,}<\/span>/, `${file} description`);
+      assert.doesNotMatch(card, /background-remover|image-upscaler/);
+      assert.match(card, /<span>[^<]{12,}<\/span>/, `${file} description`);
     }
   }
 });

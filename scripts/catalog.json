@@ -131,7 +131,8 @@
       "foto"
     ],
     "previous": "Background Remover",
-    "summary": "Temporarily unavailable"
+    "summary": "Temporarily unavailable",
+    "suspended": true
   },
   "image-upscaler": {
     "title": "Enlarge images with AI",
@@ -142,7 +143,8 @@
       "foto"
     ],
     "previous": "AI Image Upscaler",
-    "summary": "Temporarily unavailable"
+    "summary": "Temporarily unavailable",
+    "suspended": true
   },
   "image-redact-annotate": {
     "title": "Hide details and annotate images",

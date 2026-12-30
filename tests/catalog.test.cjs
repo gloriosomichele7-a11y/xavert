@@ -5,7 +5,7 @@ const path=require("node:path");
 const read=p=>fs.readFileSync(p,"utf8");
 test("Homepage lists every catalogued tool exactly once",()=>{
   const cards=Array.from(read("index.html").matchAll(/href="tools\/([^"]+)"\s+class="card-link"/g),m=>m[1]);
-  const publicTools=fs.readdirSync("tools").filter(f=>f.endsWith(".html"));
+  const publicTools=fs.readdirSync("tools").filter(f=>f.endsWith(".html") && !["background-remover.html","image-upscaler.html"].includes(f));
   assert.deepEqual(cards.sort(),publicTools.sort());
 });
 test("Sitemap matches indexable pages, without duplicate canonical URLs",()=>{
@@ -47,7 +47,7 @@ test("Every card links back to its own category and Workspace stays inside PDF n
     const url="/categorie/"+key+".html";
     assert.ok(read("sw.js").includes(JSON.stringify(url)));
     const links=Array.from(read(url.slice(1)).matchAll(/href="\/tools\/([^"]+)\.html"/g),m=>m[1]);
-    assert.deepEqual(links.sort(), Object.keys(catalog).filter(k=>catalog[k].groups.includes(key)).sort());
+    assert.deepEqual(links.sort(), Object.keys(catalog).filter(k=>!catalog[k].suspended && catalog[k].groups.includes(key)).sort());
   }
   for(const [slug,tool] of Object.entries(catalog)){
     if(["image-upscaler","background-remover"].includes(slug)){
@@ -82,8 +82,8 @@ test("English is native across the site and Italian search aliases remain availa
   }
   const home=read("index.html");
   const catalog=require("../scripts/catalog.json");
-  assert.equal((home.match(/data-it="/g)||[]).length,Object.values(catalog).filter(item=>item.it).length);
-  for(const item of Object.values(catalog))if(item.it)assert.ok(home.includes('data-it="'+item.it+'"'));
+  assert.equal((home.match(/data-it="/g)||[]).length,Object.values(catalog).filter(item=>!item.suspended && item.it).length);
+  for(const item of Object.values(catalog))if(!item.suspended && item.it)assert.ok(home.includes('data-it="'+item.it+'"'));
   assert.match(home,/data-it="Unisci, dividi e converti PDF"/);
   assert.ok(read("assets/js/index.js").includes("card.dataset.it"));
 });
@@ -102,7 +102,7 @@ test("The standalone editor uses the shared engine without loading editor contro
 
 test("directory cards keep distinct decorative icons and historical search names",()=>{
   const home=read("index.html");
-  const entries=Object.entries(require("../scripts/catalog.json"));
+  const entries=Object.entries(require("../scripts/catalog.json")).filter(([,item])=>!item.suspended);
   const icons=new Set();
   assert.ok(home.includes('placeholder="Find a tool or task" aria-label="Find a tool or task"'));
   for(const [slug,item] of entries){
@@ -114,4 +114,23 @@ test("directory cards keep distinct decorative icons and historical search names
     if(item.previous)assert.ok(row.includes('data-previous="'+item.previous.replaceAll("&","&amp;")+'"'),slug);
   }
   assert.equal(icons.size,entries.length);
+});
+
+test("Directory headings use decorative SVGs and suspended tools stay out of public lists",()=>{
+  const catalog=require("../scripts/catalog.json");
+  const pages=["index.html",...fs.readdirSync("categorie").map(f=>"categorie/"+f)];
+  for(const file of pages){
+    const html=read(file);
+    const headings=[...html.matchAll(/<h2\b[^>]*>.*?<\/h2>/gs)];
+    if(file!=="categorie/file.html")assert.ok(headings.length,file);
+    for(const [heading] of headings){
+      assert.match(heading,/section-heading/,file);
+      assert.match(heading,/<svg aria-hidden="true"/,file);
+    }
+    for(const [slug,tool] of Object.entries(catalog)){
+      if(!tool.suspended)continue;
+      assert.ok(!html.includes("tools/"+slug+".html"),file);
+      assert.ok(!read("assets/js/xavert-smart.js").includes("tools/"+slug+".html"),slug);
+    }
+  }
 });

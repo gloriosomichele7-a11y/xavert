@@ -446,7 +446,7 @@
     "tesseract.js@7.0.0/worker.min.js"
   ],
   "application": {
-    "sw.js": "dc87922976ab6e354456c5bc9cf2e777591f210c34d82a5b378a42d623968234",
+    "sw.js": "edd75635c46af9d3582daf9d51a6804f37f747585757625c9bf63a471f73fed9",
     "assets/js/ai-brief-builder.js": "997f8f357338da12d550e8cab2579c253f98c3daa46b1563898bee5ccbb83ca6",
     "assets/js/ai-response-reviewer.js": "4a51a67755e467001ce3086bc0841b86cd6d2bfcfe0b45c4e079e9cfc4103ef9",
     "assets/js/anpr-data.js": "0393bc03209651e99ca3cd87b253d2985eb3812bbb4f2490fe109ad08415fbfe",
@@ -509,7 +509,7 @@
     "assets/js/qr-code-scanner-reader.js": "dfb6706e94e1a301fc4385aed5cc2f84f735fd3571479f7b3d83315f0c2c934b",
     "assets/js/qr-generator.js": "e5916621f67b288495b5ebc5c680fc184a53e5adc56c335d88cd30a84c58d96d",
     "assets/js/regex-tester.js": "1c3807f27dd9cdf677b7eeff6de76d16651d6430b161d0905c37bfc6d9687e0d",
-    "assets/js/related-tools.js": "0d0373b4e35ecbe29dc49ac09a5b3ee1bc5dda0fca7e9803edb98ea707e62ec6",
+    "assets/js/related-tools.js": "1a4b0606670bbefccef606b98067111e543607358b32b7ce82a161744e08e49e",
     "assets/js/robots-generator.js": "98d7e6efc7c7b97ef8aefde85e09965a69cfce4479748af333d353311a5d18ad",
     "assets/js/sitemap-generator.js": "94fe0cfbee587dffd7731238f41ec0457906d4bce9bffc31564d6473db33c7ce",
     "assets/js/spreadsheet-compare.js": "624bcf490a5dc8afeae7f75add7838abcad27a093f08b9780b826f9838c28524",
@@ -535,7 +535,7 @@
     "assets/js/uuid-generator.js": "ea90a5276f18ff645a81f385292703c04f4007585f950f7fd9d6375d7578f085",
     "assets/js/word-character-counter.js": "3139ce0bad5b8d2e2be4db90aa2f6edf4508168efc9ceec173539cd248bfa276",
     "assets/js/word-toolkit.js": "9ecf03f93bc39c05951cdcc3c2f809afae952deed27ba5fceeda1cd5d583f504",
-    "assets/js/xavert-smart.js": "fb0c096b315d977453b803beab05f25e5779636df2e9776367e2b24615f1e528",
+    "assets/js/xavert-smart.js": "7f228a2b69e8f6f9255fc188cb4bd620de00ff34c3e514b0cea1ac467cd896c8",
     "assets/js/xml-formatter-validator.js": "01f5f78a59b0c11f5e381f48c4449afbc33cb6cda87ba10f8d1415ddb914cdb0",
     "assets/js/xml-json-converter.js": "1cbf38c1b865b53e07bc7b9982210fe157ccf7714fe55c997cba1ca7172e6adc",
     "assets/js/yaml-json-converter.js": "5189a37e8e99fc3a28b276e094167ca9ffda76c755b2e24126f8e72af8438a81",

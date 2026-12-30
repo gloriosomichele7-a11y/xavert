@@ -2,7 +2,7 @@
 
 ## Directory and tool copy
 
-Use short English verbs for tasks. The search prompt is "Find a tool or task". Use "Enlarge images with AI" for the visible heading and keep "AI Image Upscaler" searchable. In scripts/catalog.json, use title for the visible name, previous for a historical name, summary for the short card description and en for the full search text. Keep existing aliases, route keys and metadata. Describe the result or the next choice in a sentence. Match button labels in instructions and name the action that failed in error messages.
+Use short English verbs for tasks. The search prompt is "Find a tool or task". Keep suspended entries in the source catalog only. Hide them from browsing, saved suggestions and search until verified. In scripts/catalog.json, use title for the visible name, previous for a historical name, summary for the short card description and en for the full search text. Keep existing aliases, route keys and metadata. Describe the result or the next choice in a sentence. Match button labels in instructions and name the action that failed in error messages.
 
 Define a dedicated 24 by 24 SVG path for each tool in scripts/build-directory.py. Directory and category cards share the same decorative icon and use the title as the accessible name of the task. Use rounded strokes, logical spacing and wrapping headings. Desktop category cards use a 12 px radius. Let advanced editors keep their workspace widths.
 
@@ -236,3 +236,9 @@ environment. Add `--shots` to capture representative desktop, tablet and
 phone views. Check 1366 × 640 first, then 768 × 1024, 390 × 844,
 320 × 640 RTL, 640 × 400 and a return to 1280 × 800. The 640px view
 models reflow at twice the scale of a 1280px window.
+
+## Section headings in v56
+
+Use one h2 per group in the expanded home directory and on category pages. The category supplies the accent and the home icon. On category pages, the first active tool supplies the group icon. A single ungrouped grid needs only its h1. Keep decorative SVGs hidden from screen readers. Use 1.16rem at weight 800, a 1.22 line height and a 0.45rem inline gap. Preserve 14px above and 6px below category headings. Keep the 1rem card title and omit vertical rules. Dark mode mixes the accent with white. Allow wrapping at narrow widths.
+
+Set suspended to true in scripts/catalog.json to retain metadata while omitting links from generated grids, search and saved suggestions. Keep direct noindex notices, filter related links and check the production allowlist before reactivation. See [v56 verification](AUDIT-V56.md).

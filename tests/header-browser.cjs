@@ -37,7 +37,9 @@ module.exports = async function headers(call,navigate) {
         }
         await window.savedTools;
         const star=document.querySelector(".xavert-save-tool");
-        if (location.pathname.startsWith("/tools/") && (!star || star.offsetWidth<44 || star.offsetHeight<44)) issues.push("star");
+        const suspended = ["/tools/background-remover.html","/tools/image-upscaler.html"].includes(location.pathname);
+        if (suspended && star) issues.push("suspended favorite");
+        if (!suspended && location.pathname.startsWith("/tools/") && (!star || star.offsetWidth<44 || star.offsetHeight<44)) issues.push("star");
         const bookmark=innerWidth<769 ? document.querySelector("#mobile-tabs :nth-child(3)") : actions.querySelector(".shell-saved");
         bookmark.click();
         await Promise.resolve();

@@ -742,7 +742,7 @@
       : (RELATED_TOOL_FALLBACKS[currentTool] ?? []);
 
     return [...new Set(source)].filter(
-      (toolId) => toolId !== currentTool && isValidToolId(toolId),
+      (toolId) => toolId !== currentTool && !["background-remover", "image-upscaler"].includes(toolId) && isValidToolId(toolId),
     );
   }
 

@@ -6,6 +6,8 @@ button, input, a { font: inherit; max-width: 100%; min-height: 44px; }
 a { color: inherit; }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 section { margin-block: 2rem; }
+section h2 { font-size: 1.16rem; line-height: 1.22; color: #07695e; }
+[data-theme="dark"] section h2 { color: #8de5d9; }
 
 html {padding-inline-start:64px}
 nav.shell-actions {

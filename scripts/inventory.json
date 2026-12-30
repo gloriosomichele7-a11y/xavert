@@ -1,6 +1,6 @@
 {
   "count": 484,
-  "bytes": 21206808,
+  "bytes": 21211037,
   "files": [
     {
       "name": "404.html",
@@ -19,8 +19,8 @@
     },
     {
       "name": "assets/css/directory.css",
-      "bytes": 8163,
-      "sha256": "9d24f7921721f5369fe64c03c603411bf4dc7ec37ca8110f205cecd242ea182d"
+      "bytes": 8693,
+      "sha256": "ca368a231eb1a0bb7e288b9e654548f64879a160426b6bb0fd0f45203250ed55"
     },
     {
       "name": "assets/css/editor.css",
@@ -494,8 +494,8 @@
     },
     {
       "name": "assets/js/related-tools.js",
-      "bytes": 21618,
-      "sha256": "0d0373b4e35ecbe29dc49ac09a5b3ee1bc5dda0fca7e9803edb98ea707e62ec6"
+      "bytes": 21680,
+      "sha256": "1a4b0606670bbefccef606b98067111e543607358b32b7ce82a161744e08e49e"
     },
     {
       "name": "assets/js/robots-generator.js",
@@ -1894,8 +1894,8 @@
     },
     {
       "name": "assets/js/xavert-smart.js",
-      "bytes": 5376,
-      "sha256": "fb0c096b315d977453b803beab05f25e5779636df2e9776367e2b24615f1e528"
+      "bytes": 5260,
+      "sha256": "7f228a2b69e8f6f9255fc188cb4bd620de00ff34c3e514b0cea1ac467cd896c8"
     },
     {
       "name": "assets/js/xml-formatter-validator.js",
@@ -1919,38 +1919,38 @@
     },
     {
       "name": "categorie/dati.html",
-      "bytes": 6419,
-      "sha256": "3de0585877e83a43a4f5cb17ac872468873506c532fc494ce7de97bf0a0d71a8"
+      "bytes": 6951,
+      "sha256": "cc1609f5636ca476232a7008ab07132bca2a1ecd854d24b8e6045e8f46cb3ff9"
     },
     {
       "name": "categorie/documenti.html",
-      "bytes": 6358,
-      "sha256": "e15803aeb896fbbbe88f6770158b91afd946624ca044124cd5362ae7f328fa81"
+      "bytes": 6844,
+      "sha256": "27aee917867fc5008937aaafefb42577a8d9ce5da11063d82df9ebfae981518e"
     },
     {
       "name": "categorie/file.html",
-      "bytes": 4502,
-      "sha256": "9ab684263e9a670a391df44ad62a2eda5a983d6651807f6bb69ce1220ca7e205"
+      "bytes": 4500,
+      "sha256": "eadea52db89174bec916208b73df56867e663704b8fce6b06065b147e7026102"
     },
     {
       "name": "categorie/foto.html",
-      "bytes": 6825,
-      "sha256": "dea4c84532001c58a4cf05bf22dec7d785fe10b88eda19f5a94c9218c6537433"
+      "bytes": 6754,
+      "sha256": "ca5831279536dc634c1bd070d165583a7651824320ed048a8e0a96dc8bdc9701"
     },
     {
       "name": "categorie/privacy.html",
-      "bytes": 5290,
-      "sha256": "ffb2fd035405d6e25294ce790a1e4476ecdcc15697a33417ea4e878b1229e89d"
+      "bytes": 5615,
+      "sha256": "6535a35d9b106d83ef236da1e09a3f68cfb5fffc53ddc377d34cd26df2b98685"
     },
     {
       "name": "categorie/sviluppo.html",
-      "bytes": 15711,
-      "sha256": "1e77aa2db2dbd44ef3f9e4495f806b7ecca440328e263aa94641e18c367c3179"
+      "bytes": 17426,
+      "sha256": "4501cbee9f632d201f66dc1a313033e2dc8a43f482138a53c5906a5e8b8e3046"
     },
     {
       "name": "categorie/utilita.html",
-      "bytes": 7066,
-      "sha256": "073db588582fcdf3b8841660f80f73664e239e1b6508c2d7b8749ed64759f30e"
+      "bytes": 7734,
+      "sha256": "0306e410d8c3571198bf51c789948d3f90c45db0aff353988c23cdd19eb9912c"
     },
     {
       "name": "favicon.svg",
@@ -1959,8 +1959,8 @@
     },
     {
       "name": "index.html",
-      "bytes": 49552,
-      "sha256": "d2cd986d425feff713ce344c6033c6e09d139d165e4c8cff91b23a583a7b3b23"
+      "bytes": 49652,
+      "sha256": "9ed63b5b61f6533984c670600ecfa1e80d4fea62cacf59666ab1e415eff5d1a7"
     },
     {
       "name": "logo-hero.svg",
@@ -1995,7 +1995,7 @@
     {
       "name": "sw.js",
       "bytes": 11349,
-      "sha256": "dc87922976ab6e354456c5bc9cf2e777591f210c34d82a5b378a42d623968234"
+      "sha256": "edd75635c46af9d3582daf9d51a6804f37f747585757625c9bf63a471f73fed9"
     },
     {
       "name": "terms-of-use.html",
@@ -2423,5 +2423,5 @@
       "sha256": "0e25904f52796d7fecf3e41ea642271ab178023f5cb8acb1f88e42b8355ed927"
     }
   ],
-  "cache": "xavert-shell-20261230-v55"
+  "cache": "xavert-shell-20261230-v56"
 }
