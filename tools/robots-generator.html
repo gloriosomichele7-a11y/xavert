@@ -161,28 +161,31 @@
                   />
                 </div>
 
-                <div class="form-group">
-                  <label for="crawlDelay">Crawl Delay (optional)</label>
-                  <input
-                    id="crawlDelay"
-                    type="number"
-                    min="0"
-                    step="1"
-                    placeholder="10"
-                  />
-                </div>
+                <details class="workspace-options">
+                  <summary>Crawl delay and sitemap</summary>
+                  <div class="form-group">
+                    <label for="crawlDelay">Crawl Delay (optional)</label>
+                    <input
+                      id="crawlDelay"
+                      type="number"
+                      min="0"
+                      step="1"
+                      placeholder="10"
+                    />
+                  </div>
 
-                <div class="form-group">
-                  <label for="sitemap">Sitemap URL</label>
-                  <input
-                    id="sitemap"
-                    type="url"
-                    placeholder="https://example.com/sitemap.xml"
-                    autocomplete="off"
-                    spellcheck="false"
-                  />
-                  <p class="robots-note">Use an absolute HTTP or HTTPS URL.</p>
-                </div>
+                  <div class="form-group">
+                    <label for="sitemap">Sitemap URL</label>
+                    <input
+                      id="sitemap"
+                      type="url"
+                      placeholder="https://example.com/sitemap.xml"
+                      autocomplete="off"
+                      spellcheck="false"
+                    />
+                    <p class="robots-note">Use an absolute HTTP or HTTPS URL.</p>
+                  </div>
+                </details>
 
                 <div class="button-grid robots-actions">
                   <button

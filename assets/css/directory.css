@@ -101,12 +101,12 @@ main:has(.grid .tool) {width:min(1480px,94%)}
 main .back {margin-top:4px;min-height:44px}
 main .back+div h1 {margin:4px 0 12px;font-size:clamp(1.45rem,2.4vw,2rem);text-align:start}
 main:has(.grid .tool) h2 {margin:14px 0 6px;font-size:1.04rem;line-height:1.35}
-main>div>.grid:has(.tool) {grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:9px;margin-block:0}
-main .grid .tool {display:grid;grid-template-columns:auto minmax(0,1fr);align-content:start;align-items:center;gap:3px 9px;min-height:0;padding:10px 12px;border-radius:12px}
+main>div>.grid:has(.tool) {grid-template-columns:repeat(auto-fill,minmax(min(100%,14.5rem),1fr));grid-auto-rows:1fr;gap:8px;margin-block:0}
+main .grid .tool {display:grid;grid-template-columns:auto minmax(0,1fr);align-content:start;align-items:start;gap:3px 9px;min-height:5.75rem;padding:10px;border-radius:12px}
 main .grid .tool::after {content:none}
 main .grid .tool strong {font-size:1rem;padding:0;text-wrap:pretty}
-main .grid .tool .tool-icon {width:30px;height:30px;border-radius:9px}
-main .grid .tool .tool-icon svg {width:18px;height:18px}
+main .grid .tool .tool-icon,#directory .tool-icon {grid-row:1/3;width:30px;height:30px;border-radius:9px}
+main .grid .tool .tool-icon svg,#directory .tool-icon svg {width:18px;height:18px}
 main .grid .tool :is(span:last-child,strong + strong) {grid-column:2;font-size:.9rem;line-height:1.35}
 #services .grid {gap:12px}
 #services .tile {gap:6px;padding:14px}
@@ -116,3 +116,7 @@ main .grid .tool :is(span:last-child,strong + strong) {grid-column:2;font-size:.
 #services .tile small {line-height:1.4}
 #directory .card-link {padding:10px;gap:3px 10px}
 #directory .card-link p {font-size:.92rem;line-height:1.4}
+
+@media(min-width:769px) and (max-height:740px) {
+  main .grid .tool {min-height:5rem;padding-block:8px}
+}

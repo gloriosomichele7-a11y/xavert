@@ -122,7 +122,7 @@ test("Natural tasks, Unicode and ambiguous requests", () => {
   const {search} = fixture();
   for (const q of ["Comment fusionner des PDF ?", "ＰＤＦ zusammenfügen", "połącz PDF", "合并PDF", "How can I merge PDF files?"])
     assert.equal(search(q).destination, "tools/merge-pdf.html", q);
-  for (const q of ["número fiscal", "nume\u0301ro fiscal", "رقم التعريف الضريبي", "Steueridentifikationsnummer"])
+  for (const q of ["número fiscal", "nume\u0301ro fiscal", "رقم التعريف الضريبي", "Steueridentifikationsnummer", "check tax id", "validate tax ID", "verifica codice fiscale italiano"])
     assert.deepEqual(search(q).results, ["tools/international-tax-toolkit.html"], q);
   assert.equal(search("please convert").destination, undefined);
 });

@@ -166,7 +166,7 @@
           <div class="tool-card-body">
             <div class="form-grid">
               <div class="form-group">
-                <label for="siteTitle">Meta Title</label>
+                <label for="siteTitle">Page title</label>
                 <input
                   id="siteTitle"
                   type="text"
@@ -178,7 +178,7 @@
               </div>
 
               <div class="form-group">
-                <label for="authorName">Meta Author</label>
+                <label for="authorName">Author</label>
                 <input
                   id="authorName"
                   type="text"
@@ -189,7 +189,7 @@
               </div>
 
               <div class="form-group full-width">
-                <label for="siteDescription">Meta Description</label>
+                <label for="siteDescription">Page description</label>
                 <textarea
                   id="siteDescription"
                   maxlength="500"
@@ -200,58 +200,63 @@
                 </div>
               </div>
 
-              <div class="form-group">
-                <label for="keywords">Meta Keywords</label>
-                <input
-                  id="keywords"
-                  type="text"
-                  maxlength="500"
-                  placeholder="tools, seo, converter, developer"
-                  autocomplete="off"
-                />
-              </div>
+              <details class="workspace-options full-width">
+                <summary>Keywords, indexing and sharing</summary>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="keywords">Meta Keywords</label>
+                    <input
+                      id="keywords"
+                      type="text"
+                      maxlength="500"
+                      placeholder="tools, seo, converter, developer"
+                      autocomplete="off"
+                    />
+                  </div>
 
-              <div class="form-group">
-                <label for="robotsMeta">Robots Meta</label>
-                <select id="robotsMeta">
-                  <option value="index, follow">index, follow</option>
-                  <option value="noindex, follow">noindex, follow</option>
-                  <option value="index, nofollow">index, nofollow</option>
-                  <option value="noindex, nofollow">noindex, nofollow</option>
-                </select>
-              </div>
+                  <div class="form-group">
+                    <label for="robotsMeta">Search engine instructions</label>
+                    <select id="robotsMeta">
+                      <option value="index, follow">index, follow</option>
+                      <option value="noindex, follow">noindex, follow</option>
+                      <option value="index, nofollow">index, nofollow</option>
+                      <option value="noindex, nofollow">noindex, nofollow</option>
+                    </select>
+                  </div>
 
-              <div class="form-group">
-                <label for="canonicalUrl">Canonical URL</label>
-                <input
-                  id="canonicalUrl"
-                  type="url"
-                  placeholder="https://example.com/page"
-                  autocomplete="off"
-                  spellcheck="false"
-                />
-              </div>
+                  <div class="form-group">
+                    <label for="canonicalUrl">Canonical URL</label>
+                    <input
+                      id="canonicalUrl"
+                      type="url"
+                      placeholder="https://example.com/page"
+                      autocomplete="off"
+                      spellcheck="false"
+                    />
+                  </div>
 
-              <div class="form-group">
-                <label for="imageUrl">Open Graph Image URL</label>
-                <input
-                  id="imageUrl"
-                  type="url"
-                  placeholder="https://example.com/image.jpg"
-                  autocomplete="off"
-                  spellcheck="false"
-                />
-              </div>
+                  <div class="form-group">
+                    <label for="imageUrl">Open Graph Image URL</label>
+                    <input
+                      id="imageUrl"
+                      type="url"
+                      placeholder="https://example.com/image.jpg"
+                      autocomplete="off"
+                      spellcheck="false"
+                    />
+                  </div>
 
-              <div class="form-group">
-                <label for="twitterCard">Twitter Card Type</label>
-                <select id="twitterCard">
-                  <option value="summary_large_image">
-                    summary_large_image
-                  </option>
-                  <option value="summary">summary</option>
-                </select>
-              </div>
+                  <div class="form-group">
+                    <label for="twitterCard">Twitter Card Type</label>
+                    <select id="twitterCard">
+                      <option value="summary_large_image">
+                        summary_large_image
+                      </option>
+                      <option value="summary">summary</option>
+                    </select>
+                  </div>
+                </div>
+              </details>
 
               <div class="form-group full-width">
                 <label for="output">Generated HTML</label>

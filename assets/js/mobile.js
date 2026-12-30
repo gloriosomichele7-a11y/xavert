@@ -202,7 +202,11 @@ function prepareWorkspace(main) {
     "lorem-ipsum-generator", "markdown-editor", "meta-tag-generator", "open-graph-generator",
     "qr-generator", "robots-generator", "sitemap-generator", "smart-spreadsheet-compare",
     "unix-timestamp-converter", "user-agent-parser", "word-character-counter",
-    "xml-json-converter", "yaml-json-converter", "file-hash-checker"
+    "xml-json-converter", "yaml-json-converter", "file-hash-checker",
+    "barcode-generator", "base64-toolkit", "cron-expression-generator", "env-generator",
+    "html-entity-encoder-decoder", "htaccess-generator", "http-header-analyzer",
+    "jwt-generator", "qr-code-scanner-reader", "regex-tester", "sql-minifier",
+    "sql-formatter", "xml-formatter-validator", "image-metadata-exif-cleaner"
   ]);
   const headings = main.querySelectorAll(".tool-card-header > .tool-card-title");
   for (const heading of headings) {
@@ -211,16 +215,19 @@ function prepareWorkspace(main) {
         (headings.length === 1 && singleTask.has(document.body.dataset.tool)))
       heading.classList.add("repeat-title");
   }
+  const sqlSettings = main.querySelector(".sql-settings");
+  const sqlHint = main.querySelector(".sql-note");
+  if (sqlSettings && sqlHint) disclosure(sqlSettings, "SQL dialect and formatting", sqlHint);
   const groups = [
     [".form-group:has(> .password-checkbox-row)", "Character options"],
-    [".css-options, .diff-options, .sql-settings, .regex-options-grid", "Advanced settings"],
+    [".css-options, .diff-options, .regex-options-grid", "Advanced settings"],
     [".jsfm-top-grid > aside.jsfm-panel:has(#operationSelect)", "Processing settings"],
-    [".fav-settings-grid, .bg-settings, .palette-settings", "Image settings"],
+    [".fav-settings-grid, .bg-settings", "Image settings"],
     [".xw-intro", "How the PDF page editor works"]
   ];
   for (const [selector, label] of groups) {
     for (const group of main.querySelectorAll(selector)) {
-      if (!group.closest("details") && !group.querySelector("input[type=file],[required]"))
+      if (!group.closest("details") && !group.querySelector("input[type=file],[required],[data-primary-action]"))
         disclosure(group, label);
     }
   }

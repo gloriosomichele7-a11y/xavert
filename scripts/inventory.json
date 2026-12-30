@@ -1,6 +1,6 @@
 {
   "count": 484,
-  "bytes": 21201690,
+  "bytes": 21206808,
   "files": [
     {
       "name": "404.html",
@@ -19,8 +19,8 @@
     },
     {
       "name": "assets/css/directory.css",
-      "bytes": 7973,
-      "sha256": "f9b359eba071d1a1059e5add9e3e7d07c9c05fa73a4ebd84e4b6bb116c3bf23c"
+      "bytes": 8163,
+      "sha256": "9d24f7921721f5369fe64c03c603411bf4dc7ec37ca8110f205cecd242ea182d"
     },
     {
       "name": "assets/css/editor.css",
@@ -84,13 +84,13 @@
     },
     {
       "name": "assets/css/theme.css",
-      "bytes": 13574,
-      "sha256": "aa27c120b813848c7a7bb3739df98d657317012a3bc75b8f3dc4cddd04aae474"
+      "bytes": 16956,
+      "sha256": "d7cee9e50a05d634c51067d5c3580a030f1e7f90fb7e2d98911e4ca12b897a1b"
     },
     {
       "name": "assets/css/toolkit-navigation.css",
-      "bytes": 3421,
-      "sha256": "20f164dd4244c196131e545c8c0484de254fc80fbdc765b246d3a818a7f52e75"
+      "bytes": 3550,
+      "sha256": "f9583751b350d125bf5bcbe4c3d08c5d1db775ce7672f4cbddf8e3ed48a75b95"
     },
     {
       "name": "assets/css/xavert-smart.css",
@@ -389,8 +389,8 @@
     },
     {
       "name": "assets/js/index.js",
-      "bytes": 39356,
-      "sha256": "7c9b46576d678edb58d0c4ebf5ece35710ddccfb511dafe85af8fbafe3cafd6d"
+      "bytes": 39480,
+      "sha256": "ec86143b7d6699d2634c191dec1c6b53bd8b5122d026514e38e9dff46257b587"
     },
     {
       "name": "assets/js/javascript-formatter-minifier.js",
@@ -434,8 +434,8 @@
     },
     {
       "name": "assets/js/mobile.js",
-      "bytes": 11742,
-      "sha256": "80f0b0096924f76dea67bea13485953732af3d14cb39fa6c6b587bb4baa615b3"
+      "bytes": 12262,
+      "sha256": "144b2b6c708f6e5f5e9662eec924860db62d1f8076db6c3db3ec667343b27df5"
     },
     {
       "name": "assets/js/open-graph-generator.js",
@@ -1919,13 +1919,13 @@
     },
     {
       "name": "categorie/dati.html",
-      "bytes": 6425,
-      "sha256": "70c351bbc7f7cfc0b555aa7783ccaffaa17c5df5940655c2d41e3099f182adfa"
+      "bytes": 6419,
+      "sha256": "3de0585877e83a43a4f5cb17ac872468873506c532fc494ce7de97bf0a0d71a8"
     },
     {
       "name": "categorie/documenti.html",
-      "bytes": 6351,
-      "sha256": "57ef0c5fda77146f6921f7d2986442415f6f70e58f82e6df5bf8bd2bf076b17e"
+      "bytes": 6358,
+      "sha256": "e15803aeb896fbbbe88f6770158b91afd946624ca044124cd5362ae7f328fa81"
     },
     {
       "name": "categorie/file.html",
@@ -1934,23 +1934,23 @@
     },
     {
       "name": "categorie/foto.html",
-      "bytes": 6808,
-      "sha256": "839ca9e552167446c2a904a658065124b21acf423d3bea7a9dc89aa6a0004caa"
+      "bytes": 6825,
+      "sha256": "dea4c84532001c58a4cf05bf22dec7d785fe10b88eda19f5a94c9218c6537433"
     },
     {
       "name": "categorie/privacy.html",
-      "bytes": 5288,
-      "sha256": "cf64f58f1fa4d3dd128406ec7f4cd6ebaecb30ec7dfed8a51774e132fa7f99ad"
+      "bytes": 5290,
+      "sha256": "ffb2fd035405d6e25294ce790a1e4476ecdcc15697a33417ea4e878b1229e89d"
     },
     {
       "name": "categorie/sviluppo.html",
-      "bytes": 15706,
-      "sha256": "ea800413b46bf716fa293242996c596540308ae828363ba84add50d16a67318e"
+      "bytes": 15711,
+      "sha256": "1e77aa2db2dbd44ef3f9e4495f806b7ecca440328e263aa94641e18c367c3179"
     },
     {
       "name": "categorie/utilita.html",
-      "bytes": 7084,
-      "sha256": "1a1a72361b5d58aed68151779c553c1b57fb92c65f8f3c1846f0828bbf99347d"
+      "bytes": 7066,
+      "sha256": "073db588582fcdf3b8841660f80f73664e239e1b6508c2d7b8749ed64759f30e"
     },
     {
       "name": "favicon.svg",
@@ -1959,8 +1959,8 @@
     },
     {
       "name": "index.html",
-      "bytes": 49714,
-      "sha256": "415303aa525e1cb4d2cb5cefcc850a521913727f8aed3e2fe492978d4aebbf5a"
+      "bytes": 49552,
+      "sha256": "d2cd986d425feff713ce344c6033c6e09d139d165e4c8cff91b23a583a7b3b23"
     },
     {
       "name": "logo-hero.svg",
@@ -1995,7 +1995,7 @@
     {
       "name": "sw.js",
       "bytes": 11349,
-      "sha256": "873139e905a8b9fc4014c394c5afae5e85ecd9fc1e6825308969fdeea524265e"
+      "sha256": "dc87922976ab6e354456c5bc9cf2e777591f210c34d82a5b378a42d623968234"
     },
     {
       "name": "terms-of-use.html",
@@ -2209,8 +2209,8 @@
     },
     {
       "name": "tools/international-tax-toolkit.html",
-      "bytes": 5790,
-      "sha256": "2cc52f95e3e497ce42d7c5101fb2c65357186503e83140d0132a046aa86edd31"
+      "bytes": 5819,
+      "sha256": "1a235b6fac3cade4d969694caaa8f40d25500541d62863f0a958a282384ea7a4"
     },
     {
       "name": "tools/javascript-formatter-minifier.html",
@@ -2254,13 +2254,13 @@
     },
     {
       "name": "tools/meta-tag-generator.html",
-      "bytes": 13240,
-      "sha256": "a36b9680b03e90c761564cf256bccbb488fbdbfa30d1852924ac2bdcedad66fd"
+      "bytes": 13657,
+      "sha256": "6ff70cd3e27f431e06f70227f217f62379c229c31cd87bbca6d86098c3dbf9a0"
     },
     {
       "name": "tools/open-graph-generator.html",
-      "bytes": 13512,
-      "sha256": "84be0329ffb07ed97824b67b2fb666db642470ad44fbed0544ea17e532ccaca0"
+      "bytes": 13812,
+      "sha256": "fb277049c5127f208aacb6084eb74a67430468c3bf9ac98d957c7b3541dd62fb"
     },
     {
       "name": "tools/password-generator.html",
@@ -2309,8 +2309,8 @@
     },
     {
       "name": "tools/robots-generator.html",
-      "bytes": 10685,
-      "sha256": "33054623116334005df0d8666a7616c4da7aa50865e71eda572078959b0183f2"
+      "bytes": 10867,
+      "sha256": "d2add8febd7ec386f5bba0b14f7c30b78596058cfaf85b1a7b0a186b87171039"
     },
     {
       "name": "tools/sitemap-generator.html",
@@ -2423,5 +2423,5 @@
       "sha256": "0e25904f52796d7fecf3e41ea642271ab178023f5cb8acb1f88e42b8355ed927"
     }
   ],
-  "cache": "xavert-shell-20261229-v54"
+  "cache": "xavert-shell-20261230-v55"
 }

@@ -183,7 +183,7 @@
           <div class="tool-card-body">
             <div class="form-grid">
               <div class="form-group">
-                <label for="pageTitle">OG Title</label>
+                <label for="pageTitle">Link title</label>
                 <input
                   id="pageTitle"
                   type="text"
@@ -206,7 +206,7 @@
               </div>
 
               <div class="form-group full-width">
-                <label for="pageDescription">OG Description</label>
+                <label for="pageDescription">Link description</label>
                 <textarea
                   id="pageDescription"
                   maxlength="500"
@@ -229,7 +229,7 @@
               </div>
 
               <div class="form-group">
-                <label for="imageUrl">OG Image URL</label>
+                <label for="imageUrl">Preview image URL</label>
                 <input
                   id="imageUrl"
                   type="url"
@@ -239,25 +239,30 @@
                 />
               </div>
 
-              <div class="form-group">
-                <label for="ogType">OG Type</label>
-                <select id="ogType">
-                  <option value="website">website</option>
-                  <option value="article">article</option>
-                  <option value="profile">profile</option>
-                  <option value="product">product</option>
-                </select>
-              </div>
+              <details class="workspace-options full-width">
+                <summary>Content type and Twitter card</summary>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="ogType">Content type</label>
+                    <select id="ogType">
+                      <option value="website">website</option>
+                      <option value="article">article</option>
+                      <option value="profile">profile</option>
+                      <option value="product">product</option>
+                    </select>
+                  </div>
 
-              <div class="form-group">
-                <label for="twitterCard">Twitter Card</label>
-                <select id="twitterCard">
-                  <option value="summary_large_image">
-                    summary_large_image
-                  </option>
-                  <option value="summary">summary</option>
-                </select>
-              </div>
+                  <div class="form-group">
+                    <label for="twitterCard">Twitter Card</label>
+                    <select id="twitterCard">
+                      <option value="summary_large_image">
+                        summary_large_image
+                      </option>
+                      <option value="summary">summary</option>
+                    </select>
+                  </div>
+                </div>
+              </details>
 
               <div class="form-group full-width">
                 <label for="output">Generated HTML</label>

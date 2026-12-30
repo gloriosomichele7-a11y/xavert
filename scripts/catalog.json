@@ -49,7 +49,10 @@
     "it": "Codice fiscale inverso, partita IVA e verifica massiva",
     "en": "Calculate Italian tax IDs, decode birth details and check international tax IDs in Excel or CSV.",
     "legacy": "documents",
-    "groups": ["utilita"]
+    "groups": [
+      "utilita"
+    ],
+    "summary": "Check tax ID formats and check digits. Calculate Italian tax codes."
   },
   "id-administrative": {
     "title": "ID document tools",
@@ -72,7 +75,7 @@
       "foto"
     ],
     "previous": "Image to Text OCR",
-    "summary": "Read and review text in multiple languages."
+    "summary": "Extract text from images in one or more languages."
   },
   "markdown-editor": {
     "title": "Markdown Editor",
@@ -122,24 +125,24 @@
   "background-remover": {
     "title": "Remove image backgrounds",
     "it": "Rimuovi lo sfondo dalle foto",
-    "en": "Remove image backgrounds automatically with browser-based AI and export transparent or custom-background images.",
+    "en": "Temporarily unavailable",
     "legacy": "images",
     "groups": [
       "foto"
     ],
     "previous": "Background Remover",
-    "summary": "Use AI to make the background transparent or replace it."
+    "summary": "Temporarily unavailable"
   },
   "image-upscaler": {
     "title": "Enlarge images with AI",
     "it": "Ingrandisci immagini",
-    "en": "Upscale JPG, PNG and WebP images by 2×, 3× or 4× with browser-based ESRGAN super resolution.",
+    "en": "Temporarily unavailable",
     "legacy": "images",
     "groups": [
       "foto"
     ],
     "previous": "AI Image Upscaler",
-    "summary": "Choose 2×, 3× or 4× and compare the result with the original."
+    "summary": "Temporarily unavailable"
   },
   "image-redact-annotate": {
     "title": "Hide details and annotate images",
@@ -323,7 +326,7 @@
       "dati",
       "sviluppo"
     ],
-    "summary": "Convert files between CSV, XLSX, JSON and XML."
+    "summary": "Convert between CSV, XLSX, JSON and XML."
   },
   "json-toolkit": {
     "title": "JSON tools",
@@ -448,7 +451,7 @@
       "utilita"
     ],
     "previous": "Case Converter",
-    "summary": "Switch text case or code naming styles."
+    "summary": "Change capitalization or convert variable names."
   },
   "diff-checker": {
     "title": "Compare text",
@@ -471,7 +474,7 @@
       "utilita",
       "privacy"
     ],
-    "summary": "Create passwords, passphrases and hashes.",
+    "summary": "Generate passwords, passphrases and hashes.",
     "previous": "Password Toolkit"
   },
   "lorem-ipsum-generator": {
@@ -543,7 +546,7 @@
       "sviluppo"
     ],
     "previous": "AI Task Brief Builder",
-    "summary": "Combine goals, sources and constraints."
+    "summary": "Write a prompt with goals, sources and constraints."
   },
   "ai-response-reviewer": {
     "title": "Review AI responses",
@@ -554,7 +557,7 @@
       "sviluppo"
     ],
     "previous": "AI Response Reviewer",
-    "summary": "Find claims, numbers and sources to verify."
+    "summary": "Flag claims and numbers for manual review."
   },
   "xml-formatter-validator": {
     "title": "Format and validate XML",

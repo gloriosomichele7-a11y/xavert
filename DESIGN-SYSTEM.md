@@ -43,7 +43,7 @@ Keep copy in the source template, catalog or a named set of messages. Use stable
 
 - **Directory** uses the XAVERT mark, central search, All tools and seven category cards. Each category links to named tasks with one concrete description. Use a single link for the card. Group long lists under descriptive headings.
 - **Single task** presents input, the primary action, feedback, result and download in reading order. Keep the action close to the fields. Avoid a sidebar for a short form.
-- **Toolkit** opens to a grouped operation menu made of full-width clickable cards. Every card has an icon, a plain-language name and a short description. Selecting a card opens the existing panel. The operation bar provides a clear return to all choices. Keep the original operation selector as a hidden, programmatic source for stable keys, deep links and existing handlers. Do not duplicate processing panels. Preserve inputs and results when switching. Confirm before discarding a result, and keep direct routes and fragments working.
+- **Toolkit** opens to a grouped operation menu with a single target covering each card. Every card has an icon, a plain-language name and a short description. Selecting a card opens the existing panel. The operation bar provides a clear return to all choices. Keep the original operation selector as a hidden, programmatic source for stable keys, deep links and existing handlers. Do not duplicate processing panels. Preserve inputs and results when switching. Confirm before discarding a result, and keep direct routes and fragments working.
 - **Editor** reserves a row for commands, a document list, a central preview and a property panel. On narrow screens wrap commands, use compact document navigation and collapsible properties. Scroll long panels inside their boundaries. Keep the preview independent of the output geometry. The standalone Compose PDF page is the reference.
 
 Provide a home link and a category return link. For tools in several categories prefer the referring local category if it is valid. Use the primary category for direct visits. Preserve public URLs, fragments, canonical links and structured data.
@@ -208,3 +208,31 @@ to the browser translator. Apply translate="no" to individual identifiers,
 personal values and imported cells. Never apply it to a whole results table.
 Retain local flags and the green shield. It identifies sources and does not
 indicate official assignment.
+
+## Compact layouts in v55
+
+Use auto-fill for tool and operation grids. Reserve empty columns when a
+group has few items. Start at 14.5rem per track, capped at the available
+width on small screens. Allow more space for localized text. Use an 8px
+gutter, a 30px icon box, a 1px border, 12px corners and 10px padding.
+The 5.75rem minimum drops to 5rem on short desktops. Allow text to grow. Match heights within
+each category group and within each row of operations. Portable navigation
+uses the same track behavior with a 13rem minimum for text links.
+
+Follow the OCR workflow. Keep input, main action and output together.
+On wide screens, place generated markup alongside its fields. At short
+desktop heights, reduce the initial editor height and preserve resizing.
+Never collapse a primary action, required field or file input. Keep palette
+size next to extraction. Use native details for indexing, sharing, crawl
+options and SQL formatting. Preserve labels, tab order and status messages.
+
+Keep search aliases separate from display copy. Label unavailable tools
+consistently in directory metadata and visible notices. A tax ID check
+cannot establish ownership. Treat browser translation results, language
+fixtures and direction changes as separate evidence.
+
+Run `node tests/compatibility.cjs chromium --layout` with the existing QA
+environment. Add `--shots` to capture representative desktop, tablet and
+phone views. Check 1366 × 640 first, then 768 × 1024, 390 × 844,
+320 × 640 RTL, 640 × 400 and a return to 1280 × 800. The 640px view
+models reflow at twice the scale of a 1280px window.

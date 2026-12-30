@@ -163,7 +163,7 @@
         "age-calculator": ["calculadora de edad", "calculer âge", "alter berechnen", "calcular idade"]
       };
       const taxAliases = [
-        "tax", "tax code", "tax id", "tax ids", "tax number", "tax identifier", "tax identification number",
+        "tax", "tax code", "tax id", "tax ids", "tax number", "tax identifier", "tax identification number", "check tax id", "validate tax id", "verify tax number", "verifica codice fiscale italiano", "identifiant fiscal français",
         "codice fiscale", "codice fiscale inverso", "partita iva", "vat", "vat number",
         "tin", "cf", "iva", "dni", "nie", "cpf", "pesel", "tva", "ust idnr",
         "btw", "nif", "uid", "utr", "ein", "pan", "belfiore", "omocodia",

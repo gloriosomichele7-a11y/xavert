@@ -140,6 +140,43 @@ async function run(engine){
       bitmap:!!window.createImageBitmap,timeout:!!AbortSignal.timeout,
       deflate:(()=>{try{return !!new DecompressionStream("deflate-raw")}catch{return false}})()
     })));
+    if(process.argv.includes("--layout")){
+      // Check the same document after resizing, including mobile layout restoration.
+      const failures=[];
+      page.on("pageerror",error=>failures.push([page.url(),error.message]));
+      for(const folder of ["categorie","tools"]) for(const file of fs.readdirSync(folder)){
+        if(!file.endsWith(".html"))continue;
+        const url="/"+folder+"/"+file;
+        await page.setViewportSize({width:1366,height:640});
+        await page.goto(url);
+        for(const [width,height,rtl] of [[1366,640],[768,1024],[390,844],[320,640,true],[640,400],[1280,800]]){
+          await page.setViewportSize({width,height});
+          const result=await page.evaluate(async rtl=>{
+            document.documentElement.dir=rtl?"rtl":"ltr";
+            await document.fonts.ready;
+            await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+            const visible=selector=>Array.from(document.querySelectorAll(selector)).filter(e=>e.getClientRects().length);
+            const cards=visible("main .grid .tool,main .op-card");
+            const actions=visible("main .button-grid");
+            return {
+              overflow:document.documentElement.scrollWidth-innerWidth,
+              cards:cards.filter(e=>e.getBoundingClientRect().bottom<=innerHeight).length,
+              actionBottom:Math.round(actions[0]?.getBoundingClientRect().bottom||0),
+              narrowResult:innerWidth>=960 && visible(".meta-output,.og-output").some(e=>e.offsetWidth<innerWidth/5),
+              hiddenPrimary:document.querySelectorAll(".workspace-options [data-primary-action]").length
+            };
+          },!!rtl);
+          if(result.overflow>1||result.hiddenPrimary||result.narrowResult)failures.push([url,width,result]);
+          console.log(url,width,JSON.stringify(result));
+          if(process.argv.includes("--shots") && [1366,768,390].includes(width) &&
+             /^(foto|sviluppo|image-toolkit|image-redact-annotate|international-tax-toolkit|image-to-text-ocr|meta-tag-generator|open-graph-generator|color-palette-extractor|pdf-toolkit)\.html$/.test(file))
+            await page.screenshot({path:"screenshots/v55/"+file.slice(0,-5)+"-"+width+"-after.png"});
+        }
+      }
+      assert.deepEqual(failures,[]);
+      assert.equal(external.size,0);
+      return;
+    }
     if(process.argv.includes("--mobile")){
       const model=engine==="webkit"?"iPhone 13":"Pixel 7";
       const mobile=await browser.newContext({...pw.devices[model],baseURL:origin,locale:"ar-EG",serviceWorkers:"block"});

@@ -35,7 +35,7 @@ async function upgrade(browser,baseURL){
   await page.goto("/tools/merge-pdf.html");
   await page.waitForSelector("#mergeTool",{state:"attached"});
   const taxPage="/tools/international-tax-toolkit.html?tool=validate&country=IT";
-  if(/-v5[123](?:-|$)/.test(old)){
+  if(/-v5[1234](?:-|$)/.test(old)){
     await page.goto(taxPage);
     await page.waitForSelector("#fields input");
     await page.waitForLoadState("networkidle");
@@ -91,7 +91,7 @@ async function upgrade(browser,baseURL){
   await check(tab);
   await tab.goto("/tools/merge-pdf.html");
   assert.ok(await tab.locator("#mergeTool").count());
-  if(/-v5[123](?:-|$)/.test(old)){
+  if(/-v5[1234](?:-|$)/.test(old)){
     await tab.goto(taxPage);
     assert.equal(await tab.textContent("h1"),"Tax ID");
     await tab.locator("#fields input").first().fill("RSSMRA80A01H501U");

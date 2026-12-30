@@ -54,7 +54,7 @@ body nav.shell-actions > :is(a,button):hover {border-color:currentColor}
 header button[aria-pressed=true] {background:var(--ink);color:var(--paper)}
 main {min-inline-size:0}
 main h1,main h2 {margin-block:.65em .3em;line-height:1.25}
-main nav {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.5rem}
+main nav {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,13rem),1fr));grid-auto-rows:1fr;gap:.5rem}
 main nav a {display:flex;align-items:center;overflow-wrap:anywhere;line-height:1.4}
 main :is(button,input,textarea) {box-sizing:border-box;min-inline-size:0;max-inline-size:100%}
 main button {white-space:normal;overflow-wrap:anywhere}

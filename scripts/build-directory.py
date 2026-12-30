@@ -23,7 +23,7 @@ groups = [
 
 summaries = {
     'documenti': 'Combine PDFs, extract text and edit documents.',
-    'foto': 'Remove backgrounds, enhance images and create color palettes.',
+    'foto': 'Crop and resize images, remove metadata and create color palettes.',
     'file': 'Create ZIP archives, rename files and verify their contents.',
     'dati': 'Compare spreadsheets and convert tables and data.',
     'utilita': 'Calculate intervals, convert units and create QR codes.',
