@@ -40,7 +40,6 @@ body :is(textarea,select,input):focus {font-size:max(16px,1rem)!important}
 #services .tile,.grid .tool {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 9px;padding:12px 10px;border-radius:15px;min-height:0}
 #services .tile {min-height:76px}
 #services .tile:after {display:none}
-#services .tile:last-child {grid-column:1/-1}
 .tile .icon,.tool .tool-icon {display:grid;place-items:center;width:34px;height:36px;border-radius:11px;color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,white)}
 .tile .icon svg,.tool-icon svg {width:21px;height:21px}
 #services .tile strong {font-size:clamp(13px,3.55vw,16px);line-height:1.25;padding:0}

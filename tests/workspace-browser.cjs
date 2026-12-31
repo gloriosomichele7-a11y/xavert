@@ -22,6 +22,17 @@ async function check(engine) {
     page.on("pageerror",err=>{ console.error(page.url(),err.message);process.exitCode=1; });
     page.on("dialog",dialog=>dialog.accept());
     const shots = process.argv.includes("--shots") && engine==="chromium";
+    await page.setViewportSize({width:1366,height:768});
+    await page.goto("/tools/text-toolkit.html?tool=case");
+    await page.fill("#caseInput","two words");
+    const filter = page.getByPlaceholder("Find an operation");
+    await filter.fill("case");
+    await filter.press("Enter");
+    assert.ok(await filter.evaluate(el=>document.activeElement===el));
+    assert.equal(await page.inputValue("#caseOutput"),"");
+    await page.press("#caseInput","Enter");
+    assert.equal(await page.inputValue("#caseOutput"),"TWO WORDS");
+    console.log(engine,"workspace search Enter PASS");
     if (process.argv.includes("--extra")) {
       await page.goto("/tools/compare-json.html");
       await page.fill("#compareA",'{"value":12}');
@@ -90,11 +101,21 @@ async function check(engine) {
         const snap = async name=>{
           const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
           if (overflow>1) throw Error(name+" overflow "+overflow);
-          if (shots) await page.screenshot({path:"screenshots/v57/"+width+"-"+theme+"-"+name+".png",fullPage:name==="home"});
+          if (shots) await page.screenshot({path:"screenshots/v58/"+width+"-"+theme+"-"+name+".png",fullPage:name==="home"});
         };
         await snap("home");
         assert.equal(await page.locator(".tile").count(),8);
-        if (shots && width===1366) await page.locator("#top .brand").screenshot({path:"screenshots/v57/logo-"+theme+".png"});
+        if (width <= 390) {
+          const cards = await page.locator(".tile").evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().toJSON()));
+          assert.equal(new Set(cards.map(c=>c.y)).size,4);
+          for (const [i,c] of cards.entries()) {
+            assert.equal(c.y,cards[i-i%2].y);
+            assert.equal(c.x,cards[i%2].x);
+            assert.ok(Math.abs(c.width-cards[0].width)<1);
+            assert.ok(Math.abs(c.height-cards[0].height)<1);
+          }
+        }
+        if (shots && width===1366) await page.locator("#top .brand").screenshot({path:"screenshots/v58/logo-"+theme+".png"});
         for (const [id,[title,,,keys]] of Object.entries(spaces)) {
           await page.locator(".tile."+id).click();
           await page.waitForSelector(".ws-nav."+id);

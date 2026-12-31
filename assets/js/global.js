@@ -304,7 +304,7 @@
       }
 
       // Enter belongs to the search combobox even during the capture phase.
-      if (target.closest("#universal-search")) return;
+      if (target.closest("#universal-search") || target.matches('.ws-nav input[type=search]')) return;
 
       /*
        * Xavert keyboard standard:

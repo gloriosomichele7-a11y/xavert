@@ -145,10 +145,13 @@ server.listen(0,"127.0.0.1",async()=>{
               field.blur();
             }
             if(${page==="pdf-toolkit"}){
-              const filter=document.querySelector(".op-menu input");
+              const filter=document.querySelector(".ws-nav input[type=search]");
               filter.value="rotate";
               filter.dispatchEvent(new Event("input"));
-              if(document.querySelectorAll(".op-card:not([hidden])").length!==1)throw Error("Operation search");
+              const links=[...document.querySelectorAll(".ws-nav details a")];
+              if(!links.some(a=>a.dataset.operationKey==="rotate" && !a.hidden) ||
+                 !links.some(a=>a.hidden) ||
+                 links.some(a=>a.hidden===a.textContent.toLowerCase().includes("rotate")))throw Error("Operation search");
               filter.value="";
               filter.dispatchEvent(new Event("input"));
               await window.savedTools;
@@ -243,7 +246,8 @@ server.listen(0,"127.0.0.1",async()=>{
               }
             }
             if(!footer || footer.scrollWidth>footer.clientWidth+1 || [...footer.querySelectorAll("a")].some(a=>a.getBoundingClientRect().height<44))throw Error("footer layout or targets ${page}");
-            const title=document.querySelector(".tool-hero h1");
+            const title=document.querySelector(".ws-layout:not(.ws-wide):has(.ws-multi) .ws-nav summary")
+              || document.querySelector(".tool-hero h1");
             if(title && title.clientWidth<180 && title.offsetHeight>110)throw Error("Narrow title ${page}");
             if(title){
               const original=title.textContent;

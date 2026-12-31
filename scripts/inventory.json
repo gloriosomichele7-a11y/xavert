@@ -1,6 +1,6 @@
 {
   "count": 486,
-  "bytes": 21077080,
+  "bytes": 21077082,
   "files": [
     {
       "name": "404.html",
@@ -49,8 +49,8 @@
     },
     {
       "name": "assets/css/mobile.css",
-      "bytes": 11423,
-      "sha256": "f0c331d67f526c459ec841e05ae360eb83f10b0651fb14d328666f59b4178e9c"
+      "bytes": 11377,
+      "sha256": "b7774fdbc3c794f13b285afe83452ca69a4c7b8bfa6ebd953b4b6a66bc1892e6"
     },
     {
       "name": "assets/css/pdf-compose.css",
@@ -324,8 +324,8 @@
     },
     {
       "name": "assets/js/global.js",
-      "bytes": 10575,
-      "sha256": "4035b9cc57947a5fe92d1e64d857657b547aa3039db10152fc610a30bd73a2c3"
+      "bytes": 10623,
+      "sha256": "b174030f818c6bc908c7ca6b80cc7d1bc623119d3d4563281a5d3bbe0eb31f19"
     },
     {
       "name": "assets/js/hash-generator.js",
@@ -2005,7 +2005,7 @@
     {
       "name": "sw.js",
       "bytes": 11409,
-      "sha256": "b044b28d02de660765387bf21648d3be619834700740b0a211dc51ba87c5b47c"
+      "sha256": "610483f9df9df9d3792d037f8269a448477b5e95e9e7f26d36f18347f6bf6c61"
     },
     {
       "name": "terms-of-use.html",
@@ -2433,5 +2433,5 @@
       "sha256": "f423e5d7f9db42febbee7513f28860a7d9be47d404a10cfadbce0ec444fd6325"
     }
   ],
-  "cache": "xavert-shell-20261230-v57"
+  "cache": "xavert-shell-20261230-v58"
 }

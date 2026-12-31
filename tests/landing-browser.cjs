@@ -26,6 +26,9 @@ async function checkPage(zoom) {
   }
   if (zoom) {
     root.style.zoom = "200%";
+    // Let the workspace ResizeObserver schedule and apply the narrow layout.
+    await frame();
+    await frame();
     await frame();
     if (root.scrollWidth > root.clientWidth+1) errors.push(["zoom",root.scrollWidth,root.clientWidth]);
   }
