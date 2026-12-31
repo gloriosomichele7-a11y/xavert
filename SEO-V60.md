@@ -43,17 +43,35 @@ I sette HTML pubblici coincidono con la v59 normalizzando i fine riga. Tutti han
 
 La sitemap passa da 93 a 91 URL. Le pagine /tools/background-remover.html e /tools/image-upscaler.html conservano URL, canonical e avviso con noindex, follow. Consentire il recrawl. Al ripristino verificare il funzionamento prima di togliere noindex e reinserire gli URL. Nessun lastmod perché i timestamp di generazione e i commit condivisi da più pagine non certificano la data di modifica sostanziale per ciascun URL.
 
-Aggiornati i testi About e i metadati di sei strumenti, mantenendo gli H1 pertinenti. Compose conserva il titolo specifico e riceve istruzioni nella guida dell'editor. Le schede correlate ora hanno anchor statiche anche nelle operazioni derivate dai template PDF e fogli di calcolo. Il rendering JS esistente rimane attivo. Nessuna modifica CSS, ai motori, agli otto workspace o ai percorsi operativi. I benefici di elaborazione locale e gratuità sono descritti per operazione, senza promettere assenza universale di rete, ad esempio per i dati linguistici OCR.
+Aggiornati i testi About e i metadati di sei strumenti, mantenendo gli H1 pertinenti. Compose conserva il titolo specifico e riceve istruzioni nella guida dell'editor. Le schede correlate ora hanno anchor statiche anche nelle operazioni derivate dai template PDF e fogli di calcolo. Il rendering JS esistente rimane attivo. Nessuna modifica ai motori, agli otto workspace o ai percorsi operativi. I benefici di elaborazione locale e gratuità sono descritti per operazione, senza promettere assenza universale di rete, ad esempio per i dati linguistici OCR.
 
 ## Collaudo locale
 
 * Node 24.21.0, `node --test "tests/*.test.cjs"` con 90 successi su 90 e nessun salto. Inclusi sincronizzazione dei template, alias, 20 operazioni, unicità di title e description, canonical, H1, immagini Open Graph e URL JSON-LD. Il nuovo test verifica schede HTML e coerenza dei metadati sui sette URL.
-* `node scripts/dependencies.cjs`, `node scripts/production.cjs` e variante `--qa` superati. SHA-256 aggiornati in DEPENDENCIES.json e scripts/inventory.json. QA con vercel.json comprende 486 file e 21.094.629 byte. Dist comprende 485 file e 21.092.408 byte. Riletti tutti i digest in dist e incrociati i 96 HTML con la sitemap. Cinque noindex previsti includono 404, offline, PDF Workspace e i due avvisi.
+* `node scripts/dependencies.cjs`, `node scripts/production.cjs` e variante `--qa` superati. SHA-256 aggiornati in DEPENDENCIES.json e scripts/inventory.json. QA con vercel.json comprende 486 file e 21.094.653 byte. Dist comprende 485 file e 21.092.432 byte. Riletti tutti i digest in dist e incrociati i 96 HTML con la sitemap. Cinque noindex previsti includono 404, offline, PDF Workspace e i due avvisi.
 * `node tests/site-audit.cjs` ha controllato 96 pagine, 98 azioni e 4.515 link. Nessun errore SEO o link rotto segnalato. Layout Chromium con 534 combinazioni su 89 pagine tra categorie e strumenti, da 320 a 1366 px, incluso RTL. Test mobile e workspace superati su Chromium, Firefox e WebKit in emulazione locale. Nessuna prova su telefoni fisici.
 * Superati Compose, editor, confronto, dati, identificativi, produttività, risorse, navigazione con 2.340 controlli su 15 selettori, riuso, ritorno, tax, portable, limited, header, landing, contatti, ricerca e storage. Manifest, preferiti offline su dist e misure locali vitals completati. Upgrade dal commit base con 52 risorse prima e dopo, zero perse, quattro impostazioni conservate. Le misure locali non rappresentano dati reali di utenti.
-* **Criticità preesistente.** `node tests/release-browser.cjs review` fallisce su #work-title chiaro con 2,961 contro 3, riprodotto su 82bf13f. Una copia diagnostica che registra tutti i rapporti senza arrestarsi al primo errore rileva per #work-title e #ai-title 2,961 in chiaro e 2,402 in scuro. I campioni di Compose e OCR superano le soglie. Nessuna modifica ai colori o alle soglie della suite. Valutare un intervento grafico separato.
+* La build finale mantiene `xavert-shell-20261231-v60`. Verificati anche i digest dei 486 file QA, la direttiva Allow /, il riferimento alla sitemap in robots.txt e la corrispondenza tra i 91 canonical indicizzabili e i 91 loc distinti.
 
-* Scansione axe completa senza violazioni segnalate, con alcuni controlli automatici inconclusivi. OCR locale inglese e francese entro le tolleranze, con un errore di punteggiatura per campione a 13 px. Su 31 esecuzioni browser della suite, 30 superate e una fallita per il contrasto indicato sopra.
+### Verifica conclusiva del contrasto · 1 gennaio 2027
+
+Il primo collaudo aveva registrato 30/31 prove browser. La diagnosi iniziale di contrasto insufficiente del testo era errata. Il punto minimo (169,5, 195) cadeva sul tracciato SVG del pulsante Indietro inserito nell'H1. I valori 2,961 e 2,402 confrontavano il testo con la freccia adiacente.
+
+L'unica modifica pubblica rispetto a `0ff209e` assegna esplicitamente `var(--ui-ink)` a `.hub-hero h1` in hub.css. I valori calcolati erano già ereditati dal tema. Restano invariati i colori percepiti, la geometria e il comportamento. L'inventario registra i 24 byte aggiuntivi.
+
+In `tests/release-browser.cjs review` la misura è ora obbligatoria per entrambi i titoli e le icone anche se axe non li segnala. Lo screenshot di misura rende trasparenti i glifi e nasconde solo il disegno SVG conservandone lo spazio. Il test confronta separatamente colore del testo e tratto della freccia con i pixel di sfondo del rispettivo rettangolo. Le soglie del testo restano invariate.
+
+| Elemento | Chiaro | Scuro | Soglia AA |
+|---|---:|---:|---:|
+| Work H1 | 12,768:1 | 13,511:1 | 3:1 |
+| AI H1 | 12,768:1 | 13,511:1 | 3:1 |
+| Freccia Indietro in entrambi i titoli | 4,341:1 | 5,641:1 | 3:1 |
+
+Minimi campionati in Edge a 1366 × 900. Riferimenti WCAG 2.2 [1.4.3 per testo grande](https://www.w3.org/TR/WCAG22/#contrast-minimum) e [1.4.11 per i componenti grafici](https://www.w3.org/TR/WCAG22/#non-text-contrast). La verifica riguarda questi elementi e non certifica l'intera piattaforma.
+
+**Esito finale del 1 gennaio 2027** — 90/90 test Node e 31/31 prove browser distinte superate, incluse la scansione axe completa, OCR inglese e francese e la verifica del contrasto aggiornata. L'upgrade da v59 conserva 52 risorse su 52 e quattro impostazioni. Nessun cambio di versione della cache rispetto a 0ff209e.
+
+L'audit generale ha richiesto tre tentativi. Il primo è scaduto, il secondo ha registrato un errore nel caricamento dinamico di workspace.js sul collegamento ZIP. La stessa prova isolata, senza modifiche al codice o ai tempi di attesa, ha superato i controlli su 96 pagine, 98 azioni e 4.515 link. Un controllo aggiuntivo su dist ha aperto correttamente /tools/file-toolkit.html?tool=zip in dieci sessioni nuove di Edge alternate fra 390 e 1366 px. La causa dell'errore intermittente resta indeterminata.
 
 ## Monitoraggio
 

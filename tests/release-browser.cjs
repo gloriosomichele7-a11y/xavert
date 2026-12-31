@@ -201,6 +201,16 @@ async function review(browser,baseURL){
         if(list) list.style.maxHeight="none";
         const result=await axe.run({runOnly:["color-contrast"]});
         const nodes=result.incomplete.flatMap(r=>r.nodes.map(n=>n.target[0]));
+        const title=document.querySelector("#work-title, #ai-title");
+        if(title){
+          const selector="#"+title.id;
+          nodes.push(selector);
+          // The back arrow is a separate foreground inside the heading.
+          // Preserve its layout while exposing the background for both samples.
+          const icon=title.querySelector(".shell-back svg");
+          nodes.push(selector+" .shell-back svg");
+          icon.style.visibility="hidden";
+        }
         if(document.querySelector("#xePlus"))nodes.push("#xePlus");
         const rows=[];
         for(const selector of new Set(nodes)){
@@ -213,8 +223,9 @@ async function review(browser,baseURL){
             range.selectNodeContents(node.lastChild);
             rect=range.getBoundingClientRect();
           }
-          rows.push({selector,color:css.color,rect:[rect.left,rect.top,rect.right,rect.bottom],
-            threshold:parseFloat(css.fontSize)>=(Number(css.fontWeight)>=700?18.67:24)?3:4.5});
+          const icon=node.matches(".shell-back svg");
+          rows.push({selector,color:icon?css.stroke:css.color,rect:[rect.left,rect.top,rect.right,rect.bottom],
+            threshold:icon || parseFloat(css.fontSize)>=(Number(css.fontWeight)>=700?18.67:24)?3:4.5});
           node.style.webkitTextFillColor="transparent";
         }
         return rows;
@@ -239,6 +250,8 @@ async function review(browser,baseURL){
         });
       },{data:png.toString("base64"),samples});
       console.log(url,theme,ratios.length,Math.min(...ratios.map(r=>r.ratio)));
+      for(const row of ratios.filter(r=>/^#(work|ai)-title/.test(r.selector)))
+        console.log(theme,row.selector,row.ratio,row.threshold);
       assert.deepEqual(ratios.filter(r=>!Number.isFinite(r.ratio)||r.ratio<r.threshold),[]);
     }
   }

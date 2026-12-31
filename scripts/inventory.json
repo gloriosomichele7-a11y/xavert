@@ -1,6 +1,6 @@
 {
   "count": 486,
-  "bytes": 21094629,
+  "bytes": 21094653,
   "files": [
     {
       "name": "404.html",
@@ -39,8 +39,8 @@
     },
     {
       "name": "assets/css/hub.css",
-      "bytes": 5797,
-      "sha256": "2576908470b7c3d09750577dadf2435dad852793b4cba41daa2c544c960b74e2"
+      "bytes": 5821,
+      "sha256": "906a108744a9c85a8324b7633200738c1992b48730e123f5b58f038051172d80"
     },
     {
       "name": "assets/css/id-administrative.css",
