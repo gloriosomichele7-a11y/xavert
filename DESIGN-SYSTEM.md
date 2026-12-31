@@ -257,6 +257,16 @@ phone views. Check 1366 × 640 first, then 768 × 1024, 390 × 844,
 320 × 640 RTL, 640 × 400 and a return to 1280 × 800. The 640px view
 models reflow at twice the scale of a 1280px window.
 
+## Navigation and operation layout in v59
+
+Use one coral Back button at the inline start of the workspace heading. On other internal pages, place it with the page title. Keep the home page free of Back controls. Home, Search, Saved and the theme switch retain their positions. The button has a 44 × 44 CSS pixel target, an accessible name, a tooltip and a visible focus ring. Mirror the arrow for RTL.
+
+Use the previous same-origin history entry when available. Older browsers use the same-origin referrer and the toolkit history marker. Direct visits fall back to Home. Keep navigation state free of document data. Use the browser's leave warning for work in progress. Browsers may suppress the warning before user interaction.
+
+Show the active operation and a short description before its controls. Keep file restrictions beside the input and examples secondary. Place the PDF page editor link after the PDF controls. Use a native How it works disclosure for steps and About This Tool for reference content. End with Related tools when links remain outside the current workspace.
+
+Edit the shared shell and workspace in `portable/`. Regenerate with `node scripts/platform.cjs --write` and `python scripts/build-directory.py`. Refresh both inventories with `node scripts/dependencies.cjs --write` followed by `node scripts/update-inventory.cjs --write`. Run `node tests/workspace-browser.cjs chromium --shots` for the light and dark screenshots at 1366, 768 and 390 CSS pixels in `screenshots/v59/`.
+
 ## Section headings in v56
 
 Use one h2 per group in the expanded home directory and on category pages. The category supplies the accent and the home icon. On category pages, the first active tool supplies the group icon. A single ungrouped grid needs only its h1. Keep decorative SVGs hidden from screen readers. Use 1.16rem at weight 800, a 1.22 line height and a 0.45rem inline gap. Preserve 14px above and 6px below category headings. Keep the 1rem card title and omit vertical rules. Dark mode mixes the accent with white. Allow wrapping at narrow widths.

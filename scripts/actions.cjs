@@ -96,6 +96,8 @@ for (const [group,slug,mode,name,subtitle,description,guide] of actions) {
       throw Error("Missing native operation "+slug);
   }
   if (mode==="compose") {
+    // The full editor template already links to the PDF page editor.
+    html = html.replace(/      <p class="tool-route"><a href="pdf-workspace\.html">.*<\/p>\n\n/, "");
     // Reuse the toolkit's native fields and option values unchanged.
     const fields = new Map();
     const panel = /<section id="composeTool"[\s\S]*?<\/section>/;

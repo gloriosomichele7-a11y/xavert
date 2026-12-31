@@ -297,6 +297,12 @@ const PdfCompose = (() => {
     const canvas=el("Canvas"), ctx=canvas.getContext("2d");
     check(ctx && typeof Worker==="function","Canvas and worker support required.");
     let width=210,height=297,items=[],sheet=0,sheets=1,current=null,drag=null;
+    window.addEventListener("beforeunload", event => {
+      if (items.length) {
+        event.preventDefault();
+        event.returnValue = true;
+      }
+    });
     const fields=["x","y","w","h","angle","l","r","t","b"];
     const input=key=>el(key[0].toUpperCase()+key.slice(1));
     const status=message=>el("Status").textContent=message;

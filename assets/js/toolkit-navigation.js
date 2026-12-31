@@ -344,7 +344,7 @@
       const url=new URL(location.href);
       url.hash="";
       url.searchParams.set("tool",key);
-      history.pushState({xavertOperation:key},"",url);
+      history.pushState({xavertOperation:key,operationStep:true},"",url);
       show(key,true);
     }
     window.workspaceAdapter = {engine:name, fixed:!!published, current:()=>active, navigate};

@@ -234,7 +234,27 @@ const AppShell = (() => {
     return details;
   }
 
-  return Object.freeze({disclosure, savedTools, navigation, normalizeSearch, theme, openDialog, identify});
+  function backButton(home) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "shell-back";
+    button.title = "Go back";
+    button.setAttribute("aria-label", button.title);
+    button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>';
+    button.onclick = () => {
+      // Navigation entries exclude other origins. A gap means an external visit.
+      const nav = window.navigation;
+      const previous = nav?.entries().find(entry => entry.index === nav.currentEntry.index - 1);
+      const internal = nav?.currentEntry ? previous?.url :
+        history.state?.operationStep || (history.length > 1 && document.referrer &&
+          new URL(document.referrer).origin === location.origin);
+      if (internal) history.back();
+      else location.assign(home);
+    };
+    return button;
+  }
+
+  return Object.freeze({backButton, disclosure, savedTools, navigation, normalizeSearch, theme, openDialog, identify});
 })();
 // END shell
 (() => {
@@ -288,6 +308,7 @@ const AppShell = (() => {
       search.setAttribute("aria-haspopup", "dialog");
       import("/assets/js/header-search.js");
     }
+    if (!home) document.querySelector("h1")?.prepend(AppShell.backButton("/"));
     const category = document.querySelector(".category-return");
     if (category && document.referrer) {
       const from = new URL(document.referrer);

@@ -133,13 +133,11 @@ function disclosure(node, label, ...rest) {
 }
 
 function prepareWorkspace(main) {
-  // Direct routes already identify the operation. Keep their supporting text
-  // with the tips, after the controls, without duplicating it on rotation.
+  // Keep the summary with the title and the instructions below the controls.
   const guide = main.querySelector(".tool-hero .route-guide");
   const reference = main.querySelector(".about-card, .info[aria-labelledby=related-tools-title]");
   if (guide && reference) {
-    const intro = main.querySelector(".tool-hero > .tool-route");
-    if (intro) guide.querySelector("summary").after(intro);
+    guide.querySelector("summary").textContent = "How it works";
     reference.before(guide);
   }
   const title = main.querySelector("h1")?.textContent.trim().toLowerCase();
@@ -170,8 +168,7 @@ function prepareWorkspace(main) {
     [".form-group:has(> .password-checkbox-row)", "Character options"],
     [".css-options, .diff-options, .regex-options-grid", "Advanced settings"],
     [".jsfm-top-grid > aside.jsfm-panel:has(#operationSelect)", "Processing settings"],
-    [".fav-settings-grid, .bg-settings", "Image settings"],
-    [".xw-intro", "How the PDF page editor works"]
+    [".fav-settings-grid, .bg-settings", "Image settings"]
   ];
   for (const [selector, label] of groups) {
     for (const group of main.querySelectorAll(selector)) {
@@ -179,11 +176,13 @@ function prepareWorkspace(main) {
         disclosure(group, label);
     }
   }
-  for (const description of main.querySelectorAll(".tool-card-header > .tool-card-description")) {
-    if (guide && document.body.dataset.startOperation && headings.length === 1 && !description.children.length)
-      guide.append(description);
-    else if (description.textContent.trim().length > 105 && !description.children.length)
-      disclosure(description, "How it works");
+  const intro = main.querySelector(".xw-intro");
+  if (intro && !intro.closest("details")) disclosure(intro, "How it works");
+  if (guide && document.body.dataset.startOperation) {
+    for (const description of main.querySelectorAll(".tool-card-header > .tool-card-description")) {
+      if (!description.children.length && description.textContent.trim().length < 105)
+        description.hidden = true;
+    }
   }
 }
 

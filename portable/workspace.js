@@ -1,5 +1,5 @@
 // The host supplies route metadata and an optional in-page operation adapter.
-async function mountWorkspace({spaces, routes, aliases}, getOperations) {
+async function mountWorkspace({spaces, routes, aliases, instructions = {}}, getOperations) {
   if (document.readyState !== "complete")
     await new Promise(resolve => window.addEventListener("load", resolve, {once:true}));
   const main = document.querySelector("main");
@@ -34,6 +34,8 @@ async function mountWorkspace({spaces, routes, aliases}, getOperations) {
   nav.setAttribute("aria-label", title);
   const heading = create("strong",title);
   heading.prepend(icon(path));
+  const back = main.querySelector(".shell-back") || AppShell.backButton("../");
+  heading.prepend(back);
   const picker = create("details");
   const summary = create("summary");
   const list = create("div");
@@ -105,12 +107,19 @@ async function mountWorkspace({spaces, routes, aliases}, getOperations) {
       }
     });
   }
+  const bar = main.querySelector(".op-bar");
+  const description = create("p");
+  description.className = "ws-description";
+  if (bar && !adapter?.fixed) bar.after(description);
   function sync() {
     const key = adapter?.current() || fixed;
     const active = links.get(engine + (key ? "/" + key : "")) || links.get(page);
     for (const a of links.values()) a.removeAttribute("aria-current");
     active?.setAttribute("aria-current","page");
     summary.textContent = active?.textContent || routes[engine]?.[0] || title;
+    const operation = operations.find(item => item.slug === engine && item.key === key);
+    description.textContent = operation?.description || "";
+    description.hidden = !description.textContent;
     if (wide && active) list.scrollTop = Math.max(0,active.offsetTop - list.clientHeight / 2);
   }
   main.before(layout);
@@ -127,9 +136,27 @@ async function mountWorkspace({spaces, routes, aliases}, getOperations) {
     else if (section) {
       const fold = create("details");
       const label = create("summary","Related tools");
-      section.before(fold);
+      main.append(fold);
+      section.querySelector("h2")?.setAttribute("hidden","");
       fold.append(label,section);
     }
+  }
+  // Keep technical notes with the controls. Short panel summaries are
+  // already supplied by the operation catalog.
+  if (description.isConnected) {
+    for (const note of main.querySelectorAll(".tool-card-header > .tool-card-description")) {
+      if (!note.children.length && note.textContent.trim().length < 105)
+        note.classList.add("ws-summary");
+    }
+  }
+  const about = main.querySelector(".about-card");
+  if (about && !main.querySelector(".route-guide, .xw-intro")) {
+    const help = create("details");
+    help.className = "route-guide";
+    const steps = instructions[engine] ||
+      "Choose an operation from the workspace menu. Save your results before switching tools or leaving this page.";
+    help.append(create("summary","How it works"), create("p",steps));
+    about.before(help);
   }
   window.addEventListener("workspacechange",sync);
   // Only desktop has a second layout. Avoid observing mobile form height changes.

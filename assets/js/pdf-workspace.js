@@ -23,6 +23,12 @@
   let undoStack = [];
   let log = [];
   let downloadCounter = 0;
+  window.addEventListener("beforeunload", event => {
+    if (busy || undoStack.length) {
+      event.preventDefault();
+      event.returnValue = true;
+    }
+  });
 
   const fmtSize = (bytes) => `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
   const pdfReady = () => Boolean(window.PDFLib?.PDFDocument);

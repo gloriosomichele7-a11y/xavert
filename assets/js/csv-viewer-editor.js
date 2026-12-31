@@ -60,6 +60,12 @@ function initCsvViewerEditor() {
   }
 
   let csvData = [];
+  window.addEventListener("beforeunload", event => {
+    if (csvData.length) {
+      event.preventDefault();
+      event.returnValue = true;
+    }
+  });
   let currentDelimiter = ",";
   let sortDirection = 1;
   let sortedColumn = -1;

@@ -222,7 +222,20 @@ for slug, (name, summary, path, engines) in spaces.items():
         routes[key] = [catalog[key]['title'], tool_icon(key, True)]
 aliases = {k:t['operation'] for k,t in catalog.items() if 'operation' in t}
 assert set(routes) | set(aliases) == {k for k,t in catalog.items() if not t.get('suspended')}
-config = dict(spaces=spaces, routes=routes, aliases=aliases)
+instructions = {
+    "pdf-toolkit": "Select your files, check the page order and settings, then run the operation. Download the new PDF or archive before leaving.",
+    "word-toolkit": "Choose a DOCX file and process it. Review the selected view before copying or downloading the content.",
+    "text-toolkit": "Paste your text and choose the settings. Run the operation, then copy the result or reuse it in another operation.",
+    "image-toolkit": "Choose an image and adjust the settings. Process the image, then download it or use the result as your next input.",
+    "file-toolkit": "Select your files or archive. Review the file names and contents before downloading the result.",
+    "spreadsheet-toolkit": "Choose a spreadsheet and check the sheet and column settings. Review the result before exporting it.",
+    "json-toolkit": "Paste JSON or load a file. Run the selected operation and correct any reported errors before copying the result.",
+    "date-time-toolkit": "Enter the dates or times and check the units. Review the result with the selected time zone in mind.",
+    "password-toolkit": "Choose the length and character options for new passwords. Use sample values when checking password strength.",
+    "markdown-editor": "Write or paste Markdown. Check the preview and save a copy as Markdown or HTML.",
+    "csv-viewer-editor": "Open a CSV file or create a table. Edit the cells, then download a copy to keep your changes."
+}
+config = dict(spaces=spaces, routes=routes, aliases=aliases, instructions=instructions)
 write('assets/js/workspace.js', read('portable/workspace.js') + '\nmountWorkspace(' + json.dumps(config,ensure_ascii=False,separators=(',',':')) + ''', async () => {
   if (!window.xavertOperations) await import("/assets/js/toolkit-navigation.js");
   return window.xavertOperations;

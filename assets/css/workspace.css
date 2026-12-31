@@ -7,7 +7,7 @@
 .ws-nav {display:block;position:relative;margin:12px auto;width:94%;box-sizing:border-box;padding:10px;border:1px solid #d6dfec;border-radius:16px;background:white;color:#142943;font:500 15px/1.35 system-ui;text-align:start;overflow-wrap:anywhere}
 [data-theme=dark] .ws-nav {background:#18253b;color:#eff5ff;border-color:#485970}
 .ws-nav :is(strong,a) {display:flex;align-items:center;gap:10px;padding:8px;min-height:44px;box-sizing:border-box}
-.ws-nav strong {font-size:1.08rem;color:var(--space-color)}
+.ws-nav strong {padding:0;gap:6px;font-size:1.08rem;color:var(--space-color)}
 .ws-nav svg {width:20px;height:20px;flex:none;fill:none;stroke:var(--space-color);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ws-nav strong svg {width:26px;height:26px}
 .ws-nav details {padding:0;border:0;margin:0;background:transparent}
@@ -34,6 +34,10 @@
 .ws-layout .ws-main .pdf-tool-panel .tool-card-title {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 .ws-layout .ws-main > details > summary {cursor:pointer;padding:12px 0;font-weight:600}
 @media print {.ws-nav {display:none}.ws-layout.ws-wide {display:block}}
+.ws-description {margin:0 0 12px;font-size:.96rem;line-height:1.45;text-align:start;overflow-wrap:anywhere}
+.ws-main:has(.ws-description:not([hidden])) .ws-summary {display:none}
+.ws-main .route-guide {text-align:start;margin:10px 0}
+.ws-main .route-guide summary {min-height:44px;box-sizing:border-box}
 .ws-nav a[hidden] {display:none}
 .ws-nav input[type=search] {box-sizing:border-box;min-width:0;width:100%;margin:6px 0;padding:9px;border:1px solid currentColor;border-radius:9px;background:transparent;color:inherit;font:inherit}
 .ws-nav input[type=search]::placeholder {color:inherit;opacity:.82}

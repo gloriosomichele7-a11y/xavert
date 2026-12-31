@@ -48,6 +48,12 @@ function initMarkdownEditor() {
     typeof purifier.sanitize === "function";
 
   let currentHtml = "";
+  window.addEventListener("beforeunload", event => {
+    if (markdownInput.value) {
+      event.preventDefault();
+      event.returnValue = true;
+    }
+  });
   let fallbackWarningShown = false;
 
   function setInlineMessage(text, type) {

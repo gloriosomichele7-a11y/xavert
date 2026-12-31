@@ -115,8 +115,14 @@ server.listen(0,"127.0.0.1",async()=>{
             for(let i=0;i<100 && !document.querySelector("#mobile-style")?.sheet;i++)await new Promise(r=>setTimeout(r,30));
             if(!document.querySelector("#mobile-tabs")?.offsetHeight)throw Error("Missing dock ${page}");
             if(${operations}){
-              document.querySelector(".op-card").click();
-              if(!document.querySelector(".op-bar")?.offsetHeight)throw Error("Missing operation ${page}");
+              for(let i=0;i<100 && !document.querySelector(".ws-nav [aria-current]");i++)await new Promise(r=>setTimeout(r,30));
+              const picker=document.querySelector(".ws-nav details");
+              picker.open=true;
+              const active=picker.querySelector("[aria-current]");
+              if(!active?.offsetHeight)throw Error("Missing operation ${page}");
+              if(active.hasAttribute("data-operation-key"))active.click();
+              else picker.open=false;
+              if(picker.open)throw Error("Operation menu still open ${page}");
               window.scrollTo({top:0,behavior:"instant"});
             }
           })()`});
@@ -247,6 +253,7 @@ server.listen(0,"127.0.0.1",async()=>{
             }
             if(!footer || footer.scrollWidth>footer.clientWidth+1 || [...footer.querySelectorAll("a")].some(a=>a.getBoundingClientRect().height<44))throw Error("footer layout or targets ${page}");
             const title=document.querySelector(".ws-layout:not(.ws-wide):has(.ws-multi) .ws-nav summary")
+              || document.querySelector(".ws-wide .ws-multi .op-current")
               || document.querySelector(".tool-hero h1");
             if(title && title.clientWidth<180 && title.offsetHeight>110)throw Error("Narrow title ${page}");
             if(title){
@@ -311,8 +318,8 @@ server.listen(0,"127.0.0.1",async()=>{
               options.open=true;
               input.click();
               options.open=false;
-              $(".op-back").click();
-              $(".op-card").click();
+              $('.ws-nav [data-operation-key="passphrase"]').click();
+              $('.ws-nav [data-operation-key="generator"]').click();
               if(input.checked)throw Error("Lost settings");
             }
             for(const control of document.querySelectorAll("main button,main textarea,main input,main a[download],main output")){

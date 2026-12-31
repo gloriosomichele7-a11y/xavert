@@ -1,6 +1,6 @@
 {
   "count": 486,
-  "bytes": 21077082,
+  "bytes": 21081609,
   "files": [
     {
       "name": "404.html",
@@ -69,8 +69,8 @@
     },
     {
       "name": "assets/css/site-header.css",
-      "bytes": 5241,
-      "sha256": "e7d61453c6314c94b7151388beb5135c44f6de2191d0f9dca49f52856b13e1dd"
+      "bytes": 6046,
+      "sha256": "b7d891d67c8ecfccd6e3b2ffa19fde55fb3423add5454ebe6dafa48379870454"
     },
     {
       "name": "assets/css/storage-cleaner.css",
@@ -94,8 +94,8 @@
     },
     {
       "name": "assets/css/workspace.css",
-      "bytes": 4589,
-      "sha256": "628662aa192b2391fb2df9d20e2014413264d673f48130a5a09579cadf36291a"
+      "bytes": 4911,
+      "sha256": "8598ba3776ebb9ffef373645283220ec8f25b995c829ea0adfd65cd46f080515"
     },
     {
       "name": "assets/css/xavert-smart.css",
@@ -264,8 +264,8 @@
     },
     {
       "name": "assets/js/csv-viewer-editor.js",
-      "bytes": 23704,
-      "sha256": "4c25f2b78b5b5e33fcd24328d069b1c9c1aa8f6457c9be8d292c71bcbe55ace8"
+      "bytes": 23857,
+      "sha256": "86631dcbaaf371a093fcae40992c579d398a14ecd30d82b2466f245c8048a0fc"
     },
     {
       "name": "assets/js/data-converter.js",
@@ -424,8 +424,8 @@
     },
     {
       "name": "assets/js/markdown-editor.js",
-      "bytes": 19223,
-      "sha256": "0ab4778e7cf72d75bd74ef5c88952afa762d1ae0c11d452c1484b90bbeebfac5"
+      "bytes": 19381,
+      "sha256": "105e47e3aaf4cab31949fb94e411caba9705c04742c7ba046430a62a8abb1ff5"
     },
     {
       "name": "assets/js/markup-generator.js",
@@ -439,8 +439,8 @@
     },
     {
       "name": "assets/js/mobile.js",
-      "bytes": 10089,
-      "sha256": "c2072277966b7fc2b3c376e64fc8c1ec17bd7bc2daa88034b302a4643ce74fe5"
+      "bytes": 9929,
+      "sha256": "d37b1a8eccc2eaf1f0bd4cce06e61ba4e88ec58664b8240eeb7d9783162fc788"
     },
     {
       "name": "assets/js/open-graph-generator.js",
@@ -459,8 +459,8 @@
     },
     {
       "name": "assets/js/pdf-compose.js",
-      "bytes": 23887,
-      "sha256": "08781dba2dd0f165be6d4631b6f48c7de8bfc860eaf62e37314e5ea9dac85546"
+      "bytes": 24050,
+      "sha256": "69283b9ea3c4ffea52511726fac3d3b60d2da246b7b6a53a3103fb06dccb1f8c"
     },
     {
       "name": "assets/js/pdf-merge-worker.js",
@@ -474,8 +474,8 @@
     },
     {
       "name": "assets/js/pdf-workspace.js",
-      "bytes": 24520,
-      "sha256": "8e56a8bed66b423fb5cbb2300d27bd2539ace592551bb613e818b430fc32bac5"
+      "bytes": 24683,
+      "sha256": "346f84205b02f9302ccf5676830170bcc5fc087bf5fed5daf2fa60d6ff281811"
     },
     {
       "name": "assets/js/pwa-install.js",
@@ -579,13 +579,13 @@
     },
     {
       "name": "assets/js/theme.js",
-      "bytes": 14270,
-      "sha256": "ffcbd507ccaef3d4e090a058b1552dd18f53ab5488b7871c6bd52f5a03ec777e"
+      "bytes": 15257,
+      "sha256": "0470b3c037c6116f112ff0e61d34c63f6876d8b57affdf588eeb8fcbebba16a3"
     },
     {
       "name": "assets/js/toolkit-navigation.js",
-      "bytes": 19732,
-      "sha256": "d7f64b2e5cf0b891e592d292a5ed7fc125b769eaa793c704d929f35398621f88"
+      "bytes": 19751,
+      "sha256": "afce9b0e3cb263c76fec2eef068a6bf334275ebe09cd1a09f27217196d523ea6"
     },
     {
       "name": "assets/js/unit-converter.js",
@@ -1899,8 +1899,8 @@
     },
     {
       "name": "assets/js/workspace.js",
-      "bytes": 17486,
-      "sha256": "5cacb4d7ea2d4c5425863f46da16abe6f679d4968ac84cc60ffb2b30ff66ac3e"
+      "bytes": 20245,
+      "sha256": "c109f7b3f1d3c6468a4fbc84230ee9642e9ffa30d1cfd57b8906eb5bafdbc2ef"
     },
     {
       "name": "assets/js/xavert-smart.js",
@@ -2005,7 +2005,7 @@
     {
       "name": "sw.js",
       "bytes": 11409,
-      "sha256": "610483f9df9df9d3792d037f8269a448477b5e95e9e7f26d36f18347f6bf6c61"
+      "sha256": "be993e332fb4d474f2c9b3f6481593beb8c59f6646e2ef9ed7a11798083085d2"
     },
     {
       "name": "terms-of-use.html",
@@ -2074,18 +2074,18 @@
     },
     {
       "name": "tools/compress-image.html",
-      "bytes": 20349,
-      "sha256": "391bbd8507c530bf412ca17407253b3e7328f280dba826160f7de6d939f24c70"
+      "bytes": 20096,
+      "sha256": "3c6463cd00c95a907c31c43926f9e6d881a7b55720fc99ecc3410f198bebf125"
     },
     {
       "name": "tools/compress-pdf.html",
-      "bytes": 48266,
-      "sha256": "eb860e182568a9206efff946101de41b8b545e0b2048fc210d24d6a29cc974a6"
+      "bytes": 48411,
+      "sha256": "dce07043a904c102b2d7883fe47286a677907e8acf553e9f05b1d11541f11c3b"
     },
     {
       "name": "tools/convert-image.html",
-      "bytes": 20236,
-      "sha256": "833dd2b08e132009fd6648d6c5c96569acf8b799edafb2e4aab4ca1c5a7a403f"
+      "bytes": 19983,
+      "sha256": "3f3eb7833c9882493d9ad4e6ae33fce6b762698591e41d23d4c8d6c02e8a0c9c"
     },
     {
       "name": "tools/cron-expression-generator.html",
@@ -2199,8 +2199,8 @@
     },
     {
       "name": "tools/image-redact-annotate.html",
-      "bytes": 20715,
-      "sha256": "c452602122d99a3d87d1be2d889da9ce3355d18ae1b8c93d5ed6aeda81c6b631"
+      "bytes": 20462,
+      "sha256": "94db8aa1fb7b47bcf17114815222db2349c01503dabfe9164d3f400d582a27d2"
     },
     {
       "name": "tools/image-to-text-ocr.html",
@@ -2209,8 +2209,8 @@
     },
     {
       "name": "tools/image-toolkit.html",
-      "bytes": 22467,
-      "sha256": "d43d2f0261dc255cf698e922f4c179792f13a2d7ea21f878dd86c373f5e4955c"
+      "bytes": 22214,
+      "sha256": "2f3beb119017f408b872622afd810f4fe7b70bd4c94553df9ab9b0aa3bac48d0"
     },
     {
       "name": "tools/image-upscaler.html",
@@ -2259,8 +2259,8 @@
     },
     {
       "name": "tools/merge-pdf.html",
-      "bytes": 48218,
-      "sha256": "b5d553b9f772df313b1baddf63015c240a0ac37a3c8f72bd7f644cf26aa6f192"
+      "bytes": 48363,
+      "sha256": "2cd7ea03415a20e9ff74adeef9d0ec0fbf5e7001cde234b5411bca66432b2d2b"
     },
     {
       "name": "tools/meta-tag-generator.html",
@@ -2284,13 +2284,13 @@
     },
     {
       "name": "tools/pdf-to-jpg.html",
-      "bytes": 48153,
-      "sha256": "69d3e8847aedcf75d14aa3c8d79ef783f0980c774cdd2b4d005b78c8c351ab97"
+      "bytes": 48298,
+      "sha256": "6e84f6158093166c65f423947fa4f797b5a3424f4935aba3e5d085d4f10560ef"
     },
     {
       "name": "tools/pdf-toolkit.html",
-      "bytes": 49988,
-      "sha256": "edd7d9f8f7c8167ebde6cb37c2c2e1071286950707583166f7891a4c145d9b9a"
+      "bytes": 49960,
+      "sha256": "486777b1150267fd642e1bf521adcfef297060a12d85fd10094a92accec7b15c"
     },
     {
       "name": "tools/pdf-workspace.html",
@@ -2314,8 +2314,8 @@
     },
     {
       "name": "tools/resize-image.html",
-      "bytes": 20294,
-      "sha256": "caa91e7be713b255bd7bf6b22370013580e1929cfc36b0ffe91ad10de2416110"
+      "bytes": 20041,
+      "sha256": "2afcf5d69153c587298173cba2ffdf4347f52a18922899c11f62b52725b0645f"
     },
     {
       "name": "tools/robots-generator.html",
@@ -2334,8 +2334,8 @@
     },
     {
       "name": "tools/split-pdf.html",
-      "bytes": 48229,
-      "sha256": "4813beb58404125f4090a1c5d6f59cccef175ccf6d17122fecb0dcd65a49cdd1"
+      "bytes": 48374,
+      "sha256": "4e2e3142e628deaf052c23c3a8092d8adafa6644ae7ac29f4fa3b08e6e201945"
     },
     {
       "name": "tools/spreadsheet-toolkit.html",
@@ -2399,8 +2399,8 @@
     },
     {
       "name": "tools/word-toolkit.html",
-      "bytes": 24722,
-      "sha256": "3c983d3e1beb897a0e86a1a613a7c40adff5e6577f020ab69de07b2827d0b928"
+      "bytes": 24593,
+      "sha256": "50622377823630c01d3bec7592be85e7e2fcfcddefa02e660db583fd0b49910c"
     },
     {
       "name": "tools/xml-formatter-validator.html",
@@ -2433,5 +2433,5 @@
       "sha256": "f423e5d7f9db42febbee7513f28860a7d9be47d404a10cfadbce0ec444fd6325"
     }
   ],
-  "cache": "xavert-shell-20261230-v58"
+  "cache": "xavert-shell-20261231-v59"
 }

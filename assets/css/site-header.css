@@ -175,3 +175,17 @@ html:has(#universal-search[open]) {overflow:hidden}
 #universal-search .search-result-title {font-weight:650}
 #universal-search .search-result-meta {color:var(--muted-search);font-size:.875rem}
 #universal-search [role=status]:not(:empty) {margin-top:12px}
+
+button.shell-back {
+  display:inline-grid;place-items:center;vertical-align:middle;flex:none;
+  width:44px;min-width:44px;height:44px;padding:0;margin:0;
+  background:transparent;border:0;border-radius:50%;box-shadow:none;
+  color:#d43842;cursor:pointer
+}
+[data-theme=dark] button.shell-back {color:#ff7379}
+button.shell-back svg {width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+button.shell-back:dir(rtl) svg {transform:scaleX(-1)}
+button.shell-back:hover {background:color-mix(in srgb,currentColor 10%,transparent)}
+button.shell-back:focus-visible {outline:3px solid currentColor;outline-offset:1px}
+@media print {button.shell-back {display:none}}
+body .category-return,body .back-link[href="pdf-toolkit.html"] {display:none!important}
