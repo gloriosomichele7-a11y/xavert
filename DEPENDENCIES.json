@@ -446,7 +446,7 @@
     "tesseract.js@7.0.0/worker.min.js"
   ],
   "application": {
-    "sw.js": "be993e332fb4d474f2c9b3f6481593beb8c59f6646e2ef9ed7a11798083085d2",
+    "sw.js": "8f39b451d2e95a746abe3ae453336057469eb1114bce7b0f46611ec890ac0f56",
     "assets/js/ai-brief-builder.js": "997f8f357338da12d550e8cab2579c253f98c3daa46b1563898bee5ccbb83ca6",
     "assets/js/ai-response-reviewer.js": "bf445d07d75f8348bddce94215d872296006300fb6de1dee809fcc4a5091f9d9",
     "assets/js/anpr-data.js": "0393bc03209651e99ca3cd87b253d2985eb3812bbb4f2490fe109ad08415fbfe",

@@ -2,7 +2,7 @@ const fs = require("node:fs");
 const actions = [
   ["pdf","compose-pdf","compose","Arrange PDF pages and images","Create a printable PDF",
     "Place PDF pages, JPGs and PNGs on printable sheets. Adjust size and position in millimetres and export a new PDF locally.",
-    "For a contact sheet, add several images to one sheet. Leave a margin for your printer and check the preview before exporting. For a simple sequence of whole pages, use Merge PDF in PDF tools."],
+    "For a contact sheet, add several images to one sheet. Leave a margin for your printer and check the preview before exporting. For double-sided printing, check the page order in the exported PDF before printing the full set."],
   ["spreadsheet","smart-spreadsheet-compare","compare","Smart Spreadsheet Compare","Compare Excel and CSV files",
     "Match rows in two XLSX or CSV files by key, review added, removed and changed records and export the differences.",
     "Choose a stable key such as a product code. If a code occurs in several stores, include the store column too. Check duplicate keys before treating unmatched rows as new records."],
@@ -115,6 +115,7 @@ for (const [group,slug,mode,name,subtitle,description,guide] of actions) {
         return names[key] ? field.replace(/>[^<]+</,()=>">"+names[key]+"<") : field;
       });
     html = html.replace(panel,editor)
+      .replace("Imports start a new undo history.</p>", 'Imports start a new undo history.</p>\n          <p>'+escape(guide)+' To combine whole pages without resizing them, <a href="merge-pdf.html">merge PDF files</a>.</p>')
       .replace('<script src="../assets/js/pdf-compose.js"', '<script defer src="../assets/js/compose-interactions.js"></script>\n    <script src="../assets/js/pdf-compose.js"')
       .replace("</head>", '<link rel="stylesheet" href="../assets/css/editor.css" />\n    <script defer src="../assets/js/compose-editor.js"></script>\n  </head>')
       .replace(/<a class="back-link category-return"[\s\S]*?<\/section>/,

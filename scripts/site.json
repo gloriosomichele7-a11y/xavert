@@ -6,5 +6,5 @@
   "dark": "#101827",
   "labels": {"light": "Light theme", "dark": "Dark theme", "contact": "Contact", "search": "Search", "home": "Home", "saved": "Saved", "more": "More"},
   "cachePrefix": "xavert-shell-",
-  "release": "20261231-v59"
+  "release": "20261231-v60"
 }

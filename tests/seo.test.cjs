@@ -41,9 +41,7 @@ test("Indexed pages have self canonicals, local social images and distinct stati
     const head=html.split("</head>")[0];
     assert.ok(head.includes('rel="canonical" href="'+url+'"'),url);
     assert.doesNotMatch(head,/name="robots"[^>]*noindex/i,url);
-    const notice=/\/tools\/(background-remover|image-upscaler)\.html$/.test(url);
-    if(notice)assert.match(head,/temporarily unavailable/);
-    for(const key of notice ? ["title","description","url"] : ["type","image","title","description","url"]){
+    for(const key of ["type","image","title","description","url"]){
       const tag=head.match(new RegExp('property="og:'+key+'" content="([^"]+)"'));
       assert.ok(tag,url+" "+key);
       if(key==="image"){
@@ -63,7 +61,7 @@ test("Robots, error pages and browser fixtures stay outside the index where appr
   assert.ok(read("robots.txt").includes("Sitemap: "+origin+"/sitemap.xml"));
   assert.ok(config.headers.find(h=>h.source==="/tests/(.*)")?.headers.some(
     h=>h.key==="X-Robots-Tag" && h.value.includes("noindex")));
-  for(const file of ["404.html","offline.html",...fs.readdirSync("tests").filter(f=>f.endsWith(".html")).map(f=>"tests/"+f)]){
+  for(const file of ["404.html","offline.html","tools/background-remover.html","tools/image-upscaler.html",...fs.readdirSync("tests").filter(f=>f.endsWith(".html")).map(f=>"tests/"+f)]){
     assert.match(read(file),/name="robots"\s+content="noindex/i,file);
     assert.ok(!urls.includes(origin+"/"+file));
   }
@@ -119,5 +117,27 @@ test("Direct tools match their templates and have two-way links, schema and PWA 
     assert.equal(schema.name,html.match(/<h1[^>]*>(.*?)<\/h1>/)[1].replaceAll("&amp;","&"));
     assert.ok(urls.includes(schema.url));
     assert.doesNotMatch(html,/<script[^>]+src="https?:/);
+  }
+});
+
+test("Priority tools expose usable related links and matching metadata before JavaScript",()=>{
+  for(const slug of ["compose-pdf","javascript-formatter-minifier","markup-generator","pdf-toolkit",
+    "spreadsheet-toolkit","svg-toolkit","word-toolkit"]){
+    const file="tools/"+slug+".html";
+    const html=read(file).replace(/\s+/g," ");
+    const related=html.match(/<section class="info" aria-labelledby="related-tools-title">.*?<nav class="related-tools-grid"[^>]*>(.*?)<\/nav>/);
+    assert.ok(related,file);
+    const targets=[...related[1].matchAll(/href="([^"]+)"/g)].map(m=>m[1]);
+    assert.deepEqual(targets,html.match(/data-related-tools="([^"]+)"/)[1].split(",").map(id=>id+".html"),file);
+    for(const target of targets){
+      assert.notEqual(target,slug+".html");
+      assert.ok(urls.includes(origin+"/tools/"+target),target);
+    }
+    const description=html.match(/name="description" content="([^"]+)"/)[1];
+    const schema=JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
+    assert.equal(schema.description,description,file);
+    assert.equal(schema.url,origin+"/"+file);
+    assert.equal(html.match(/property="og:description" content="([^"]+)"/)[1],description,file);
+    assert.equal(html.match(/property="og:title" content="([^"]+)"/)[1],html.match(/<title>(.*?)<\/title>/)[1],file);
   }
 });

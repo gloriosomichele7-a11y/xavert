@@ -1,6 +1,6 @@
 {
   "count": 486,
-  "bytes": 21081609,
+  "bytes": 21094629,
   "files": [
     {
       "name": "404.html",
@@ -1999,13 +1999,13 @@
     },
     {
       "name": "sitemap.xml",
-      "bytes": 7219,
-      "sha256": "3689d4a1650de9cce364dc76e855db1dd227ff9d9eb7538cecd3ee1e74809c6e"
+      "bytes": 7061,
+      "sha256": "0fec91b5d5c4ac2b608a3350a6c2f810d5e71ea0cf8a3676f2f0219ff4c28b0d"
     },
     {
       "name": "sw.js",
       "bytes": 11409,
-      "sha256": "be993e332fb4d474f2c9b3f6481593beb8c59f6646e2ef9ed7a11798083085d2"
+      "sha256": "8f39b451d2e95a746abe3ae453336057469eb1114bce7b0f46611ec890ac0f56"
     },
     {
       "name": "terms-of-use.html",
@@ -2029,8 +2029,8 @@
     },
     {
       "name": "tools/background-remover.html",
-      "bytes": 2341,
-      "sha256": "599e408709c4a0bd0b0690634d6ac730f728a035eacfe20d0b5b7aa3add666e7"
+      "bytes": 2388,
+      "sha256": "c238cfc2ec78fc478a90614d46dfd0cc9ac7e2859f53c419b0004074ee32b0f1"
     },
     {
       "name": "tools/barcode-generator.html",
@@ -2069,8 +2069,8 @@
     },
     {
       "name": "tools/compose-pdf.html",
-      "bytes": 50678,
-      "sha256": "e3f359aea149f0e374dc22b3facb50619501082d2fb3288df467ba5bf6b14bd9"
+      "bytes": 51919,
+      "sha256": "6c8553c258c6c9f6e80ae3523dd5d6b907d6a01028730ef35b06405af577bf58"
     },
     {
       "name": "tools/compress-image.html",
@@ -2079,8 +2079,8 @@
     },
     {
       "name": "tools/compress-pdf.html",
-      "bytes": 48411,
-      "sha256": "dce07043a904c102b2d7883fe47286a677907e8acf553e9f05b1d11541f11c3b"
+      "bytes": 49319,
+      "sha256": "46ba4624c0503b6b6ca6777b2502879e60c878e151ebd384f1d2c5828b6555e6"
     },
     {
       "name": "tools/convert-image.html",
@@ -2214,8 +2214,8 @@
     },
     {
       "name": "tools/image-upscaler.html",
-      "bytes": 2279,
-      "sha256": "e90a9f41fe2fdbc65f38be4b567ee1f03f5aaa34d813ae7102fffb93e451a977"
+      "bytes": 2326,
+      "sha256": "43f005a8658673f324d3e7c718d8ae1719bce742ef4de5c0b78f5ad8b6a8bb50"
     },
     {
       "name": "tools/international-tax-toolkit.html",
@@ -2224,8 +2224,8 @@
     },
     {
       "name": "tools/javascript-formatter-minifier.html",
-      "bytes": 26188,
-      "sha256": "600a0bcfb79f1a40ae058ae4655d2a04ccd4dc76a871efb7cf9328e0d0bbfeb8"
+      "bytes": 27511,
+      "sha256": "c3cd072bcf56f7d683401a34758e326c4deb2bc447c05cfe3c8c4f10d387639b"
     },
     {
       "name": "tools/json-toolkit.html",
@@ -2254,13 +2254,13 @@
     },
     {
       "name": "tools/markup-generator.html",
-      "bytes": 26029,
-      "sha256": "305f18a223370d682ced50946d8d1ccfef15eabc4d7173f31f439232942acd46"
+      "bytes": 27346,
+      "sha256": "a79bc8ba64baa4bd5f4b8d49e1d38c06522362cd6385013736a88a20eb123cd9"
     },
     {
       "name": "tools/merge-pdf.html",
-      "bytes": 48363,
-      "sha256": "2cd7ea03415a20e9ff74adeef9d0ec0fbf5e7001cde234b5411bca66432b2d2b"
+      "bytes": 49271,
+      "sha256": "336677f207b76a13f46f759576ca4c7e7d4331d2faf8985400bf2e00d702bdc7"
     },
     {
       "name": "tools/meta-tag-generator.html",
@@ -2284,13 +2284,13 @@
     },
     {
       "name": "tools/pdf-to-jpg.html",
-      "bytes": 48298,
-      "sha256": "6e84f6158093166c65f423947fa4f797b5a3424f4935aba3e5d085d4f10560ef"
+      "bytes": 49206,
+      "sha256": "e5827e6e6c424787c297ba448091df0e92e23e52ae12e5b8c2556bca28c0ebd8"
     },
     {
       "name": "tools/pdf-toolkit.html",
-      "bytes": 49960,
-      "sha256": "486777b1150267fd642e1bf521adcfef297060a12d85fd10094a92accec7b15c"
+      "bytes": 50983,
+      "sha256": "0ccbc34b58ffacb1b52a3c3d1dac6556353b009cabd65ac2a304c950ec119be5"
     },
     {
       "name": "tools/pdf-workspace.html",
@@ -2329,18 +2329,18 @@
     },
     {
       "name": "tools/smart-spreadsheet-compare.html",
-      "bytes": 13801,
-      "sha256": "4a44fd490f2bb6c2cc40669b391e6d1f9d3016f0132ef9778bcf607dea8d0049"
+      "bytes": 14691,
+      "sha256": "ec2e31e3d36f6338fe3bc61dd08136be00d666b00572474c766410b7e6a60594"
     },
     {
       "name": "tools/split-pdf.html",
-      "bytes": 48374,
-      "sha256": "4e2e3142e628deaf052c23c3a8092d8adafa6644ae7ac29f4fa3b08e6e201945"
+      "bytes": 49282,
+      "sha256": "0a91a337a7eb945407f3ba5e1a4416ee65e0d424fa12ca9a774c065add2718b5"
     },
     {
       "name": "tools/spreadsheet-toolkit.html",
-      "bytes": 19468,
-      "sha256": "b0badde70bb0f6ee1c4c2a6546e50a672ffbfbb2b5640c2e10fcce89e943966a"
+      "bytes": 20609,
+      "sha256": "f618fb41b059ab13f51c04957f1d9b2152634526d550a3b7592dd7fe86ad2590"
     },
     {
       "name": "tools/sql-formatter.html",
@@ -2359,8 +2359,8 @@
     },
     {
       "name": "tools/svg-toolkit.html",
-      "bytes": 32950,
-      "sha256": "5a43495339bc7305b350b996a72a7fe75c65650d2fbaee921290a88c397358ca"
+      "bytes": 34361,
+      "sha256": "aeb713a8f053c93fc96352694203cdc4d2bcafcd59647d3c6c0651e798c37305"
     },
     {
       "name": "tools/text-toolkit.html",
@@ -2399,8 +2399,8 @@
     },
     {
       "name": "tools/word-toolkit.html",
-      "bytes": 24593,
-      "sha256": "50622377823630c01d3bec7592be85e7e2fcfcddefa02e660db583fd0b49910c"
+      "bytes": 25699,
+      "sha256": "814dae7c7b2c5fde2309894dba447b0b9ee6c450c5a32de1ff678ebf166b5d48"
     },
     {
       "name": "tools/xml-formatter-validator.html",
@@ -2433,5 +2433,5 @@
       "sha256": "f423e5d7f9db42febbee7513f28860a7d9be47d404a10cfadbce0ec444fd6325"
     }
   ],
-  "cache": "xavert-shell-20261231-v59"
+  "cache": "xavert-shell-20261231-v60"
 }
